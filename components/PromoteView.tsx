@@ -170,8 +170,13 @@ const PromoteView: React.FC = () => {
     const [confirmCancel, setConfirmCancel] = useState<string | null>(null); // store promotionId
 
 
-    if (!activeArtistData) return null;
-    const { songs, releases, videos, promotions, contract, customLabels, money } = activeArtistData;
+    const songs = activeArtistData?.songs || [];
+    const releases = activeArtistData?.releases || [];
+    const videos = activeArtistData?.videos || [];
+    const promotions = activeArtistData?.promotions || [];
+    const contract = activeArtistData?.contract;
+    const customLabels = activeArtistData?.customLabels || [];
+    const money = activeArtistData?.money ?? 0;
 
     const promotedItemIds = useMemo(() => new Set(promotions.map(p => p.itemId)), [promotions]);
 
@@ -225,7 +230,9 @@ const PromoteView: React.FC = () => {
 
         return { availableSongPackages: [], isIndie: false };
 
-    }, [contract, customLabels]);
+    }, [contract, customLabels, gameState.date.year]);
+
+    if (!activeArtistData) return null;
 
     // --- HANDLERS ---
     const handleToggleSong = (songId: string) => {

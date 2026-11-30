@@ -7,9 +7,11 @@ import VmaAwardIcon from './icons/VmaAwardIcon';
 
 const VMAsView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
-    if (!activeArtist || !activeArtistData) return null;
+    const [currentYearIndex, setCurrentYearIndex] = useState(0);
 
-    const { vmaHistory, songs, videos } = activeArtistData;
+    const vmaHistory = activeArtistData?.vmaHistory ?? [];
+    const songs = activeArtistData?.songs ?? [];
+    const videos = activeArtistData?.videos ?? [];
 
     const wins = useMemo(() => vmaHistory.filter(g => g.isWinner).length, [vmaHistory]);
     const nominations = useMemo(() => vmaHistory.length, [vmaHistory]);
@@ -24,8 +26,8 @@ const VMAsView: React.FC = () => {
         }
         return Object.entries(grouped).sort(([yearA], [yearB]) => parseInt(yearB) - parseInt(yearA));
     }, [vmaHistory]);
-    
-    const [currentYearIndex, setCurrentYearIndex] = useState(0);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const handleNextYear = () => {
         setCurrentYearIndex(prev => Math.max(0, prev - 1));

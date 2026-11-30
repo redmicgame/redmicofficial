@@ -8,7 +8,7 @@ import { ArtistData } from '../types';
 interface Gig {
     name: string;
     description: string;
-    cashRange: [number, number];
+    cashRange: number[];
     hype: number;
     isAvailable: (state: ArtistData) => boolean;
     requirements: string;

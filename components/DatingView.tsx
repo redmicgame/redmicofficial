@@ -1493,7 +1493,7 @@ const DatingView: React.FC = () => {
                                         payload: {
                                             relationshipId: activeRelationship.id,
                                             style: weddingStyle,
-                                            withPrenup: weddingWithPrenup
+                                            prenup: weddingWithPrenup
                                         }
                                     });
                                     setShowWeddingModal(false);
@@ -1646,9 +1646,9 @@ const DatingView: React.FC = () => {
                         <div className="space-y-2">
                             {[
                                 { id: 'public', name: 'Public School', cost: 0, boost: 'Grounded upbringing (+Charisma)' },
-                                { id: 'private', name: 'Elite Beverly Hills Prep', cost: 40000, boost: '+Writing & +Charisma' },
+                                { id: 'elite_private', name: 'Elite Beverly Hills Prep', cost: 40000, boost: '+Writing & +Charisma' },
                                 { id: 'swiss_boarding', name: 'Le Rosey Swiss Boarding', cost: 120000, boost: '+Writing & +Production' },
-                                { id: 'arts_academy', name: 'Performing Arts Conservatory', cost: 60000, boost: '+Singing, +Rapping & +Stage Charisma' },
+                                { id: 'performing_arts', name: 'Performing Arts Conservatory', cost: 60000, boost: '+Singing, +Rapping & +Stage Charisma' },
                                 { id: 'homeschool', name: 'Private Celebrity Tutors', cost: 25000, boost: '+Writing & Creative Freedom' }
                             ].map(edu => (
                                 <button
@@ -1699,7 +1699,7 @@ const DatingView: React.FC = () => {
                                 { id: 'piano', name: 'Classical Piano & Ear Training', skill: 'production', icon: '🎹' },
                                 { id: 'vocal', name: 'Master Vocal Coaching', skill: 'singing', icon: '🎤' },
                                 { id: 'acting', name: 'Screen Acting & Stage Presence', skill: 'charisma', icon: '🎭' },
-                                { id: 'tennis', name: 'Junior Athletic Academy', skill: 'charisma', icon: '🎾' },
+                                { id: 'sports', name: 'Junior Athletic Academy', skill: 'charisma', icon: '🎾' },
                                 { id: 'art', name: 'Fine Art & Creative Direction', skill: 'writing', icon: '🎨' }
                             ].map(act => (
                                 <button
@@ -1751,7 +1751,7 @@ const DatingView: React.FC = () => {
                                 onClick={() => {
                                     dispatch({
                                         type: 'CELEBRATE_KID_BIRTHDAY',
-                                        payload: { kidId: kidPartyModal.id, partyType: 'intimate' }
+                                        payload: { kidId: kidPartyModal.id, partyType: 'family' }
                                     });
                                     setKidPartyModal(null);
                                 }}
@@ -1928,7 +1928,7 @@ const DatingView: React.FC = () => {
                                 onClick={() => {
                                     dispatch({
                                         type: 'CO_PARENTING_ACTION',
-                                        payload: { relationshipId: coParentingModalRel.id, actionType: 'peaceful_talk' }
+                                        payload: { relationshipId: coParentingModalRel.id, action: 'peaceful_talk' }
                                     });
                                     setCoParentingModalRel(null);
                                 }}
@@ -1945,7 +1945,7 @@ const DatingView: React.FC = () => {
                                 onClick={() => {
                                     dispatch({
                                         type: 'CO_PARENTING_ACTION',
-                                        payload: { relationshipId: coParentingModalRel.id, actionType: 'joint_event' }
+                                        payload: { relationshipId: coParentingModalRel.id, action: 'friendly_party' }
                                     });
                                     setCoParentingModalRel(null);
                                 }}
@@ -1962,7 +1962,7 @@ const DatingView: React.FC = () => {
                                 onClick={() => {
                                     dispatch({
                                         type: 'CO_PARENTING_ACTION',
-                                        payload: { relationshipId: coParentingModalRel.id, actionType: 'gift' }
+                                        payload: { relationshipId: coParentingModalRel.id, action: 'extra_gift' }
                                     });
                                     setCoParentingModalRel(null);
                                 }}
@@ -2446,7 +2446,7 @@ const DatingView: React.FC = () => {
                                             type: 'SET_KID_PRIVACY',
                                             payload: {
                                                 kidId: selectedKidForActions.id,
-                                                privacySetting: selectedKidForActions.privacySetting === 'spotlight' ? 'private' : 'spotlight'
+                                                privacyStatus: selectedKidForActions.privacySetting === 'spotlight' ? 'private' : 'spotlight'
                                             }
                                         });
                                         setSelectedKidForActions(prev => prev ? {

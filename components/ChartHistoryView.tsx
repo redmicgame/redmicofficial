@@ -29,11 +29,8 @@ const ChartHistoryView: React.FC = () => {
             .catch(() => {});
     };
 
-    if (!activeArtistData || !activeArtist) {
-        return <div className="p-4">Loading history...</div>;
-    }
-
-    const { songs, releases } = activeArtistData;
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
 
     const chartData = useMemo(() => {
         let history: ChartHistory;
@@ -116,6 +113,10 @@ const ChartHistoryView: React.FC = () => {
 
         return { title, chartedItems, stats };
     }, [selectedChart, gameState, songs, releases]);
+
+    if (!activeArtistData || !activeArtist) {
+        return <div className="p-4">Loading history...</div>;
+    }
 
     const chartProfilePic = activeArtistData.chartHistoryImage || activeArtistData.billboardImage || activeArtist.image;
 

@@ -8,6 +8,7 @@ const ImdbView: React.FC = () => {
     const [isEditing, setIsEditing] = useState(false);
     const [editBio, setEditBio] = useState('');
     const [editBirthDate, setEditBirthDate] = useState('');
+    const [showTrailerModal, setShowTrailerModal] = useState(false);
 
     if (!activeArtist || !activeArtistData) return null;
 
@@ -56,8 +57,6 @@ const ImdbView: React.FC = () => {
     }));
 
     const allCredits = [...roles, ...soundtracks, ...podcastRoles, ...guestPodcasts].sort((a, b) => b.year - a.year);
-
-    const [showTrailerModal, setShowTrailerModal] = useState(false);
 
     const releasedTrailers = [...roles].filter(r => !!r.trailerUrl).sort((a, b) => (b.year || 0) - (a.year || 0));
     const latestTrailer = releasedTrailers.length > 0 ? releasedTrailers[0] : (roles.find(r => !!r.coverUrl) || null);

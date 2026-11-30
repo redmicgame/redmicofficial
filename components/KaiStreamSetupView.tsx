@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useGame } from '../context/GameContext';
+import type { StreamLocation } from '../types';
 import { storeUploadedImageInVault } from '../db/db';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ImageIcon from './icons/ImageIcon';
@@ -7,18 +8,18 @@ import ImageIcon from './icons/ImageIcon';
 const KaiStreamSetupView: React.FC = () => {
     const { gameState, dispatch, activeArtistData } = useGame();
     
-    const [location, setLocation] = useState<string>('Disneyworld');
+    const [location, setLocation] = useState<StreamLocation>('Disneyworld');
     const [songId, setSongId] = useState<string>('');
     const [promoBanner, setPromoBanner] = useState<string>('');
     const [ytThumbnail, setYtThumbnail] = useState<string>('');
 
+    const releasedSongs = useMemo(() => {
+        return (activeArtistData?.songs ?? []).filter(s => s.isReleased && !s.isTakenDown);
+    }, [activeArtistData?.songs]);
+
     if (!activeArtistData) return null;
 
     const emailId = activeArtistData.inbox.find(e => e.offer?.type === 'kaiStreamSetup' && !e.offer.isSubmitted)?.id;
-
-    const releasedSongs = useMemo(() => {
-        return activeArtistData.songs.filter(s => s.isReleased && !s.isTakenDown);
-    }, [activeArtistData.songs]);
 
     const handleSubmit = () => {
         if (!songId || !promoBanner || !ytThumbnail || !emailId) return;
@@ -63,7 +64,7 @@ const KaiStreamSetupView: React.FC = () => {
                         <select 
                             className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-[#9146FF]"
                             value={location}
-                            onChange={(e) => setLocation(e.target.value)}
+                            onChange={(e) => setLocation(e.target.value as StreamLocation)}
                         >
                             <option value="Disneyworld">Disneyworld (US location)</option>
                             <option value="Normal Stream">Normal stream (at his house, US location)</option>

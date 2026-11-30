@@ -105,18 +105,7 @@ export const InstagramChannelView: React.FC<InstagramChannelViewProps> = ({ onBa
     const fileInputRef = useRef<HTMLInputElement>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    if (!activeArtist || !activeArtistData) return null;
-
-    const channelName = activeArtistData.instagramCommunityName || 'Broadcast Channel';
-    const followers = activeArtistData.instagramFollowers || 0;
-    const popularity = activeArtistData.popularity || 0;
-    const isVerified = followers >= 100000 || popularity >= 50 || !!activeArtistData.instagramVerified;
-    const username = activeArtist.name.replace(/\s/g, '').toLowerCase();
-    const members = activeArtistData.instagramCommunityMembers || Math.max(30, Math.floor(followers * 0.05) || 50);
-    const messages = activeArtistData.instagramChannelMessages || [];
-    const myPosts = activeArtistData.instagramPosts || [];
-    const myReels = activeArtistData.instagramReels || [];
-    const artistAvatar = activeArtist.image || activeArtistData.avatar || "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=3470";
+    const messages = activeArtistData?.instagramChannelMessages || [];
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -125,6 +114,18 @@ export const InstagramChannelView: React.FC<InstagramChannelViewProps> = ({ onBa
     useEffect(() => {
         scrollToBottom();
     }, [messages.length]);
+
+    if (!activeArtist || !activeArtistData) return null;
+
+    const channelName = activeArtistData.instagramCommunityName || 'Broadcast Channel';
+    const followers = activeArtistData.instagramFollowers || 0;
+    const popularity = activeArtistData.popularity || 0;
+    const isVerified = followers >= 100000 || popularity >= 50 || !!activeArtistData.instagramVerified;
+    const username = activeArtist.name.replace(/\s/g, '').toLowerCase();
+    const members = activeArtistData.instagramCommunityMembers || Math.max(30, Math.floor(followers * 0.05) || 50);
+    const myPosts = activeArtistData.instagramPosts || [];
+    const myReels = activeArtistData.instagramReels || [];
+    const artistAvatar = activeArtist.image || activeArtistData.avatar || "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=3470";
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];

@@ -19,11 +19,9 @@ const SubmitForGrammysView: React.FC = () => {
     const [selections, setSelections] = useState<{ [key in CategoryName]?: string }>({});
     const [showBannerPreview, setShowBannerPreview] = useState(false);
 
-    if (!activeArtistData || !activeArtist) return null;
-
     const thisYearReleases = useMemo(() => {
-        return activeArtistData.releases.filter(r => r.releaseDate.year === date.year);
-    }, [activeArtistData.releases, date.year]);
+        return (activeArtistData?.releases ?? []).filter(r => r.releaseDate.year === date.year);
+    }, [activeArtistData?.releases, date.year]);
 
     const eligibleAlbums = useMemo(() => {
         return thisYearReleases.filter(r => r.type === 'Album' || r.type === 'EP' || r.type === 'Album (Deluxe)' || r.type === 'Compilation' || r.type === 'Live Album');
@@ -31,21 +29,21 @@ const SubmitForGrammysView: React.FC = () => {
 
     const eligibleSongs = useMemo(() => {
         const songIds = new Set(thisYearReleases.flatMap(r => r.songIds));
-        return activeArtistData.songs.filter(
+        return (activeArtistData?.songs ?? []).filter(
             s => (songIds.has(s.id) || (s.isReleased && s.releaseDate?.year === date.year)) && !s.isFeatureToNpc
         );
-    }, [thisYearReleases, activeArtistData.songs, date.year]);
+    }, [thisYearReleases, activeArtistData?.songs, date.year]);
 
     const bnaSubmissionCount = useMemo(
-        () => getBestNewArtistSubmissionCount(activeArtistData),
+        () => (activeArtistData ? getBestNewArtistSubmissionCount(activeArtistData) : 0),
         [activeArtistData]
     );
     const bnaNominatedBefore = useMemo(
-        () => hasBeenNominatedForBestNewArtist(activeArtistData),
+        () => (activeArtistData ? hasBeenNominatedForBestNewArtist(activeArtistData) : false),
         [activeArtistData]
     );
     const isBnaEligible = useMemo(
-        () => isBestNewArtistEligible(activeArtistData),
+        () => (activeArtistData ? isBestNewArtistEligible(activeArtistData) : false),
         [activeArtistData]
     );
 
@@ -91,13 +89,14 @@ const SubmitForGrammysView: React.FC = () => {
     ];
 
     const previewSubmissions = useMemo(() => {
+        const artistName = activeArtist?.name || '';
         return Object.entries(selections)
             .filter(([_, itemId]) => !!itemId)
             .map(([category, itemId]) => {
                 const cat = category as CategoryName;
                 let itemName = '';
                 if (cat === 'Best New Artist') {
-                    itemName = activeArtist.name;
+                    itemName = artistName;
                 } else if (cat.endsWith('Album') || cat === 'Album of the Year') {
                     itemName = eligibleAlbums.find(a => a.id === itemId)?.title || 'N/A';
                 } else {
@@ -105,7 +104,9 @@ const SubmitForGrammysView: React.FC = () => {
                 }
                 return { category: cat, itemName, itemId };
             });
-    }, [selections, activeArtist.name, eligibleAlbums, eligibleSongs]);
+    }, [selections, activeArtist?.name, eligibleAlbums, eligibleSongs]);
+
+    if (!activeArtistData || !activeArtist) return null;
 
     const albumSelection = previewSubmissions.find(s => s.category.includes('Album') || s.category === 'Album of the Year');
     const mainProjectName = albumSelection && albumSelection.itemName !== 'N/A' ? albumSelection.itemName : activeArtist.name;

@@ -66,7 +66,6 @@ const AppleMusicReleaseDetailView: React.FC<{ releaseId: string; onBack: () => v
             pl.tracks.some(t => 
                 userSongIds.has(t.songId) || 
                 t.artistId === activeArtist.id ||
-                (t.artist && t.artist.toLowerCase() === userArtistName) ||
                 (t.artistName && t.artistName.toLowerCase() === userArtistName)
             )
         );
@@ -430,14 +429,6 @@ const AppleMusicView: React.FC = () => {
 
     const concertsRef = useRef<HTMLDivElement>(null);
 
-    if (!activeArtist || !activeArtistData) {
-        return (
-            <div className="bg-black text-white h-full overflow-y-auto flex items-center justify-center pb-24">
-                <p>Loading Apple Music...</p>
-            </div>
-        );
-    }
-
     const scrollToConcerts = () => {
         if (concertsRef.current) {
             concertsRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -457,10 +448,10 @@ const AppleMusicView: React.FC = () => {
         setView('artistProfile');
     };
 
-    const pageBgColor = activeArtistData.appleMusicBgColor || '#000000';
-    const profileFont = activeArtistData.appleMusicNameFont || 'ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif';
-    const profileVideoUrl = activeArtistData.appleMusicProfileVideoUrl || '';
-    const nameStyleKey = activeArtistData.appleMusicNameStyle || 'normal';
+    const pageBgColor = activeArtistData?.appleMusicBgColor || '#000000';
+    const profileFont = activeArtistData?.appleMusicNameFont || 'ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif';
+    const profileVideoUrl = activeArtistData?.appleMusicProfileVideoUrl || '';
+    const nameStyleKey = activeArtistData?.appleMusicNameStyle || 'normal';
 
     const styleClass = 
         nameStyleKey === 'glow' ? 'drop-shadow-[0_0_15px_rgba(255,255,255,0.7)]' :
@@ -471,7 +462,7 @@ const AppleMusicView: React.FC = () => {
         nameStyleKey === 'italic' ? 'italic' : '';
 
     // Active tours or tour concerts
-    const activeTours = activeArtistData.tours ? activeArtistData.tours.filter((t: Tour) => t.status === 'active' || t.status === 'presale' || t.status === 'planning') : [];
+    const activeTours = activeArtistData?.tours ? activeArtistData.tours.filter((t: Tour) => t.status === 'active' || t.status === 'presale' || t.status === 'planning') : [];
     const isArtistOnTour = activeTours.length > 0;
 
     // Build concerts list
@@ -502,10 +493,11 @@ const AppleMusicView: React.FC = () => {
     // Similar artists data mapped from actual NPC artists in game world
     const similarArtists = useMemo(() => {
         const artistMap = new Map<string, { id: string; name: string; image: string }>();
+        const currentName = activeArtist?.name || '';
         
         if (gameState?.npcs) {
             gameState.npcs.forEach(npc => {
-                if (!npc.artist || npc.artist === activeArtist.name || artistMap.has(npc.artist)) return;
+                if (!npc.artist || npc.artist === currentName || artistMap.has(npc.artist)) return;
                 const image = getArtistImage(npc.artist, npc.coverArt);
                 artistMap.set(npc.artist, {
                     id: npc.id || npc.artist,
@@ -517,7 +509,7 @@ const AppleMusicView: React.FC = () => {
 
         if (gameState?.npcAlbums) {
             gameState.npcAlbums.forEach(album => {
-                if (!album.artist || album.artist === activeArtist.name || artistMap.has(album.artist)) return;
+                if (!album.artist || album.artist === currentName || artistMap.has(album.artist)) return;
                 const image = getArtistImage(album.artist, album.coverArt);
                 artistMap.set(album.artist, {
                     id: album.id || album.artist,
@@ -528,26 +520,26 @@ const AppleMusicView: React.FC = () => {
         }
 
         return Array.from(artistMap.values()).slice(0, 10);
-    }, [gameState, activeArtist.name]);
+    }, [gameState, activeArtist?.name]);
 
     // More To See / Watch More (Distributed Vevo & Other Non-Music-Video Clips)
     const watchMoreClips = useMemo(() => {
-        const videos = activeArtistData.videos || [];
+        const videos = activeArtistData?.videos || [];
         const otherVideos = videos.filter(v => v.type !== 'Music Video');
         return otherVideos.map(v => ({
             id: v.id,
             title: v.title,
             type: v.type,
-            thumbnail: v.thumbnail || activeArtist.image
+            thumbnail: v.thumbnail || activeArtist?.image || ''
         }));
-    }, [activeArtistData.videos, activeArtist.image]);
+    }, [activeArtistData?.videos, activeArtist?.image]);
 
     // Appears On tracks (ONLY songs where our artist is featured on someone else's song)
     const appearsOnTracks = useMemo(() => {
         const list: { id: string; title: string; coverArt: string; artistName: string }[] = [];
         
         // 1. Player songs that were created as features on NPC projects
-        activeArtistData.songs.forEach(s => {
+        (activeArtistData?.songs ?? []).forEach(s => {
             if (s.isFeatureToNpc) {
                 list.push({
                     id: s.id,
@@ -559,7 +551,7 @@ const AppleMusicView: React.FC = () => {
         });
 
         // 2. NPC tracks where active artist is a featured guest
-        if (gameState?.npcs) {
+        if (gameState?.npcs && activeArtist) {
             gameState.npcs.forEach(npc => {
                 if (npc.features?.includes(activeArtist.name) || npc.collaboration?.artistName === activeArtist.name) {
                     list.push({
@@ -573,7 +565,15 @@ const AppleMusicView: React.FC = () => {
         }
 
         return list;
-    }, [activeArtistData.songs, gameState?.npcs, activeArtist.name]);
+    }, [activeArtistData?.songs, gameState?.npcs, activeArtist?.name]);
+
+    if (!activeArtist || !activeArtistData) {
+        return (
+            <div className="bg-black text-white h-full overflow-y-auto flex items-center justify-center pb-24">
+                <p>Loading Apple Music...</p>
+            </div>
+        );
+    }
 
     const artistPlaylists = activeArtistData.appleMusicPlaylists || [];
 

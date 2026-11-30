@@ -13,7 +13,7 @@ export const GoogleView: React.FC = () => {
     const [query, setQuery] = useState('');
     const [activeQuery, setActiveQuery] = useState('');
     const [expandedPaa, setExpandedPaa] = useState<number | null>(null);
-    const [activeTab, setActiveTab] = useState<'All' | 'Images' | 'News'>('All');
+    const [activeTab, setActiveTab] = useState<'All' | 'Images' | 'News' | 'Videos' | 'Shopping'>('All');
     const [readingArticle, setReadingArticle] = useState<{title: string, url: string, content: string, type?: 'wikipedia' | 'tmz' | 'generic' | 'reddit' | 'vogue' | 'rollingstone' | 'popcrave' | 'news', extraData?: any} | null>(null);
 
     const allPlayerArtistsAndGroups: (Artist | Group)[] = [
@@ -123,7 +123,7 @@ export const GoogleView: React.FC = () => {
                                 <tbody>
                                     <tr className="border-b border-zinc-200">
                                         <th className="text-left py-1 pr-2 align-top text-gray-200">Born</th>
-                                        <td className="py-1 text-black">{artistProfile.age} years old</td>
+                                        <td className="py-1 text-black">{artistProfile.age || 25} years old</td>
                                     </tr>
                                     <tr className="border-b border-zinc-200">
                                         <th className="text-left py-1 pr-2 align-top text-gray-200">Occupations</th>
@@ -476,7 +476,7 @@ export const GoogleView: React.FC = () => {
                                 <a href="#" onClick={(e) => { e.preventDefault(); setReadingArticle({
                                     title: artistProfile.name,
                                     url: `https://en.wikipedia.org/wiki/${artistProfile.name.replace(/ /g, '_')}`,
-                                    content: `${artistProfile.name} (born ${gameState.startYear - artistProfile.age}) is a widely recognized global recording artist. Known for a distinctive style and massive achievements on global charts.\n\nEarly Life and Career\nThe origins and early development of their career show a clear trajectory toward mainstream success. During the initial phases, ${artistProfile.name} established a core fanbase known as ${artistProfile.fandomName}.\n\nLegacy\nWith numerous albums under their belt, the cultural impact of ${artistProfile.name} is still being measured today, with numerous accolades and critical recognition across the music industry.`,
+                                    content: `${artistProfile.name} (born ${(gameState.startYear || gameState.date.year) - (artistProfile.age || 25)}) is a widely recognized global recording artist. Known for a distinctive style and massive achievements on global charts.\n\nEarly Life and Career\nThe origins and early development of their career show a clear trajectory toward mainstream success. During the initial phases, ${artistProfile.name} established a core fanbase known as ${artistProfile.fandomName}.\n\nLegacy\nWith numerous albums under their belt, the cultural impact of ${artistProfile.name} is still being measured today, with numerous accolades and critical recognition across the music industry.`,
                                     type: 'wikipedia',
                                     extraData: { releasesLength: activeArtistData.releases?.length || 0 }
                                 }); }} className="text-sm text-[#8ab4f8] hover:underline text-[#8ab4f8]">Wikipedia</a>
@@ -484,7 +484,7 @@ export const GoogleView: React.FC = () => {
                                 <div className="mt-4 border-t border-gray-100 pt-4 space-y-2">
                                     <div className="flex text-sm">
                                         <span className="font-bold w-24 text-gray-100">Born:</span>
-                                        <span className="text-gray-400">{artistProfile.age} years old</span>
+                                        <span className="text-gray-400">{artistProfile.age || 25} years old</span>
                                     </div>
                                     <div className="flex text-sm">
                                         <span className="font-bold w-24 text-gray-100">Albums:</span>

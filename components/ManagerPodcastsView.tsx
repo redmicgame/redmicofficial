@@ -36,7 +36,9 @@ const ManagerPodcastsView: React.FC = () => {
         dispatch({
             type: 'UPDATE_ARTIST_DATA',
             payload: {
-                podcastPitchOffers: [...existingOffers, newOffer]
+                data: {
+                    podcastPitchOffers: [...existingOffers, newOffer]
+                }
             }
         });
 

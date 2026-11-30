@@ -6,11 +6,9 @@ const RedCarpetHistoryView: React.FC = () => {
     const { dispatch, activeArtistData } = useGame();
     const [selectedAwardShow, setSelectedAwardShow] = useState<string>('All');
 
-    if (!activeArtistData) return null;
-
     const looks = useMemo(() => {
-        let allLooks = activeArtistData.pastRedCarpetLooks ? [...activeArtistData.pastRedCarpetLooks] : [];
-        if (activeArtistData.xPosts) {
+        let allLooks = activeArtistData?.pastRedCarpetLooks ? [...activeArtistData.pastRedCarpetLooks] : [];
+        if (activeArtistData?.xPosts) {
             activeArtistData.xPosts.forEach(post => {
                 if (post.image && (post.content.includes('red carpet.') || post.content.includes('premiere in'))) {
                     let awardShow = 'Unknown';
@@ -39,7 +37,7 @@ const RedCarpetHistoryView: React.FC = () => {
             });
         }
         return allLooks;
-    }, [activeArtistData.pastRedCarpetLooks, activeArtistData.xPosts]);
+    }, [activeArtistData?.pastRedCarpetLooks, activeArtistData?.xPosts]);
 
     const awardShows = useMemo(() => {
         const shows = new Set<string>();
@@ -54,6 +52,8 @@ const RedCarpetHistoryView: React.FC = () => {
         }
         return filtered.sort((a, b) => b.year - a.year); // descending by year
     }, [looks, selectedAwardShow]);
+
+    if (!activeArtistData) return null;
 
     return (
         <div className="space-y-6 pb-20 p-4">

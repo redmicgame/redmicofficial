@@ -13,11 +13,8 @@ interface AlbumWithSales extends Release {
 const AlbumSalesChartView: React.FC = () => {
     const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
 
-    if (!activeArtist || !activeArtistData) {
-        return <p>Loading...</p>;
-    }
-
-    const { songs, releases } = activeArtistData;
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
 
     const albumsWithSales = useMemo<AlbumWithSales[]>(() => {
         const eligibleReleases = releases.filter(r => (r.type === 'Album' || r.type === 'EP' || r.type === 'Album (Deluxe)' || r.type === 'Compilation' || r.type === 'Live Album') && !r.soundtrackInfo);
@@ -83,7 +80,7 @@ const AlbumSalesChartView: React.FC = () => {
              }
         });
         return mergedReleases.sort((a, b) => b.units - a.units);
-    }, [releases, songs, activeArtistData.merch]);
+    }, [releases, songs, activeArtistData?.merch]);
 
     const totalUnits = useMemo(() => {
         return albumsWithSales.reduce((sum, album) => sum + album.units, 0);
@@ -93,6 +90,10 @@ const AlbumSalesChartView: React.FC = () => {
         if (albumsWithSales.length === 0) return 1;
         return Math.max(...albumsWithSales.map(a => a.units), 1);
     }, [albumsWithSales]);
+
+    if (!activeArtist || !activeArtistData) {
+        return <p>Loading...</p>;
+    }
 
 
     return (

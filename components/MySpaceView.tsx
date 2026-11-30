@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
+import { getArtistImage } from '../constants';
 import { MYSPACE_MOODS, getInitialMySpaceFeed } from '../utils/myspaceFeed';
 import { MySpaceFeedPost } from '../types';
 
@@ -63,12 +64,28 @@ const MySpaceView: React.FC = () => {
     const [editGeneralInterests, setEditGeneralInterests] = useState(mySpaceData?.generalInterests || '');
     const [editMusicInterests, setEditMusicInterests] = useState(mySpaceData?.musicInterests || '');
     
-    const potentialFriends = useMemo(() => [
-        ...gameState.npcs.filter(n => n?.name).map(n => ({ id: n.id, name: n.name, image: n.image })),
-        ...(activeData?.xUsers || []).filter(u => u?.name).map(u => ({ id: u.id, name: u.name, image: u.avatar }))
-    ], [gameState.npcs, activeData?.xUsers]);
+    const npcFriends = useMemo(() => {
+        const seen = new Set<string>();
+        const list: { id: string; name: string; image: string }[] = [];
+        for (const n of gameState.npcs) {
+            if (n?.artist && !seen.has(n.artist)) {
+                seen.add(n.artist);
+                list.push({
+                    id: n.id,
+                    name: n.artist,
+                    image: n.coverArt || getArtistImage(n.artist),
+                });
+            }
+        }
+        return list;
+    }, [gameState.npcs]);
 
-    const defaultTop8 = useMemo(() => gameState.npcs.filter(n => n?.name).slice(0, 8).map(n => ({ id: n.id, name: n.name, image: n.image })), [gameState.npcs]);
+    const potentialFriends = useMemo(() => [
+        ...npcFriends,
+        ...(activeData?.xUsers || []).filter(u => u?.name).map(u => ({ id: u.id, name: u.name, image: u.avatar }))
+    ], [npcFriends, activeData?.xUsers]);
+
+    const defaultTop8 = useMemo(() => npcFriends.slice(0, 8), [npcFriends]);
     const [editTop8Friends, setEditTop8Friends] = useState<{id: string; name: string; image: string}[]>(mySpaceData?.top8Friends || defaultTop8);
     const [friendSearch, setFriendSearch] = useState('');
 

@@ -16,31 +16,31 @@ const SubmitForOscarsView: React.FC = () => {
     const [voiceSelection, setVoiceSelection] = useState<string>('');
     const [showBannerPreview, setShowBannerPreview] = useState<boolean>(false);
 
-    if (!activeArtistData || !activeArtist) return null;
-
     const eligibleSongs = useMemo(() => {
-        const previousYearReleases = activeArtistData.releases.filter(r => r.releaseDate?.year === date.year - 1);
+        const releases = activeArtistData?.releases ?? [];
+        const songs = activeArtistData?.songs ?? [];
+        const previousYearReleases = releases.filter(r => r.releaseDate?.year === date.year - 1);
         const songIdsFromPreviousYear = new Set(previousYearReleases.flatMap(r => r.songIds || []));
         const previousYearReleaseIds = new Set(previousYearReleases.map(r => r.id));
-        const prevYearSongs = activeArtistData.songs.filter(s => 
+        const prevYearSongs = songs.filter(s => 
             s.soundtrackTitle && (
                 (s.releaseId && previousYearReleaseIds.has(s.releaseId)) ||
                 songIdsFromPreviousYear.has(s.id)
             )
         );
         if (prevYearSongs.length > 0) return prevYearSongs;
-        return activeArtistData.songs.filter(s => s.soundtrackTitle);
-    }, [activeArtistData.releases, activeArtistData.songs, date.year]);
+        return songs.filter(s => s.soundtrackTitle);
+    }, [activeArtistData?.releases, activeArtistData?.songs, date.year]);
     
     const eligibleActingRoles = useMemo(() => {
-        const roles = activeArtistData.actingRoles || [];
+        const roles = activeArtistData?.actingRoles || [];
         const lastYearRoles = roles.filter(r => 
             (r.year === date.year - 1 || !r.year) && 
             (r.status === 'Released' || r.status === 'Completed')
         );
         if (lastYearRoles.length > 0) return lastYearRoles;
         return roles.filter(r => r.status === 'Released' || r.status === 'Completed');
-    }, [activeArtistData.actingRoles, date.year]);
+    }, [activeArtistData?.actingRoles, date.year]);
     
     const eligibleLeading = useMemo(() => {
         const leading = eligibleActingRoles.filter(r => r.type !== 'Voice Acting' && r.roleType !== 'Supporting Role');
@@ -86,32 +86,36 @@ const SubmitForOscarsView: React.FC = () => {
 
     const previewSubmissions = useMemo(() => {
         const subs: { category: string; itemName: string; itemId?: string }[] = [];
+        const songs = activeArtistData?.songs ?? [];
+        const roles = activeArtistData?.actingRoles || [];
         if (songSelection) {
-            const song = activeArtistData.songs.find(s => s.id === songSelection);
+            const song = songs.find(s => s.id === songSelection);
             if (song) subs.push({ category: 'Best Original Song', itemId: song.id, itemName: song.title });
         }
         if (leadingSelection) {
-            const role = (activeArtistData.actingRoles || []).find(r => r.id === leadingSelection);
+            const role = roles.find(r => r.id === leadingSelection);
             if (role) subs.push({ category: 'Best Actor/Actress', itemId: role.id, itemName: role.title });
         }
         if (supportingSelection) {
-            const role = (activeArtistData.actingRoles || []).find(r => r.id === supportingSelection);
+            const role = roles.find(r => r.id === supportingSelection);
             if (role) subs.push({ category: 'Best Supporting Actor/Actress', itemId: role.id, itemName: role.title });
         }
         if (voiceSelection) {
-            const role = (activeArtistData.actingRoles || []).find(r => r.id === voiceSelection);
+            const role = roles.find(r => r.id === voiceSelection);
             if (role) subs.push({ category: 'Best Voice Actor/Actress', itemId: role.id, itemName: role.title });
         }
         return subs;
-    }, [songSelection, leadingSelection, supportingSelection, voiceSelection, activeArtistData.songs, activeArtistData.actingRoles]);
+    }, [songSelection, leadingSelection, supportingSelection, voiceSelection, activeArtistData?.songs, activeArtistData?.actingRoles]);
 
     const mainProjectName = useMemo(() => {
         const role = previewSubmissions.find(s => s.category.includes('Actor') || s.category.includes('Actress'));
         if (role && role.itemName) return role.itemName;
         const song = previewSubmissions.find(s => s.category === 'Best Original Song');
         if (song && song.itemName) return song.itemName;
-        return activeArtist.name;
-    }, [previewSubmissions, activeArtist.name]);
+        return activeArtist?.name || '';
+    }, [previewSubmissions, activeArtist?.name]);
+
+    if (!activeArtistData || !activeArtist) return null;
 
     const fycPreviewData: FycBannerData = {
         id: 'preview',

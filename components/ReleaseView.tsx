@@ -35,8 +35,11 @@ const ReleaseView: React.FC = () => {
     const [isExclusive, setIsExclusive] = useState<boolean>(false);
     const [exclusivePlatform, setExclusivePlatform] = useState<'iTunes' | 'Apple Music' | 'Spotify' | 'YouTube Music'>('Spotify');
 
-    if (!activeArtistData || !activeArtist) return null;
-    const { songs, contract, releases, labelSubmissions, customLabels, redMicPro } = activeArtistData;
+    const [showComebackConfirm, setShowComebackConfirm] = useState(false);
+
+    const songs = activeArtistData?.songs || [];
+    const releases = activeArtistData?.releases || [];
+    const labelSubmissions = activeArtistData?.labelSubmissions;
 
     const availableSongs = useMemo(() => {
         const songsInEPOrAlbum = new Set<string>();
@@ -105,6 +108,19 @@ const ReleaseView: React.FC = () => {
         }
     }, [leadSingles, releaseType]);
 
+    const baseAlbum = useMemo(() => {
+        if (!baseAlbumForDeluxe) return null;
+        return releases.find(r => r.id === baseAlbumForDeluxe);
+    }, [baseAlbumForDeluxe, releases]);
+
+    const baseAlbumSongs = useMemo(() => {
+        if (!baseAlbum) return [];
+        return baseAlbum.songIds.map(id => songs.find(s => s.id === id)).filter((s): s is Song => !!s);
+    }, [baseAlbum, songs]);
+
+    if (!activeArtistData || !activeArtist) return null;
+    const { contract, customLabels, redMicPro } = activeArtistData;
+
     const handleToggleSong = (songId: string) => {
         if (leadSingles.find(s => s.id === songId)) {
             setError("Lead singles must be included in your next album/EP.");
@@ -131,7 +147,6 @@ const ReleaseView: React.FC = () => {
         }
     };
 
-    const [showComebackConfirm, setShowComebackConfirm] = useState(false);
 
     const isGroupMemberSoloRelease = gameState.careerMode === 'group' && activeArtist?.id !== gameState.group?.id;
     const isHiatusComeback = activeArtistData.isHiatus && !isGroupMemberSoloRelease;
@@ -248,15 +263,6 @@ const ReleaseView: React.FC = () => {
         dispatch({ type: 'CHANGE_VIEW', payload: 'game' });
     };
 
-    const baseAlbum = useMemo(() => {
-        if (!baseAlbumForDeluxe) return null;
-        return releases.find(r => r.id === baseAlbumForDeluxe);
-    }, [baseAlbumForDeluxe, releases]);
-
-    const baseAlbumSongs = useMemo(() => {
-        if (!baseAlbum) return [];
-        return baseAlbum.songIds.map(id => songs.find(s => s.id === id)).filter((s): s is Song => !!s);
-    }, [baseAlbum, songs]);
 
     return (
         <div className="h-full w-full bg-zinc-900 flex flex-col">

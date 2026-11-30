@@ -15,11 +15,10 @@ const AppleMusicTopSongsDiscographyView: React.FC<AppleMusicTopSongsDiscographyV
 }) => {
     const { activeArtist, activeArtistData, gameState } = useGame();
 
-    if (!activeArtist || !activeArtistData) return null;
-
-    const { songs = [], releases = [] } = activeArtistData;
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
     const soundtrackAlbums = gameState?.soundtrackAlbums || [];
-    const pageBgColor = activeArtistData.appleMusicBgColor || '#000000';
+    const pageBgColor = activeArtistData?.appleMusicBgColor || '#000000';
 
     // Helper to get project info
     const getProjectInfo = (song: Song) => {
@@ -30,7 +29,7 @@ const AppleMusicTopSongsDiscographyView: React.FC<AppleMusicTopSongsDiscographyV
         );
 
         let title = '';
-        let coverArt = song.coverArt || release?.coverArt || activeArtist.image;
+        let coverArt = song.coverArt || release?.coverArt || activeArtist?.image || '';
         let releaseId = release?.id;
         let suffix = '';
 
@@ -50,9 +49,10 @@ const AppleMusicTopSongsDiscographyView: React.FC<AppleMusicTopSongsDiscographyV
             }
         }
 
+        const artistName = activeArtist?.name || '';
         const artistPrefix = song.collaboration
-            ? `${activeArtist.name} & ${song.collaboration.artistName}`
-            : activeArtist.name;
+            ? `${artistName} & ${song.collaboration.artistName}`
+            : artistName;
 
         const subTitle = title ? `${artistPrefix} • ${title}${suffix}` : artistPrefix;
 
@@ -92,7 +92,9 @@ const AppleMusicTopSongsDiscographyView: React.FC<AppleMusicTopSongsDiscographyV
         });
 
         return list;
-    }, [availableSongs, releases, soundtrackAlbums, activeArtist.name, activeArtist.image]);
+    }, [availableSongs, releases, soundtrackAlbums, activeArtist?.name, activeArtist?.image]);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     return (
         <div style={{ backgroundColor: pageBgColor }} className="text-white min-h-full pb-32 transition-colors">

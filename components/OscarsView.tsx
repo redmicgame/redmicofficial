@@ -10,10 +10,12 @@ import OscarAwardIcon from './icons/OscarAwardIcon';
 const OscarsView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [currentYearIndex, setCurrentYearIndex] = useState(0);
 
-    if (!activeArtist || !activeArtistData) return null;
-
-    const { oscarHistory, songs, releases, oscarBanner } = activeArtistData;
+    const oscarHistory = activeArtistData?.oscarHistory ?? [];
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
+    const oscarBanner = activeArtistData?.oscarBanner;
 
     const wins = useMemo(() => oscarHistory.filter(g => g.isWinner).length, [oscarHistory]);
     const nominations = useMemo(() => oscarHistory.length, [oscarHistory]);
@@ -28,8 +30,8 @@ const OscarsView: React.FC = () => {
         }
         return Object.entries(grouped).sort(([yearA], [yearB]) => parseInt(yearB) - parseInt(yearA));
     }, [oscarHistory]);
-    
-    const [currentYearIndex, setCurrentYearIndex] = useState(0);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const handleNextYear = () => {
         setCurrentYearIndex(prev => Math.max(0, prev - 1));

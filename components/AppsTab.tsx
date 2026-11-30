@@ -35,6 +35,7 @@ interface AppInfo {
     view: GameView;
     bgColor?: string;
     iconColor?: string;
+    textColor?: string;
 }
 
 interface AppCategory {

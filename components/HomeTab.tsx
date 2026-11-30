@@ -254,23 +254,19 @@ const HomeTab: React.FC = () => {
   const [isPopularityExpanded, setIsPopularityExpanded] = useState(false);
   const [deleteSongId, setDeleteSongId] = useState<string | null>(null);
 
-  if (!activeArtistData || !activeArtist) return null;
-
-  const {
-    money,
-    hype,
-    popularity,
-    songs,
-    labelSubmissions,
-    contract,
-    redMicPro,
-  } = activeArtistData;
+  const money = activeArtistData?.money ?? 0;
+  const hype = activeArtistData?.hype ?? 0;
+  const popularity = activeArtistData?.popularity ?? 0;
+  const songs = activeArtistData?.songs ?? [];
+  const labelSubmissions = activeArtistData?.labelSubmissions ?? [];
+  const contract = activeArtistData?.contract ?? null;
+  const redMicPro = activeArtistData?.redMicPro;
 
   const isPro = Boolean(redMicPro && redMicPro.unlocked);
 
   const hasNo1Hit = useMemo(() => {
     return (
-      (activeArtistData.numberOneDebuts || 0) > 0 ||
+      (activeArtistData?.numberOneDebuts || 0) > 0 ||
       (gameState.chartHistory &&
         Object.values(gameState.chartHistory).some(
           (h: any) => h.peak === 1 && songs.some((s) => s.id === h.songId)
@@ -283,22 +279,23 @@ const HomeTab: React.FC = () => {
   }, [activeArtistData, gameState.chartHistory, gameState.billboardHot100, songs]);
 
   const hasNo1Album = useMemo(() => {
+    const releases = activeArtistData?.releases ?? [];
     return (
       (gameState.albumChartHistory &&
         Object.values(gameState.albumChartHistory).some(
           (h: any) =>
             h.peak === 1 &&
-            activeArtistData.releases.some((r) => r.id === h.albumId)
+            releases.some((r) => r.id === h.albumId)
         )) ||
       (gameState.billboardTopAlbums &&
         gameState.billboardTopAlbums.some(
           (e) =>
             e.isPlayerAlbum &&
             e.rank === 1 &&
-            activeArtistData.releases.some((r) => r.id === e.albumId)
+            releases.some((r) => r.id === e.albumId)
         ))
     );
-  }, [activeArtistData.releases, gameState.albumChartHistory, gameState.billboardTopAlbums]);
+  }, [activeArtistData?.releases, gameState.albumChartHistory, gameState.billboardTopAlbums]);
 
   const hasTop10Hit = useMemo(() => {
     return (
@@ -315,11 +312,46 @@ const HomeTab: React.FC = () => {
   }, [hasNo1Hit, gameState.chartHistory, gameState.billboardHot100, songs]);
 
   const hasMassiveStreams = useMemo(() => {
+    const releases = activeArtistData?.releases ?? [];
     return (
       songs.some((s) => (s.weeklyStreams || 0) >= 12000000) ||
-      activeArtistData.releases.some((r) => (r.firstWeekStreams || 0) >= 10000000)
+      releases.some((r) => (r.firstWeekStreams || 0) >= 10000000)
     );
-  }, [songs, activeArtistData.releases]);
+  }, [songs, activeArtistData?.releases]);
+
+  const regionalScores = useMemo(() => {
+    if (activeArtistData?.regionalPopularity && Object.keys(activeArtistData.regionalPopularity).length > 0) { return Object.entries(activeArtistData.regionalPopularity).map(([k, v]) => ({ region: k, score: v as number })); }
+    const base = popularity;
+    const regions = ["US", "Canada", "Latin America", "Asia", "UK", "Africa"];
+    const scores: { region: string; score: number }[] = [];
+    let scoreSum = 0;
+
+    for (let i = 0; i < regions.length - 1; i++) {
+      const seed = (activeArtistId.charCodeAt(0) || 0) + i;
+      const rand = Math.abs(Math.sin(seed) * 10000) % 1;
+      const variance = (rand - 0.5) * 20; // -10 to +10 deterministic variance
+      let score = base + variance;
+      if ((activeArtistData?.location || (activeArtist as Artist | null)?.country) === regions[i]) {
+        score += 5; // Home country boost
+      }
+      score = Math.max(0, Math.min(100, score));
+      scores.push({ region: regions[i], score });
+      scoreSum += score;
+    }
+
+    // Adjust the last region to make the average roughly equal to the base popularity
+    const lastRegion = regions[regions.length - 1];
+    let lastScore = base * regions.length - scoreSum;
+    if ((activeArtistData?.location || (activeArtist as Artist | null)?.country) === lastRegion) {
+      lastScore += 5;
+    }
+    lastScore = Math.max(0, Math.min(100, lastScore));
+    scores.push({ region: lastRegion, score: lastScore });
+
+    return scores.sort((a, b) => b.score - a.score);
+  }, [popularity, activeArtist, activeArtistData?.location, activeArtistData?.regionalPopularity, activeArtistId]);
+
+  if (!activeArtistData || !activeArtist) return null;
 
   const has20MListeners = (activeArtistData.monthlyListeners || 0) >= 20000000;
   const hasCriticalAcclaim = activeArtistData.releases.some(
@@ -333,38 +365,6 @@ const HomeTab: React.FC = () => {
     hasMassiveStreams ||
     has20MListeners ||
     hasCriticalAcclaim;
-
-  const regionalScores = useMemo(() => {
-    if (activeArtistData.regionalPopularity && Object.keys(activeArtistData.regionalPopularity).length > 0) { return Object.entries(activeArtistData.regionalPopularity).map(([k, v]) => ({ region: k, score: v as number })); }
-    const base = popularity;
-    const regions = ["US", "Canada", "Latin America", "Asia", "UK", "Africa"];
-    const scores: { region: string; score: number }[] = [];
-    let scoreSum = 0;
-
-    for (let i = 0; i < regions.length - 1; i++) {
-      const seed = (activeArtistId.charCodeAt(0) || 0) + i;
-      const rand = Math.abs(Math.sin(seed) * 10000) % 1;
-      const variance = (rand - 0.5) * 20; // -10 to +10 deterministic variance
-      let score = base + variance;
-      if ((activeArtistData.location || (activeArtist as Artist).country) === regions[i]) {
-        score += 5; // Home country boost
-      }
-      score = Math.max(0, Math.min(100, score));
-      scores.push({ region: regions[i], score });
-      scoreSum += score;
-    }
-
-    // Adjust the last region to make the average roughly equal to the base popularity
-    const lastRegion = regions[regions.length - 1];
-    let lastScore = base * regions.length - scoreSum;
-    if ((activeArtistData.location || (activeArtist as Artist).country) === lastRegion) {
-      lastScore += 5;
-    }
-    lastScore = Math.max(0, Math.min(100, lastScore));
-    scores.push({ region: lastRegion, score: lastScore });
-
-    return scores.sort((a, b) => b.score - a.score);
-  }, [popularity, activeArtist]);
 
   const getWeekDate = (d: { week: number; year: number; day?: number }) => {
     const dayOffset = d.day !== undefined ? (d.day - 1) : 0;

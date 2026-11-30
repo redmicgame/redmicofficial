@@ -78,7 +78,7 @@ const DIRECTORS: DirectorOption[] = [
     }
 ];
 
-type RotationTier = 'heavy' | 'buzzworthy' | 'medium';
+type RotationTier = 'heavy' | 'buzzworthy' | 'medium' | 'retired';
 
 const MAX_TRL_REQUESTS = 80_000_000; // 80M absolute ceiling for top TRL requests
 
@@ -100,7 +100,7 @@ function calculateTrlRequests(options: {
     const powerScore = (pop * 0.55) + (hype * 0.3) + (qual * 0.15);
     
     // Rotation multiplier
-    const rotMult = options.rotation === 'heavy' ? 1.25 : options.rotation === 'buzzworthy' ? 1.08 : 0.9;
+    const rotMult = options.rotation === 'heavy' ? 1.25 : options.rotation === 'buzzworthy' ? 1.08 : options.rotation === 'retired' ? 0.6 : 0.9;
     
     // Recency curve (peaks in early weeks, gradually descends)
     const recencyMult = Math.max(0.25, 1 - (Math.max(0, options.weeksSinceRelease - 3) * 0.014));

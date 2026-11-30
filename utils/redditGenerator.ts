@@ -1,10 +1,12 @@
 import {
+  AlbumChartEntry,
   Artist,
   ArtistData,
   ChartEntry,
   ChartHistory,
   GameDate,
   GrammyCategory,
+  Group,
   RedditComment,
   RedditPost,
   Release,
@@ -56,7 +58,7 @@ function getRandomTimeAgo(): string {
 }
 
 // Generate realistic user flairs
-function getCommentUserFlair(artistProfile: Artist, songs: Song[], releases: Release[]): string {
+function getCommentUserFlair(artistProfile: Artist | Group, songs: Song[], releases: Release[]): string {
   const options = [
     'verified pophead',
     'Main Pop Girl Stan',
@@ -80,7 +82,7 @@ function getCommentUserFlair(artistProfile: Artist, songs: Song[], releases: Rel
 // Helper to construct a rich comment thread
 function buildCommentThread(
   rootComments: { text: string; author?: string; flair?: string; replies?: { text: string; author?: string }[] }[],
-  artistProfile: Artist,
+  artistProfile: Artist | Group,
   songs: Song[],
   releases: Release[],
   baseUpvotes: number
@@ -111,10 +113,10 @@ function buildCommentThread(
 
 export interface RedditGenParams {
   artistData: ArtistData;
-  artistProfile: Artist;
+  artistProfile: Artist | Group;
   currentDate: GameDate;
   hot100?: ChartEntry[];
-  billboard200?: ChartEntry[];
+  billboard200?: (ChartEntry | AlbumChartEntry)[];
   spotifyGlobal?: ChartEntry[];
   chartHistory?: ChartHistory;
   grammyNominations?: GrammyCategory[] | null;

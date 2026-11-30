@@ -32,8 +32,10 @@ const YouTubeStudioView: React.FC = () => {
     const [showSavedToast, setShowSavedToast] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-    if (!activeArtist || !activeArtistData) return null;
-    const { youtubeSubscribers, videos, lastFourWeeksViews, youtubePartnerProgram } = activeArtistData;
+    const youtubeSubscribers = activeArtistData?.youtubeSubscribers ?? 0;
+    const videos = activeArtistData?.videos || [];
+    const lastFourWeeksViews = activeArtistData?.lastFourWeeksViews || [];
+    const youtubePartnerProgram = activeArtistData?.youtubePartnerProgram;
 
     const yppActive = Boolean(youtubePartnerProgram?.isActive);
 
@@ -80,6 +82,8 @@ const YouTubeStudioView: React.FC = () => {
         const limitWeek = date.week > 52 ? date.week - 52 : 52 - (52 - date.week);
         return [...videos].filter(v => !v.isFeatureVideo && ((v.releaseDate.year === date.year && v.releaseDate.week <= date.week) || (v.releaseDate.year === limitYear && v.releaseDate.week > limitWeek))).reduce((sum, v) => sum + v.views, 0);
     }, [videos, date]);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const reqSubscribers = youtubeSubscribers >= 1000;
     const reqViews = publicViewsLast12Months >= 100000;

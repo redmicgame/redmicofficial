@@ -20,24 +20,10 @@ const OnlyFansView: React.FC = () => {
     const { dispatch, activeArtistData, gameState } = useGame();
     const [view, setView] = useState<'profile' | 'stats'>('profile');
     
-    if (!activeArtistData || !activeArtistData.onlyfans) {
-        // This should not happen if logic is correct, but it's a safe fallback.
-        return (
-            <div className="p-4">
-                <p>OnlyFans profile not found.</p>
-                <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}>Back</button>
-            </div>
-        );
-    }
+    const onlyfans = activeArtistData?.onlyfans;
 
-    const { onlyfans } = activeArtistData;
-    const { posts, displayName, username, bio, profilePicture, bannerPicture, subscribers, likes, subscriptionPrice } = onlyfans;
-
-    const handleCreatePost = () => {
-        dispatch({ type: 'CHANGE_VIEW', payload: 'createOnlyFansPost' });
-    };
-    
     const sortedEarnings = useMemo(() => {
+        if (!onlyfans) return [];
         const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         return Object.entries(onlyfans.earningsByMonth).map(([key, value]) => {
             const [year, monthIndex] = key.split('-').map(Number);
@@ -47,7 +33,22 @@ const OnlyFansView: React.FC = () => {
                 net: value.net
             };
         }).reverse();
-    }, [onlyfans.earningsByMonth]);
+    }, [onlyfans?.earningsByMonth]);
+
+    if (!activeArtistData || !onlyfans) {
+        return (
+            <div className="p-4">
+                <p>OnlyFans profile not found.</p>
+                <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}>Back</button>
+            </div>
+        );
+    }
+
+    const { posts, displayName, username, bio, profilePicture, bannerPicture, subscribers, likes, subscriptionPrice } = onlyfans;
+
+    const handleCreatePost = () => {
+        dispatch({ type: 'CHANGE_VIEW', payload: 'createOnlyFansPost' });
+    };
 
 
     if (view === 'stats') {

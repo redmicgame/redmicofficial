@@ -95,19 +95,19 @@ const SpotifyDiscographyView: React.FC<{ onBack: () => void; onSelectRelease: (r
     const { soundtrackAlbums } = gameState;
     const [filter, setFilter] = useState<'Albums' | 'Singles and EPs' | 'Compilations' | 'Featured'>('Albums');
 
-    if (!activeArtistData) return null;
-    const { releases } = activeArtistData;
+    const releases = activeArtistData?.releases || [];
+    const artistSongs = activeArtistData?.songs || [];
 
     const sortedReleases = useMemo(() => {
         return [...releases]
-            .filter(r => !r.soundtrackInfo && r.songIds.some(id => activeArtistData.songs.find(s => s.id === id)?.isAvailableOnStreaming === true))
+            .filter(r => !r.soundtrackInfo && r.songIds.some(id => artistSongs.find(s => s.id === id)?.isAvailableOnStreaming === true))
             .sort((a, b) => (b.releaseDate.year * 52 + b.releaseDate.week) - (a.releaseDate.year * 52 + a.releaseDate.week));
-    }, [releases, activeArtistData.songs]);
+    }, [releases, artistSongs]);
 
     const latestRelease = sortedReleases.length > 0 ? sortedReleases[0] : null;
 
     const filteredReleases = useMemo(() => {
-        const isFeature = (r: Release) => r.type !== 'Live Album' && (r.isFeatureToNpc || r.songIds.some(id => activeArtistData?.songs.find(s => s.id === id)?.isFeatureToNpc));
+        const isFeature = (r: Release) => r.type !== 'Live Album' && (r.isFeatureToNpc || r.songIds.some(id => artistSongs.find(s => s.id === id)?.isFeatureToNpc));
         
         if (filter === 'Albums') {
             return sortedReleases.filter(r => (r.type === 'Album' || r.type === 'Album (Deluxe)' || r.type === 'Compilation' || r.type === 'Live Album') && !isFeature(r));
@@ -140,7 +140,7 @@ const SpotifyDiscographyView: React.FC<{ onBack: () => void; onSelectRelease: (r
                     });
                 });
             }
-            const mockFeatureReleases = activeArtistData.songs
+            const mockFeatureReleases = artistSongs
                 .filter(s => s.isFeatureToNpc && !s.releaseId)
                 .map(s => ({
                     id: 'mock_rel_' + s.id,
@@ -163,7 +163,7 @@ const SpotifyDiscographyView: React.FC<{ onBack: () => void; onSelectRelease: (r
         }
         // Placeholder for other filters
         return [];
-    }, [sortedReleases, filter, activeArtistData?.songs, gameState.activeArtistId, gameState.artistsData, gameState.soloArtist, gameState.group, gameState.extraPlayableArtists]);
+    }, [sortedReleases, filter, artistSongs, gameState.activeArtistId, gameState.artistsData, gameState.soloArtist, gameState.group, gameState.extraPlayableArtists]);
     
     const mainList = useMemo(() => {
         const list = filteredReleases;
@@ -173,6 +173,8 @@ const SpotifyDiscographyView: React.FC<{ onBack: () => void; onSelectRelease: (r
         }
         return list;
     }, [filteredReleases, latestRelease]);
+
+    if (!activeArtistData) return null;
     
     const filterButtons: Array<'Albums' | 'Singles and EPs' | 'Compilations' | 'Featured'> = ['Albums', 'Singles and EPs', 'Compilations', 'Featured'];
 

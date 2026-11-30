@@ -110,7 +110,7 @@ export const ContractNegotiationModal: React.FC<Props> = ({ label, onClose, onSi
         creativeControl: 'Medium'
     }));
     
-    const [negotiationResult, setNegotiationResult] = useState<{message: string, isAccepted: boolean} | null>(null);
+    const [negotiationResult, setNegotiationResult] = useState<{message: string, isAccepted: boolean, score?: number, baselineRequirement?: number} | null>(null);
 
     const handleNegotiate = () => {
         const result = evaluateOffer(contract, label.tier, careerStreams);
@@ -305,7 +305,9 @@ export const ContractNegotiationModal: React.FC<Props> = ({ label, onClose, onSi
                     {negotiationResult && (
                         <div className={`p-4 rounded-lg font-bold text-sm ${negotiationResult.isAccepted ? 'bg-green-900/50 text-green-300 border border-green-700' : 'bg-red-900/50 text-red-300 border border-red-700'}`}>
                             {negotiationResult.message}
-                            <div className="mt-2 text-xs text-white/50 opacity-0 group-hover:opacity-100 transition-opacity">(Dev Note: Score {formatNumber(negotiationResult.score)} required {formatNumber(negotiationResult.baselineRequirement)})</div>
+                            {negotiationResult.score !== undefined && negotiationResult.baselineRequirement !== undefined && (
+                                <div className="mt-2 text-xs text-white/50 opacity-0 group-hover:opacity-100 transition-opacity">(Dev Note: Score {formatNumber(negotiationResult.score)} required {formatNumber(negotiationResult.baselineRequirement)})</div>
+                            )}
                         </div>
                     )}
                     

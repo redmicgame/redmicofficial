@@ -23,6 +23,7 @@ import XPremiumModal from "./XPremiumModal";
 import { SpotifySnapshotCard } from "./SpotifySnapshotCard";
 import { ForYourConsiderationBanner } from "./ForYourConsiderationBanner";
 import { GrammyWinnerCard } from "./GrammyWinnerCard";
+import { LeaderboardGridCard } from "./LeaderboardGridCard";
 import { grammysXUser } from "../utils/grammyCardUtils";
 import { getArtistImage } from "../constants";
 import { getSmartCommentTemplates } from "../utils/smartXFanContent";
@@ -671,13 +672,11 @@ export const Post: React.FC<{
   const [showRepostMenu, setShowRepostMenu] = useState(false);
   const [showPromoteModal, setShowPromoteModal] = useState(false);
 
-  if (!author) return null;
-
   const isSuspended =
-    activeArtistData!.xSuspensionStatus?.isSuspended &&
-    activeArtistData!.xSuspensionStatus.accountId ===
-      (activeArtistData!.selectedPlayerXUserId ||
-        activeArtistData!.xUsers.find((u) => u.isPlayer)?.id);
+    activeArtistData?.xSuspensionStatus?.isSuspended &&
+    activeArtistData.xSuspensionStatus.accountId ===
+      (activeArtistData.selectedPlayerXUserId ||
+        activeArtistData.xUsers.find((u) => u.isPlayer)?.id);
 
   const timeAgo = (postDate?: { week: number; year: number; day?: number }) => {
     if (!postDate) return "";
@@ -691,6 +690,7 @@ export const Post: React.FC<{
   };
 
   const handleViewProfile = () => {
+    if (!author) return;
     if (
       author.isPlayer ||
       (!author.id.startsWith("hater_") &&
@@ -871,7 +871,7 @@ export const Post: React.FC<{
   const isLeaderboardPost = post.image && post.image.startsWith("leaderboard:");
   const isFycPost = post.image && post.image.startsWith("fyc:");
   const isGrammyWinnerPost = post.image && post.image.startsWith("grammyWinner:");
-  const isTmzPost = author.id === "tmz";
+  const isTmzPost = author?.id === "tmz";
 
   const partnerOrChildDualImage = useMemo(() => {
     if (isTmzPost) return null;
@@ -946,6 +946,8 @@ export const Post: React.FC<{
 
     return null;
   }, [post.content, post.image, post.image2, isTmzPost, activeArtistData, activeArtist]);
+
+  if (!author) return null;
 
   const playerUser = activeArtistData?.selectedPlayerXUserId
     ? activeArtistData.xUsers.find((u) => u.id === activeArtistData.selectedPlayerXUserId)
@@ -2121,9 +2123,6 @@ const MessagesView: React.FC = () => {
 
 const AccountsView: React.FC = () => {
   const { dispatch, activeArtistData, gameState } = useGame();
-  if (!activeArtistData) return null;
-  const { xUsers, selectedPlayerXUserId } = activeArtistData;
-
   const [isCreating, setIsCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [newUsername, setNewUsername] = useState("");
@@ -2136,6 +2135,9 @@ const AccountsView: React.FC = () => {
   const [changingAvatarForAccountId, setChangingAvatarForAccountId] = useState<
     string | null
   >(null);
+
+  if (!activeArtistData) return null;
+  const { xUsers, selectedPlayerXUserId } = activeArtistData;
 
   const playerAccounts = xUsers.filter((u) => u.isPlayer);
   const activePlayerUser =
@@ -2906,7 +2908,7 @@ export const ComposeXPostModal: React.FC<{
 type XViewTab = "For you" | "Explore" | "Messages" | "Accounts";
 
 const XView: React.FC = () => {
-  const { dispatch, activeArtistData, gameState } = useGame();
+  const { dispatch, activeArtistData, activeArtist, gameState } = useGame();
   const [activeTab, setActiveTab] = useState<XViewTab>("For you");
   const [isComposeModalOpen, setIsComposeModalOpen] = useState(false);
   const [quotePostTarget, setQuotePostTarget] = useState<XPost | null>(null);
@@ -2918,6 +2920,7 @@ const XView: React.FC = () => {
 
   if (!activeArtistData) return null;
   const { xUsers, xSuspensionStatus, selectedPlayerXUserId } = activeArtistData;
+  const findUser = (id: string) => resolveUser(id, xUsers, gameState, activeArtist);
   const playerUser = selectedPlayerXUserId
     ? xUsers.find((u) => u.id === selectedPlayerXUserId)
     : xUsers.find((u) => u.isPlayer);

@@ -8,7 +8,7 @@ export const SpotifySongDNAView: React.FC<{ song: Song; onBack: () => void; }> =
     const { activeArtist, activeArtistData, allPlayerArtists } = useGame();
     const [selectedContributor, setSelectedContributor] = useState<string | null>(null);
 
-    if (!activeArtistData) return null;
+    if (!activeArtist || !activeArtistData) return null;
 
     // Build the contributors list
     const mainArtistName = activeArtistData.group ? activeArtistData.group.name : activeArtist.name;

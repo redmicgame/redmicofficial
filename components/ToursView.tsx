@@ -16,18 +16,6 @@ const ToursView: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'ABOUT' | 'SEAT MAP' | 'SETLISTS' | 'BOX OFFICE' | 'FAQS' | 'REVIEWS'>('ABOUT');
     const [expandedSetlistTourId, setExpandedSetlistTourId] = useState<string | null>(null);
 
-    if (!activeArtistData || !activeArtist) return null;
-    const { tours, songs } = activeArtistData;
-
-    const plannedTours = tours.filter(t => t.status === 'planning' || t.status === 'presale');
-    const activeTours = tours.filter(t => t.status === 'active');
-    const pastTours = tours.filter(t => t.status === 'finished');
-
-    const handleSelectTour = (tourId: string) => {
-        dispatch({ type: 'SELECT_TOUR', payload: tourId });
-        dispatch({ type: 'CHANGE_VIEW', payload: 'tourDetail' });
-    };
-
     const topTours = useMemo(() => {
         const allTours = [];
         
@@ -83,6 +71,18 @@ const ToursView: React.FC = () => {
         
         return allTours.sort((a, b) => b.revenue - a.revenue).slice(0, 20);
     }, [gameState.artistsData, gameState.soloArtist, gameState.group, gameState.extraPlayableArtists]);
+
+    if (!activeArtistData || !activeArtist) return null;
+    const { tours, songs } = activeArtistData;
+
+    const plannedTours = tours.filter(t => t.status === 'planning' || t.status === 'presale');
+    const activeTours = tours.filter(t => t.status === 'active');
+    const pastTours = tours.filter(t => t.status === 'finished');
+
+    const handleSelectTour = (tourId: string) => {
+        dispatch({ type: 'SELECT_TOUR', payload: tourId });
+        dispatch({ type: 'CHANGE_VIEW', payload: 'tourDetail' });
+    };
 
     return (
         <div className="h-full w-full bg-white text-black overflow-y-auto relative font-sans">

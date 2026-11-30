@@ -10,10 +10,13 @@ import GrammyAwardIcon from './icons/GrammyAwardIcon';
 const GoldenGlobesView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [currentYearIndex, setCurrentYearIndex] = useState(0);
 
-    if (!activeArtist || !activeArtistData) return null;
-
-    const { goldenGlobeHistory, songs, releases, actingRoles, goldenGlobeBanner } = activeArtistData;
+    const goldenGlobeHistory = activeArtistData?.goldenGlobeHistory ?? [];
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
+    const actingRoles = activeArtistData?.actingRoles;
+    const goldenGlobeBanner = activeArtistData?.goldenGlobeBanner;
 
     const wins = useMemo(() => goldenGlobeHistory.filter(g => g.isWinner).length, [goldenGlobeHistory]);
     const nominations = useMemo(() => goldenGlobeHistory.length, [goldenGlobeHistory]);
@@ -28,8 +31,8 @@ const GoldenGlobesView: React.FC = () => {
         }
         return Object.entries(grouped).sort(([yearA], [yearB]) => parseInt(yearB) - parseInt(yearA));
     }, [goldenGlobeHistory]);
-    
-    const [currentYearIndex, setCurrentYearIndex] = useState(0);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const handleNextYear = () => {
         setCurrentYearIndex(prev => Math.max(0, prev - 1));

@@ -3,7 +3,6 @@ import SubmitForGoldenGlobesView from './components/SubmitForGoldenGlobesView';
 import GoldenGlobeRedCarpetView from './components/GoldenGlobeRedCarpetView';
 import KaiStreamSetupView from "./components/KaiStreamSetupView";
 import { ScreenshotOverlay } from './components/ScreenshotOverlay';
-import { Analytics } from '@vercel/analytics/react';
 import ShutdownTopBanner from './components/ShutdownTopBanner';
 import RedMicBlockScreen, { REDMIC_ACCESS_STORAGE_KEY } from './components/RedMicBlockScreen';
 
@@ -517,7 +516,6 @@ const App: React.FC = () => {
     return (
         <GameProvider>
             <AppContent onReturnToStartScreen={handleReturnToStartScreen} />
-            <Analytics />
         </GameProvider>
     );
 };

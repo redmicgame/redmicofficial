@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
 import { OnlyFansPost } from '../types';
@@ -6,18 +6,23 @@ import ArrowLeftIcon from './icons/ArrowLeftIcon';
 
 const CreateOnlyFansPostView: React.FC = () => {
     const { dispatch, gameState, activeArtistData } = useGame();
-    if (!activeArtistData || !activeArtistData.onlyfans) {
-        // Should not happen, but for safety
-        dispatch({ type: 'CHANGE_VIEW', payload: 'game' });
-        return null;
-    }
     const { date } = gameState;
-    const { onlyfans } = activeArtistData;
+    const onlyfans = activeArtistData?.onlyfans;
 
     const [caption, setCaption] = useState('');
     const [image, setImage] = useState<string | null>(null);
     const [price, setPrice] = useState(0);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (!activeArtistData || !activeArtistData.onlyfans) {
+            dispatch({ type: 'CHANGE_VIEW', payload: 'game' });
+        }
+    }, [activeArtistData, dispatch]);
+
+    if (!activeArtistData || !onlyfans) {
+        return null;
+    }
 
     const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {

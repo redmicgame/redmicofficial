@@ -96,6 +96,11 @@ const PitchforkView: React.FC = () => {
     const [loadingReview, setLoadingReview] = useState<string | null>(null);
     const [error, setError] = useState('');
 
+    const releases = activeArtistData?.releases ?? [];
+    const sortedReleases = useMemo(() => {
+        return [...releases].sort((a, b) => (b.releaseDate.year * 52 + b.releaseDate.week) - (a.releaseDate.year * 52 + a.releaseDate.week));
+    }, [releases]);
+
     if (!activeArtist || !activeArtistData) return null;
 
     if (activeArtistData.isBlacklistedByLabel) {
@@ -114,7 +119,7 @@ const PitchforkView: React.FC = () => {
             </div>
         );
     }
-    const { releases, money, songs } = activeArtistData;
+    const { money, songs } = activeArtistData;
 
     const handleSubmitForReview = async (release: Release) => {
         setError('');
@@ -170,10 +175,6 @@ const PitchforkView: React.FC = () => {
             setLoadingReview(null);
         }
     };
-
-    const sortedReleases = useMemo(() => {
-        return [...releases].sort((a, b) => (b.releaseDate.year * 52 + b.releaseDate.week) - (a.releaseDate.year * 52 + a.releaseDate.week));
-    }, [releases]);
 
     if (selectedRelease) {
         return <ReviewDisplay release={selectedRelease} onBack={() => setSelectedRelease(null)} />;

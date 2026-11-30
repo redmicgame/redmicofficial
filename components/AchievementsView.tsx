@@ -70,11 +70,10 @@ const ExpandableList: React.FC<{
 const AchievementsView: React.FC = () => {
     const { gameState, dispatch, activeArtistData, activeArtist } = useGame();
 
-    if (!activeArtistData || !activeArtist) {
-        return <div className="p-4">Loading achievements...</div>;
-    }
-
-    const { songs, releases, videos, firstChartEntry } = activeArtistData;
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
+    const videos = activeArtistData?.videos ?? [];
+    const firstChartEntry = activeArtistData?.firstChartEntry;
     
     const mostStreamedSong = useMemo(() => {
         return [...songs].filter(s => s.isReleased).sort((a,b) => b.streams - a.streams)[0];
@@ -115,6 +114,10 @@ const AchievementsView: React.FC = () => {
         })
         .filter(r => r.totalStreams > 0)
         .sort((a, b) => b.totalStreams - a.totalStreams), [releases, songs]);
+
+    if (!activeArtistData || !activeArtist) {
+        return <div className="p-4">Loading achievements...</div>;
+    }
 
     return (
         <div className="h-full w-full bg-zinc-900 overflow-y-auto">

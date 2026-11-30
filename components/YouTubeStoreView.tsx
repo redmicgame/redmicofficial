@@ -48,8 +48,10 @@ const AddMerchModal: React.FC<{
     const unitCost = merchType === 'Vinyl' ? 12 : merchType === 'CD' ? 3 : merchType === 'Cassette' ? 4 : merchType === 'T-Shirt' ? 15 : merchType === 'Hoodie' ? 25 : merchType === 'Tour Exclusive Merch' ? 20 : 0;
     const totalCost = merchType === 'Ringtone' ? 0 : stockQty * unitCost;
 
-    if (!activeArtistData || !activeArtist) return null;
-    const { merch, releases, money, songs } = activeArtistData;
+    const merch = activeArtistData?.merch || [];
+    const releases = activeArtistData?.releases || [];
+    const songs = activeArtistData?.songs || [];
+    const labelSubmissions = activeArtistData?.labelSubmissions || [];
 
     const unreleasedSongs = useMemo(() => {
         return (songs || []).filter(s => !s.isReleased && !s.isVaulted);
@@ -57,11 +59,11 @@ const AddMerchModal: React.FC<{
 
     const availableReleases = useMemo(() => {
         const released = releases.filter(r => r.type === 'Album' || r.type === 'EP' || r.type === 'Album (Deluxe)' || r.type === 'Compilation' || r.type === 'Live Album' || r.type === 'Single');
-        const scheduled = activeArtistData.labelSubmissions
+        const scheduled = labelSubmissions
             .filter(s => s.release.type === 'Album' || s.release.type === 'EP' || s.release.type === 'Album (Deluxe)' || s.release.type === 'Compilation' || s.release.type === 'Live Album' || s.release.type === 'Single')
             .map(s => s.release);
         return [...released, ...scheduled];
-    }, [releases, activeArtistData.labelSubmissions]);
+    }, [releases, labelSubmissions]);
     
     const selectedRelease = useMemo(() => {
         return availableReleases.find(r => r.id === releaseId);
@@ -70,6 +72,9 @@ const AddMerchModal: React.FC<{
     const itemsForSelectedRelease = useMemo(() => {
         return merch.filter(m => m.releaseId === releaseId).length;
     }, [merch, releaseId]);
+
+    if (!activeArtistData || !activeArtist) return null;
+    const { money } = activeArtistData;
 
     const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -442,16 +447,18 @@ const DuplicateMerchModal: React.FC<{
     onClose: () => void;
 }> = ({ item, onClose }) => {
     const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
-    if (!activeArtistData || !activeArtist) return null;
-    const { merch, releases, money, songs } = activeArtistData;
+    const merch = activeArtistData?.merch || [];
+    const releases = activeArtistData?.releases || [];
+    const songs = activeArtistData?.songs || [];
+    const labelSubmissions = activeArtistData?.labelSubmissions || [];
 
     const availableReleases = useMemo(() => {
         const released = releases.filter(r => r.type === 'Album' || r.type === 'EP' || r.type === 'Album (Deluxe)' || r.type === 'Compilation' || r.type === 'Live Album' || r.type === 'Single');
-        const scheduled = (activeArtistData.labelSubmissions || [])
+        const scheduled = labelSubmissions
             .filter(s => s.release.type === 'Album' || s.release.type === 'EP' || s.release.type === 'Album (Deluxe)' || s.release.type === 'Compilation' || s.release.type === 'Live Album' || s.release.type === 'Single')
             .map(s => s.release);
         return [...released, ...scheduled];
-    }, [releases, activeArtistData.labelSubmissions]);
+    }, [releases, labelSubmissions]);
 
     const release = availableReleases.find(r => r.id === item.releaseId);
     const releaseTitle = release?.title || item.name.replace(/\s*\([^)]*\)$/, '');
@@ -531,6 +538,9 @@ const DuplicateMerchModal: React.FC<{
     const unreleasedSongs = useMemo(() => {
         return (songs || []).filter(s => !s.isReleased && !s.isVaulted);
     }, [songs]);
+
+    if (!activeArtistData || !activeArtist) return null;
+    const { money } = activeArtistData;
 
     const unitCost = item.type === 'Vinyl' ? 12 : item.type === 'CD' ? 3 : item.type === 'Cassette' ? 4 : item.type === 'T-Shirt' ? 15 : item.type === 'Hoodie' ? 25 : item.type === 'Tour Exclusive Merch' ? 20 : 0;
     const singleTotalCost = item.type === 'Ringtone' ? 0 : stockQty * unitCost;

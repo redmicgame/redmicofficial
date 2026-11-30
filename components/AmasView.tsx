@@ -8,14 +8,12 @@ import AmaAwardIcon from './icons/AmaAwardIcon';
 const AmasView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [currentYearIndex, setCurrentYearIndex] = useState(0);
 
-    if (!activeArtist || !activeArtistData) return null;
-
-    const { amaHistory, songs, releases } = activeArtistData;
-    // We'll reuse the amaBanner if any, or just use a default
-    // We don't have amaBanner in types, so we will use a red generic background
-    const amaBannerUrl = "https://i.imgur.com/k6lPqN8.jpg"; // Placeholder or user-uploaded
-    // I will add amaBanner to ArtistData if needed, but for now we can rely on a fixed URL or a local state since it wasn't requested. Let's just use a solid dark red color or default image.
+    const amaHistory = activeArtistData?.amaHistory;
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
+    const amaBannerUrl = "https://i.imgur.com/k6lPqN8.jpg";
 
     const history = amaHistory || [];
 
@@ -32,8 +30,8 @@ const AmasView: React.FC = () => {
         }
         return Object.entries(grouped).sort(([yearA], [yearB]) => parseInt(yearB) - parseInt(yearA));
     }, [history]);
-    
-    const [currentYearIndex, setCurrentYearIndex] = useState(0);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const handleNextYear = () => {
         setCurrentYearIndex(prev => Math.max(0, prev - 1));

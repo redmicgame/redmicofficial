@@ -12,11 +12,9 @@ const SubmitForAmasView: React.FC = () => {
     const [selections, setSelections] = useState<{ [key in CategoryName]?: string }>({});
     const [showBannerPreview, setShowBannerPreview] = useState(false);
 
-    if (!activeArtistData || !activeArtist) return null;
-
     const thisYearReleases = useMemo(() => {
-        return activeArtistData.releases.filter(r => r.releaseDate.year === date.year);
-    }, [activeArtistData.releases, date.year]);
+        return (activeArtistData?.releases ?? []).filter(r => r.releaseDate.year === date.year);
+    }, [activeArtistData?.releases, date.year]);
 
     const eligibleAlbums = useMemo(() => {
         return thisYearReleases.filter(r => r.type === 'Album' || r.type === 'EP' || r.type === 'Album (Deluxe)' || r.type === 'Compilation' || r.type === 'Live Album');
@@ -24,13 +22,14 @@ const SubmitForAmasView: React.FC = () => {
 
     const eligibleSongs = useMemo(() => {
         const songIds = new Set(thisYearReleases.flatMap(r => r.songIds));
-        return activeArtistData.songs.filter(s => songIds.has(s.id));
-    }, [thisYearReleases, activeArtistData.songs]);
+        return (activeArtistData?.songs ?? []).filter(s => songIds.has(s.id));
+    }, [thisYearReleases, activeArtistData?.songs]);
     
     const isNewArtistEligible = useMemo(() => {
-        const firstReleaseYear = Math.min(...activeArtistData.releases.map(r => r.releaseDate.year), date.year);
-        return !activeArtistData.hasSubmittedForAmaNewArtist && firstReleaseYear === date.year;
-    }, [activeArtistData.releases, activeArtistData.hasSubmittedForAmaNewArtist, date.year]);
+        const releases = activeArtistData?.releases ?? [];
+        const firstReleaseYear = Math.min(...releases.map(r => r.releaseDate.year), date.year);
+        return !activeArtistData?.hasSubmittedForAmaNewArtist && firstReleaseYear === date.year;
+    }, [activeArtistData?.releases, activeArtistData?.hasSubmittedForAmaNewArtist, date.year]);
 
     const handleSubmit = () => {
         const submissions = Object.entries(selections).map(([category, itemId]) => {
@@ -64,13 +63,14 @@ const SubmitForAmasView: React.FC = () => {
     ];
 
     const previewSubmissions = useMemo(() => {
+        const artistName = activeArtist?.name || '';
         return Object.entries(selections)
             .filter(([_, itemId]) => !!itemId)
             .map(([category, itemId]) => {
                 const cat = category as CategoryName;
                 let itemName = '';
                 if (cat === 'New Artist of the Year' || cat === 'Artist of the Year' || (cat.includes('Favorite') && cat.includes('Artist'))) {
-                    itemName = activeArtist.name;
+                    itemName = artistName;
                 } else if (cat.includes('Album')) {
                     itemName = eligibleAlbums.find(a => a.id === itemId)?.title || 'N/A';
                 } else {
@@ -78,7 +78,9 @@ const SubmitForAmasView: React.FC = () => {
                 }
                 return { category: cat, itemName, itemId };
             });
-    }, [selections, activeArtist.name, eligibleAlbums, eligibleSongs]);
+    }, [selections, activeArtist?.name, eligibleAlbums, eligibleSongs]);
+
+    if (!activeArtistData || !activeArtist) return null;
 
     const albumSelection = previewSubmissions.find(s => s.category.includes('Album'));
     const mainProjectName = albumSelection && albumSelection.itemName !== 'N/A' ? albumSelection.itemName : activeArtist.name;

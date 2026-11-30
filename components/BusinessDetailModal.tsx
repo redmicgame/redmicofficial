@@ -175,9 +175,9 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
       hype: '+35 Brand Hype',
       desc: 'Contract a top supermodel or international celebrity to co-star in global billboard and TV ad campaigns.',
     },
-  ];
+  ] as const;
 
-  const handleRunMarketing = (camp: typeof marketingCampaigns[0]) => {
+  const handleRunMarketing = (camp: typeof marketingCampaigns[number]) => {
     if (totalAvailableFunds < camp.cost) return;
     dispatch({
       type: 'MARKET_BUSINESS',
@@ -618,7 +618,7 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
                       </span>
                       <button
                         type="button"
-                        onClick={() => handleRunMarketing(camp.id, camp.cost)}
+                        onClick={() => handleRunMarketing(camp)}
                         disabled={!canAffordCamp}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                           canAffordCamp

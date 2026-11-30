@@ -1,8 +1,6 @@
-const CACHE_NAME = 'red-mic-cache-v1';
+const CACHE_NAME = 'red-mic-cache-v2';
 
 const CORE_ASSETS = [
-  '/',
-  '/index.html',
   '/manifest.json',
   '/icon.svg',
   '/icon-192x192.png',
@@ -41,11 +39,23 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Skip cross-origin requests, API endpoints, and .well-known verification files
+  // Skip cross-origin requests, API endpoints, .well-known, and Vite dev/source module requests
   if (
     url.origin !== self.location.origin ||
     url.pathname.startsWith('/api/') ||
-    url.pathname.startsWith('/.well-known/')
+    url.pathname.startsWith('/.well-known/') ||
+    url.pathname.startsWith('/node_modules/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/components/') ||
+    url.pathname.startsWith('/context/') ||
+    url.pathname.startsWith('/utils/') ||
+    url.pathname.startsWith('/db/') ||
+    url.pathname.startsWith('/data/') ||
+    url.pathname.startsWith('/constants/') ||
+    url.pathname.endsWith('.ts') ||
+    url.pathname.endsWith('.tsx') ||
+    url.search.includes('v=') ||
+    url.search.includes('t=')
   ) {
     return;
   }
@@ -69,7 +79,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for core static assets
+  // Network-first for bundled JS/CSS assets to avoid version mismatches across deploys
+  if (url.pathname.startsWith('/assets/') && (url.pathname.endsWith('.js') || url.pathname.endsWith('.css'))) {
+    event.respondWith(
+      fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for static icons, manifest, and media assets
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       const fetchPromise = fetch(request)

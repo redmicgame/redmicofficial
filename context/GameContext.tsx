@@ -79,11 +79,33 @@ import type {
   ProductQualityTier,
   MySpaceFeedPost,
   MySpaceFeedComment,
+  SpotifyPlaylist,
+  SpotifyPlaylistTrack,
+  AppleMusicPlaylist,
+  Podcast,
+  PromoInterviewSource,
+  GoldenGlobeCategory,
+  GoldenGlobeAward,
+  GoldenGlobeContender,
+  InstagramPost,
+  InstagramStory,
+  InstagramReel,
+  TikTokVideo,
+  GameDate,
+  ProductLaunchParty,
+  StreamLocation,
+  TwitchStreamSchedule,
+  SignedNpc,
+  VmaAward,
 } from "../types";
 import { calculateEstimatedDemand, BUSINESS_CATEGORIES } from "../utils/businessSimulation";
 import { generateInstagramChannelReactions, calculateReactionGrowthDuration } from "../utils/instagramChannel";
 import { formatMarriageDuration, calculateRelationshipDurations, formatDurationFromWeeks } from "../utils/relationshipUtils";
 import { generateWeeklyRedditPosts } from "../utils/redditGenerator";
+import {
+  computeFeatureToNpcWeeklyStreams,
+  getNpcFeatureOfferTerms,
+} from "../utils/npcStreamingTiers";
 import {
   INITIAL_MONEY,
   STREAM_INCOME_MULTIPLIER,
@@ -1220,6 +1242,7 @@ const initialArtistData: ArtistData = {
   soundtrackOfferCount: 0,
   offeredSoundtracks: [],
   weeksUntilNextSoundtrackOffer: Math.floor(Math.random() * 13) + 12, // 12-24 weeks
+  pastRedCarpetLooks: [],
 };
 
 import { getEraConfiguration, getBillboardFormula, isSpotifyAvailableInRegion, isSpotifyUnlockedForPlayer, getPlayerRegion, SPOTIFY_REGION_LAUNCH_YEARS } from "../utils/eraUtils";
@@ -1940,6 +1963,12 @@ const initialState: GameState = {
   oscarSubmissions: [],
   oscarCurrentYearNominations: null,
   activeOscarPerformanceOffer: null,
+  activeFifaOffer: null,
+  activeFeatureVideoOffer: null,
+  activePromoInterviewOffer: null,
+  activeOscarRedCarpetOffer: null,
+  activeMoviePremiereOffer: null,
+  activeGoldenGlobeRedCarpetOffer: null,
 };
 
 const GameContext = createContext<
@@ -1949,6 +1978,8 @@ const GameContext = createContext<
       activeArtist: Artist | Group | null;
       activeArtistData: ArtistData | null;
       allPlayerArtists: Array<Artist | Group>;
+      activeArtistId: string | null;
+      group: Group | null;
     }
   | undefined
 >(undefined);
@@ -3865,9 +3896,31 @@ The Red Mic Team`,
               else if (newDay === 7) dayFactor = 1.02;
 
               const noise = 0.92 + Math.random() * 0.16;
-              const baseWeeklyExpected = song.lastWeekStreams && song.lastWeekStreams > 0
-                ? song.lastWeekStreams
-                : Math.floor((quality ** 2) * 20 * (pop / 40 + 0.5) * (1 + hype / 200));
+              const isNpcFeatureTrack = Boolean(song.isFeatureToNpc && song.npcArtistName);
+              const matchedCustomNpc = isNpcFeatureTrack
+                ? state.customFeatures?.find(
+                    (cf: any) =>
+                      cf.name?.toLowerCase() === (song.npcArtistName || "").toLowerCase(),
+                  )
+                : undefined;
+
+              let baseWeeklyExpected = 0;
+              if (isNpcFeatureTrack) {
+                baseWeeklyExpected = computeFeatureToNpcWeeklyStreams({
+                  songId: song.id,
+                  npcArtistName: song.npcArtistName,
+                  quality: song.quality,
+                  trait: song.trait,
+                  playerPopularity: pop,
+                  weeksSinceRelease: Math.max(0, songAgeInWeeks),
+                  customFeatureCost: matchedCustomNpc?.cost,
+                  applyRandomVariance: false,
+                });
+              } else {
+                baseWeeklyExpected = song.lastWeekStreams && song.lastWeekStreams > 0
+                  ? song.lastWeekStreams
+                  : Math.floor((quality ** 2) * 20 * (pop / 40 + 0.5) * (1 + hype / 200));
+              }
 
               // Exclusivity and streaming availability check:
               const songRel = artistData.releases.find((r) => r.id === song.releaseId || r.songIds.includes(song.id));
@@ -3903,24 +3956,35 @@ The Red Mic Team`,
               };
 
               if (newDate.year >= 2008 && isStreamingAllowed) {
-                activePopScore =
-                  (isRegActive("UK") ? (regPop["UK"] || 0) * 0.15 : 0) +
-                  (isRegActive("US") ? (regPop["US"] || 0) * 0.40 : 0) +
-                  (isRegActive("Canada") ? (regPop["Canada"] || 0) * 0.10 : 0) +
-                  (isRegActive("Latin America") ? (regPop["Latin America"] || 0) * 0.15 : 0) +
-                  (isRegActive("Asia") ? (regPop["Asia"] || 0) * 0.15 : 0) +
-                  (isRegActive("Africa") ? (regPop["Africa"] || 0) * 0.05 : 0);
-
-                if (activePopScore > 0) {
-                  const popScale = Math.min(1.5, activePopScore / Math.max(1, pop));
-                  let calculatedStreams = Math.floor((baseWeeklyExpected / 7) * dayFactor * noise * popScale);
+                if (isNpcFeatureTrack) {
+                  let calculatedStreams = Math.floor((baseWeeklyExpected / 7) * dayFactor * noise);
                   if (song.promotion) {
                     calculatedStreams = Math.floor(calculatedStreams * (1 + (song.promotion.boost || 0.2)));
                   }
                   if (song.purchasedPlaylists && song.purchasedPlaylists.length > 0) {
                     calculatedStreams = Math.floor(calculatedStreams * 1.3);
                   }
-                  dayStreams = Math.max(10, calculatedStreams);
+                  dayStreams = Math.max(1, calculatedStreams);
+                } else {
+                  activePopScore =
+                    (isRegActive("UK") ? (regPop["UK"] || 0) * 0.15 : 0) +
+                    (isRegActive("US") ? (regPop["US"] || 0) * 0.40 : 0) +
+                    (isRegActive("Canada") ? (regPop["Canada"] || 0) * 0.10 : 0) +
+                    (isRegActive("Latin America") ? (regPop["Latin America"] || 0) * 0.15 : 0) +
+                    (isRegActive("Asia") ? (regPop["Asia"] || 0) * 0.15 : 0) +
+                    (isRegActive("Africa") ? (regPop["Africa"] || 0) * 0.05 : 0);
+
+                  if (activePopScore > 0) {
+                    const popScale = Math.min(1.5, activePopScore / Math.max(1, pop));
+                    let calculatedStreams = Math.floor((baseWeeklyExpected / 7) * dayFactor * noise * popScale);
+                    if (song.promotion) {
+                      calculatedStreams = Math.floor(calculatedStreams * (1 + (song.promotion.boost || 0.2)));
+                    }
+                    if (song.purchasedPlaylists && song.purchasedPlaylists.length > 0) {
+                      calculatedStreams = Math.floor(calculatedStreams * 1.3);
+                    }
+                    dayStreams = Math.max(10, calculatedStreams);
+                  }
                 }
               }
 
@@ -3947,17 +4011,34 @@ The Red Mic Team`,
               const dailyRadio = Math.max(0, Math.floor(((song.radioPlays || (pop * 10)) / 7) * noise));
 
               const dailyRegStreams = { ...(song.regionalStreams || { US: 0, Canada: 0, UK: 0, "Latin America": 0, Asia: 0, Africa: 0 }) };
-              if (!isItunesExcl && dayStreams > 0 && typeof activePopScore === 'number' && activePopScore > 0) {
-                (["UK", "US", "Canada", "Latin America", "Asia", "Africa"] as const).forEach((r) => {
-                  if (isRegActive(r)) {
-                    const weight = r === "UK" ? 0.15 : r === "US" ? 0.40 : r === "Canada" ? 0.10 : r === "Latin America" ? 0.15 : r === "Asia" ? 0.15 : 0.05;
-                    const popContribution = (regPop[r] || 0) * weight;
-                    if (popContribution > 0) {
-                      const share = popContribution / activePopScore;
-                      dailyRegStreams[r] = (dailyRegStreams[r] || 0) + Math.floor(dayStreams * share);
-                    }
+              if (!isItunesExcl && dayStreams > 0) {
+                if (isNpcFeatureTrack) {
+                  const regions = ["UK", "US", "Canada", "Latin America", "Asia", "Africa"] as const;
+                  const weights: Record<string, number> = { UK: 0.15, US: 0.40, Canada: 0.10, "Latin America": 0.15, Asia: 0.15, Africa: 0.05 };
+                  const activeRegs = regions.filter((r) => isRegActive(r));
+                  const totalW = activeRegs.reduce((s, r) => s + weights[r], 0);
+                  if (totalW > 0) {
+                    let allocated = 0;
+                    activeRegs.forEach((r, idx) => {
+                      const part = idx === activeRegs.length - 1
+                        ? Math.max(0, dayStreams - allocated)
+                        : Math.floor(dayStreams * (weights[r] / totalW));
+                      allocated += part;
+                      dailyRegStreams[r] = (dailyRegStreams[r] || 0) + part;
+                    });
                   }
-                });
+                } else if (typeof activePopScore === 'number' && activePopScore > 0) {
+                  (["UK", "US", "Canada", "Latin America", "Asia", "Africa"] as const).forEach((r) => {
+                    if (isRegActive(r)) {
+                      const weight = r === "UK" ? 0.15 : r === "US" ? 0.40 : r === "Canada" ? 0.10 : r === "Latin America" ? 0.15 : r === "Asia" ? 0.15 : 0.05;
+                      const popContribution = (regPop[r] || 0) * weight;
+                      if (popContribution > 0) {
+                        const share = popContribution / activePopScore;
+                        dailyRegStreams[r] = (dailyRegStreams[r] || 0) + Math.floor(dayStreams * share);
+                      }
+                    }
+                  });
+                }
               }
 
               return {
@@ -4907,6 +4988,7 @@ The Red Mic Team`,
                     
                     artistData.videos.unshift({
                         id: `live_stream_${Date.now()}`,
+                        artistId,
                         songId: stream.songId,
                         title: `Going To ${stream.location} With ${artistProfileForEmail?.name || "Artist"}`,
                         type: "Live Stream",
@@ -6004,23 +6086,22 @@ Studio Exec`,
             npcArtistName = getRandomNpcName(allPlayerNames);
           } while (npcArtistName === artistProfileForEmail.name);
 
-          const npcGenre = NPC_ARTIST_GENRES[npcArtistName];
+          const matchedCustom = state.customFeatures?.find(
+            (cf) => cf.name.toLowerCase() === npcArtistName.toLowerCase(),
+          );
+          const offerTerms = getNpcFeatureOfferTerms(
+            npcArtistName,
+            artistData.popularity || 0,
+            matchedCustom?.cost,
+          );
           const isEligibleForFeature =
-            npcGenre === "Indie"
-              ? artistData.popularity >= 5
-              : artistData.popularity > 30;
+            artistData.popularity >= offerTerms.minPopularity;
 
           // Check conditions
           if (isEligibleForFeature && Math.random() < 0.5) {
             // 50% chance if eligible
             const emailId = crypto.randomUUID();
-            let payout = Math.floor(
-              50000 +
-                artistData.popularity * 2000 * (Math.random() * 1.5 + 0.5),
-            );
-            if (npcGenre === "Indie") {
-              payout = Math.floor(Math.random() * (25000 - 5000 + 1)) + 5000;
-            }
+            const payout = offerTerms.payout;
 
             const songQuality = Math.floor(
               40 + artistData.popularity / 2.5 + Math.random() * 10,
@@ -6631,98 +6712,120 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
             effectivelyReleased = true;
           }
           if (effectivelyReleased && !song.isTakenDown) {
-            let baseStreams = song.quality ** 2 * 80;
-            const difficulty = state.difficultyMode || "normal";
-            let diffMultiplier = 1;
-            if (difficulty === "easy") diffMultiplier = 2.0;
-            else if (difficulty === "hard") diffMultiplier = 0.6;
-            else if (difficulty === "extreme") diffMultiplier = 0.3;
-
-            let careerStageMultiplier = 1;
-            if (difficulty !== "easy" && artistData.careerStage) {
-              const rDate =
-                song.releaseDate ||
-                artistData.releases.find((r) => r.id === song.releaseId)
-                  ?.releaseDate;
-              if (rDate) {
-                const ageWeeks =
-                  newDate.year * 52 +
-                  newDate.week -
-                  (rDate.year * 52 + rDate.week);
-                if (ageWeeks <= 26) {
-                  if (artistData.careerStage === "flop")
-                    careerStageMultiplier = 0.2;
-                  else if (artistData.careerStage === "smash")
-                    careerStageMultiplier = 1.3;
-                }
-              }
-            }
-            baseStreams *= careerStageMultiplier;
-            const songLiveRelease = artistData.releases.find((r) => r.id === song.releaseId);
-            if (songLiveRelease && songLiveRelease.type === 'Live Album') {
-                baseStreams *= 0.05; // -95% streams permanently
-            }
-
-            // ---- Sound Trends & Era Multipliers ----
-            let trendMultiplier = 1.0;
-            const sub = song.subgenre;
-
-            if (newDate.year <= 2002 && sub === "Teen Pop Boyband") {
-              trendMultiplier = 3.0; // +200%
-            } else if (
-              newDate.year >= 2006 &&
-              newDate.year <= 2012 &&
-              sub === "Teen Pop Boyband"
-            ) {
-              trendMultiplier = 0.1; // flops
-            }
-
-            if (
-              newDate.year >= 2006 &&
-              newDate.year <= 2009 &&
-              (sub === "Ringtone Rap" || sub === "Electro-Pop")
-            ) {
-              trendMultiplier = 2.5;
-            }
-
-            if (
-              newDate.year >= 2010 &&
-              newDate.year <= 2014 &&
-              (sub === "EDM" || sub === "Festival")
-            ) {
-              trendMultiplier = 2.5;
-            }
-
-            if (newDate.year >= 2018) {
-              if (sub === "Trap" || sub === "Alt-Pop") trendMultiplier = 1.8;
-              if (song.duration < 150) trendMultiplier *= 1.5; // Short songs algorithmic boost
-            }
-
-            if (song.isInterlude) {
-              baseStreams = baseStreams * 0.5;
-            }
-
-            // Hype only affects streams for songs released in the past 12 months (<= 52 weeks).
-            // Songs released before that aren't affected by hype (basically 0 hype, multiplier = 1.0).
+            const isNpcFeatureTrack = Boolean(song.isFeatureToNpc && song.npcArtistName);
             const songRelDate =
               song.releaseDate ||
               artistData.releases.find((r) => r.id === song.releaseId)?.releaseDate;
             const songAgeInWeeks = songRelDate
-              ? newDate.year * 52 +
-                newDate.week -
-                (songRelDate.year * 52 + songRelDate.week)
+              ? Math.max(
+                  0,
+                  newDate.year * 52 +
+                    newDate.week -
+                    (songRelDate.year * 52 + songRelDate.week),
+                )
               : 0;
-            const songHypeMultiplier = songAgeInWeeks <= 52 ? hypeMultiplier : 1.0;
 
-            let weeklyStreams = Math.floor(
-              baseStreams *
-                songHypeMultiplier *
-                labelMultiplier *
-                popularityMultiplier *
-                diffMultiplier *
-                trendMultiplier *
-                (Math.random() * 0.4 + 0.8),
-            );
+            const difficulty = state.difficultyMode || "normal";
+            let weeklyStreams = 0;
+            if (isNpcFeatureTrack) {
+              const matchedCustomNpc = state.customFeatures?.find(
+                (cf) => cf.name.toLowerCase() === (song.npcArtistName || "").toLowerCase(),
+              );
+              weeklyStreams = computeFeatureToNpcWeeklyStreams({
+                songId: song.id,
+                npcArtistName: song.npcArtistName,
+                quality: song.quality,
+                trait: song.trait,
+                playerPopularity: artistData.popularity || 0,
+                weeksSinceRelease: songAgeInWeeks,
+                customFeatureCost: matchedCustomNpc?.cost,
+                applyRandomVariance: true,
+              });
+            } else {
+              let baseStreams = song.quality ** 2 * 80;
+              let diffMultiplier = 1;
+              if (difficulty === "easy") diffMultiplier = 2.0;
+              else if (difficulty === "hard") diffMultiplier = 0.6;
+              else if (difficulty === "extreme") diffMultiplier = 0.3;
+
+              let careerStageMultiplier = 1;
+              if (difficulty !== "easy" && artistData.careerStage) {
+                const rDate =
+                  song.releaseDate ||
+                  artistData.releases.find((r) => r.id === song.releaseId)
+                    ?.releaseDate;
+                if (rDate) {
+                  const ageWeeks =
+                    newDate.year * 52 +
+                    newDate.week -
+                    (rDate.year * 52 + rDate.week);
+                  if (ageWeeks <= 26) {
+                    if (artistData.careerStage === "flop")
+                      careerStageMultiplier = 0.2;
+                    else if (artistData.careerStage === "smash")
+                      careerStageMultiplier = 1.3;
+                  }
+                }
+              }
+              baseStreams *= careerStageMultiplier;
+              const songLiveRelease = artistData.releases.find((r) => r.id === song.releaseId);
+              if (songLiveRelease && songLiveRelease.type === 'Live Album') {
+                  baseStreams *= 0.05; // -95% streams permanently
+              }
+
+              // ---- Sound Trends & Era Multipliers ----
+              let trendMultiplier = 1.0;
+              const sub = song.subgenre;
+
+              if (newDate.year <= 2002 && sub === "Teen Pop Boyband") {
+                trendMultiplier = 3.0; // +200%
+              } else if (
+                newDate.year >= 2006 &&
+                newDate.year <= 2012 &&
+                sub === "Teen Pop Boyband"
+              ) {
+                trendMultiplier = 0.1; // flops
+              }
+
+              if (
+                newDate.year >= 2006 &&
+                newDate.year <= 2009 &&
+                (sub === "Ringtone Rap" || sub === "Electro-Pop")
+              ) {
+                trendMultiplier = 2.5;
+              }
+
+              if (
+                newDate.year >= 2010 &&
+                newDate.year <= 2014 &&
+                (sub === "EDM" || sub === "Festival")
+              ) {
+                trendMultiplier = 2.5;
+              }
+
+              if (newDate.year >= 2018) {
+                if (sub === "Trap" || sub === "Alt-Pop") trendMultiplier = 1.8;
+                if (song.duration < 150) trendMultiplier *= 1.5; // Short songs algorithmic boost
+              }
+
+              if (song.isInterlude) {
+                baseStreams = baseStreams * 0.5;
+              }
+
+              // Hype only affects streams for songs released in the past 12 months (<= 52 weeks).
+              // Songs released before that aren't affected by hype (basically 0 hype, multiplier = 1.0).
+              const songHypeMultiplier = songAgeInWeeks <= 52 ? hypeMultiplier : 1.0;
+
+              weeklyStreams = Math.floor(
+                baseStreams *
+                  songHypeMultiplier *
+                  labelMultiplier *
+                  popularityMultiplier *
+                  diffMultiplier *
+                  trendMultiplier *
+                  (Math.random() * 0.4 + 0.8),
+              );
+            }
 
             // Tour Setlist Boost
             const isOnActiveTourSetlist =
@@ -6760,7 +6863,7 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
                 }
             }
 
-            // Decay logic
+            // Decay logic (for player songs; NPC-featured tracks already follow the artist's tier curve)
             let releaseDate = song.releaseDate;
             if (!releaseDate && song.releaseId) {
               const release = artistData.releases.find(
@@ -6769,7 +6872,7 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
               if (release) releaseDate = release.releaseDate;
             }
 
-            if (releaseDate) {
+            if (!isNpcFeatureTrack && releaseDate) {
               let decayIntensity = 0.15;
               if (difficulty === "easy" || song.trait === "Smash Hit")
                 decayIntensity = 0;
@@ -7107,7 +7210,7 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
 
             // Regional streaming allocation based on launch years:
             // UK: 2008, US & Canada: 2011, Latin America & Asia: 2013, Africa: 2018
-            const regStreams: Record<string, number> = {
+            const regStreams: NonNullable<Song["regionalStreams"]> = {
               "US": 0,
               "Canada": 0,
               "UK": 0,
@@ -7134,22 +7237,46 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
                 "Africa": multAfrica,
               };
 
-              const artistBasePop = Math.max(10, artistData.popularity || 10);
-              (["US", "Canada", "UK", "Latin America", "Asia", "Africa"] as const).forEach((r) => {
-                if (isRegActive(r)) {
-                  const popVal = regPop[r] || 0;
-                  if (popVal > 0) {
-                    const popRatio = Math.min(1.5, Math.max(0.1, popVal / artistBasePop));
-                    regStreams[r] = Math.floor(
-                      weeklyStreams *
-                        effectiveStreamingShare *
-                        marketWeights[r] *
-                        popRatio *
-                        multipliers[r],
-                    );
-                  }
+              if (isNpcFeatureTrack) {
+                // NPC-led feature tracks draw from the host NPC's global audience rather than player regional popularity
+                const activeRegs = (["US", "Canada", "UK", "Latin America", "Asia", "Africa"] as const).filter(
+                  (r) => isRegActive(r),
+                );
+                const rawRegWeights: Record<string, number> = {};
+                let totalWeight = 0;
+                activeRegs.forEach((r) => {
+                  const w = marketWeights[r] * multipliers[r];
+                  rawRegWeights[r] = w;
+                  totalWeight += w;
+                });
+                if (totalWeight > 0) {
+                  let allocated = 0;
+                  activeRegs.forEach((r, idx) => {
+                    const share = idx === activeRegs.length - 1
+                      ? Math.max(0, weeklyStreams - allocated)
+                      : Math.floor(weeklyStreams * (rawRegWeights[r] / totalWeight));
+                    allocated += share;
+                    regStreams[r] = share;
+                  });
                 }
-              });
+              } else {
+                const artistBasePop = Math.max(10, artistData.popularity || 10);
+                (["US", "Canada", "UK", "Latin America", "Asia", "Africa"] as const).forEach((r) => {
+                  if (isRegActive(r)) {
+                    const popVal = regPop[r] || 0;
+                    if (popVal > 0) {
+                      const popRatio = Math.min(1.5, Math.max(0.1, popVal / artistBasePop));
+                      regStreams[r] = Math.floor(
+                        weeklyStreams *
+                          effectiveStreamingShare *
+                          marketWeights[r] *
+                          popRatio *
+                          multipliers[r],
+                      );
+                    }
+                  }
+                });
+              }
             }
 
             let actualStreamsThisWeek =
@@ -7187,7 +7314,14 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
               (r) => r.id === song.releaseId,
             );
             let firstWeekStreamsData = {};
-            if (
+            if (isNpcFeatureTrack) {
+              if (
+                songAgeInWeeks === 0 ||
+                (!song.firstWeekStreams && (song.streams || 0) === 0)
+              ) {
+                firstWeekStreamsData = { firstWeekStreams: actualStreamsThisWeek };
+              }
+            } else if (
               release &&
               newDate.year * 52 +
                 newDate.week -
@@ -7332,12 +7466,19 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
         artistData.songs = updatedSongs;
 
         artistData.releases = artistData.releases.map((release) => {
-          if (
-            newDate.year * 52 +
+          const releaseAgeWeeks = release.releaseDate
+            ? newDate.year * 52 +
               newDate.week -
-              (release.releaseDate?.year * 52 + release.releaseDate?.week) ===
-            1
-          ) {
+              (release.releaseDate.year * 52 + release.releaseDate.week)
+            : -1;
+          const shouldRecordFeatureDebut =
+            Boolean(release.isFeatureToNpc) &&
+            releaseAgeWeeks === 0 &&
+            !release.firstWeekStreams;
+          const shouldRecordStandardDebut =
+            !release.isFeatureToNpc && releaseAgeWeeks === 1;
+
+          if (shouldRecordFeatureDebut || shouldRecordStandardDebut) {
             const firstWeekProjectStreams = release.songIds.reduce(
               (sum, songId) => {
                 const song = updatedSongs.find((s) => s.id === songId);
@@ -8052,7 +8193,7 @@ Accepting this will instantly transfer the funds to your account. The content is
                 newDate.week -
                 (signedNpc.contract.startDate.year * 52 +
                   signedNpc.contract.startDate.week);
-              let newStatus = signedNpc.status;
+              let newStatus: SignedNpc["status"] = signedNpc.status;
 
               if (weeksPassed >= signedNpc.contract.durationWeeks) {
                 newStatus = "expired";
@@ -10487,8 +10628,11 @@ We would like to invite you to perform at a special Spotify Billions Club concer
                 ) {
                   artistData.xUsers.push({
                     id: "hater",
+                    name: "Pop Critic",
                     username: "popmusiccritic",
                     displayName: "Pop Critic",
+                    avatar: "",
+                    isVerified: false,
                     followersCount: 154,
                     followingCount: 300,
                   });
@@ -10500,8 +10644,11 @@ We would like to invite you to perform at a special Spotify Billions Club concer
                 ) {
                   artistData.xUsers.push({
                     id: "fan",
+                    name: `${artistProfile.name} Updates`,
                     username: `${artistProfile.name.replace(/\s/g, "").toLowerCase()}fan`,
                     displayName: `${artistProfile.name} Updates`,
+                    avatar: artistProfile.image || "",
+                    isVerified: false,
                     followersCount: 1540,
                     followingCount: 300,
                   });
@@ -11578,6 +11725,8 @@ It is now available on your Spotify profile.
           genre: baseSong.genre,
           itunesPrice: baseSong.itunesPrice,
           isAvailableOnStreaming: baseSong.isAvailableOnStreaming !== false,
+          debutWeek: baseSong.releaseDate?.week,
+          debutYear: baseSong.releaseDate?.year,
         };
       });
 
@@ -11700,6 +11849,8 @@ It is now available on your Spotify profile.
           songId: undefined,
           genre: npc.genre,
           isAvailableOnStreaming: state.date.year >= 2008,
+          debutWeek: npc.debutWeek,
+          debutYear: npc.debutYear,
         };
       });
 
@@ -12739,6 +12890,7 @@ It is now available on your Spotify profile.
         newVideoChartHistory[vid.uniqueId] = {
           peak: Math.min(peak, rank),
           weeksOnChart: lastWeekRank === null ? 1 : weeksOnChart + 1,
+          lastRank: rank,
           chartRun: [...(newVideoChartHistory[vid.uniqueId]?.chartRun || []), rank],
         };
       });
@@ -12884,13 +13036,17 @@ It is now available on your Spotify profile.
       );
       radioEligible.sort((a, b) => (b.radioPlays || 0) - (a.radioPlays || 0));
 
-      const radioOverallChart = radioEligible.slice(0, 50).map((c, i) => ({
-        ...c,
-        rank: i + 1,
-        lastWeek:
-          state.radioOverallChart?.find((x) => x.uniqueId === c.uniqueId)
-            ?.rank || null,
-      }));
+      const radioOverallChart: ChartEntry[] = radioEligible.slice(0, 50).map((c, i) => {
+        const rank = i + 1;
+        const prevEntry = state.radioOverallChart?.find((x) => x.uniqueId === c.uniqueId);
+        return {
+          ...c,
+          rank,
+          lastWeek: prevEntry?.rank || null,
+          peak: prevEntry ? Math.min(prevEntry.peak || rank, rank) : rank,
+          weeksOnChart: (prevEntry?.weeksOnChart || 0) + 1,
+        };
+      });
 
       const radioFormatCharts: Record<string, ChartEntry[]> = {};
       RADIO_FORMATS.forEach((rf) => {
@@ -12922,11 +13078,17 @@ It is now available on your Spotify profile.
            rf.id === 'country' ? state.radioCountryChart :
            rf.id === 'christmas' ? state.radioChristmasChart : undefined) || [];
 
-        radioFormatCharts[rf.id] = formatCandidates.slice(0, 40).map((c, i) => ({
-          ...c,
-          rank: i + 1,
-          lastWeek: prevChart.find((x) => x.uniqueId === c.uniqueId)?.rank || null,
-        }));
+        radioFormatCharts[rf.id] = formatCandidates.slice(0, 40).map((c, i) => {
+          const rank = i + 1;
+          const prevEntry = prevChart.find((x) => x.uniqueId === c.uniqueId);
+          return {
+            ...c,
+            rank,
+            lastWeek: prevEntry?.rank || null,
+            peak: prevEntry ? Math.min(prevEntry.peak || rank, rank) : rank,
+            weeksOnChart: (prevEntry?.weeksOnChart || 0) + 1,
+          };
+        });
       });
 
       const radioChrChart = radioFormatCharts["chr"] || [];
@@ -13314,6 +13476,7 @@ It is now available on your Spotify profile.
             isPlayerAlbum: true,
             albumId: release.id,
             weeklyActivity,
+            weeklyStreams: totalWeeklyStreams,
             weeklySales: totalWeeklySales,
             weeklySES,
             weeklyPureSales: purePhysicalSales,
@@ -13367,6 +13530,7 @@ It is now available on your Spotify profile.
           isPlayerAlbum: false,
           albumId: album.uniqueId,
           weeklyActivity: targetUnits,
+          weeklyStreams: weeklySES * 1500,
           weeklySales,
           weeklySES,
           weeklyPureSales: weeklySales,
@@ -14464,7 +14628,6 @@ It is now available on your Spotify profile.
             "Artists with the most #1 hits on the Hot 100 this decade:",
             finalState.hot100No1HitsThisDecade,
             5,
-            hot100One.artist,
           );
 
           npcPopBasePosts.push({
@@ -14620,7 +14783,6 @@ It is now available on your Spotify profile.
             "Artists with the most #1 albums on the Billboard 200 this decade:",
             finalState.b200No1AlbumsThisDecade,
             5,
-            top5DebutAlbum.artist,
           );
 
           npcPopBasePosts.push({
@@ -15511,7 +15673,16 @@ HFPA`,
           ) {
             // Until the album countdown is launched it should be 0 (unless boosted by an active ad)
             if (!sub.hasCountdownPage) {
-              const hasActiveAdPreSaves = !!(adAlbumBoosts[sub.id] || adAlbumBoosts[sub.release?.id] || (sub.preSaves && sub.preSaves > 0));
+              const hasActiveAdPreSaves =
+                (artistData.xPosts || []).some(
+                  (p) =>
+                    p.isSponsoredAd &&
+                    p.adCampaign &&
+                    (p.adCampaign.remainingDays ?? p.adCampaign.remainingWeeks * 7) > 0 &&
+                    p.adCampaign.targetType === "album" &&
+                    (p.adCampaign.targetAlbumId === sub.id ||
+                      p.adCampaign.targetAlbumId === sub.release?.id),
+                ) || !!(sub.preSaves && sub.preSaves > 0);
               if (!hasActiveAdPreSaves) {
                 sub.preSaves = 0;
               }
@@ -16420,13 +16591,14 @@ Please select your setlist below. Selected setlist songs will receive a 10% boos
               (e: any) => e.offer?.type === "coachellaLiveAlbumOffer" && e.offer.year === newDate.year
             );
             if (!hasLiveAlbumOffer) {
-              const liveAlbumEmail = {
+              const liveAlbumEmail: Email = {
                 id: crypto.randomUUID(),
                 sender: "Coachella Music Festival",
                 senderIcon: "coachella",
                 subject: `Live From Coachella ${newDate.year} Album Proposal`,
                 body: `Coachella ${newDate.year} was an absolute triumph!\n\nWe would love to invite you to record and release an official Live From Coachella album.\n\nYou can select your album title, upload custom cover artwork, and tracks to include. Every song on the project will feature the official "(Live From Coachella)" title suffix.\n\nWould you like to record & release your live album now?`,
                 date: { ...newDate },
+                isRead: false,
                 read: false,
                 offer: {
                   type: "coachellaLiveAlbumOffer",
@@ -16471,19 +16643,17 @@ Please select your setlist below. Selected setlist songs will receive a 10% boos
             const stageName = artistData.coachella.stage || "The Yuma Tent";
             const videoTitle = `${artistProfile?.name || 'Artist'} live @ ${stageName} Coachella ${newDate.year}`;
             
-            const coachellaVideo = {
+            const coachellaVideo: Video = {
               id: crypto.randomUUID(),
               artistId: artistId,
+              songId: artistData.coachella?.setlist?.[0] || "",
               title: videoTitle,
               thumbnail: artistData.artistImages?.[0] || "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800",
               type: "Live Performance",
               views: Math.floor(Math.random() * 180000) + 40000,
               likes: Math.floor(Math.random() * 15000) + 2500,
-              comments: [],
               releaseDate: { ...newDate },
               channelId: "coachella",
-              budget: 0,
-              quality: 90,
             };
 
             artistData.videos = [coachellaVideo, ...(artistData.videos || [])];
@@ -18057,7 +18227,7 @@ Congratulations on your chart success!
         artistData.inbox.push(...newChartEmails);
       }
 
-      const newSpotifyPlaylists = (
+      const newSpotifyPlaylists: SpotifyPlaylist[] = (
         state.spotifyPlaylists || DEFAULT_SPOTIFY_PLAYLISTS
       ).map((playlist) => {
         const newBannedTrackIds = new Set(playlist.bannedTrackIds || []);
@@ -18336,7 +18506,6 @@ Congratulations on your chart success!
                 ? existingPlaylist.followers
                 : artistData.spotifyFollowers || 0,
               coverArt: artist.image,
-              artistPosition: 1,
               type: "this_is",
               tracks: tracks,
             };
@@ -19605,7 +19774,7 @@ Congratulations on your chart success!
       const tour = activeData.tours.find(t => t.id === action.payload.tourId);
       if (!tour) return state;
 
-      const newRole = {
+      const newRole: ActingRole = {
           id: crypto.randomUUID(),
           title: `${tour.name}: The Documentary`,
           type: "Tour Documentary",
@@ -19667,7 +19836,7 @@ Congratulations on your chart success!
       }
 
       const releaseId = crypto.randomUUID();
-      const newRelease = {
+      const newRelease: Release = {
           id: releaseId,
           title: `${tour.name} (Live)`,
           type: "Album",
@@ -19677,8 +19846,6 @@ Congratulations on your chart success!
           artistId: state.activeArtistId,
           firstWeekStreams: 0,
           firstWeekSales: 0,
-          weeksOnChart: 0,
-          peakPosition: 0,
           isAvailableOnStreaming: true
       };
 
@@ -19735,13 +19902,13 @@ Congratulations on your chart success!
         }
       }
 
-      const activeProfile = state.soloArtist || state.groupArtist;
+      const activeProfile = state.soloArtist || state.group;
       const artistName = activeProfile?.name || "Artist";
 
       const finalAlbumTitle = title?.trim() || `${artistName} - Live From Coachella ${state.date.year}`;
       const finalCoverArt = coverArt || activeData.artistImages?.[0] || getArtistImage(artistName);
 
-      const newRelease = {
+      const newRelease: Release = {
         id: releaseId,
         title: finalAlbumTitle,
         type: "Album",
@@ -19751,8 +19918,6 @@ Congratulations on your chart success!
         artistId: state.activeArtistId,
         firstWeekStreams: 0,
         firstWeekSales: 0,
-        weeksOnChart: 0,
-        peakPosition: 0,
         isAvailableOnStreaming: true,
         isLive: true
       };
@@ -19762,11 +19927,14 @@ Congratulations on your chart success!
           return {
             ...e,
             read: true,
-            offer: {
-              ...e.offer,
-              isReleased: true,
-              albumId: releaseId
-            }
+            isRead: true,
+            offer: e.offer
+              ? ({
+                  ...e.offer,
+                  isReleased: true,
+                  albumId: releaseId,
+                } as Email["offer"])
+              : e.offer,
           };
         }
         return e;
@@ -19808,7 +19976,7 @@ Congratulations on your chart success!
       const preReleaseStreams = action.payload.release.songIds.reduce((sum: number, sid: string) => sum + (activeData.songs.find((s: any) => s.id === sid)?.streams || 0), 0);
       const preReleaseSales = action.payload.release.songIds.reduce((sum: number, sid: string) => sum + (activeData.songs.find((s: any) => s.id === sid)?.sales || 0), 0);
 
-      const releaseWithLabel = {
+      const releaseWithLabel: Release = {
         ...action.payload.release,
         releasingLabel: null,
         preReleaseStreams,
@@ -20109,6 +20277,9 @@ The Tonight Show Team`;
         const isTrackOtherExcl = (isNewDeluxeTrack && isOtherExcl) || (!releaseWithLabel.standardEditionId && isOtherExcl);
         const isExcl = isTrackItunesExcl || isTrackOtherExcl || (isNewDeluxeTrack ? (releaseWithLabel.isExclusive ?? song.isExclusive) : song.isExclusive);
         const exclTo = isTrackItunesExcl ? 'iTunes' : (isNewDeluxeTrack ? (releaseWithLabel.exclusiveTo ?? song.exclusiveTo) : song.exclusiveTo);
+        const exclPlatforms: Song['exclusivePlatforms'] = isTrackItunesExcl
+          ? ['iTunes']
+          : (isNewDeluxeTrack ? (releaseWithLabel.exclusivePlatforms ?? song.exclusivePlatforms) : song.exclusivePlatforms);
         return {
           ...song,
           isReleased: true,
@@ -20116,7 +20287,7 @@ The Tonight Show Team`;
           releaseId: releaseWithLabel.type === "Compilation" ? song.releaseId : releaseWithLabel.id,
           isExclusive: isExcl,
           exclusiveTo: exclTo,
-          exclusivePlatforms: isTrackItunesExcl ? ['iTunes'] : (isNewDeluxeTrack ? (releaseWithLabel.exclusivePlatforms ?? song.exclusivePlatforms) : song.exclusivePlatforms),
+          exclusivePlatforms: exclPlatforms,
           isAvailableOnStreaming: isTrackItunesExcl || isTrackOtherExcl
             ? false
             : song.isAvailableOnStreaming !== undefined ? song.isAvailableOnStreaming : true,
@@ -21837,6 +22008,7 @@ We wish you the best in your future endeavors.
       updatedArtistsData[state.activeArtistId] = {
         ...activeData,
         instagramPosts: [newPost, ...(activeData.instagramPosts || [])],
+        xPosts: [popBaseXPost, ...(activeData.xPosts || [])],
         hype: Math.min(100, activeData.hype + hypeGained),
         instagramFollowers: followers + gainedFollowers,
       };
@@ -25185,7 +25357,7 @@ ${listLines}`;
       if (!submission) return state;
 
       const emailId = crypto.randomUUID();
-      const newEmail = {
+      const newEmail: Email = {
           id: emailId,
           sender: "Magazine Publisher",
           subject: `Magazine Interview Request: ${submission.release.title}`,
@@ -25237,7 +25409,7 @@ Let us know if you accept.`,
       else if (year < 2020) outletName = "The Tonight Show Starring Jimmy Fallon";
       else outletName = "Hot Ones";
       
-      const newEmail = {
+      const newEmail: Email = {
           id: emailId,
           sender: outletName,
           subject: `${outletName} Interview Request`,
@@ -26093,9 +26265,14 @@ Let us know if you accept.`,
       const emailId = crypto.randomUUID();
 
       const popularity = activeData.popularity || 50;
-      const payout = Math.floor(
-        50000 + popularity * 2000 * (Math.random() * 1.5 + 0.5)
+      const matchedCustom = state.customFeatures?.find(
+        (cf) => cf.name.toLowerCase() === npcArtistName.toLowerCase(),
       );
+      const payout = getNpcFeatureOfferTerms(
+        npcArtistName,
+        popularity,
+        matchedCustom?.cost,
+      ).payout;
       const songQuality = Math.min(100, Math.floor(65 + Math.random() * 25));
 
       let promotion: FeatureOffer["promotion"] | undefined = undefined;
@@ -27099,6 +27276,88 @@ ${npcArtistName}`,
             britBanner: typeof (action as any).payload === 'string' ? (action as any).payload : ((action as any).payload as any)?.bannerUrl,
           },
         },
+      };
+    }
+    case "SUBMIT_FOR_VMAS": {
+      if (!state.activeArtistId) return state;
+      const { submissions, emailId } = action.payload;
+      const activeData = state.artistsData[state.activeArtistId];
+      const updatedInbox = activeData.inbox.map((email) => {
+        if (email.id === emailId && email.offer?.type === "vmaSubmission") {
+          return { ...email, offer: { ...email.offer, isSubmitted: true } };
+        }
+        return email;
+      });
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            inbox: updatedInbox,
+          },
+        },
+        vmaSubmissions: [...(state.vmaSubmissions || []), ...submissions],
+        currentView: "game",
+      };
+    }
+    case "CREATE_VMA_PERFORMANCE": {
+      if (!state.activeArtistId || !state.activeVmaPerformanceOffer)
+        return state;
+
+      const artistName = getActiveArtistName();
+      const performancePost: XPost = {
+        id: crypto.randomUUID(),
+        authorId: "popbase",
+        content: `${artistName} performs "${action.payload.video.title}" at the #VMAs`,
+        image: action.payload.video.thumbnail,
+        likes: Math.floor(Math.random() * 800000) + 100000,
+        retweets: Math.floor(Math.random() * 150000) + 20000,
+        views: Math.floor(Math.random() * 10000000) + 2000000,
+        date: state.date,
+      };
+
+      const activeData = state.artistsData[state.activeArtistId];
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            videos: [action.payload.video, ...(activeData.videos || [])],
+            hype: Math.min(100, activeData.hype + 5),
+            popularity: Math.min(100, activeData.popularity + 3),
+            xPosts: [performancePost, ...activeData.xPosts],
+          },
+        },
+        activeVmaPerformanceOffer: null,
+        currentView: "game",
+      };
+    }
+    case "DECLINE_VMA_PERFORMANCE": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const updatedInbox = activeData.inbox.map((email) => {
+        if (
+          email.id === action.payload.emailId &&
+          email.offer?.type === "vmaNominations"
+        ) {
+          return {
+            ...email,
+            offer: { ...email.offer, isPerformanceAccepted: false },
+          };
+        }
+        return email;
+      });
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: { ...activeData, inbox: updatedInbox },
+        },
+        activeVmaPerformanceOffer: null,
+        currentView: "inbox",
       };
     }
     case "ACCEPT_VMA_RED_CARPET": {
@@ -28236,6 +28495,56 @@ ${npcArtistName}`,
             ...activeData,
             releases: updatedReleases,
             songs: updatedSongs,
+          },
+        },
+      };
+    }
+    case "UPDATE_SONG_COVER_ART": {
+      if (!state.activeArtistId) return state;
+      const { songId, newCoverArt } = action.payload;
+      const activeData = state.artistsData[state.activeArtistId];
+
+      const updatedSongs = activeData.songs.map((s) =>
+        s.id === songId ? { ...s, coverArt: newCoverArt } : s,
+      );
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            songs: updatedSongs,
+          },
+        },
+      };
+    }
+    case "ADD_RELEASE_PROMO_BOOST": {
+      if (!state.activeArtistId) return state;
+      const { releaseId, boostAmount } = action.payload;
+      const activeData = state.artistsData[state.activeArtistId];
+      const targetRelease = activeData.releases.find((r) => r.id === releaseId);
+      if (!targetRelease) return state;
+
+      const updatedSongs = activeData.songs.map((s) => {
+        if (targetRelease.songIds.includes(s.id) || s.releaseId === releaseId) {
+          return {
+            ...s,
+            promoBoostWeeks: (s.promoBoostWeeks || 0) + 1,
+            hype: Math.min(100, (s.hype || 0) + Math.max(5, Math.min(20, Math.round(boostAmount / 500)))),
+          };
+        }
+        return s;
+      });
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            songs: updatedSongs,
+            hype: Math.min(100, (activeData.hype || 0) + 5),
           },
         },
       };
@@ -32707,7 +33016,16 @@ Statement Given: "${reason.toUpperCase()}"`,
       }
       if (newMoney < 0) return state;
 
-      const hypeBoost = campaignType === "vogue_ad" ? 30 : campaignType === "popup_store" ? 25 : campaignType === "influencer_gift" ? 20 : 15;
+      const hypeBoost =
+        campaignType === "brand_ambassador"
+          ? 35
+          : campaignType === "times_square" || campaignType === "vogue_ad"
+          ? 30
+          : campaignType === "popup_store"
+          ? 25
+          : campaignType === "influencer_gift"
+          ? 20
+          : 15;
       const activeArtistName = getActiveArtistName();
 
       const campaignTitles: Record<string, string> = {
@@ -32715,6 +33033,8 @@ Statement Given: "${reason.toUpperCase()}"`,
         influencer_gift: "A-List Influencer PR Gifting",
         popup_store: "Flagship Pop-Up Experience",
         vogue_ad: "Vogue & Billboard National Campaign",
+        times_square: "Times Square Digital Billboard Takeover",
+        brand_ambassador: "Global Celebrity Face & Ambassador Campaign",
       };
 
       const campTitle = campaignTitles[campaignType] || "PR Marketing Campaign";
@@ -32735,6 +33055,10 @@ Statement Given: "${reason.toUpperCase()}"`,
         campaignPostContent = `CROWDS: Massive queues are stretching over four blocks in SoHo for ${activeArtistName}’s official ${business.name} flagship pop-up experience! 🏙️🛍️`;
       } else if (campaignType === "vogue_ad") {
         campaignPostContent = `HIGH FASHION: Vogue unveils an exclusive double-page feature on ${activeArtistName} and their luxury enterprise ${business.name}: “Setting the standard for modern glamour.” 📸👑`;
+      } else if (campaignType === "times_square") {
+        campaignPostContent = `TAKEOVER: ${activeArtistName} lights up Times Square with massive panoramic 4K digital billboards for ${business.name}! 🗽✨🛍️`;
+      } else if (campaignType === "brand_ambassador") {
+        campaignPostContent = `ICONIC: ${business.name} launches a worldwide celebrity ambassador campaign starring ${activeArtistName}, taking over TV and global print! 🌍📸💎`;
       }
 
       const campaignPost: XPost = {
@@ -34030,6 +34354,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
         activeArtist,
         activeArtistData,
         allPlayerArtists,
+        activeArtistId: gameState.activeArtistId,
+        group: gameState.group,
       }}
     >
       {children}
@@ -34043,4 +34369,8 @@ export const useGame = () => {
     throw new Error("useGame must be used within a GameProvider");
   }
   return context;
+};
+
+export const useOptionalGame = () => {
+  return useContext(GameContext);
 };

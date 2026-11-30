@@ -74,32 +74,20 @@ const AppleMusicForArtistsView: React.FC = () => {
     const [editingPlaylist, setEditingPlaylist] = useState<AppleMusicPlaylist | null | 'new'>(null);
     const [customCoverInputMap, setCustomCoverInputMap] = useState<Record<string, string>>({});
 
-    const activeArtistData = activeArtist ? gameState.artistsData[activeArtist.id] : null;
-
-    if (!activeArtist || !activeArtistData) return null;
-
-    const getSongAmPlays = (s: Song) => s.appleMusicStreams ?? Math.floor((s.streams || 0) * getAppleMusicStreamRatio(s.id));
-    const getSongAmWeeklyPlays = (s: Song) => s.appleMusicLastWeekStreams ?? Math.floor((s.lastWeekStreams || 0) * getAppleMusicStreamRatio(s.id));
-    const songs = activeArtistData.songs.filter(s => s.isReleased && !s.remixOfSongId).sort((a, b) => getSongAmPlays(b) - getSongAmPlays(a));
-    
-    // Found upcoming releases and albums
-    const upcomingReleases = activeArtistData.labelSubmissions.filter(s => s.status === 'scheduled');
-    const albums = activeArtistData.releases.filter(r => (r.type === 'Album' || r.type === 'Album (Deluxe)' || r.type === 'EP' || r.type === 'Compilation' || r.type === 'Live Album') && !r.isTakenDown);
-    
-    const currentEssentialAlbums = albums.filter(a => a.isAppleMusicEssential);
-    const playlists = activeArtistData.appleMusicPlaylists || [];
     const [editorialCoverInputMap, setEditorialCoverInputMap] = useState<Record<string, string>>({});
 
-    const userSongIds = useMemo(() => new Set(activeArtistData.songs.map(s => s.id)), [activeArtistData.songs]);
+    const activeArtistData = activeArtist ? gameState.artistsData[activeArtist.id] : null;
+
+    const userSongIds = useMemo(() => new Set((activeArtistData?.songs ?? []).map(s => s.id)), [activeArtistData?.songs]);
     const editorialPlaylists = gameState.appleMusicEditorialPlaylists || DEFAULT_APPLE_MUSIC_EDITORIAL_PLAYLISTS;
 
     const featuredEditorialPlaylists = useMemo(() => {
+        if (!activeArtist) return [];
         const userArtistName = activeArtist.name.toLowerCase();
         return editorialPlaylists.map(pl => {
             const featuredTracks = pl.tracks.filter(t => 
                 userSongIds.has(t.songId) || 
                 t.artistId === activeArtist.id ||
-                (t.artist && t.artist.toLowerCase() === userArtistName) ||
                 (t.artistName && t.artistName.toLowerCase() === userArtistName)
             );
             return {
@@ -246,13 +234,15 @@ const AppleMusicForArtistsView: React.FC = () => {
     };
 
     const pitchedSongIds = useMemo(
-        () => new Set(activeArtistData.songs.filter(s => s.appleMusicPlaylistBoostWeeks && s.appleMusicPlaylistBoostWeeks > 0).map(s => s.id)),
-        [activeArtistData.songs]
+        () => new Set((activeArtistData?.songs ?? []).filter(s => s.appleMusicPlaylistBoostWeeks && s.appleMusicPlaylistBoostWeeks > 0).map(s => s.id)),
+        [activeArtistData?.songs]
     );
 
     const pitchableSongs = useMemo(() => {
-        return activeArtistData.songs.filter((s) => {
-            const release = activeArtistData.releases.find((r) => r.id === s.releaseId);
+        const songsList = activeArtistData?.songs ?? [];
+        const releasesList = activeArtistData?.releases ?? [];
+        return songsList.filter((s) => {
+            const release = releasesList.find((r) => r.id === s.releaseId);
             if (!release || pitchedSongIds.has(s.id)) return false;
             const weeksSinceRelease =
                 gameState.date.year * 52 +
@@ -260,7 +250,20 @@ const AppleMusicForArtistsView: React.FC = () => {
                 (release.releaseDate.year * 52 + release.releaseDate.week);
             return weeksSinceRelease <= 4;
         });
-    }, [activeArtistData.songs, activeArtistData.releases, gameState.date, pitchedSongIds]);
+    }, [activeArtistData?.songs, activeArtistData?.releases, gameState.date, pitchedSongIds]);
+
+    if (!activeArtist || !activeArtistData) return null;
+
+    const getSongAmPlays = (s: Song) => s.appleMusicStreams ?? Math.floor((s.streams || 0) * getAppleMusicStreamRatio(s.id));
+    const getSongAmWeeklyPlays = (s: Song) => s.appleMusicLastWeekStreams ?? Math.floor((s.lastWeekStreams || 0) * getAppleMusicStreamRatio(s.id));
+    const songs = activeArtistData.songs.filter(s => s.isReleased && !s.remixOfSongId).sort((a, b) => getSongAmPlays(b) - getSongAmPlays(a));
+    
+    // Found upcoming releases and albums
+    const upcomingReleases = activeArtistData.labelSubmissions.filter(s => s.status === 'scheduled');
+    const albums = activeArtistData.releases.filter(r => (r.type === 'Album' || r.type === 'Album (Deluxe)' || r.type === 'EP' || r.type === 'Compilation' || r.type === 'Live Album') && !r.isTakenDown);
+    
+    const currentEssentialAlbums = albums.filter(a => a.isAppleMusicEssential);
+    const playlists = activeArtistData.appleMusicPlaylists || [];
 
     if (selectedSong) {
         return <AppleMusicSongDetail song={selectedSong} onBack={handleBack} />;

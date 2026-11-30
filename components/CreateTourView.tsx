@@ -39,9 +39,12 @@ const CreateTourView: React.FC = () => {
     const [presalePercentage, setPresalePercentage] = useState(25);
     const [error, setError] = useState('');
 
-    if (!activeArtistData || !activeArtist) return null;
-    const { popularity, songs, hype, merch, money } = activeArtistData;
-    const publicImage = activeArtistData.publicImage !== undefined ? activeArtistData.publicImage : 50;
+    const popularity = activeArtistData?.popularity ?? 0;
+    const songs = activeArtistData?.songs ?? [];
+    const hype = activeArtistData?.hype ?? 0;
+    const merch = activeArtistData?.merch ?? [];
+    const money = activeArtistData?.money ?? 0;
+    const publicImage = activeArtistData?.publicImage !== undefined ? activeArtistData.publicImage : 50;
     const tourPower = useMemo(() => calculateTourPower(popularity, hype, publicImage), [popularity, hype, publicImage]);
 
     const allSongs = useMemo(() => songs, [songs]);
@@ -50,6 +53,8 @@ const CreateTourView: React.FC = () => {
     const top3Hits = useMemo(() => {
         return [...allSongs].filter(s => s.isReleased).sort((a,b) => (b.streams || 0) - (a.streams || 0)).slice(0, 3);
     }, [allSongs]);
+
+    if (!activeArtistData || !activeArtist) return null;
 
     const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {

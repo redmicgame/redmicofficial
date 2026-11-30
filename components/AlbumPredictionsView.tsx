@@ -17,12 +17,10 @@ const AlbumPredictionsView: React.FC = () => {
     const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
     const [purchased, setPurchased] = useState(false);
 
-    if (!activeArtistData) return null;
-
-    const hasUnlocked = activeArtistData.albumPredictionsUnlocked || purchased;
+    const hasUnlocked = (activeArtistData?.albumPredictionsUnlocked ?? false) || purchased;
 
     const predictions = useMemo(() => {
-        if (!hasUnlocked) return [];
+        if (!hasUnlocked || !activeArtistData || !activeArtist) return [];
         const list: PredictionEntry[] = [];
 
         // Player's upcoming releases
@@ -112,6 +110,7 @@ const AlbumPredictionsView: React.FC = () => {
 
     // Check for massive vinyl sales on a scheduled album
     const massiveVinylAlbum = useMemo(() => {
+        if (!activeArtistData) return null;
         for (const sub of activeArtistData.labelSubmissions) {
             if (sub.projectReleaseDate) {
                 const vinylSales = activeArtistData.merch
@@ -127,6 +126,8 @@ const AlbumPredictionsView: React.FC = () => {
         }
         return null;
     }, [activeArtistData]);
+
+    if (!activeArtistData) return null;
 
     const handleUnlock = () => {
         if (activeArtistData.money >= 500) {

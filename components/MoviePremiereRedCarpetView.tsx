@@ -9,6 +9,7 @@ const MoviePremiereRedCarpetView: React.FC = () => {
     const { activeMoviePremiereOffer } = gameState;
 
     const [lookUrl, setLookUrl] = useState<string | null>(null);
+    const [location, setLocation] = useState<string>('Los Angeles');
 
     if (!activeMoviePremiereOffer) return <p>Error</p>;
     
@@ -19,8 +20,6 @@ const MoviePremiereRedCarpetView: React.FC = () => {
             setLookUrl(url);
         }
     };
-
-    const [location, setLocation] = useState<string>('Los Angeles');
     
     const locations = ["New York City", "Los Angeles", "Paris", "Dubai", "London", "Tokyo", "London Leicester Square", "Hollywood", "Cannes", "Venice"];
 

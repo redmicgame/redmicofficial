@@ -192,6 +192,7 @@ const useItunesData = () => {
                     weeksOnChart: 1,
                     title: release.title,
                     artist: artist?.name || 'Unknown',
+                    label: release.releasingLabel?.name || 'Independent',
                     coverArt: release.coverArt,
                     isPlayerAlbum: true,
                     albumId: sub.id, // Using submission ID as proxy to fetch correctly later if needed

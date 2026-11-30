@@ -17,7 +17,7 @@ const XPremiumModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const handleBuy = () => {
         if (!playerUser) return;
         const cost = selectedTier === 'blue' ? 1000 : 250000;
-        if (gameState.bankBalance >= cost) {
+        if (activeArtistData.money >= cost) {
             dispatch({ type: 'BUY_X_VERIFICATION', payload: { accountId: playerUser.id, tier: selectedTier, cost } });
             onClose();
         } else {
@@ -72,11 +72,11 @@ const XPremiumModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 ) : (
                     <button 
                         onClick={handleBuy}
-                        disabled={gameState.bankBalance < (selectedTier === 'blue' ? 1000 : 250000)}
+                        disabled={activeArtistData.money < (selectedTier === 'blue' ? 1000 : 250000)}
                         className="w-full bg-white text-black py-4 rounded-full font-bold text-lg hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors relative"
                     >
                         Subscribe and Pay
-                        <div className="absolute right-6 top-1/2 -translate-y-1/2 text-xs font-normal text-zinc-500">Bank: ${formatNumber(gameState.bankBalance)}</div>
+                        <div className="absolute right-6 top-1/2 -translate-y-1/2 text-xs font-normal text-zinc-500">Bank: ${formatNumber(activeArtistData.money)}</div>
                     </button>
                 )}
                 

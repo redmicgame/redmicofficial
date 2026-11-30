@@ -14,9 +14,8 @@ export const CertificationsManagementSection: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [justCertifiedId, setJustCertifiedId] = useState<string | null>(null);
 
-  if (!activeArtistData) return null;
-
-  const { songs, releases } = activeArtistData;
+  const songs = activeArtistData?.songs ?? [];
+  const releases = activeArtistData?.releases ?? [];
 
   const releasedSongs = useMemo(() => {
     return (songs || []).filter((s) => s.isReleased);
@@ -84,6 +83,8 @@ export const CertificationsManagementSection: React.FC = () => {
         return b.rawUnits - a.rawUnits;
       });
   }, [items, filterTab, searchQuery]);
+
+  if (!activeArtistData) return null;
 
   // Total stats
   const totalCertifiedCount = items.filter((i) => i.lastCert).length;

@@ -10,10 +10,12 @@ import GrammyAwardIcon from './icons/GrammyAwardIcon';
 const GrammysView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [currentYearIndex, setCurrentYearIndex] = useState(0);
 
-    if (!activeArtist || !activeArtistData) return null;
-
-    const { grammyHistory, songs, releases, grammyBanner } = activeArtistData;
+    const grammyHistory = activeArtistData?.grammyHistory ?? [];
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
+    const grammyBanner = activeArtistData?.grammyBanner;
 
     const wins = useMemo(() => grammyHistory.filter(g => g.isWinner).length, [grammyHistory]);
     const nominations = useMemo(() => grammyHistory.length, [grammyHistory]);
@@ -28,8 +30,8 @@ const GrammysView: React.FC = () => {
         }
         return Object.entries(grouped).sort(([yearA], [yearB]) => parseInt(yearB) - parseInt(yearA));
     }, [grammyHistory]);
-    
-    const [currentYearIndex, setCurrentYearIndex] = useState(0);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const handleNextYear = () => {
         setCurrentYearIndex(prev => Math.max(0, prev - 1));

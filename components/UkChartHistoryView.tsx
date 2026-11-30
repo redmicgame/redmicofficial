@@ -54,11 +54,10 @@ const UkChartHistoryView: React.FC = () => {
     const [isAlbumsOpen, setIsAlbumsOpen] = useState<boolean>(false);
     const [selectedDetailItem, setSelectedDetailItem] = useState<UkEntryItem | null>(null);
 
-    if (!activeArtistData || !activeArtist) {
-        return <div className="h-full w-full p-6 text-zinc-800 bg-[#FAF9F5] overflow-y-auto">Loading UK Chart History...</div>;
-    }
-
-    const { songs, releases } = activeArtistData;
+    const songs = activeArtistData?.songs || [];
+    const releases = activeArtistData?.releases || [];
+    const artistName = activeArtist?.name || '';
+    const artistImage = activeArtist?.image || '';
 
     // Handle banner upload
     const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -85,10 +84,10 @@ const UkChartHistoryView: React.FC = () => {
 
         Object.values(gameState.artistsData).forEach(data => {
             data.songs?.forEach(song => {
-                if (song.collaboration?.artistName === activeArtist.name) {
+                if (song.collaboration?.artistName === artistName) {
                     rawSongs.push({ ...song, title: `${song.title} (with ${song.collaboration.artistName})` });
-                } else if (song.features && song.features.includes(activeArtist.name)) {
-                    rawSongs.push({ ...song, title: `${song.title} (with ${activeArtist.name})` });
+                } else if (song.features && song.features.includes(artistName)) {
+                    rawSongs.push({ ...song, title: `${song.title} (with ${artistName})` });
                 }
             });
         });
@@ -103,8 +102,8 @@ const UkChartHistoryView: React.FC = () => {
                 return {
                     id: song.id,
                     title: song.title,
-                    artist: activeArtist.name,
-                    coverArt: song.coverArt || activeArtist.image,
+                    artist: artistName,
+                    coverArt: song.coverArt || artistImage,
                     dayStr: dateParts.day,
                     monthStr: dateParts.month,
                     yearStr: dateParts.year,
@@ -136,7 +135,7 @@ const UkChartHistoryView: React.FC = () => {
             stats: { no1s, top10s, top40s, top75s },
             top10SinglesList
         };
-    }, [gameState.ukSinglesChartHistory, songs, gameState.artistsData, activeArtist, gameState.date]);
+    }, [gameState.ukSinglesChartHistory, songs, gameState.artistsData, artistName, artistImage, gameState.date]);
 
     // Calculate UK Albums stats and entries
     const albumsData = useMemo(() => {
@@ -153,8 +152,8 @@ const UkChartHistoryView: React.FC = () => {
                 return {
                     id: album.id,
                     title: album.title,
-                    artist: activeArtist.name,
-                    coverArt: album.coverArt || activeArtist.image,
+                    artist: artistName,
+                    coverArt: album.coverArt || artistImage,
                     dayStr: dateParts.day,
                     monthStr: dateParts.month,
                     yearStr: dateParts.year,
@@ -179,11 +178,7 @@ const UkChartHistoryView: React.FC = () => {
             items: charted,
             stats: { no1s, top10s, top40s, top75s }
         };
-    }, [gameState.ukAlbumsChartHistory, releases, activeArtist, gameState.date]);
-
-    const isGroup = Boolean(gameState.group || activeArtist.type === 'Group' || activeArtist.isGroup);
-    const top10SinglesCount = singlesData.stats.top10s;
-    const bannerUrl = activeArtistData.ukBannerImage || activeArtist.image;
+    }, [gameState.ukAlbumsChartHistory, releases, artistName, artistImage, gameState.date]);
 
     // Format song list string for "Who is/Who are" intro: "Song 1, Song 2 and Song 3"
     const top10sString = useMemo(() => {
@@ -193,6 +188,14 @@ const UkChartHistoryView: React.FC = () => {
         if (list.length === 2) return `${list[0]} and ${list[1]}`;
         return `${list[0]}, ${list[1]} and ${list[2]}`;
     }, [singlesData.top10SinglesList]);
+
+    if (!activeArtistData || !activeArtist) {
+        return <div className="h-full w-full p-6 text-zinc-800 bg-[#FAF9F5] overflow-y-auto">Loading UK Chart History...</div>;
+    }
+
+    const isGroup = Boolean(gameState.group || activeArtist.type === 'Group' || activeArtist.isGroup);
+    const top10SinglesCount = singlesData.stats.top10s;
+    const bannerUrl = activeArtistData.ukBannerImage || activeArtist.image;
 
     return (
         <div className="h-full w-full bg-[#FAF9F5] text-zinc-900 pb-36 font-sans overflow-y-auto">

@@ -27,21 +27,6 @@ export interface ActingRole {
   directorName?: string;
 }
 
-export interface ActingAudition {
-  id: string;
-  title: string;
-  type: 'Movie' | 'TV Show' | 'Voice Acting' | 'Tour Documentary';
-  roleName: string;
-  roleType: 'Leading Role' | 'Supporting Role' | 'Extra';
-  genre: 'Drama' | 'Comedy' | 'Action' | 'Sci-Fi' | 'Horror' | 'Romance' | 'Thriller';
-  requiredSkill: number;
-  minPopularity: number;
-  studio: string;
-  pay: number;
-  durationWeeks: number;
-  scriptSnippet: string;
-}
-
 export interface TalentAgency {
   id: string;
   name: string;
@@ -68,6 +53,21 @@ export interface ActingOffer {
   directorName?: string;
 }
 
+export interface ActingAudition {
+  id: string;
+  title: string;
+  type: 'Movie' | 'TV Show' | 'Voice Acting' | 'Tour Documentary';
+  roleName: string;
+  roleType: 'Leading Role' | 'Supporting Role' | 'Extra' | 'Recast';
+  genre: 'Drama' | 'Comedy' | 'Action' | 'Sci-Fi' | 'Horror' | 'Romance' | 'Thriller';
+  requiredSkill: number;
+  minPopularity: number;
+  studio: string;
+  pay: number;
+  durationWeeks: number;
+  scriptSnippet: string;
+}
+
 export interface ImdbProfile {
   bio?: string;
   headerImage?: string;
@@ -80,6 +80,9 @@ export interface Artist {
   name: string;
   imageUrl?: string;
   type?: string;
+  genre?: string;
+  popularity?: number;
+  isGroup?: boolean;
   age: number;
   country: string;
   image: string;
@@ -93,9 +96,17 @@ export interface Group {
   image: string;
   imageUrl?: string;
   pronouns?: any;
+  type?: string;
+  genre?: string;
+  country?: string;
+  age?: number;
+  popularity?: number;
+  isGroup?: boolean;
   members: Artist[];
   fandomName: string;
 }
+
+export type PlayableGroup = Group;
 
 export interface ITunesVersion {
   id: string;
@@ -105,7 +116,7 @@ export interface ITunesVersion {
   isScheduled?: boolean;
   sales: number;
   weeklySales?: number;
-  price: number;
+  price?: number;
 }
 
 export interface Song {
@@ -138,9 +149,21 @@ export interface Song {
   artistId: string;
   isPreReleaseSingle?: boolean;
   isInterlude?: boolean;
-  singleType?: 'lead' | 'standalone' | 'interlude';
+  singleType?: 'lead' | 'standalone' | 'interlude' | 'promotional';
   firstWeekStreams?: number;
   firstWeekSales?: number;
+  lastWeekSales?: number;
+  weeksAtNumberOne?: number;
+  isLeadSingle?: boolean;
+  costToProduce?: number;
+  hype?: number;
+  albumTitle?: string;
+  uniqueId?: string;
+  isRecorded?: boolean;
+  status?: string;
+  type?: string;
+  dateReleased?: GameDate;
+  promotion?: { name: string; boost?: number; durationWeeks?: number; [key: string]: any };
   removedStreams?: number;
   playlistBoostWeeks?: number;
   appleMusicPlaylistBoostWeeks?: number;
@@ -158,7 +181,7 @@ export interface Song {
   itunesVersions?: ITunesVersion[];
   peakWeeklyStreams?: number;
   remixOfSongId?: string;
-  trait?: "Smash Hit" | "TikTok Hit" | "Slow Burner" | "Flop" | "Radio Hit" | "Normal";
+  trait?: "Smash Hit" | "TikTok Hit" | "Slow Burner" | "Flop" | "Radio Hit" | "Normal" | "Lead Single";
   traitGenerated?: boolean;
   isAvailableOnStreaming?: boolean;
   isExclusive?: boolean;
@@ -240,6 +263,7 @@ export interface Song {
   
   isOnUkRadio?: boolean;
   ukRadioPlays?: number;
+  ukRadioImpressions?: number;
   lastWeekUkRadioPlays?: number;
   ukWeeksOnRadio?: number;
   ukRadioFormat?: string;
@@ -269,7 +293,7 @@ export interface Song {
 }
 
 export type ReleaseType =
-  "Single" | "EP" | "Album" | "Album (Deluxe)" | "Compilation" | "Live Album";
+  "Single" | "EP" | "Album" | "Album (Deluxe)" | "Studio Album" | "Mixtape" | "Soundtrack" | "Deluxe" | "Compilation" | "Live Album";
 
 export interface Review {
   publication: "Pitchfork";
@@ -280,6 +304,7 @@ export interface Review {
 
 export interface Release {
   id: string;
+  uniqueId?: string;
   title: string;
   type: ReleaseType;
   coverArt: string;
@@ -288,6 +313,10 @@ export interface Release {
   isScheduled?: boolean;
   review?: Review;
   artistId: string;
+  artistName?: string;
+  quality?: number;
+  isSoundtrack?: boolean;
+  isLive?: boolean;
   countdownVideoUrl?: string; // For upcoming albums
   countdownImageUrl?: string;
   snapshotBanner?: string;
@@ -348,7 +377,7 @@ export interface Release {
 
 export interface Video {
   id: string;
-  songId: string;
+  songId?: string;
   title: string;
   type:
     | "Music Video"
@@ -357,12 +386,14 @@ export interface Video {
     | "Genius Verified"
     | "Live Performance"
     | "Interview"
+    | "Live Stream"
     | "Custom";
   views: number;
   likes?: number;
   thumbnail: string;
   releaseDate: GameDate;
   isScheduled?: boolean;
+  isLive?: boolean;
   artistId: string;
   channelId?: string; // The active youtube channel
   isFeatureVideo?: boolean;
@@ -728,6 +759,70 @@ export interface ActingPremiereOffer {
 export interface PromoInterviewOffer {
   type: "promoInterview";
   source: PromoInterviewSource;
+  emailId?: string;
+  isAccepted?: boolean;
+}
+
+export interface InterviewOffer {
+  type: "interviewOffer";
+  releaseId: string;
+  interviewType: "magazine" | "newspaper" | "tv" | string;
+  outletName: string;
+  emailId: string;
+  isAccepted?: boolean;
+}
+
+export interface VmaSubmissionOffer {
+  type: "vmaSubmission";
+  emailId: string;
+  isSubmitted: boolean;
+}
+
+export interface VmaRedCarpetOffer {
+  type: "vmaRedCarpet";
+  emailId: string;
+  isAttending?: boolean;
+}
+
+export interface VmaNominationOffer {
+  type: "vmaNominations";
+  emailId: string;
+  hasPerformanceOffer?: boolean;
+  isPerformanceAccepted?: boolean;
+}
+
+export interface GoldenGlobeSubmissionOffer {
+  type: "goldenGlobeSubmission";
+  emailId: string;
+  isSubmitted?: boolean;
+}
+
+export interface GoldenGlobeNominationOffer {
+  type: "goldenGlobeNominations";
+  emailId: string;
+  isAttending?: boolean;
+  hasPerformanceOffer?: boolean;
+  isPerformanceAccepted?: boolean;
+}
+
+export interface GoldenGlobeRedCarpetOffer {
+  type: "goldenGlobeRedCarpet";
+  emailId: string;
+  isAccepted?: boolean;
+  isAttending?: boolean;
+}
+
+export interface KaiStreamSetupOffer {
+  type: "kaiStreamSetup";
+  emailId?: string;
+  isSubmitted?: boolean;
+}
+
+export interface CoachellaLiveAlbumOffer {
+  type: "coachellaLiveAlbumOffer";
+  year: number;
+  isReleased?: boolean;
+  albumId?: string;
 }
 
 export interface Email {
@@ -738,7 +833,7 @@ export interface Email {
   senderIcon?:
     | "spotify"
     | "youtube"
-  | "mtv"
+    | "mtv"
     | "default"
     | "label"
     | "genius"
@@ -755,22 +850,30 @@ export interface Email {
     | "ontheradar"
     | "trshd"
     | "oscars"
-  | "goldenGlobes"
-  | "submit_for_golden_globes"
+    | "goldenGlobes"
+    | "goldenglobes"
+    | "hfpa"
+    | "submit_for_golden_globes"
     | "coachella"
     | "amas"
     | "brits"
     | "imdb"
-  | "spotifyPodcasts"
-  | "spotifyForCreators"
-  | "managerPodcasts"
+    | "spotifyPodcasts"
+    | "spotifyForCreators"
+    | "managerPodcasts"
     | "manager"
+    | "twitch"
+    | "music"
+    | "trophy"
+    | "magazine"
+    | "tv"
     | "event";
   subject: string;
   body?: string;
   content?: string;
   date: GameDate;
   isRead: boolean;
+  read?: boolean;
   offer?:
     | GeniusOffer
     | FallonOffer
@@ -797,17 +900,26 @@ export interface Email {
     | OscarRedCarpetOffer
     | CoachellaOffer
     | CoachellaSelectionOffer
+    | CoachellaLiveAlbumOffer
     | AmaSubmissionOffer
     | AmaNominationOffer
     | AmaRedCarpetOffer
     | BritSubmissionOffer
     | BritNominationOffer
     | BritRedCarpetOffer
+    | VmaSubmissionOffer
+    | VmaNominationOffer
+    | VmaRedCarpetOffer
+    | GoldenGlobeSubmissionOffer
+    | GoldenGlobeNominationOffer
+    | GoldenGlobeRedCarpetOffer
+    | KaiStreamSetupOffer
     | CheatingScandalEmail
     | GiveBirthEmail
     | EventInvitationOffer
     | NpcContractRenewalOffer
     | PromoInterviewOffer
+    | InterviewOffer
     | ActingTrailerUploadOffer
     | ActingCoverUploadOffer
     | ActingPremiereOffer;
@@ -815,6 +927,7 @@ export interface Email {
 
 export interface GameDate {
   day?: number;
+  month?: number;
   week: number;
   year: number;
 }
@@ -839,6 +952,7 @@ export interface NpcSong {
   genre: string;
   basePopularity: number; // A value to derive weekly streams from
   id?: string;
+  weeksSincePeak?: number;
   features?: string[];
   collaboration?: any;
   featuring?: string; // Player artist name
@@ -846,6 +960,8 @@ export interface NpcSong {
   coverArt?: string;
   isReleased?: boolean;
   releaseDate?: GameDate;
+  debutWeek?: number;
+  debutYear?: number;
   promotion?: { name: string; boost: number };
   promoWeeksLeft?: number;
   isOnRadio?: boolean;
@@ -874,6 +990,7 @@ export interface NpcAlbum {
   uniqueId: string;
   title: string;
   artist: string;
+  genre?: string;
   label: "UMG" | "Republic" | "RCA" | "Island";
   coverArt: string;
   songIds: string[]; // uniqueId of NpcSong
@@ -889,10 +1006,13 @@ export interface ChartEntry {
   artist: string;
   coverArt: string;
   isPlayerSong: boolean;
+  isNpc?: boolean;
   songId?: string;
   uniqueId: string;
   weeklyStreams: number;
   dailyStreams?: number;
+  debutWeek?: number;
+  debutYear?: number;
   itunesPrice?: string;
   radioPlays?: number;
   radioImpressions?: number;
@@ -939,6 +1059,7 @@ export interface AlbumChartEntry {
   albumId?: string;
   uniqueId: string;
   weeklyActivity: number;
+  weeklyStreams?: number;
   dailyActivity?: number;
   dailyStreams?: number;
   weeklySales: number;
@@ -1010,7 +1131,7 @@ export interface Label {
     subscribers: number;
     banner: string;
   };
-  contractType?: "standard" | "petty";
+  contractType?: "standard" | "petty" | "major";
 }
 
 export interface SignedNpc {
@@ -1024,7 +1145,7 @@ export interface SignedNpc {
   };
   revenueGenerated: number;
   expenses: number;
-  status: "active" | "negotiating" | "expired";
+  status: "active" | "negotiating" | "expired" | "dropped";
 }
 
 export interface CustomLabel {
@@ -1036,6 +1157,8 @@ export interface CustomLabel {
   exclusiveLicenseId?: Label["id"];
   tier: "Indie" | "Mid" | "High";
   promotionMultiplier: number;
+  minQuality?: number;
+  contractType?: "standard" | "petty" | "major" | string;
   signedNpcs?: SignedNpc[];
 }
 
@@ -1045,62 +1168,69 @@ export interface Contract {
   artistId: string;
   startDate: GameDate;
   albumsReleased: number;
+  albumsTarget?: number;
+  albumsDelivered?: number;
 
   // Core terms
-  durationWeeks: number;
-  albumQuota: number;
-  advance: number;
-  royaltyPercent: number;
+  durationWeeks?: number;
+  albumQuota?: number;
+  advance?: number;
+  royaltyPercent?: number;
+  royaltyRate?: number;
 
   // Ownership & Rights
-  mastersOwnership: "Label" | "Artist" | "Split";
-  mastersSplitPercent: number; // Artist's share if Split
-  publishingRights: "Label" | "Artist" | "Split";
-  publishingSplitPercent: number; // Artist's share if Split
-  reversionClause: boolean; // Ownership reverts to artist after contract
+  mastersOwnership?: "Label" | "Artist" | "Split";
+  mastersSplitPercent?: number; // Artist's share if Split
+  publishingRights?: "Label" | "Artist" | "Split";
+  publishingSplitPercent?: number; // Artist's share if Split
+  reversionClause?: boolean; // Ownership reverts to artist after contract
 
   // Financials
-  tourSupport: number;
-  marketingBudget: number;
-  merchPercent: number; // Artist's share
-  streamingSplitArtist: number;
-  sponsorshipSplitArtist: number;
-  recoupmentTerms: string; // '100%', '50%', 'None'
-  successBonus: number;
-  chartIncentives: string; // e.g. '$10K per #1'
-  revenueAuditRights: boolean;
-  producerSplitsLabelPaid: boolean;
+  tourSupport?: number;
+  marketingBudget?: number;
+  merchPercent?: number; // Artist's share
+  streamingSplitArtist?: number;
+  sponsorshipSplitArtist?: number;
+  recoupmentTerms?: string; // '100%', '50%', 'None'
+  successBonus?: number;
+  chartIncentives?: string; // e.g. '$10K per #1'
+  revenueAuditRights?: boolean;
+  producerSplitsLabelPaid?: boolean;
 
   // Operations & Control
-  creativeControl: "High" | "Medium" | "Low";
-  releaseDeadlines: boolean;
-  exclusivity: boolean;
-  collabPermissions: "Any" | "Label Approval" | "Strict";
-  socialMediaObligations: "None" | "Moderate" | "Heavy";
-  brandingApproval: "Artist" | "Label";
-  performanceRequirements: string;
-  independentRestrictions: boolean;
-  distributionRegions: string; // 'Worldwide', 'US Only', 'North America'
-  licensingRights: "Label" | "Artist" | "Split";
+  creativeControl?: "High" | "Medium" | "Low";
+  releaseDeadlines?: boolean;
+  exclusivity?: boolean;
+  collabPermissions?: "Any" | "Label Approval" | "Strict";
+  socialMediaObligations?: "None" | "Moderate" | "Heavy";
+  brandingApproval?: "Artist" | "Label";
+  performanceRequirements?: string;
+  independentRestrictions?: boolean;
+  distributionRegions?: string; // 'Worldwide', 'US Only', 'North America'
+  licensingRights?: "Label" | "Artist" | "Split";
 
   // Legal
-  renewalOptions: boolean;
-  earlyTermination: boolean;
-  penaltyAmount: number;
-  nda: boolean;
-  disputeTerms: string;
+  renewalOptions?: boolean;
+  earlyTermination?: boolean;
+  penaltyAmount?: number;
+  nda?: boolean;
+  disputeTerms?: string;
 }
 
 export interface LabelSubmission {
   id: string;
+  itemId?: string;
+  itemName?: string;
   release: Release;
   submittedDate: GameDate;
-  status: "pending" | "awaiting_player_input" | "rejected" | "scheduled";
+  status: "pending" | "awaiting_player_input" | "rejected" | "scheduled" | "released";
   decisionDate?: GameDate;
   projectReleaseDate?: GameDate;
   projectSingleType?: 'lead' | 'standalone' | 'interlude';
   projectEraImages?: string[];
   isProjectAnnounced?: boolean;
+  isTracklistRevealed?: boolean;
+  tracklistImageUrl?: string;
   feedback?: string;
   singlesToRelease?: {
     songId: string;
@@ -1127,6 +1257,7 @@ export interface LabelSubmission {
 export interface XUser {
   id: string;
   name: string;
+  displayName?: string;
   username: string;
   avatar: string;
   isVerified: boolean | "blue" | "gold";
@@ -1135,8 +1266,9 @@ export interface XUser {
   isPlayer?: boolean;
   bio?: string;
   headerImage?: string;
-  followersCount: number;
-  followingCount: number;
+  followersCount?: number;
+  followingCount?: number;
+  followers?: number;
   isFanAccount?: boolean;
   xMonetization?: {
     subscriptions: {
@@ -1203,6 +1335,7 @@ export interface TikTokPromoteOrder {
 export interface InstagramPost {
   id: string;
   imageUrls: string[];
+  imageUrl?: string;
   caption: string;
   likes: number;
   comments: number;
@@ -1219,6 +1352,7 @@ export interface InstagramReel {
   id: string;
   videoUrl: string;
   caption: string;
+  songId?: string;
   views: number;
   likes: number;
   comments: number;
@@ -1351,6 +1485,7 @@ export interface XMedia {
 export interface PaparazziPhoto {
   id: string;
   image: string;
+  url?: string;
   category: PaparazziPhotoCategory;
   year?: number;
 }
@@ -1419,6 +1554,23 @@ export interface OscarAward {
   year: number;
   category: "Best Original Song" | "Best Actor/Actress (Leading Role)" | "Best Supporting Actor/Actress (Supporting Role)";
   itemId: string; // songId or roleId
+  itemName: string;
+  artistName: string;
+  isWinner: boolean;
+}
+
+export interface VmaAward {
+  year: number;
+  category:
+    | "Video of the Year"
+    | "Artist of the Year"
+    | "Song of the Year"
+    | "Best New Artist"
+    | "Best Pop"
+    | "Best Hip Hop"
+    | "Best R&B"
+    | string;
+  itemId: string;
   itemName: string;
   artistName: string;
   isWinner: boolean;
@@ -1693,6 +1845,7 @@ export interface CustomAwardShowCategory {
 export interface RedMicProState {
   unlocked: boolean;
   subscriptionType: "yearly" | "lifetime" | "code" | null;
+  tier?: string;
   subscriptionEndDate?: GameDate;
   hypeMode?: "locked" | "manual";
   appOrder?: string[];
@@ -1749,11 +1902,15 @@ export interface SoundtrackAlbum {
   title: string;
   coverArt: string;
   tracks: SoundtrackTrack[];
+  songIds?: string[];
+  firstWeekStreams?: number;
+  weeksOnChart?: number;
+  peakPosition?: number;
   releaseDate: GameDate;
   isScheduled?: boolean;
-  label: string;
-  artistId: string; // The player who contributed
-  isReleased: boolean;
+  label?: string;
+  artistId?: string; // The player who contributed
+  isReleased?: boolean;
 }
 
 export interface Venue {
@@ -1985,11 +2142,14 @@ export interface KidActivity {
   type: "piano" | "vocal" | "acting" | "sports" | "art";
   name: string;
   skillBonus: number;
+  statBoost?: number;
+  boostSkill?: string;
 }
 
 export interface Kid {
   id: string;
   name: string;
+  stageName?: string;
   birthDate: GameDate;
   isArtist: boolean;
   parentName?: string;
@@ -2004,6 +2164,7 @@ export interface Kid {
     charisma: number;
   };
   privacyStatus?: "private" | "spotlight";
+  privacySetting?: "private" | "spotlight";
   personalityTrait?: "Prodigy Musician" | "Fashion Trendsetter" | "Athletic Dynamo" | "Creative Genius" | "Sweet & Humble";
   lastBirthdayCelebratedYear?: number;
   trustFundAmount?: number;
@@ -2166,11 +2327,20 @@ export interface ArtistData {
   followersHistory?: any;
   name?: string;
   image?: string;
+  avatar?: string;
   id?: string;
   avatarUrl?: string;
   artistName?: string;
+  genre?: string;
+  skill?: number;
   profile?: any;
-  vmaHistory?: any[];
+  group?: any;
+  formerGroup?: any;
+  groupInfo?: any;
+  accountType?: string;
+  hasStreamedWithKai?: boolean;
+  xFeed?: any[];
+  vmaHistory?: VmaAward[];
   allPlayerArtists?: any[];
   cryptoCoin?: CryptoCoin;
   aboutBio?: string;
@@ -2224,6 +2394,7 @@ export interface ArtistData {
   lastFourWeeksViews: number[];
   youtubeSubscribers: number;
   youtubeBanner?: string;
+  youtubeChannel?: { id?: string; name?: string; handle?: string; subscribers?: number; banner?: string };
   ukBannerImage?: string;
   chartHistoryImage?: string;
   billboardImage?: string;
@@ -2545,6 +2716,14 @@ export interface RedCarpetLook {
 export interface GameState {
   artists?: (Artist | Group)[];
   customFeatures?: any;
+  customLabels?: CustomLabel[];
+  hasRedMicPro?: boolean;
+  xPosts?: XPost[];
+  contractOffer?: any;
+  npcNumberOneHits?: Record<string, number>;
+  yearlyAlbumDebuts?: Record<string, any>;
+  hasTweetedYearlyAlbumDebuts?: Record<string, boolean>;
+  startYear?: number;
   timeMode?: "weekly" | "daily";
   disableEncounters?: boolean;
   disableLoadingScreens?: boolean;
@@ -2825,7 +3004,7 @@ export type GameAction =
   | { type: "RESTOCK_BUSINESS_PRODUCT"; payload: { businessId: string; productId: string; additionalStock: number } }
   | { type: "LAUNCH_BUSINESS_PRODUCT"; payload: { businessId: string; product: { name: string; category: string; description?: string; imageUrl?: string; qualityTier: ProductQualityTier; unitCost: number; price: number; initialStock: number; estimatedDemandScore: number } } }
   | { type: "WITHDRAW_BUSINESS_FUNDS"; payload: { businessId: string; amount: number } }
-  | { type: "MARKET_BUSINESS"; payload: { businessId: string; campaignType: 'social_blitz' | 'influencer_gift' | 'popup_store' | 'vogue_ad'; cost: number } }
+  | { type: "MARKET_BUSINESS"; payload: { businessId: string; campaignType: 'social_blitz' | 'influencer_gift' | 'popup_store' | 'vogue_ad' | 'times_square' | 'brand_ambassador'; cost: number } }
   | { type: "UPDATE_BUSINESS_PRODUCT_IMAGE"; payload: { businessId: string; productId: string; imageUrl: string } }
   | { type: "UPDATE_BUSINESS_BANNER"; payload: { businessId: string; bannerUrl: string } }
   | { type: "UPDATE_BUSINESS_PRODUCT_PRICE"; payload: { businessId: string; productId: string; price: number } }
@@ -2863,7 +3042,7 @@ export type GameAction =
     }
   | { type: "TOGGLE_ENCOUNTERS" }
   | { type: "TOGGLE_LOADING_SCREENS" }
-  | { type: "TOGGLE_SPOTIFY_SNAPSHOT_STYLE"; payload: "normal" | "ugly" | "simplistic" }
+  | { type: "TOGGLE_SPOTIFY_SNAPSHOT_STYLE"; payload: "normal" | "ugly" | "simplistic" | "fatha" }
   | { type: "SET_SPOTIFY_SNAPSHOT_TIMEFRAME"; payload: "weekly" | "daily" }
   | { type: "TOGGLE_SPOTIFY_SNAPSHOT_TIMEFRAME"; payload?: "weekly" | "daily" }
   | {
@@ -2888,7 +3067,7 @@ export type GameAction =
   | { type: "UNLOCK_ALBUM_PREDICTIONS"; payload: { cost: number } }
   | {
       type: "RELEASE_ITUNES_VERSION";
-      payload: { songId: string; title: string; coverArt: string };
+      payload: { songId: string; title: string; coverArt: string; price?: number };
     }
   | { type: "CHANGE_VIEW"; payload: GameView }
   | { type: "SUBMIT_COACHELLA"; payload: { emailId: string } }
@@ -2896,7 +3075,7 @@ export type GameAction =
   | { type: "CHANGE_TAB"; payload: Tab }
   | { type: "SWITCH_YOUTUBE_CHANNEL"; payload: "artist" | "label" | "mtv" }
   | { type: "APPLY_YOUTUBE_PARTNER" }
-  | { type: "SUBMIT_MTV_VIDEO"; payload: { video: Video; cost: number; rotation?: "heavy" | "buzzworthy" | "medium" } }
+  | { type: "SUBMIT_MTV_VIDEO"; payload: { video: Video; cost: number; rotation?: "heavy" | "buzzworthy" | "medium" | "retired" } }
   | { type: "VOTE_TRL_VIDEO"; payload: { videoId: string } }
   | { type: "CHANGE_ACTIVE_ARTIST"; payload: string }
   | {
@@ -3035,7 +3214,7 @@ export type GameAction =
   | { type: "CANCEL_PROMOTION"; payload: { promotionId: string } }
   | { type: "SELECT_VIDEO"; payload: string | null }
   | { type: "SELECT_RELEASE"; payload: string | null }
-  | { type: "PERFORM_GIG"; payload: { cash: number; hype: number } }
+  | { type: "PERFORM_GIG"; payload: { cash: number; hype: number; region?: string } }
   | { type: "SIGN_CONTRACT"; payload: { contract: Contract } }
   | { type: "END_CONTRACT" }
   | {
@@ -3201,6 +3380,7 @@ export type GameAction =
       type: "REVEAL_TRACKLIST";
       payload: {
         submissionId: string;
+        albumTitle?: string;
         tracklistImageUrl?: string;
         tracklist?: string[];
       };
@@ -3359,6 +3539,12 @@ export type GameAction =
   | { type: "DECLINE_BRIT_RED_CARPET"; payload: { emailId: string } }
   | { type: "UPDATE_BRIT_BANNER"; payload: string }
   | {
+      type: "SUBMIT_FOR_VMAS";
+      payload: { submissions: NonNullable<GameState["vmaSubmissions"]>; emailId: string };
+    }
+  | { type: "CREATE_VMA_PERFORMANCE"; payload: { video: Video } }
+  | { type: "DECLINE_VMA_PERFORMANCE"; payload: { emailId: string } }
+  | {
       type: "ACCEPT_VMA_RED_CARPET";
       payload: { emailId: string; lookUrl: string };
     }
@@ -3468,6 +3654,14 @@ export type GameAction =
   | {
       type: "UPDATE_RELEASE_COVER_ART";
       payload: { releaseId: string; newCoverArt: string };
+    }
+  | {
+      type: "UPDATE_SONG_COVER_ART";
+      payload: { songId: string; newCoverArt: string };
+    }
+  | {
+      type: "ADD_RELEASE_PROMO_BOOST";
+      payload: { releaseId: string; boostAmount: number };
     }
   | {
       type: "ACCEPT_SOUNDTRACK_OFFER";
@@ -3763,7 +3957,6 @@ export type GameAction =
   | { type: "CREATE_COACHELLA_LIVE_ALBUM"; payload: { emailId: string; title: string; coverArt: string; selectedSongIds: string[] } }
   | { type: "EDIT_ITUNES_VERSION"; payload: { songId: string; versionId?: string; price?: number; title?: string; coverArt?: string } }
   | { type: "REMOVE_ITUNES_VERSION"; payload: { songId: string; versionId?: string } }
-  | { type: "RELEASE_ITUNES_VERSION"; payload: { songId: string; title: string; coverArt: string; price?: number } }
   | { type: "END_MEMBER_HIATUS"; payload: { memberId: string } }
   | { type: "START_MEMBER_HIATUS"; payload: { memberId: string; reason?: string } }
   | { type: "GO_TO_GOLDEN_GLOBE_SUBMISSIONS"; payload: { emailId: string } }

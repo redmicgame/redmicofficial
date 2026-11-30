@@ -164,11 +164,9 @@ const ActingCareerView: React.FC = () => {
     }
   };
 
-  if (!activeArtist || !activeArtistData) return null;
-
-  const actingSkill = activeArtistData.actingSkillLevel || 10;
-  const currentAgency = TALENT_AGENCIES.find(t => t.id === activeArtistData.talentAgencyId);
-  const roles = activeArtistData.actingRoles || [];
+  const actingSkill = activeArtistData?.actingSkillLevel || 10;
+  const currentAgency = TALENT_AGENCIES.find(t => t.id === activeArtistData?.talentAgencyId);
+  const roles = activeArtistData?.actingRoles || [];
   const completedRoles = roles.filter(r => r.status === 'Completed' || r.status === 'Released');
 
   const skillTitle = useMemo(() => {
@@ -181,7 +179,7 @@ const ActingCareerView: React.FC = () => {
 
   // Generate auditions list
   const allAuditions = useMemo(() => {
-    if (activeArtistData.actingAuditions && activeArtistData.actingAuditions.length > 0) {
+    if (activeArtistData?.actingAuditions && activeArtistData.actingAuditions.length > 0) {
       return activeArtistData.actingAuditions;
     }
     const list: ActingAudition[] = [];
@@ -206,7 +204,7 @@ const ActingCareerView: React.FC = () => {
       }
     }
     return list;
-  }, [activeArtistData.actingAuditions]);
+  }, [activeArtistData?.actingAuditions]);
 
   // Filtered Auditions
   const filteredAuditions = useMemo(() => {
@@ -216,6 +214,8 @@ const ActingCareerView: React.FC = () => {
       return true;
     });
   }, [allAuditions, filterMediaType, filterRoleType]);
+
+  if (!activeArtist || !activeArtistData) return null;
 
   const handleAuditionSubmit = () => {
     if (!selectedAudition) return;

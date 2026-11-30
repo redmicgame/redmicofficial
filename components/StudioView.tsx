@@ -120,10 +120,11 @@ const StudioView: React.FC = () => {
         'Feature 2'
     ];
 
-    if (!activeArtistData || !activeArtist) return null;
-    const { money, releases, songs } = activeArtistData;
-    const { careerMode } = gameState;
-    const selectedStudio = STUDIOS[studioIndex];
+    const [customCollabArtist, setCustomCollabArtist] = useState('');
+    const [customCollabCost, setCustomCollabCost] = useState(0);
+
+    const releases = activeArtistData?.releases || [];
+    const songs = activeArtistData?.songs || [];
 
     const hasReleasedAlbum = useMemo(() => {
         return releases.some(r => r.type === 'Album' || r.type === 'Album (Deluxe)' || r.type === 'Compilation' || r.type === 'Live Album');
@@ -141,15 +142,6 @@ const StudioView: React.FC = () => {
         return songs.filter(s => s.isReleased && s.isAvailableOnStreaming !== true && s.releaseDate && (gameState.date.year - s.releaseDate.year >= 5));
     }, [songs, gameState.date.year]);
 
-    const handleRemixToggle = (checked: boolean) => {
-        setIsRemix(checked);
-        if (checked && potentialRemixTargets.length > 0) {
-            setRemixOfSongId(potentialRemixTargets[0].id);
-        } else {
-            setRemixOfSongId('');
-        }
-    };
-
     const potentialCollaborators = useMemo(() => {
         const currentYear = gameState.date.year;
         const npcs = NPC_ARTIST_NAMES.filter(name => {
@@ -158,7 +150,7 @@ const StudioView: React.FC = () => {
             return currentYear >= era.start && currentYear <= era.end;
         }).sort();
         const otherPlayerArtists = allPlayerArtists
-            .filter(a => a.id !== activeArtist.id)
+            .filter(a => a.id !== activeArtist?.id)
             .map(a => a.name)
             .sort();
         const customCollabs = (gameState.customFeatures || []).map(f => f.name);
@@ -181,6 +173,20 @@ const StudioView: React.FC = () => {
 
     const potentialEngineers = useMemo(() => generateRandomNames(15).sort(), []);
     const potentialAnR = useMemo(() => generateRandomNames(15).sort(), []);
+
+    if (!activeArtistData || !activeArtist) return null;
+    const { money } = activeArtistData;
+    const { careerMode } = gameState;
+    const selectedStudio = STUDIOS[studioIndex];
+
+    const handleRemixToggle = (checked: boolean) => {
+        setIsRemix(checked);
+        if (checked && potentialRemixTargets.length > 0) {
+            setRemixOfSongId(potentialRemixTargets[0].id);
+        } else {
+            setRemixOfSongId('');
+        }
+    };
 
     const handleCoverArtUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -218,9 +224,7 @@ const StudioView: React.FC = () => {
         setCollaborations(collaborations.filter((_, i) => i !== index));
     };
     
-    const [customCollabArtist, setCustomCollabArtist] = useState('');
-    const [customCollabCost, setCustomCollabCost] = useState(0);
-    
+
     const addCustomCollaboration = () => {
         if (!customCollabArtist || collaborations.length >= 3) return;
         setCollaborations([...collaborations, { artistName: customCollabArtist, cost: customCollabCost }]);
@@ -702,7 +706,6 @@ const StudioView: React.FC = () => {
     const handleAutoWriteSubmit = () => {
         if (!autoWriteData) return;
         
-        let customImageUploads: {songTitle: string, coverArt: string}[] = [];
         let totalCost = 0;
         let finalSongs: Song[] = [];
         
@@ -742,19 +745,12 @@ const StudioView: React.FC = () => {
                 isLeadSingle: false,
                 costToProduce: selectedStudio.cost,
             };
-            if (autoWriteData.image) {
-                customImageUploads.push({ songTitle: track.title, coverArt: autoWriteData.image });
-            }
             finalSongs.push(newSong);
         }
         
         if (money < totalCost) {
             setAutoWriteError(`Not enough money. Need $${formatNumber(totalCost)} for ${autoWriteData.tracks.length} tracks.`);
             return;
-        }
-
-        if (customImageUploads.length > 0) {
-            dispatch({ type: 'UPDATE_CUSTOM_IMAGES', payload: customImageUploads });
         }
         
         for (const song of finalSongs) {

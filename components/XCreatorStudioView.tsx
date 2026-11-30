@@ -13,16 +13,13 @@ const XCreatorStudioView: React.FC = () => {
     const [perk2, setPerk2] = useState('By subscribing, you\'ll get access to exclusive content and stats.');
     const [priceStr, setPriceStr] = useState('4.99');
 
-    if (!activeArtistData) return null;
-    
-    const { xUsers, selectedPlayerXUserId, xPosts } = activeArtistData;
+    const xUsers = activeArtistData?.xUsers || [];
+    const selectedPlayerXUserId = activeArtistData?.selectedPlayerXUserId;
+    const xPosts = activeArtistData?.xPosts || [];
     const playerUser = selectedPlayerXUserId ? xUsers.find(u => u.id === selectedPlayerXUserId) : xUsers.find(u => u.isPlayer);
-    
-    if (!playerUser) return null;
 
-    const isPremium = playerUser.isVerified === true || playerUser.isVerified === 'blue' || playerUser.isVerified === 'gold';
-    
     const totalImpressions3Mo = useMemo(() => {
+        if (!playerUser) return 0;
         // Calculate impressions (views) from the last 12 weeks
         const limitYear = gameState.date.week > 12 ? gameState.date.year : gameState.date.year - 1;
         const limitWeek = gameState.date.week > 12 ? gameState.date.week - 12 : 52 - (12 - gameState.date.week);
@@ -31,7 +28,11 @@ const XCreatorStudioView: React.FC = () => {
             ((p.date.year === gameState.date.year && p.date.week > limitWeek && p.date.week <= gameState.date.week) ||
              (p.date.year === limitYear && p.date.week > limitWeek))
         ).reduce((sum, p) => sum + (p.views || 0), 0);
-    }, [xPosts, playerUser.id, gameState.date]);
+    }, [xPosts, playerUser, gameState.date]);
+
+    if (!activeArtistData || !playerUser) return null;
+
+    const isPremium = playerUser.isVerified === true || playerUser.isVerified === 'blue' || playerUser.isVerified === 'gold';
 
     const reqPremium = isPremium;
     const reqFollowersRev = playerUser.followersCount >= 500;

@@ -340,13 +340,13 @@ const YouTubeVideoDetailView: React.FC = () => {
     const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
     const [isCommentsExpanded, setIsCommentsExpanded] = useState(false);
 
-    if (!activeArtist || !activeArtistData) return null;
-    const { videos, youtubeSubscribers } = activeArtistData;
+    const videos = activeArtistData?.videos || [];
+    const youtubeSubscribers = activeArtistData?.youtubeSubscribers ?? 0;
 
     const video = videos.find(v => v.id === selectedVideoId);
 
     const channelData = useMemo(() => {
-        const isLabelVideo = video && video.channelId !== activeArtist.id;
+        const isLabelVideo = video && activeArtist && video.channelId !== activeArtist.id;
         if (isLabelVideo) {
             const label = LABELS.find(l => l.id === video.channelId);
             if (label && label.youtubeChannel) {
@@ -360,12 +360,14 @@ const YouTubeVideoDetailView: React.FC = () => {
         }
         // Fallback to personal channel
         return {
-            name: activeArtist.name,
-            avatar: activeArtist.image,
+            name: activeArtist?.name || '',
+            avatar: activeArtist?.image || '',
             subscribers: youtubeSubscribers,
             isPersonal: true,
         };
     }, [video, activeArtist, youtubeSubscribers]);
+
+    if (!activeArtist || !activeArtistData) return null;
 
 
     const handleBack = () => {

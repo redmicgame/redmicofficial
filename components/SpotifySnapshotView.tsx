@@ -22,8 +22,7 @@ const SpotifySnapshotView: React.FC<{ release: Release; onBack: () => void; }> =
             });
     }, [release.coverArt]);
 
-    if (!activeArtist || !activeArtistData) return null;
-    const { songs } = activeArtistData;
+    const songs = activeArtistData?.songs || [];
 
     const releaseSongs = release.songIds.map(id => songs.find(s => s.id === id)).filter(Boolean) as Song[];
     
@@ -45,6 +44,35 @@ const SpotifySnapshotView: React.FC<{ release: Release; onBack: () => void; }> =
     }
 
     const hasDeluxe = deluxeSongs.length > 0;
+
+    // Responsive scaling
+    const [scale, setScale] = useState(1);
+    
+    useEffect(() => {
+        const updateScale = () => {
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            // Base width of the snapshot
+            const targetWidth = 800;
+            
+            // Estimate height (banner 192px + date 40px + header 48px + footer 44px + rows ~37px each)
+            const rowCount = standardSongs.length + deluxeSongs.length + (hasDeluxe ? 2 : 0) + 1;
+            const estimatedHeight = 192 + 40 + 60 + 60 + (rowCount * 45) + 64; // +64 for extra safe margin // 32px for padding
+            
+            const widthScale = (viewportWidth - 32) / targetWidth; // 32px padding
+            const heightScale = (viewportHeight - 32) / estimatedHeight;
+            
+            // Use the smaller scale so it fits entirely, cap at 1
+            setScale(Math.min(1, widthScale, heightScale));
+        };
+        
+        updateScale();
+        window.addEventListener('resize', updateScale);
+        return () => window.removeEventListener('resize', updateScale);
+    }, [standardSongs.length, deluxeSongs.length, hasDeluxe]);
+
+    if (!activeArtist || !activeArtistData) return null;
     const isDaily = gameState.spotifySnapshotTimeframe === 'daily' || gameState.timeMode === 'daily';
 
     const getRowData = (song: Song) => {
@@ -82,32 +110,6 @@ const SpotifySnapshotView: React.FC<{ release: Release; onBack: () => void; }> =
         return { weekStreams, prevStreams, changePercentDisplay, changeDisplay, netWeekly: weekStreams };
     };
 
-    // Responsive scaling
-    const [scale, setScale] = useState(1);
-    
-    useEffect(() => {
-        const updateScale = () => {
-            const viewportWidth = window.innerWidth;
-            const viewportHeight = window.innerHeight;
-            
-            // Base width of the snapshot
-            const targetWidth = 800;
-            
-            // Estimate height (banner 192px + date 40px + header 48px + footer 44px + rows ~37px each)
-            const rowCount = standardSongs.length + deluxeSongs.length + (hasDeluxe ? 2 : 0) + 1;
-            const estimatedHeight = 192 + 40 + 60 + 60 + (rowCount * 45) + 64; // +64 for extra safe margin // 32px for padding
-            
-            const widthScale = (viewportWidth - 32) / targetWidth; // 32px padding
-            const heightScale = (viewportHeight - 32) / estimatedHeight;
-            
-            // Use the smaller scale so it fits entirely, cap at 1
-            setScale(Math.min(1, widthScale, heightScale));
-        };
-        
-        updateScale();
-        window.addEventListener('resize', updateScale);
-        return () => window.removeEventListener('resize', updateScale);
-    }, [standardSongs.length, deluxeSongs.length, hasDeluxe]);
 
     const isUglyStyle = gameState.spotifySnapshotStyle === 'ugly';
     const isSimplisticStyle = gameState.spotifySnapshotStyle === 'simplistic';

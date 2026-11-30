@@ -540,25 +540,11 @@ const CatalogView: React.FC = () => {
 
     const eraConfig = useMemo(() => getEraConfiguration(gameState.date.year), [gameState.date.year]);
 
-    if (!activeArtistData || !activeArtist) return null;
-
-    const { grammyHistory } = activeArtistData;
-    const canTakeDown = !activeArtistData.contract || activeArtistData.customLabels.length > 0;
-
     const allSongs = Object.values(gameState.artistsData).flatMap(d => d.songs);
     const allReleases = Object.values(gameState.artistsData).flatMap(d => d.releases);
 
-    const isSongSingle = (songId: string, song?: Song): boolean => {
-        if (song?.singleType === 'lead' || song?.singleType === 'standalone' || song?.singleType === 'promotional') return true;
-        if (allReleases.some(r => r.type === 'Single' && r.songIds.includes(songId))) return true;
-        if ((activeArtistData.labelSubmissions || []).some(sub => 
-            (sub.release?.type === 'Single' && sub.release.songIds?.includes(songId)) ||
-            (sub.singlesToRelease || []).some(s => s.songId === songId)
-        )) return true;
-        return false;
-    };
-
     const songsForArtist = useMemo(() => {
+        if (!activeArtist) return [];
         return allSongs.filter(s => s.artistId === activeArtist.id || s.collaboration?.artistName === activeArtist.name || (s.features && s.features.includes(activeArtist.name)));
     }, [allSongs, activeArtist]);
 
@@ -586,22 +572,25 @@ const CatalogView: React.FC = () => {
     };
 
     const releasedSingles = useMemo(() => {
+        const merch = activeArtistData?.merch ?? [];
         return songsForArtist
             .filter(s => {
                 const release = allReleases.find(r => r.id === s.releaseId);
                 return s.isReleased && release?.type === 'Single';
             })
             .map(s => {
-                const merchUnits = activeArtistData.merch
+                const merchUnits = merch
                     .filter(m => m.releaseId === s.releaseId)
                     .reduce((sum, m) => sum + (m.unitsSold || 0), 0);
                 return { ...s, streams: s.streams, sales: (s.sales || 0) + merchUnits };
             })
             .sort((a, b) => ((b.streams || 0) + (b.sales || 0) * 150) - ((a.streams || 0) + (a.sales || 0) * 150));
-    }, [songsForArtist, allReleases, activeArtistData.merch]);
+    }, [songsForArtist, allReleases, activeArtistData?.merch]);
     
     const releasedProjects = useMemo(() => {
-        const projects = activeArtistData.releases
+        const releases = activeArtistData?.releases ?? [];
+        const songs = activeArtistData?.songs ?? [];
+        const projects = releases
             .filter(r => (r.type === 'EP' || r.type === 'Album' || r.standardEditionId || r.type === 'Compilation' || r.type === 'Live Album') && !r.soundtrackInfo);
             
         const deluxeMap = new Map<string, Release>();
@@ -618,12 +607,12 @@ const CatalogView: React.FC = () => {
                 const songsToCount = deluxeVersion ? deluxeVersion.songIds : release.songIds;
 
                 const releaseStreams = Math.max(0, songsToCount.reduce((total, songId) => {
-                    const song = activeArtistData.songs.find(s => s.id === songId);
+                    const song = songs.find(s => s.id === songId);
                     return total + (song?.streams || 0);
                 }, 0) - (release.preReleaseStreams || 0));
                 
                 const rawSingleSales = songsToCount.reduce((total, songId) => {
-                    const song = activeArtistData.songs.find(s => s.id === songId);
+                    const song = songs.find(s => s.id === songId);
                     return total + (song?.sales || 0);
                 }, 0);
                 const trackEquivalentAlbumSales = Math.floor(Math.max(0, rawSingleSales - (release.preReleaseSales || 0)) * 0.1);
@@ -639,7 +628,22 @@ const CatalogView: React.FC = () => {
                 };
             })
             .sort((a, b) => ((b.streams || 0) + (b.sales || 0) * 150) - ((a.streams || 0) + (a.sales || 0) * 150));
-    }, [activeArtistData.releases, activeArtistData.songs, activeArtistData.merch]);
+    }, [activeArtistData?.releases, activeArtistData?.songs, activeArtistData?.merch]);
+
+    if (!activeArtistData || !activeArtist) return null;
+
+    const { grammyHistory } = activeArtistData;
+    const canTakeDown = !activeArtistData.contract || activeArtistData.customLabels.length > 0;
+
+    const isSongSingle = (songId: string, song?: Song): boolean => {
+        if (song?.singleType === 'lead' || song?.singleType === 'standalone' || song?.singleType === 'promotional') return true;
+        if (allReleases.some(r => r.type === 'Single' && r.songIds.includes(songId))) return true;
+        if ((activeArtistData.labelSubmissions || []).some(sub => 
+            (sub.release?.type === 'Single' && sub.release.songIds?.includes(songId)) ||
+            (sub.singlesToRelease || []).some(s => s.songId === songId)
+        )) return true;
+        return false;
+    };
     
     const handleToggleExpand = (projectId: string) => {
         setExpandedProjectIds(prev => {

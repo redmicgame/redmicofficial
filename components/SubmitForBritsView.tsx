@@ -12,11 +12,9 @@ const SubmitForBritsView: React.FC = () => {
     const [selections, setSelections] = useState<{ [key in BritCategoryName]?: string }>({});
     const [showBannerPreview, setShowBannerPreview] = useState(false);
 
-    if (!activeArtistData || !activeArtist) return null;
-
     const thisYearReleases = useMemo(() => {
-        return activeArtistData.releases.filter(r => r.releaseDate.year === date.year);
-    }, [activeArtistData.releases, date.year]);
+        return (activeArtistData?.releases ?? []).filter(r => r.releaseDate.year === date.year);
+    }, [activeArtistData?.releases, date.year]);
 
     const eligibleAlbums = useMemo(() => {
         return thisYearReleases.filter(r => ['Album', 'EP', 'Album (Deluxe)', 'Compilation', 'Live Album'].includes(r.type));
@@ -24,19 +22,20 @@ const SubmitForBritsView: React.FC = () => {
 
     const eligibleSongs = useMemo(() => {
         const songIds = new Set(thisYearReleases.flatMap(r => r.songIds));
-        return activeArtistData.songs.filter(s => songIds.has(s.id));
-    }, [thisYearReleases, activeArtistData.songs]);
+        return (activeArtistData?.songs ?? []).filter(s => songIds.has(s.id));
+    }, [thisYearReleases, activeArtistData?.songs]);
 
     // Rising Star: Can ONLY win once
     const isRisingStarEligible = useMemo(() => {
-        return !activeArtistData.hasWonBritRisingStar;
-    }, [activeArtistData.hasWonBritRisingStar]);
+        return !activeArtistData?.hasWonBritRisingStar;
+    }, [activeArtistData?.hasWonBritRisingStar]);
 
     // Best New Artist: Debut year check & hasn't submitted before
     const isNewArtistEligible = useMemo(() => {
-        const firstReleaseYear = Math.min(...activeArtistData.releases.map(r => r.releaseDate.year), date.year);
-        return !activeArtistData.hasSubmittedForBritNewArtist && firstReleaseYear === date.year;
-    }, [activeArtistData.releases, activeArtistData.hasSubmittedForBritNewArtist, date.year]);
+        const releases = activeArtistData?.releases ?? [];
+        const firstReleaseYear = Math.min(...releases.map(r => r.releaseDate.year), date.year);
+        return !activeArtistData?.hasSubmittedForBritNewArtist && firstReleaseYear === date.year;
+    }, [activeArtistData?.releases, activeArtistData?.hasSubmittedForBritNewArtist, date.year]);
 
     const categories: BritCategoryName[] = [
         'Artist of the Year',
@@ -78,6 +77,7 @@ const SubmitForBritsView: React.FC = () => {
     };
 
     const previewSubmissions = useMemo(() => {
+        const artistName = activeArtist?.name || '';
         return Object.entries(selections)
             .filter(([_, itemId]) => !!itemId)
             .map(([category, itemId]) => {
@@ -88,15 +88,17 @@ const SubmitForBritsView: React.FC = () => {
                     const albumMatch = eligibleAlbums.find(a => a.id === itemId);
                     if (songMatch) itemName = songMatch.title;
                     else if (albumMatch) itemName = albumMatch.title;
-                    else itemName = activeArtist.name;
+                    else itemName = artistName;
                 } else if (cat === 'British Album of the Year') {
-                    itemName = eligibleAlbums.find(a => a.id === itemId)?.title || activeArtist.name;
+                    itemName = eligibleAlbums.find(a => a.id === itemId)?.title || artistName;
                 } else {
-                    itemName = eligibleSongs.find(s => s.id === itemId)?.title || activeArtist.name;
+                    itemName = eligibleSongs.find(s => s.id === itemId)?.title || artistName;
                 }
                 return { category: cat, itemName, itemId: itemId! };
             });
-    }, [selections, activeArtist.name, eligibleAlbums, eligibleSongs]);
+    }, [selections, activeArtist?.name, eligibleAlbums, eligibleSongs]);
+
+    if (!activeArtistData || !activeArtist) return null;
 
     const albumSelection = previewSubmissions.find(s => s.category.includes('Album'));
     const mainProjectName = albumSelection && albumSelection.itemName !== 'N/A' ? albumSelection.itemName : activeArtist.name;

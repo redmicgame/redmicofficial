@@ -276,8 +276,8 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
   const [canvasVideoUrl, setCanvasVideoUrl] = useState("");
   const [canvasHashtags, setCanvasHashtags] = useState("");
 
-  if (!activeArtistData) return null;
-  const { releases } = activeArtistData;
+  const releases = activeArtistData?.releases || [];
+  const artistSongs = activeArtistData?.songs || [];
 
   const streamSources = useMemo(() => {
     if (!song || !song.id) return [];
@@ -296,6 +296,24 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
         { name: 'Artificial (Payola)', value: Math.floor(song.streams * (artificialPercent / 100)), percent: artificialPercent, color: '#9ca3af' },
     ];
   }, [song.id, song.streams]);
+
+  const hasCombineableRemixes = useMemo(() => {
+    const remixes = artistSongs.filter(
+      (s) => s.remixOfSongId === song.id && s.isReleased,
+    );
+    return remixes.some((r) => {
+      const remixRelease = releases.find((rel) => rel.id === r.releaseId);
+      if (!remixRelease) return false;
+      const weeksSinceRelease =
+        gameState.date.year * 52 +
+        gameState.date.week -
+        (remixRelease.releaseDate.year * 52 + remixRelease.releaseDate.week);
+      return weeksSinceRelease >= 4;
+    });
+  }, [artistSongs, song.id, releases, gameState.date]);
+
+  if (!activeArtistData) return null;
+
   const release = releases.find((r) => r.id === song.releaseId);
 
   const releaseDateString = release
@@ -313,21 +331,6 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
   const gross = song.revenue || 0;
   const net = song.netRevenue || 0;
   const labelCut = gross - net;
-
-  const hasCombineableRemixes = useMemo(() => {
-    const remixes = activeArtistData.songs.filter(
-      (s) => s.remixOfSongId === song.id && s.isReleased,
-    );
-    return remixes.some((r) => {
-      const remixRelease = releases.find((rel) => rel.id === r.releaseId);
-      if (!remixRelease) return false;
-      const weeksSinceRelease =
-        gameState.date.year * 52 +
-        gameState.date.week -
-        (remixRelease.releaseDate.year * 52 + remixRelease.releaseDate.week);
-      return weeksSinceRelease >= 4;
-    });
-  }, [activeArtistData.songs, song.id, releases, gameState.date]);
 
   const handleCombineRemixes = () => {
     dispatch({ type: "COMBINE_REMIXES", payload: { originalSongId: song.id } });
@@ -719,10 +722,8 @@ const S4AReleaseDetailView: React.FC<{ release: Release; onBack: () => void }> =
 // --- HOME TAB ---
 const S4AHome: React.FC = () => {
   const { activeArtistData, gameState, activeArtist, dispatch } = useGame();
-  if (!activeArtistData) return null;
-
-  const { releases, songs, listeningNow, monthlyListeners, followers } =
-    activeArtistData;
+  const releases = activeArtistData?.releases || [];
+  const songs = activeArtistData?.songs || [];
   const showWrapped = gameState.date.week >= 50;
 
   const allSongsWithFeatures = useMemo(() => {
@@ -767,15 +768,20 @@ const S4AHome: React.FC = () => {
     }, 0);
   }, [latestRelease, allSongsWithFeatures]);
 
-  const last7DaysStreams =
-    (activeArtistData.lastFourWeeksStreams || [])[0] || 0;
-
   const topSongs = useMemo(() => {
     return [...allSongsWithFeatures]
       .filter((s) => s.isReleased)
       .sort((a, b) => b.streams - a.streams)
       .slice(0, 5);
   }, [allSongsWithFeatures]);
+
+  if (!activeArtistData) return null;
+
+  const { listeningNow, monthlyListeners, followers } =
+    activeArtistData;
+
+  const last7DaysStreams =
+    (activeArtistData.lastFourWeeksStreams || [])[0] || 0;
 
   return (
     <div className="bg-[#402000] text-white h-full overflow-y-auto">
@@ -904,8 +910,11 @@ const S4AMusic: React.FC<{
     null,
   );
 
-  if (!activeArtistData) return null;
-  const { songs, streamsHistory, playlistPlacements } = activeArtistData;
+  type SortPeriod = "all" | "12m" | "7d" | "24h";
+  const [sortPeriod, setSortPeriod] = useState<SortPeriod>("12m");
+
+  const songs = activeArtistData?.songs || [];
+  const streamsHistory = activeArtistData?.streamsHistory || [];
 
   const allSongsWithFeatures = useMemo(() => {
     const ownSongs = songs || [];
@@ -931,32 +940,6 @@ const S4AMusic: React.FC<{
     }
     return [...ownSongs, ...featured];
   }, [songs, gameState.artistsData, activeArtist]);
-
-  const getPlaylistCover = (playlistId: string, fallbackCover: string) => {
-    const p = gameState.spotifyPlaylists?.find((p) => p.id === playlistId);
-    if (!p) return fallbackCover;
-    let playlistCover = p.coverArt || fallbackCover;
-    if (p.tracks && p.tracks.length > 0) {
-      const topTrack = p.tracks[0];
-      if (topTrack.artistId !== "unknown") {
-        const topPlayerArtist = allPlayerArtists.find(
-          (a) => a.id === topTrack.artistId,
-        );
-        if (topPlayerArtist && topPlayerArtist.image)
-          playlistCover = topPlayerArtist.image;
-      } else {
-        playlistCover =
-          NPC_ARTIST_IMAGES?.[topTrack.artistName] ||
-          topTrack.coverArt ||
-          p.coverArt ||
-          fallbackCover;
-      }
-    }
-    return playlistCover;
-  };
-
-  type SortPeriod = "all" | "12m" | "7d" | "24h";
-  const [sortPeriod, setSortPeriod] = useState<SortPeriod>("12m");
 
   const sortedSongs = useMemo(() => {
     const releasedSongs = allSongsWithFeatures.filter((s) => s.isReleased);
@@ -1002,7 +985,7 @@ const S4AMusic: React.FC<{
       default:
         return [];
     }
-  }, [songs, streamsHistory, sortPeriod]);
+  }, [allSongsWithFeatures, streamsHistory, sortPeriod]);
 
   const upcomingReleases = useMemo(() => {
     if (!activeArtistData) return [];
@@ -1070,7 +1053,33 @@ const S4AMusic: React.FC<{
         a.releaseDate.week -
         (b.releaseDate.year * 52 + b.releaseDate.week),
     );
-  }, [activeArtistData, gameState.date]);
+  }, [activeArtistData, gameState.date, gameState.timeMode]);
+
+  if (!activeArtistData) return null;
+  const { playlistPlacements } = activeArtistData;
+
+  const getPlaylistCover = (playlistId: string, fallbackCover: string) => {
+    const p = gameState.spotifyPlaylists?.find((p) => p.id === playlistId);
+    if (!p) return fallbackCover;
+    let playlistCover = p.coverArt || fallbackCover;
+    if (p.tracks && p.tracks.length > 0) {
+      const topTrack = p.tracks[0];
+      if (topTrack.artistId !== "unknown") {
+        const topPlayerArtist = allPlayerArtists.find(
+          (a) => a.id === topTrack.artistId,
+        );
+        if (topPlayerArtist && topPlayerArtist.image)
+          playlistCover = topPlayerArtist.image;
+      } else {
+        playlistCover =
+          NPC_ARTIST_IMAGES?.[topTrack.artistName] ||
+          topTrack.coverArt ||
+          p.coverArt ||
+          fallbackCover;
+      }
+    }
+    return playlistCover;
+  };
 
   const sortOptions: { id: SortPeriod; label: string }[] = [
     { id: "12m", label: "Last 12 months" },
@@ -1453,10 +1462,32 @@ const S4AProfile: React.FC = () => {
   const [showNameChangeModal, setShowNameChangeModal] = useState(false);
   const [newNameInput, setNewNameInput] = useState("");
 
-  if (!activeArtistData || !activeArtist) return null;
-  const { songs, releases, artistPick, money, promotions, contract } =
-    activeArtistData;
+  const songs = activeArtistData?.songs || [];
+  const releases = activeArtistData?.releases || [];
   const { date } = gameState;
+
+  const pitchedSongIds = useMemo(
+    () => new Set(songs.filter(s => s.playlistBoostWeeks && s.playlistBoostWeeks > 0).map(s => s.id)),
+    [songs]
+  );
+
+  const pitchableSongs = useMemo(() => {
+    return songs.filter((s) => {
+      const release = releases.find((r) => r.id === s.releaseId);
+      if (pitchedSongIds.has(s.id)) return false;
+      if (!release && !s.isFeatureToNpc) return false;
+      if (!release) return false;
+      const weeksSinceRelease =
+        date.year * 52 +
+        date.week -
+        (release.releaseDate.year * 52 + release.releaseDate.week);
+      return weeksSinceRelease <= 4; // Can pitch songs released in the last 4 weeks
+    });
+  }, [songs, releases, date, pitchedSongIds]);
+
+  if (!activeArtistData || !activeArtist) return null;
+  const { artistPick, money, promotions, contract } =
+    activeArtistData;
 
   const independentNameChanges = activeArtistData.independentNameChanges || 0;
   const canChangeName = !contract && independentNameChanges < 5;
@@ -1499,24 +1530,6 @@ const S4AProfile: React.FC = () => {
     dispatch({ type: "PITCH_TO_PLAYLIST", payload: { songId } });
     setShowPitchModal(null);
   };
-
-  const pitchedSongIds = useMemo(
-    () => new Set(songs.filter(s => s.playlistBoostWeeks && s.playlistBoostWeeks > 0).map(s => s.id)),
-    [songs]
-  );
-
-  const pitchableSongs = useMemo(() => {
-    return songs.filter((s) => {
-      const release = releases.find((r) => r.id === s.releaseId);
-      if (pitchedSongIds.has(s.id)) return false;
-      if (!release && !s.isFeatureToNpc) return false;
-      const weeksSinceRelease =
-        date.year * 52 +
-        date.week -
-        (release.releaseDate.year * 52 + release.releaseDate.week);
-      return weeksSinceRelease <= 4; // Can pitch songs released in the last 4 weeks
-    });
-  }, [songs, releases, date, pitchedSongIds]);
 
   return (
     <div className="bg-white text-black h-full overflow-y-auto p-4 space-y-6">

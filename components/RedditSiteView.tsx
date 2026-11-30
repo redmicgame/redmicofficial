@@ -171,20 +171,19 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
     }, [activeArtistData?.releases]);
 
     const artistProfile = allPlayerArtists.find(a => a.id === gameState.activeArtistId);
-    if (!artistProfile || !activeArtistData) return <div className="bg-gray-100 h-full flex flex-col items-center justify-center"><div className="text-gray-500 mb-4">Failed to load Reddit data.</div><button onClick={onClose} className="px-4 py-2 bg-blue-500 text-white rounded-full">Go Back</button></div>;
-
-    const subredditName = artistProfile.name.replace(/\s+/g, '');
+    const artistName = artistProfile?.name || 'Artist';
+    const subredditName = artistName.replace(/\s+/g, '');
 
     // Dynamically generate unique usernames based on artist
     const uniqueUsernames = useMemo(() => {
         const names = [
-            `${artistProfile.name.replace(/\s+/g, '')}Stan`,
-            `${artistProfile.name.split(' ')[0]}Fan13`,
-            `Real${artistProfile.name.replace(/\s+/g, '')}`,
-            `${artistProfile.name.split(' ')[0]}IsMother`,
-            `Protect${artistProfile.name.split(' ')[0]}AtAllCosts`
+            `${artistName.replace(/\s+/g, '')}Stan`,
+            `${artistName.split(' ')[0]}Fan13`,
+            `Real${artistName.replace(/\s+/g, '')}`,
+            `${artistName.split(' ')[0]}IsMother`,
+            `Protect${artistName.split(' ')[0]}AtAllCosts`
         ];
-        activeArtistData.releases.forEach(r => {
+        (activeArtistData?.releases || []).forEach(r => {
             const cleanTitle = r.title.replace(/\s+/g, '').replace(/[^a-zA-Z0-9]/g, '');
             names.push(`${cleanTitle}Defender`);
             names.push(`${cleanTitle}Era`);
@@ -193,19 +192,19 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
             names.push(`Stream${cleanTitle}`);
         });
         return Array.from(new Set(names));
-    }, [artistProfile, activeArtistData.releases]);
+    }, [artistName, activeArtistData?.releases]);
 
     const getRandomUsername = () => uniqueUsernames[Math.floor(Math.random() * uniqueUsernames.length)];
     
     const getWeightedRandomFlair = () => {
         const baseFlairs = [
-            { text: artistProfile.name, weight: 50 },
+            { text: artistName, weight: 50 },
             { text: "Discussion", weight: 20 },
             { text: "Rumor", weight: 10 },
             { text: "News", weight: 20 }
         ];
         
-        const releaseFlairs = activeArtistData.releases.map(r => ({
+        const releaseFlairs = (activeArtistData?.releases || []).map(r => ({
             text: r.title,
             // Weight based on album sales/popularity (using copies sold as proxy)
             weight: 10 + (Math.log10((r.copiesSold || 0) + 1) * 5)
@@ -219,7 +218,7 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
             random -= flair.weight;
             if (random <= 0) return flair.text;
         }
-        return artistProfile.name;
+        return artistName;
     };
     
     const getRandomFlair = () => getWeightedRandomFlair();
@@ -228,6 +227,7 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
     const highlights = useMemo(() => {
         const h = [];
         h.push({ title: 'General Discussion Thread', subtitle: 'Megathread' });
+        if (!activeArtistData) return h;
         
         const recentRelease = activeArtistData.releases.find(r => (gameState.date.year * 52 + gameState.date.week) - (r.releaseDate.year * 52 + r.releaseDate.week) < 12);
         if (recentRelease) h.unshift({ title: `${recentRelease.title} Release Megathread`, subtitle: 'Megathread' });
@@ -254,7 +254,7 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
         const posts: any[] = [
             {
                 id: 1, author: getRandomUsername(), timeAgo: '2h ago',
-                title: topSong ? `[FRESH] ${artistProfile.name} - ${topSong.title}` : `[FRESH] ${artistProfile.name} - Latest Single`,
+                title: topSong ? `[FRESH] ${artistName} - ${topSong.title}` : `[FRESH] ${artistName} - Latest Single`,
                 content: topSong 
                     ? `I'm obsessed with "${topSong.title}"! The production and vocal performance are insane. What does everyone think of this new era?`
                     : `I'm obsessed with this new sound! The production is insane. What does everyone else think?`,
@@ -263,7 +263,7 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
             },
             {
                 id: 2, author: getRandomUsername(), timeAgo: '5h ago',
-                title: `[RUMOR] Spotted: ${artistProfile.name} out in LA last night`,
+                title: `[RUMOR] Spotted: ${artistName} out in LA last night`,
                 content: `Looks like someone is taking a break from the studio! Wonder if they were meeting with producers? Or maybe just relaxing. Either way they looked incredible as always.`,
                 upvotes: 24200, commentCount: '5.6k', flair: 'RUMOR', userFlair: getRandomFlair(),
                 image: activeArtistData?.artistImages?.[0] || null
@@ -281,7 +281,7 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
             },
             {
                 id: 5, author: getRandomUsername(), timeAgo: '12h ago',
-                title: `[TOUR] Tour concept ideas for ${artistProfile.name}'s upcoming shows?`,
+                title: `[TOUR] Tour concept ideas for ${artistName}'s upcoming shows?`,
                 content: `If they go on tour next year, what kind of stage design are we hoping for? I'd love a more intimate, acoustic set for the slower songs, maybe a B-stage moment.`,
                 upvotes: 5600, commentCount: '890', flair: 'Tour', userFlair: getRandomFlair()
             },
@@ -299,7 +299,9 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
         ];
         
         return posts;
-    }, [artistProfile, activeArtistData]);
+    }, [artistName, activeArtistData]);
+
+    if (!artistProfile || !activeArtistData) return <div className="bg-gray-100 h-full flex flex-col items-center justify-center"><div className="text-gray-500 mb-4">Failed to load Reddit data.</div><button onClick={onClose} className="px-4 py-2 bg-blue-500 text-white rounded-full">Go Back</button></div>;
 
     const actualPosts = activeArtistData?.redditPosts && activeArtistData.redditPosts.length > 0 ? activeArtistData.redditPosts : mockPosts;
     const allPosts = [...localPosts, ...actualPosts];

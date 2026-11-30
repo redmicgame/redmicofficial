@@ -11,22 +11,25 @@ const SubmitForVMAsView: React.FC = () => {
     const { date } = gameState;
     const [selections, setSelections] = useState<{ [key in CategoryName]?: string }>({});
 
-    if (!activeArtistData || !activeArtist) return null;
-
     const thisYearVideos = useMemo(() => {
-        return activeArtistData.videos.filter(v => v.releaseDate.year === date.year);
-    }, [activeArtistData.videos, date.year]);
+        return (activeArtistData?.videos ?? []).filter(v => v.releaseDate.year === date.year);
+    }, [activeArtistData?.videos, date.year]);
 
     const thisYearSongs = useMemo(() => {
-        const thisYearReleaseIds = new Set(activeArtistData.releases.filter(r => r.releaseDate.year === date.year).map(r => r.id));
-        return activeArtistData.songs.filter(s => s.releaseId && thisYearReleaseIds.has(s.releaseId));
-    }, [activeArtistData.releases, activeArtistData.songs, date.year]);
+        const releases = activeArtistData?.releases ?? [];
+        const songs = activeArtistData?.songs ?? [];
+        const thisYearReleaseIds = new Set(releases.filter(r => r.releaseDate.year === date.year).map(r => r.id));
+        return songs.filter(s => s.releaseId && thisYearReleaseIds.has(s.releaseId));
+    }, [activeArtistData?.releases, activeArtistData?.songs, date.year]);
     
     const isBnaEligible = useMemo(() => {
-        const firstReleaseYear = Math.min(...activeArtistData.releases.map(r => r.releaseDate.year), date.year);
+        const releases = activeArtistData?.releases ?? [];
+        const firstReleaseYear = Math.min(...releases.map(r => r.releaseDate.year), date.year);
         // Best New Artist is often for breakthrough year, not necessarily debut year. We'll keep it simple.
         return firstReleaseYear >= date.year - 1;
-    }, [activeArtistData.releases, date.year]);
+    }, [activeArtistData?.releases, date.year]);
+
+    if (!activeArtistData || !activeArtist) return null;
 
     const handleSubmit = () => {
         const submissions = Object.entries(selections).map(([category, itemId]) => {

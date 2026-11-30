@@ -32,7 +32,7 @@ Return a JSON array of objects with 'title', 'headline', 'content', 'date'. Cont
                     config: { responseMimeType: "application/json" }
                 });
                 
-                const data = JSON.parse(response.text());
+                const data = JSON.parse(response.text || '[]');
                 setArticles(data);
             } catch (err) {
                 console.error(err);

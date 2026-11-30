@@ -301,8 +301,10 @@ const YouTubeChannelView: React.FC = () => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const bannerInputRef = useRef<HTMLInputElement>(null);
 
-    if (!activeArtist || !activeArtistData) return null;
-    const { youtubeSubscribers, videos, youtubeStoreUnlocked, contract } = activeArtistData;
+    const youtubeSubscribers = activeArtistData?.youtubeSubscribers ?? 0;
+    const videos = activeArtistData?.videos || [];
+    const youtubeStoreUnlocked = activeArtistData?.youtubeStoreUnlocked;
+    const contract = activeArtistData?.contract;
 
     const isViewingPastLabel = !!viewingPastLabelId;
 
@@ -348,17 +350,19 @@ const YouTubeChannelView: React.FC = () => {
             }
         }
         
+        const artistName = activeArtist?.name || '';
+        const artistImage = activeArtist?.image || '';
         return {
-            name: activeArtist.name,
-            handle: `@${activeArtist.name.replace(/\s/g, '').toLowerCase()}`,
-            avatar: activeArtist.image,
-            banner: activeArtistData.youtubeBanner || activeArtist.image,
+            name: artistName,
+            handle: `@${artistName.replace(/\s/g, '').toLowerCase()}`,
+            avatar: artistImage,
+            banner: activeArtistData?.youtubeBanner || artistImage,
             subscribers: youtubeSubscribers,
             isVerified: youtubeSubscribers >= SUBSCRIBER_THRESHOLD_VERIFIED || videos.some(v => v.views >= VIEWS_THRESHOLD_VERIFIED),
             isPersonal: true,
-            bio: `Official YouTube channel for ${activeArtist.name}.`
+            bio: `Official YouTube channel for ${artistName}.`
         }
-    }, [isViewingPastLabel, viewingPastLabelId, activeYoutubeChannel, canSwitchToLabelChannel, currentLabel, activeArtist, youtubeSubscribers, videos, activeArtistData.youtubeBanner]);
+    }, [isViewingPastLabel, viewingPastLabelId, activeYoutubeChannel, canSwitchToLabelChannel, currentLabel, activeArtist, youtubeSubscribers, videos, activeArtistData?.youtubeBanner]);
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0] && activeArtist && channelData.isPersonal) {
@@ -412,9 +416,11 @@ const YouTubeChannelView: React.FC = () => {
             case 'Latest':
                 return filtered.sort((a, b) => (b.releaseDate.year * 52 + b.releaseDate.week) - (a.releaseDate.year * 52 + a.releaseDate.week));
             case 'Oldest':
-                return filtered.sort((a, b) => (a.releaseDate.year * 52 + a.releaseDate.week) - (b.releaseDate.year * 52 + a.releaseDate.week));
+                return filtered.sort((a, b) => (a.releaseDate.year * 52 + a.releaseDate.week) - (b.releaseDate.year * 52 + b.releaseDate.week));
         }
     }, [videos, filter, channelIdToShow, date.year]);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const handleVideoClick = (videoId: string) => {
         dispatch({ type: 'SELECT_VIDEO', payload: videoId });

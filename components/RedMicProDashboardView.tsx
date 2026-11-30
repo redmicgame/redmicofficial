@@ -314,27 +314,28 @@ const NpcFeatureRequestSender: React.FC = () => {
 
 const RedMicProDashboardView: React.FC = () => {
     const { dispatch, activeArtistData, gameState } = useGame();
-    if (!activeArtistData) return null;
-    
-    const { money, songs, isGoldTheme, salesBoost, contract, hype, redMicPro, popularity, tiktokFollowers, instagramFollowers, youtubeSubscribers } = activeArtistData;
-
-    const [newMoney, setNewMoney] = useState(money);
-    const [newBoost, setNewBoost] = useState(salesBoost);
-    const [newHype, setNewHype] = useState(hype);
-    const [newPopularity, setNewPopularity] = useState(popularity);
-    const [newTikTokFollowers, setNewTikTokFollowers] = useState(tiktokFollowers || 0);
-    const [newInstagramFollowers, setNewInstagramFollowers] = useState(instagramFollowers || 0);
-    const [newYouTubeSubscribers, setNewYouTubeSubscribers] = useState(youtubeSubscribers || 0);
+    const activeArtistId = gameState.activeArtistId || '';
+    const [newMoney, setNewMoney] = useState(activeArtistData?.money ?? 0);
+    const [newBoost, setNewBoost] = useState(activeArtistData?.salesBoost ?? 1);
+    const [newHype, setNewHype] = useState(activeArtistData?.hype ?? 0);
+    const [newPopularity, setNewPopularity] = useState(activeArtistData?.popularity ?? 0);
+    const [newTikTokFollowers, setNewTikTokFollowers] = useState(activeArtistData?.tiktokFollowers || 0);
+    const [newInstagramFollowers, setNewInstagramFollowers] = useState(activeArtistData?.instagramFollowers || 0);
+    const [newYouTubeSubscribers, setNewYouTubeSubscribers] = useState(activeArtistData?.youtubeSubscribers || 0);
     const [adminCode, setAdminCode] = useState('');
     const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
     const [showCodeModal, setShowCodeModal] = useState(false);
-    const hypeMode = redMicPro.hypeMode || 'locked';
 
     useEffect(() => {
-        setNewTikTokFollowers(tiktokFollowers || 0);
-        setNewInstagramFollowers(instagramFollowers || 0);
-        setNewYouTubeSubscribers(youtubeSubscribers || 0);
-    }, [tiktokFollowers, instagramFollowers, youtubeSubscribers]);
+        setNewTikTokFollowers(activeArtistData?.tiktokFollowers || 0);
+        setNewInstagramFollowers(activeArtistData?.instagramFollowers || 0);
+        setNewYouTubeSubscribers(activeArtistData?.youtubeSubscribers || 0);
+    }, [activeArtistData?.tiktokFollowers, activeArtistData?.instagramFollowers, activeArtistData?.youtubeSubscribers]);
+
+    if (!activeArtistData) return null;
+    
+    const { money, songs, isGoldTheme, salesBoost, contract, hype, redMicPro, popularity, tiktokFollowers, instagramFollowers, youtubeSubscribers } = activeArtistData;
+    const hypeMode = redMicPro.hypeMode || 'locked';
 
     const unreleasedSongs = songs.filter(s => !s.isReleased);
     

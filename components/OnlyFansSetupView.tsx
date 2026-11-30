@@ -6,16 +6,16 @@ import ArrowLeftIcon from './icons/ArrowLeftIcon';
 
 const OnlyFansSetupView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
-    
-    if (!activeArtist || !activeArtistData) return null;
 
-    const [displayName, setDisplayName] = useState(activeArtist.name);
-    const [username, setUsername] = useState(activeArtist.name.replace(/\s/g, '').toLowerCase());
+    const [displayName, setDisplayName] = useState(activeArtist?.name || '');
+    const [username, setUsername] = useState((activeArtist?.name || '').replace(/\s/g, '').toLowerCase());
     const [bio, setBio] = useState('');
     const [price, setPrice] = useState(10.00);
-    const [profilePicture, setProfilePicture] = useState(activeArtist.image);
-    const [bannerPicture, setBannerPicture] = useState(activeArtistData.artistImages[0] || activeArtist.image);
+    const [profilePicture, setProfilePicture] = useState(activeArtist?.image || '');
+    const [bannerPicture, setBannerPicture] = useState(activeArtistData?.artistImages[0] || activeArtist?.image || '');
     const [error, setError] = useState('');
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const handleSubmit = () => {
         setError('');

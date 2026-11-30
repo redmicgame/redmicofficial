@@ -68,7 +68,7 @@ export const ForYourConsiderationBanner: React.FC<ForYourConsiderationBannerProp
       ? 'FOR YOUR OSCAR® CONSIDERATION'
       : awardShow === 'Golden Globes'
       ? 'FOR YOUR GOLDEN GLOBES CONSIDERATION'
-      : `FOR YOUR ${awardShow.toUpperCase()} CONSIDERATION`);
+      : `FOR YOUR ${(awardShow as string).toUpperCase()} CONSIDERATION`);
 
   // Award Show Icon
   const renderAwardIcon = () => {

@@ -20,6 +20,8 @@ const MiscTab: React.FC = () => {
     // State for paparazzi photos
     const [paparazziImage, setPaparazziImage] = useState<string | null>(null);
     const [paparazziCategory, setPaparazziCategory] = useState<PaparazziPhotoCategory>('Spotted');
+    const [adLoading, setAdLoading] = useState(false);
+    const [loadingData, setLoadingData] = useState<{ active: boolean, progress: number, text: string } | null>(null);
 
     if (!activeArtist || !activeArtistData) {
         return null;
@@ -27,14 +29,12 @@ const MiscTab: React.FC = () => {
 
     const unreadCount = activeArtistData.inbox.filter(e => !e.isRead).length;
     
-    
-    const [adLoading, setAdLoading] = useState(false);
     const handleWatchAd = () => {
         setAdLoading(true);
         // Simulate ad watch
         setTimeout(() => {
             let reward = 100000;
-            const pop = activeArtist.popularity;
+            const pop = activeArtistData.popularity || 0;
             if (pop >= 100) reward = 30000000;
             else if (pop >= 75) reward = 20000000;
             else if (pop >= 50) reward = 10000000;
@@ -42,8 +42,7 @@ const MiscTab: React.FC = () => {
             else if (pop >= 20) reward = 3000000;
             else if (pop >= 10) reward = 1000000;
             
-            dispatch({ type: 'UPDATE_MONEY', payload: reward });
-            dispatch({ type: 'ADD_MESSAGE', payload: `Watched a sponsored ad and earned ${formatNumber(reward)}!` });
+            dispatch({ type: 'UPDATE_ARTIST_FUNDS', payload: reward });
             setAdLoading(false);
             alert(`Thanks for watching! You earned ${formatNumber(reward)}.`);
         }, 3000);
@@ -60,8 +59,6 @@ const MiscTab: React.FC = () => {
         setShowEndCareerConfirm(false);
     };
     
-    const [loadingData, setLoadingData] = useState<{ active: boolean, progress: number, text: string } | null>(null);
-
     const handleExport = async () => {
         if (!activeArtist) {
             alert('Cannot export, no active artist.');
@@ -641,7 +638,7 @@ const MiscTab: React.FC = () => {
                         <select 
                             value={gameState.spotifySnapshotStyle || 'normal'}
                             onChange={(e) => {
-                                dispatch({ type: 'TOGGLE_SPOTIFY_SNAPSHOT_STYLE', payload: e.target.value });
+                                dispatch({ type: 'TOGGLE_SPOTIFY_SNAPSHOT_STYLE', payload: e.target.value as 'normal' | 'ugly' | 'simplistic' | 'fatha' });
                             }}
                             className="bg-zinc-700 border-zinc-600 rounded-md shadow-sm h-10 px-3 text-sm min-w-[120px]"
                         >

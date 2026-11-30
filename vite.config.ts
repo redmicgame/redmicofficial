@@ -15,9 +15,24 @@ export default defineConfig(({ mode }) => {
         'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
       },
       resolve: {
+        dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      optimizeDeps: {
+        include: [
+          'react',
+          'react-dom',
+          'react-dom/client',
+          'react/jsx-runtime',
+          'react/jsx-dev-runtime',
+          'dexie',
+          'dexie-react-hooks',
+          'recharts',
+          'lucide-react',
+          '@vercel/analytics/react',
+        ],
       },
       build: {
         chunkSizeWarningLimit: 1500,
@@ -25,8 +40,12 @@ export default defineConfig(({ mode }) => {
           output: {
             manualChunks(id) {
               if (id.includes('node_modules')) {
-                if (id.includes('firebase')) return 'firebase';
-                if (id.includes('react')) return 'react-vendor';
+                if (id.includes('/node_modules/firebase/') || id.includes('/node_modules/@firebase/')) {
+                  return 'firebase';
+                }
+                if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+                  return 'react-vendor';
+                }
                 return 'vendor';
               }
             }

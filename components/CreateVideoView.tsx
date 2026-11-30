@@ -24,8 +24,10 @@ const CreateVideoView: React.FC = () => {
     const [description, setDescription] = useState('');
     const [error, setError] = useState('');
 
-    if (!activeArtistData || !activeArtist || !activeArtistId) return null;
-    const { money, songs, videos, contract } = activeArtistData;
+    const money = activeArtistData?.money ?? 0;
+    const songs = activeArtistData?.songs ?? [];
+    const videos = activeArtistData?.videos ?? [];
+    const contract = activeArtistData?.contract ?? null;
 
     const cost = VIDEO_COSTS[videoType as keyof typeof VIDEO_COSTS];
 
@@ -74,7 +76,7 @@ const CreateVideoView: React.FC = () => {
     const selectedSong = useMemo(() => songs.find(s => s.id === songId), [songs, songId]);
 
     const estimatedFirstWeek = useMemo(() => {
-        if (!selectedSong) return null;
+        if (!selectedSong || !activeArtistData || !activeArtist) return null;
         const songGenre = selectedSong.genre || activeArtistData.genre || activeArtist.genre || 'Pop';
         const songSubgenre = selectedSong.subgenre || '';
         return calculateYouTubeViews({
@@ -118,9 +120,11 @@ const CreateVideoView: React.FC = () => {
     }, [date.week, date.year]);
 
     const estLivePremiereViewers = useMemo(() => {
-        if (estimatedFirstWeek === null) return null;
+        if (estimatedFirstWeek === null || !activeArtistData) return null;
         return calculatePremiereLiveViewers(estimatedFirstWeek, activeArtistData.popularity || 10);
-    }, [estimatedFirstWeek, activeArtistData.popularity]);
+    }, [estimatedFirstWeek, activeArtistData?.popularity]);
+
+    if (!activeArtistData || !activeArtist || !activeArtistId) return null;
 
     const isKPopSong = Boolean(selectedSong && (
         /k-?pop/i.test(selectedSong.genre || '') ||

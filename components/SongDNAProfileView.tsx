@@ -12,7 +12,7 @@ export const SongDNAProfileView: React.FC<{
     const { activeArtist, activeArtistData, allPlayerArtists, gameState } = useGame();
 
     const stats = useMemo(() => {
-        if (!activeArtistData) return { songs: [], collaborators: new Map(), topSongs: [] };
+        if (!activeArtistData || !activeArtist) return { songs: [], collaborators: new Map(), topSongs: [] };
 
         const allSongs: Song[] = [];
         Object.values(gameState.artistsData).forEach(data => {
@@ -60,7 +60,7 @@ export const SongDNAProfileView: React.FC<{
             
             const uniqueCollabs = new Set<string>();
             songsForPerson.forEach(song => {
-                const mainName = activeArtistData.group ? activeArtistData.group.name : activeArtist.name;
+                const mainName = activeArtistData.group ? activeArtistData.group.name : activeArtist?.name;
                 if (mainName) uniqueCollabs.add(mainName);
                 if (song.collaboration && song.collaboration.artistName) uniqueCollabs.add(song.collaboration.artistName);
                 if (song.features) song.features.forEach(f => uniqueCollabs.add(f));
@@ -81,7 +81,7 @@ export const SongDNAProfileView: React.FC<{
 
         const theirCollabs = new Set<string>();
         theirSongs.forEach(song => {
-            const mainName = activeArtistData.group ? activeArtistData.group.name : activeArtist.name;
+            const mainName = activeArtistData.group ? activeArtistData.group.name : activeArtist?.name;
             if (mainName) theirCollabs.add(mainName);
             if (song.collaboration && song.collaboration.artistName) theirCollabs.add(song.collaboration.artistName);
             if (song.features) song.features.forEach(f => theirCollabs.add(f));

@@ -19,8 +19,9 @@ const CreateLabelView: React.FC = () => {
     const [membersToSign, setMembersToSign] = useState<Set<string>>(new Set());
     const [error, setError] = useState('');
     
-    if (!activeArtistData || !activeArtist) return null;
-    const { money, songs, contract } = activeArtistData;
+    const money = activeArtistData?.money ?? 0;
+    const songs = activeArtistData?.songs ?? [];
+    const contract = activeArtistData?.contract;
     const { group, careerMode } = gameState;
 
     const careerStreams = songs.reduce((sum, song) => sum + song.streams, 0);
@@ -36,7 +37,7 @@ const CreateLabelView: React.FC = () => {
         );
     }, [careerStreams]);
     
-    const groupMembers = careerMode === 'group' ? group?.members.filter(m => m.id !== activeArtist.id) : [];
+    const groupMembers = careerMode === 'group' ? group?.members.filter(m => m.id !== activeArtist?.id) : [];
 
     const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -65,6 +66,8 @@ const CreateLabelView: React.FC = () => {
         }
         return CUSTOM_LABEL_TIERS[customLabelTier].cost;
     }, [dealWith, customLabelTier]);
+
+    if (!activeArtistData || !activeArtist) return null;
     
     const handleCreateLabel = () => {
         setError('');

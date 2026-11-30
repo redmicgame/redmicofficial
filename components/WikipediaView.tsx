@@ -321,6 +321,17 @@ Write 3 encyclopedic paragraphs with standard Wikipedia tone.`;
     generateArticle();
   }, [release, dispatch, artist, studioAlbumOrdinal, derivedLabel, derivedProducers, derivedRecordedYears, derivedStudios, earlierProjects, singlesList, releaseSongs, gameState, activeArtistData]);
 
+  const rawCustomProducers = release?.wikipediaCustomData?.producers;
+  const cleanedCustomProducers = useMemo(() => {
+    if (!rawCustomProducers) return null;
+    if (rawCustomProducers.includes("Mike Nazzaro") || rawCustomProducers.includes("DJ Dahi") || rawCustomProducers.includes("Boi-1da")) {
+      const parts = rawCustomProducers.split(/·|,/).map(p => p.trim()).filter(p => p && p !== "Mike Nazzaro" && p !== "DJ Dahi" && p !== "Boi-1da");
+      if (parts.length === 0) return derivedProducers;
+      return parts.join(' · ');
+    }
+    return rawCustomProducers;
+  }, [rawCustomProducers, derivedProducers]);
+
   if (!release || !artist) {
     return (
       <div className="bg-white text-black h-full overflow-y-auto p-8 flex flex-col items-center justify-center">
@@ -338,18 +349,6 @@ Write 3 encyclopedic paragraphs with standard Wikipedia tone.`;
   const displayTitle = release.wikipediaCustomData?.title || release.title;
   const displayStudios = release.wikipediaCustomData?.recordedStudios ? release.wikipediaCustomData.recordedStudios.split('\n') : derivedStudios;
   const displayLabel = release.wikipediaCustomData?.label || derivedLabel;
-  
-  const rawCustomProducers = release.wikipediaCustomData?.producers;
-  const cleanedCustomProducers = useMemo(() => {
-    if (!rawCustomProducers) return null;
-    if (rawCustomProducers.includes("Mike Nazzaro") || rawCustomProducers.includes("DJ Dahi") || rawCustomProducers.includes("Boi-1da")) {
-      const parts = rawCustomProducers.split(/·|,/).map(p => p.trim()).filter(p => p && p !== "Mike Nazzaro" && p !== "DJ Dahi" && p !== "Boi-1da");
-      if (parts.length === 0) return derivedProducers;
-      return parts.join(' · ');
-    }
-    return rawCustomProducers;
-  }, [rawCustomProducers, derivedProducers]);
-
   const displayProducers = cleanedCustomProducers || derivedProducers;
   const displayRecordedYears = release.wikipediaCustomData?.recordedYears || derivedRecordedYears;
 

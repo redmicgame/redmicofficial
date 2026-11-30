@@ -39,11 +39,8 @@ const BillboardChartHistoryView: React.FC = () => {
     const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
     const [expandedTrackId, setExpandedTrackId] = useState<string | null>(null);
 
-    if (!activeArtistData || !activeArtist) {
-        return <div className="h-full w-full p-6 text-emerald-400 bg-zinc-950 overflow-y-auto">Loading Billboard History...</div>;
-    }
-
-    const { songs, releases } = activeArtistData;
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
 
     const { categoryTitle, items, stats } = useMemo(() => {
         let history: ChartHistory;
@@ -137,8 +134,8 @@ const BillboardChartHistoryView: React.FC = () => {
                 return {
                     id: item.id,
                     title: displayTitle,
-                    artist: activeArtist.name,
-                    coverArt: 'coverArt' in item && item.coverArt ? item.coverArt : activeArtist.image,
+                    artist: activeArtist?.name || '',
+                    coverArt: 'coverArt' in item && item.coverArt ? item.coverArt : (activeArtist?.image || ''),
                     debutDateStr,
                     peakDateStr,
                     peak,
@@ -163,6 +160,10 @@ const BillboardChartHistoryView: React.FC = () => {
             stats: { ones, top10s, total }
         };
     }, [selectedCategory, gameState, songs, releases, activeArtist]);
+
+    if (!activeArtistData || !activeArtist) {
+        return <div className="h-full w-full p-6 text-emerald-400 bg-zinc-950 overflow-y-auto">Loading Billboard History...</div>;
+    }
 
     const isAlbumView = selectedCategory === 'topAlbums';
 

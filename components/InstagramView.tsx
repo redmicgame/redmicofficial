@@ -173,6 +173,9 @@ const InstagramView: React.FC = () => {
     const myReels = activeArtistData.instagramReels || [];
     const myStories = activeArtistData.instagramStories || [];
     const username = activeArtist.name.replace(/\s/g, '').toLowerCase();
+    const followers = activeArtistData.instagramFollowers || 0;
+    const popularity = activeArtistData.popularity || 0;
+    const isVerified = followers >= 100000 || popularity >= 50 || !!activeArtistData.instagramVerified;
 
     if (isViewingChannel) {
         return (
@@ -247,10 +250,6 @@ const InstagramView: React.FC = () => {
             </div>
         );
     }
-    const followers = activeArtistData.instagramFollowers || 0;
-    const popularity = activeArtistData.popularity || 0;
-    const isVerified = followers >= 100000 || popularity >= 50 || !!activeArtistData.instagramVerified;
-
     return (
         <div className="h-full flex flex-col bg-black text-white relative font-sans max-w-[400px] border-x border-zinc-900 mx-auto overflow-hidden">
             {/* Top Bar for Profile/Create Tabs */}

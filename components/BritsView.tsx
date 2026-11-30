@@ -10,10 +10,12 @@ import CameraIcon from './icons/CameraIcon';
 const BritsView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [currentYearIndex, setCurrentYearIndex] = useState(0);
 
-    if (!activeArtist || !activeArtistData) return null;
-
-    const { britHistory, songs, releases, britBanner } = activeArtistData;
+    const britHistory = activeArtistData?.britHistory;
+    const songs = activeArtistData?.songs ?? [];
+    const releases = activeArtistData?.releases ?? [];
+    const britBanner = activeArtistData?.britBanner;
     const bannerUrl = britBanner || "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200&h=400&fit=crop";
 
     const history = britHistory || [];
@@ -32,8 +34,8 @@ const BritsView: React.FC = () => {
         }
         return Object.entries(grouped).sort(([yearA], [yearB]) => parseInt(yearB) - parseInt(yearA));
     }, [history]);
-    
-    const [currentYearIndex, setCurrentYearIndex] = useState(0);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const handleNextYear = () => {
         setCurrentYearIndex(prev => Math.max(0, prev - 1));

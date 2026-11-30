@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
+import type { Release } from '../types';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import TrianglePlayIcon from './icons/TrianglePlayIcon';
 import HomeIcon from './icons/HomeIcon';
@@ -14,12 +15,9 @@ const YouTubeMusicView: React.FC = () => {
     const [currentTab, setCurrentTab] = useState<'home' | 'explore' | 'profile'>('home');
     const [selectedReleaseId, setSelectedReleaseId] = useState<string | null>(null);
 
-    if (!activeArtistData || !activeArtist) return null;
-
-    const songs = activeArtistData.songs.filter(s => s.isReleased);
+    const songs = activeArtistData ? activeArtistData.songs.filter(s => s.isReleased) : [];
+    const releases = activeArtistData?.releases || [];
     const isExclusiveToOther = (r: Release) => r.isExclusive && r.exclusiveTo && r.exclusiveTo !== 'YouTube Music' && !r.exclusivePlatforms?.includes('YouTube Music');
-    const albums = activeArtistData.releases.filter(r => (r.type === 'Album' || r.type === 'EP' || r.type === 'Mixtape' || r.type === 'Album (Deluxe)') && !isExclusiveToOther(r)).sort((a,b) => b.releaseDate.year - a.releaseDate.year || b.releaseDate.week - a.releaseDate.week);
-    const singles = activeArtistData.releases.filter(r => r.type === 'Single' && !isExclusiveToOther(r)).sort((a,b) => b.releaseDate.year - a.releaseDate.year || b.releaseDate.week - a.releaseDate.week);
 
     const getYoutubeStreams = (spotifyStreams: number, songId: string) => {
         let hash = 0;
@@ -34,20 +32,25 @@ const YouTubeMusicView: React.FC = () => {
         return [...songs]
             .filter(s => {
                 if (!s.isReleased || s.isTakenDown || s.isAvailableOnStreaming === false) return false;
-                const rel = activeArtistData.releases.find(r => r.id === s.releaseId);
+                const rel = releases.find(r => r.id === s.releaseId);
                 if (s.isExclusive && s.exclusiveTo && s.exclusiveTo !== 'YouTube Music' && !s.exclusivePlatforms?.includes('YouTube Music')) return false;
                 if (rel?.isExclusive && rel.exclusiveTo && rel.exclusiveTo !== 'YouTube Music' && !rel.exclusivePlatforms?.includes('YouTube Music')) return false;
                 return true;
             })
             .sort((a, b) => getYoutubeStreams(b.streams, b.id) - getYoutubeStreams(a.streams, a.id))
             .slice(0, 10);
-    }, [songs, activeArtistData.releases]);
+    }, [songs, releases]);
 
     const topNpcSongs = useMemo(() => {
         return [...(gameState.npcs || [])]
             .sort((a, b) => b.basePopularity - a.basePopularity)
             .slice(0, 5);
     }, [gameState.npcs]);
+
+    if (!activeArtistData || !activeArtist) return null;
+
+    const albums = activeArtistData.releases.filter(r => (r.type === 'Album' || r.type === 'EP' || r.type === 'Mixtape' || r.type === 'Album (Deluxe)') && !isExclusiveToOther(r)).sort((a,b) => b.releaseDate.year - a.releaseDate.year || b.releaseDate.week - a.releaseDate.week);
+    const singles = activeArtistData.releases.filter(r => r.type === 'Single' && !isExclusiveToOther(r)).sort((a,b) => b.releaseDate.year - a.releaseDate.year || b.releaseDate.week - a.releaseDate.week);
 
     const musicVideos = activeArtistData.videos.filter(v => (v.type === 'Music Video' || v.type === 'Live Performance') && v.isOnSpotify);
     const monthlyAudience = Math.floor(activeArtistData.monthlyListeners * 0.75);

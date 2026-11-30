@@ -1,5 +1,5 @@
 import React from "react";
-import { useGame } from "../context/GameContext";
+import { useOptionalGame } from "../context/GameContext";
 import { FastAverageColor } from "fast-average-color";
 
 const ScaledCardWrapper: React.FC<{ children: React.ReactNode; targetWidth?: number }> = ({ children, targetWidth = 560 }) => {
@@ -336,13 +336,8 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
   style,
   dataString,
 }) => {
-  let gameState: any;
-  try {
-    const game = useGame();
-    gameState = game?.gameState;
-  } catch (e) {
-    // Fallback if rendered outside context
-  }
+  const game = useOptionalGame();
+  const gameState = game?.gameState;
 
   const isDaily = gameState?.spotifySnapshotTimeframe === "daily" || gameState?.timeMode === "daily";
   const effectiveStyle = style || gameState?.spotifySnapshotStyle || 'normal';

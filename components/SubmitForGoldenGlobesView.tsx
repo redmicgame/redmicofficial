@@ -14,40 +14,40 @@ const SubmitForGoldenGlobesView: React.FC = () => {
     const [selections, setSelections] = useState<Partial<Record<CategoryName, string>>>({});
     const [showBannerPreview, setShowBannerPreview] = useState(false);
 
-    if (!activeArtistData || !activeArtist) return null;
-
     const currentYearAlbums = useMemo(() => {
-        return activeArtistData.releases.filter(r => r.releaseDate?.year === date.year && r.type === 'Album');
-    }, [activeArtistData.releases, date.year]);
+        return (activeArtistData?.releases ?? []).filter(r => r.releaseDate?.year === date.year && r.type === 'Album');
+    }, [activeArtistData?.releases, date.year]);
 
     const eligibleSoundtracks = useMemo(() => {
         const currentSoundtracks = currentYearAlbums.filter(r => r.isSoundtrack || r.soundtrackInfo);
         if (currentSoundtracks.length > 0) return currentSoundtracks;
-        return activeArtistData.releases.filter(r => (r.isSoundtrack || r.soundtrackInfo) && r.type === 'Album');
-    }, [currentYearAlbums, activeArtistData.releases]);
+        return (activeArtistData?.releases ?? []).filter(r => (r.isSoundtrack || r.soundtrackInfo) && r.type === 'Album');
+    }, [currentYearAlbums, activeArtistData?.releases]);
 
     const eligibleSongs = useMemo(() => {
-        const currentYearReleases = activeArtistData.releases.filter(r => r.releaseDate?.year === date.year);
+        const releases = activeArtistData?.releases ?? [];
+        const songs = activeArtistData?.songs ?? [];
+        const currentYearReleases = releases.filter(r => r.releaseDate?.year === date.year);
         const currentYearReleaseIds = new Set(currentYearReleases.map(r => r.id));
         const currentYearSongIds = new Set(currentYearReleases.flatMap(r => r.songIds || []));
-        const currentSongs = activeArtistData.songs.filter(s => 
+        const currentSongs = songs.filter(s => 
             s.soundtrackTitle && (
                 (s.releaseId && currentYearReleaseIds.has(s.releaseId)) ||
                 currentYearSongIds.has(s.id)
             )
         );
         if (currentSongs.length > 0) return currentSongs;
-        return activeArtistData.songs.filter(s => s.soundtrackTitle);
-    }, [activeArtistData.releases, activeArtistData.songs, date.year]);
+        return songs.filter(s => s.soundtrackTitle);
+    }, [activeArtistData?.releases, activeArtistData?.songs, date.year]);
         
     const eligibleActingRoles = useMemo(() => {
-        const roles = activeArtistData.actingRoles || [];
+        const roles = activeArtistData?.actingRoles || [];
         const currentYearRoles = roles.filter(g => 
            (g.year === date.year || !g.year) && (g.status === 'Released' || g.status === 'Completed')
         );
         if (currentYearRoles.length > 0) return currentYearRoles;
         return roles.filter(g => g.status === 'Released' || g.status === 'Completed');
-    }, [activeArtistData.actingRoles, date.year]);
+    }, [activeArtistData?.actingRoles, date.year]);
         
     const eligibleMovies = useMemo(() => {
         const movies = eligibleActingRoles.filter(r => r.type === 'Movie' || r.type === 'Tour Documentary');
@@ -122,24 +122,26 @@ const SubmitForGoldenGlobesView: React.FC = () => {
             const category = cat as CategoryName;
             let itemName = 'Unknown';
             if (category === 'Best Original Song') {
-                itemName = activeArtistData.songs.find(s => s.id === itemId)?.title || 'Unknown';
+                itemName = (activeArtistData?.songs ?? []).find(s => s.id === itemId)?.title || 'Unknown';
             } else if (category === 'Best Soundtrack') {
-                itemName = activeArtistData.releases.find(r => r.id === itemId)?.title || 'Unknown';
+                itemName = (activeArtistData?.releases ?? []).find(r => r.id === itemId)?.title || 'Unknown';
             } else {
-                itemName = (activeArtistData.actingRoles || []).find(r => r.id === itemId)?.title || 'Unknown';
+                itemName = (activeArtistData?.actingRoles || []).find(r => r.id === itemId)?.title || 'Unknown';
             }
             subs.push({ category, itemId, itemName });
         });
         return subs;
-    }, [selections, activeArtistData.songs, activeArtistData.releases, activeArtistData.actingRoles]);
+    }, [selections, activeArtistData?.songs, activeArtistData?.releases, activeArtistData?.actingRoles]);
 
     const mainProjectName = useMemo(() => {
         const soundtrack = previewSubmissions.find(s => s.category === 'Best Soundtrack');
         if (soundtrack && soundtrack.itemName && soundtrack.itemName !== 'Unknown') return soundtrack.itemName;
         const role = previewSubmissions.find(s => s.category.includes('Movie') || s.category.includes('Show') || s.category.includes('Actor') || s.category.includes('Actress'));
         if (role && role.itemName && role.itemName !== 'Unknown') return role.itemName;
-        return activeArtist.name;
-    }, [previewSubmissions, activeArtist.name]);
+        return activeArtist?.name || '';
+    }, [previewSubmissions, activeArtist?.name]);
+
+    if (!activeArtistData || !activeArtist) return null;
 
     const fycPreviewData: FycBannerData = {
         id: 'preview',

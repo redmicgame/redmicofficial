@@ -11,7 +11,7 @@ import MusicNoteIcon from './icons/MusicNoteIcon';
 import SpotifyIcon from './icons/SpotifyIcon';
 import UserIcon from './icons/UserIcon';
 import VerifiedBadgeIcon from './icons/VerifiedBadgeIcon';
-import type { Song, Release, GameDate, ArtistData, Artist } from '../types';
+import type { Song, Release, GameDate, ArtistData, Artist, Group } from '../types';
 import { NPC_ARTIST_IMAGES, NPC_ARTIST_NAMES, NPC_ARTIST_GENRES, getArtistImage } from '../constants';
 import SpotifyDiscographyView from './SpotifyDiscographyView';
 import SpotifyReleaseDetailView from './SpotifyReleaseDetailView';
@@ -226,7 +226,7 @@ const VerifiedModal: React.FC<{ isOpen: boolean; onClose: () => void; sinceYear:
 };
 
 
-const AboutModal: React.FC<{ isOpen: boolean; onClose: () => void; artistData: ArtistData; artist: Artist; }> = ({ isOpen, onClose, artistData, artist }) => {
+const AboutModal: React.FC<{ isOpen: boolean; onClose: () => void; artistData: ArtistData; artist: Artist | Group; }> = ({ isOpen, onClose, artistData, artist }) => {
     if (!isOpen) return null;
 
     const listeners = artistData.monthlyListeners >= 1000000 ? `${(artistData.monthlyListeners / 1000000).toFixed(1).replace(/\.0$/, '')}M` : artistData.monthlyListeners.toLocaleString();
@@ -337,8 +337,11 @@ const SpotifyView: React.FC = () => {
     const [nowPlayingSongIndex, setNowPlayingSongIndex] = useState<number | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    if (!activeArtist || !activeArtistData) return null;
-    const { monthlyListeners, songs, releases, artistPick, labelSubmissions } = activeArtistData;
+    const monthlyListeners = activeArtistData?.monthlyListeners ?? 0;
+    const songs = activeArtistData?.songs || [];
+    const releases = activeArtistData?.releases || [];
+    const artistPick = activeArtistData?.artistPick;
+    const labelSubmissions = activeArtistData?.labelSubmissions;
     const { date } = gameState;
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -479,23 +482,25 @@ const SpotifyView: React.FC = () => {
 
     const appearsOnPlaylists = useMemo(() => {
         const playlists = gameState.spotifyPlaylists || [];
+        const name = activeArtist?.name;
+        if (!name) return [];
         return playlists.filter(p => 
-            p.tracks.some(t => t.artistName === activeArtist.name)
+            p.tracks.some(t => t.artistName === name)
         ).map(p => {
-            const track = p.tracks.find(t => t.artistName === activeArtist.name);
+            const track = p.tracks.find(t => t.artistName === name);
             return {
                 ...p,
                 artistPosition: track?.position
             };
         });
-    }, [gameState.spotifyPlaylists, activeArtist.name]);
+    }, [gameState.spotifyPlaylists, activeArtist?.name]);
     
     const isVerified = monthlyListeners >= 1000000 || appearsOnPlaylists.length > 0;
     const sinceYear = useMemo(() => releases.length > 0 ? Math.min(...releases.map(r => r.releaseDate.year)) : date.year, [releases, date.year]);
     const playlistsNames = useMemo(() => appearsOnPlaylists.map(p => p.name), [appearsOnPlaylists]);
     const recentVenues = useMemo(() => {
         const pastVenues: any[] = [];
-        const reversedTours = [...activeArtistData.tours].reverse();
+        const reversedTours = [...(activeArtistData?.tours || [])].reverse();
         for (const tour of reversedTours) {
             const maxIdx = tour.status === 'finished' ? tour.venues.length : tour.currentVenueIndex;
             for (let i = maxIdx - 1; i >= 0; i--) {
@@ -505,7 +510,7 @@ const SpotifyView: React.FC = () => {
             if (pastVenues.length === 3) break;
         }
         return pastVenues;
-    }, [activeArtistData.tours]);
+    }, [activeArtistData?.tours]);
 
     const totalCareerStreams = useMemo(() => {
         if (!songs) return 0;
@@ -553,6 +558,8 @@ const SpotifyView: React.FC = () => {
             };
         });
     }, [primaryGenre, activeArtist?.name]);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     const navigateTo = (newView: 'profile' | 'discography' | 'releaseDetail' | 'playlistDetail') => {
         if (newView !== view) {

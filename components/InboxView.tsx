@@ -639,13 +639,13 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
             case 'oscarSubmission':
                 buttonText = "Submit For Oscars";
                 buttonClass = "bg-amber-400 hover:bg-amber-500 text-black shadow-amber-400/20";
+                acceptedText = "Submissions Sent";
+                isAccepted = email.offer.isSubmitted;
+                break;
             case 'kaiStreamSetup':
                 buttonText = "Setup Twitch Stream";
                 buttonClass = "bg-[#9146FF] hover:bg-[#7d5bbe] text-white shadow-[#9146FF]/20";
                 acceptedText = "Stream Setup Completed";
-                isAccepted = email.offer.isSubmitted;
-                break;
-                acceptedText = "Submissions Sent";
                 isAccepted = email.offer.isSubmitted;
                 break;
             case 'oscarNominations':
@@ -693,7 +693,6 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                 buttonClass = "bg-red-600 hover:bg-red-500 text-white shadow-red-500/20";
                 acceptedText = "";
                 isAccepted = false; // Always jump to ManageLabel
-                canAfford = true;
                 break;
             case 'featureOffer':
                 buttonText = `Accept Feature`;
@@ -819,14 +818,13 @@ const InboxView: React.FC = () => {
     const [showDeleteAllModal, setShowDeleteAllModal] = useState(false);
     const [visibleEmailCount, setVisibleEmailCount] = useState(30);
 
-    if (!activeArtist || !activeArtistData) return null;
-    const { inbox } = activeArtistData;
+    const inbox = activeArtistData?.inbox ?? [];
 
     useEffect(() => {
-        if (!selectedEmail) {
+        if (activeArtist && activeArtistData && !selectedEmail) {
             dispatch({ type: 'MARK_INBOX_READ' });
         }
-    }, [dispatch, selectedEmail]);
+    }, [dispatch, selectedEmail, activeArtist, activeArtistData]);
 
     const filteredInbox = useMemo(() => {
         const query = searchQuery.toLowerCase();
@@ -845,6 +843,8 @@ const InboxView: React.FC = () => {
             return (dateB.year * 52 + dateB.week) - (dateA.year * 52 + dateA.week);
         });
     }, [inbox, searchQuery]);
+
+    if (!activeArtist || !activeArtistData) return null;
 
     if (selectedEmail) {
         const currentEmail = inbox.find(e => e.id === selectedEmail.id) || selectedEmail;
