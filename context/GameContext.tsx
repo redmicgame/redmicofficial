@@ -156,6 +156,11 @@ import {
   getBestNewArtistSubmissionCount,
   isBestNewArtistEligible,
 } from "../utils/grammyCardUtils";
+import {
+  predictNextHot100,
+  formatTalkOfTheChartsTweet,
+  type Hot100PredictionEntry,
+} from "../utils/hot100Predictions";
 
 function createGovernmentDivorceEmail(
   artistName: string,
@@ -1247,7 +1252,7 @@ const initialArtistData: ArtistData = {
 
 import { getEraConfiguration, getBillboardFormula, isSpotifyAvailableInRegion, isSpotifyUnlockedForPlayer, getPlayerRegion, SPOTIFY_REGION_LAUNCH_YEARS } from "../utils/eraUtils";
 
-const DEFAULT_SPOTIFY_PLAYLISTS: SpotifyPlaylist[] = [
+export const DEFAULT_SPOTIFY_PLAYLISTS: SpotifyPlaylist[] = [
   {
     id: "tth",
     name: "Today's Top Hits",
@@ -3188,49 +3193,54 @@ The Red Mic Team`,
           };
       }
 
-      // Add a prediction post if it's gaining radio traction
+      // Add an accurate Talk of the Charts prediction post based on projected Hot 100 ranking
       const newXPosts = [...(activeData.xPosts || [])];
-      
-      const artistName = getActiveArtistName();
-      const artistHandle = activeData.xUsers.find((u) => u.name === artistName)?.username || "artist";
-      
-      const totalRadio = (song.radioPlays || 0) + spinsGained;
-      const mRadio = (totalRadio * 5000 / 1000000).toFixed(1);
-      const mStreams = ((song.weeklyStreams || 0) / 1000000).toFixed(1);
-      const eSales = Math.floor((song.weeklyStreams || 0) / 800) + 1500;
-      
-      let rankPredNum = 95;
-      if ((song.weeklyStreams || 0) > 25000000) rankPredNum = Math.floor(Math.random() * 5) + 1; // 1-5
-      else if ((song.weeklyStreams || 0) > 15000000) rankPredNum = Math.floor(Math.random() * 5) + 6; // 6-10
-      else if ((song.weeklyStreams || 0) > 10000000) rankPredNum = Math.floor(Math.random() * 10) + 11; // 11-20
-      else if ((song.weeklyStreams || 0) > 5000000) rankPredNum = Math.floor(Math.random() * 20) + 21; // 21-40
-      else rankPredNum = Math.floor(Math.random() * 40) + 50; // 50-90
+      if (activeData.xUsers.some((u) => u.id === "talkofthecharts")) {
+        const artistName = getActiveArtistName();
+        const artistHandle = activeData.xUsers.find((u) => u.name === artistName)?.username || "artist";
+        const projectedArtistsData = {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            money: newMoney,
+            contract: newContract,
+            songs: updatedSongs,
+          },
+        };
+        const targetContenderId = song.remixOfSongId || song.id;
+        const hot100Predictions = predictNextHot100(state, {
+          defaultSpotifyPlaylists: DEFAULT_SPOTIFY_PLAYLISTS,
+          artistsDataOverride: projectedArtistsData,
+          limit: 250,
+        });
+        const matchedPrediction = hot100Predictions.find((p) => p.uniqueId === targetContenderId);
 
-      let isReEntry = (song.lastWeekStreams || 0) === 0 && (song.streams || 0) > (song.weeklyStreams || 0);
-      let isDebut = (song.lastWeekStreams || 0) === 0 && (song.streams || 0) <= (song.weeklyStreams || 0);
-
-      let content = "";
-      if (isReEntry) {
-        let rankBucket = rankPredNum <= 10 ? 10 : rankPredNum <= 20 ? 20 : rankPredNum <= 30 ? 30 : rankPredNum <= 40 ? 40 : rankPredNum <= 50 ? 50 : 100;
-        content = `"${song.title}" by ${artistName} is challenging to re-enter the top ${rankBucket} on the next Billboard Hot 100.`;
-      } else {
-        let actionWord = isDebut ? "debut" : "rise";
-        if (!isDebut && (song.weeklyStreams || 0) < (song.lastWeekStreams || 0)) {
-           actionWord = "drop";
+        let content: string | null = null;
+        if (matchedPrediction) {
+          content = formatTalkOfTheChartsTweet({
+            prediction: matchedPrediction,
+            artistHandle,
+            year: state.date.year,
+            forceRadioMomentum: true,
+          });
+        } else {
+          const estImprM = (((song.radioImpressions || 0) + impressionsGained) / 1_000_000).toFixed(1);
+          content = `"${song.title}" by @${artistHandle} is gaining radio momentum (${estImprM}M radio) following a new airplay push.`;
         }
-        content = `"${song.title}" by @${artistHandle} is predicted to ${actionWord} at #${rankPredNum} on the Hot 100 with ${mStreams}M streams, ${eSales.toLocaleString()} sales, and ${mRadio}M radio.`;
+
+        if (content) {
+          newXPosts.push({
+            id: crypto.randomUUID(),
+            authorId: "talkofthecharts",
+            date: state.date,
+            content,
+            likes: Math.floor(Math.random() * 10000) + 1000,
+            retweets: Math.floor(Math.random() * 2000) + 200,
+            views: Math.floor(Math.random() * 200000) + 50000,
+            image: matchedPrediction?.coverArt || song.coverArt,
+          });
+        }
       }
-      
-      newXPosts.push({
-        id: crypto.randomUUID(),
-        authorId: "talkofthecharts",
-        date: state.date,
-        content: content,
-        likes: Math.floor(Math.random() * 10000) + 1000,
-        retweets: Math.floor(Math.random() * 2000) + 200,
-        views: Math.floor(Math.random() * 200000) + 50000,
-        image: song.coverArt,
-      });
 
       return {
         ...state,
@@ -25880,11 +25890,6 @@ Let us know if you accept.`,
       };
     }
     case "RESET_GAME":
-      try {
-        localStorage.removeItem("redmic_access_unlocked");
-      } catch (e) {
-        console.error(e);
-      }
       return initialState;
     case "LOAD_GAME": {
       const loadedPlaylists =
@@ -33982,6 +33987,7 @@ const gameReducer = (state: GameState, action: GameAction): GameState => {
   if (nextState.artistsData !== state.artistsData) {
     let modified = false;
     const newArtistsData = { ...nextState.artistsData };
+    let cachedHot100Predictions: Hot100PredictionEntry[] | null = null;
     for (const artistId in newArtistsData) {
       let data = newArtistsData[artistId];
       const oldData = state.artistsData[artistId];
@@ -34012,61 +34018,47 @@ const gameReducer = (state: GameState, action: GameAction): GameState => {
       // Public Image suppression
       const publicImageVal = data.publicImage ?? 80;
 
-      // Talk of the Charts Prediction Tweet
+      // Talk of the Charts Prediction Tweet (uses accurate shared Hot 100 model)
       if (
-        action.type === "PROGRESS_WEEK" && 
-        data.xUsers.some((u) => u.id === "talkofthecharts") && 
-        data.songs.length > 0 &&
+        action.type === "PROGRESS_WEEK" &&
+        data.xUsers.some((u) => u.id === "talkofthecharts") &&
+        data.songs.some((s) => s.isReleased && !s.isTakenDown) &&
         Math.random() < 0.4 // Only 40% chance per week to not spam
       ) {
-        const getSongWeeklyStreams = (s: any) => s.weeklyStreams || Math.max(0, s.streams - (s.lastWeekStreams || s.prevWeekStreams || 0)) || s.streams;
-        const bestSong = [...data.songs]
-          .filter(s => s.isReleased && getSongWeeklyStreams(s) > 500000)
-          .sort((a, b) => getSongWeeklyStreams(b) - getSongWeeklyStreams(a))[0];
+        if (!cachedHot100Predictions) {
+          cachedHot100Predictions = predictNextHot100(nextState, {
+            defaultSpotifyPlaylists: DEFAULT_SPOTIFY_PLAYLISTS,
+            limit: 125,
+          });
+        }
+        const bestPrediction = cachedHot100Predictions.find(
+          (p) => p.isPlayerSong && p.artistId === artistId && p.rank <= 125,
+        );
 
-        if (bestSong) {
-          const weeklyStr = getSongWeeklyStreams(bestSong);
-          const mStreams = (weeklyStr / 1000000).toFixed(1);
-          const mRadio = ((bestSong.radioPlays || 0) * 5000 / 1000000).toFixed(1);
-          const eSales = Math.floor(weeklyStr / 800) + 1500;
-          
-          let rankPredNum = 95;
-          if (weeklyStr > 25000000) rankPredNum = Math.floor(Math.random() * 5) + 1; // 1-5
-          else if (weeklyStr > 15000000) rankPredNum = Math.floor(Math.random() * 5) + 6; // 6-10
-          else if (weeklyStr > 10000000) rankPredNum = Math.floor(Math.random() * 10) + 11; // 11-20
-          else if (weeklyStr > 5000000) rankPredNum = Math.floor(Math.random() * 20) + 21; // 21-40
-          else rankPredNum = Math.floor(Math.random() * 40) + 50; // 50-90
-
+        if (bestPrediction) {
           const currentArtistName = getArtistNameFromState(nextState, artistId);
-          let artistHandle = data.xUsers.find((u) => u.name === currentArtistName)?.username || "artist";
+          const artistHandle =
+            data.xUsers.find((u) => u.name === currentArtistName)?.username || "artist";
 
-          let isReEntry = bestSong.lastWeekStreams === 0 && bestSong.streams > weeklyStr; 
-          let isDebut = bestSong.lastWeekStreams === 0 && bestSong.streams <= weeklyStr;
-          
-          let content = "";
-          
-          if (isReEntry) {
-            let rankBucket = rankPredNum <= 10 ? 10 : rankPredNum <= 20 ? 20 : rankPredNum <= 30 ? 30 : rankPredNum <= 40 ? 40 : rankPredNum <= 50 ? 50 : 100;
-            content = `"${bestSong.title}" by ${currentArtistName} is challenging to re-enter the top ${rankBucket} on the next Billboard Hot 100.`;
-          } else {
-            let actionWord = isDebut ? "debut" : "rise";
-            if (!isDebut && weeklyStr < (bestSong.lastWeekStreams || 0)) {
-               actionWord = "drop";
-            }
-            content = `"${bestSong.title}" by @${artistHandle} is predicted to ${actionWord} at #${rankPredNum} on the Hot 100 with ${mStreams}M streams, ${eSales.toLocaleString()} sales, and ${mRadio}M radio.`;
+          const content = formatTalkOfTheChartsTweet({
+            prediction: bestPrediction,
+            artistHandle,
+            year: nextState.date.year,
+          });
+
+          if (content) {
+            const predictionPost: XPost = {
+              id: crypto.randomUUID(),
+              authorId: "talkofthecharts",
+              content,
+              likes: Math.floor(Math.random() * 20000) + 5000,
+              retweets: Math.floor(Math.random() * 5000) + 1000,
+              views: Math.floor(Math.random() * 500000) + 50000,
+              date: nextState.date,
+              image: bestPrediction.coverArt,
+            };
+            finalNewPosts.push(predictionPost);
           }
-
-          const predictionPost: XPost = {
-            id: crypto.randomUUID(),
-            authorId: "talkofthecharts",
-            content: content,
-            likes: Math.floor(Math.random() * 20000) + 5000,
-            retweets: Math.floor(Math.random() * 5000) + 1000,
-            views: Math.floor(Math.random() * 500000) + 50000,
-            date: nextState.date,
-            image: bestSong.coverArt
-          };
-          finalNewPosts.push(predictionPost);
         }
       }
 

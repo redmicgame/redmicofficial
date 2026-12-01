@@ -3,11 +3,8 @@ import SubmitForGoldenGlobesView from './components/SubmitForGoldenGlobesView';
 import GoldenGlobeRedCarpetView from './components/GoldenGlobeRedCarpetView';
 import KaiStreamSetupView from "./components/KaiStreamSetupView";
 import { ScreenshotOverlay } from './components/ScreenshotOverlay';
-import ShutdownTopBanner from './components/ShutdownTopBanner';
-import RedMicBlockScreen, { REDMIC_ACCESS_STORAGE_KEY } from './components/RedMicBlockScreen';
 
-
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React from 'react';
 import { GameProvider, useGame } from './context/GameContext';
 import StartScreen from './components/StartScreen';
 import PregnancyTrackerView from './components/PregnancyTrackerView';
@@ -145,18 +142,10 @@ import UKChartView from './components/UKChartView';
 import SpotifyIcon from './components/icons/SpotifyIcon';
 import { BusinessStoreView } from './components/BusinessStoreView';
 
-const AppContent: React.FC<{ onReturnToStartScreen: () => void }> = ({ onReturnToStartScreen }) => {
+const AppContent: React.FC = () => {
     const { gameState, activeArtistData, dispatch } = useGame();
     const { careerMode, currentView } = gameState;
     const isGoldTheme = activeArtistData?.isGoldTheme ?? false;
-
-    const prevCareerModeRef = useRef(careerMode);
-    useEffect(() => {
-        if (prevCareerModeRef.current && !careerMode) {
-            onReturnToStartScreen();
-        }
-        prevCareerModeRef.current = careerMode;
-    }, [careerMode, onReturnToStartScreen]);
     
     const eraConfig = getEraConfiguration(gameState.date.year);
     const playerRegion = getPlayerRegion(activeArtistData, gameState.soloArtist, gameState.group);
@@ -473,7 +462,6 @@ const AppContent: React.FC<{ onReturnToStartScreen: () => void }> = ({ onReturnT
 
     return (
         <div className={`bg-black min-h-[100dvh] h-[100dvh] w-full flex flex-col items-center justify-center ${isGoldTheme ? 'gold-theme' : ''}`}>
-             <ShutdownTopBanner />
              <div className="relative bg-zinc-900 text-white w-full flex-1 overflow-hidden">
                 {renderView()}
                 {gameState.activeEncounter && <EncounterModalView />}
@@ -483,39 +471,9 @@ const AppContent: React.FC<{ onReturnToStartScreen: () => void }> = ({ onReturnT
 };
 
 const App: React.FC = () => {
-    const [hasAccess, setHasAccess] = useState<boolean>(() => {
-        try {
-            return localStorage.getItem(REDMIC_ACCESS_STORAGE_KEY) === 'true';
-        } catch {
-            return false;
-        }
-    });
-
-    const handleUnlock = useCallback(() => {
-        try {
-            localStorage.setItem(REDMIC_ACCESS_STORAGE_KEY, 'true');
-        } catch (e) {
-            console.error(e);
-        }
-        setHasAccess(true);
-    }, []);
-
-    const handleReturnToStartScreen = useCallback(() => {
-        try {
-            localStorage.removeItem(REDMIC_ACCESS_STORAGE_KEY);
-        } catch (e) {
-            console.error(e);
-        }
-        setHasAccess(false);
-    }, []);
-
-    if (!hasAccess) {
-        return <RedMicBlockScreen onUnlock={handleUnlock} />;
-    }
-
     return (
         <GameProvider>
-            <AppContent onReturnToStartScreen={handleReturnToStartScreen} />
+            <AppContent />
         </GameProvider>
     );
 };

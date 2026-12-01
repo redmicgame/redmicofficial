@@ -6,7 +6,6 @@ import { PaparazziPhoto, PaparazziPhotoCategory } from '../types';
 import { db, getActiveSaveId, injectMediaIntoState, storeUploadedImageInVault, storeDataUrlInVault, garbageCollectOrphanedMedia } from '../db/db';
 import BookOpenIcon from './icons/BookOpenIcon';
 import { RedMicProCodeModal } from './RedMicProCodeModal';
-import ShutdownCountdown from './ShutdownCountdown';
 import PWAInstallButton from './PWAInstallButton';
 
 const MiscTab: React.FC = () => {
@@ -244,8 +243,6 @@ const MiscTab: React.FC = () => {
             )}
             <div className="space-y-6">
                 <h2 className="text-3xl font-bold text-red-500">Misc & Stats</h2>
-
-                <ShutdownCountdown />
 
                 <PWAInstallButton />
 

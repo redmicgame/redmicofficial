@@ -1,288 +1,20 @@
-import { NPC_ARTIST_IMAGES } from "../constants";
 import React, { useMemo } from 'react';
-import { useGame, formatNumber } from '../context/GameContext';
-import { getEraConfiguration, getBillboardFormula } from '../utils/eraUtils';
+import { useGame, formatNumber, DEFAULT_SPOTIFY_PLAYLISTS } from '../context/GameContext';
+import { getBillboardFormula } from '../utils/eraUtils';
+import { predictNextHot100 } from '../utils/hot100Predictions';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
-import ChevronDownIcon from './icons/ChevronDownIcon';
 import ChartBarIcon from './icons/ChartBarIcon';
-import type { Song, ChartEntry } from '../types';
-import { LABELS } from '../constants';
-import { getFormatCompatibilityMultiplier, normalizeRadioFormatId, calculateMultiFormatWeights } from '../constants/radioFormats';
 
 export const ChartPredictionsView: React.FC = () => {
-    const { gameState, dispatch, activeArtistData, allPlayerArtists } = useGame();
+    const { gameState, dispatch, activeArtistData } = useGame();
     
-    // Simulate real-time prediction
+    // Simulate accurate Hot 100 prediction matching PROGRESS_WEEK formula
     const predictions = useMemo(() => {
-        const entries: ChartEntry[] = [];
-        
-        let allContenders: {
-            title: string;
-            artist: string;
-            weeklyStreams: number;
-            coverArt: string;
-            isPlayerSong: boolean;
-            uniqueId: string;
-        }[] = [];
-
-        // Players songs
-        for (const artistId in gameState.artistsData) {
-            const aData = gameState.artistsData[artistId];
-            const artist = allPlayerArtists.find(a => a.id === artistId);
-
-            aData.songs.filter(s => s.isReleased && !s.remixOfSongId && !s.isTakenDown).forEach(song => {
-                let totalWeeklyStreams = song.lastWeekStreams || 0;
-                
-                // Add estimated streams from active purchased playlists
-                if (song.purchasedPlaylists && gameState.spotifyPlaylists) {
-                    song.purchasedPlaylists.forEach(purchased => {
-                        if (purchased.weeksRemaining > 0) {
-                            const playlist = gameState.spotifyPlaylists!.find(p => p.id === purchased.playlistId);
-                            if (playlist) {
-                                let percentage = 0.001;
-                                const position = purchased.position;
-                                if (position === 1) percentage = 0.0735;
-                                else if (position === 2) percentage = 0.0588;
-                                else if (position === 3) percentage = 0.0529;
-                                else if (position === 4) percentage = 0.0441;
-                                else if (position === 5) percentage = 0.0382;
-                                else if (position === 6) percentage = 0.0323;
-                                else if (position === 7) percentage = 0.0294;
-                                else if (position === 8) percentage = 0.0264;
-                                else if (position === 9) percentage = 0.0235;
-                                else if (position === 10) percentage = 0.0205;
-                                else {
-                                    const baseMin = 0.0205;
-                                    const baseMax = 0.0352;
-                                    const decay = Math.pow(0.95, position - 10);
-                                    percentage = ((baseMin + baseMax) / 2) * decay;
-                                }
-                                totalWeeklyStreams += Math.floor(playlist.followers * percentage);
-                            }
-                        }
-                    });
-                }
-
-                const remixes = aData.songs.filter(r => r.isReleased && r.remixOfSongId === song.id && !r.isTakenDown);
-                remixes.forEach(remix => {
-                    totalWeeklyStreams += remix.lastWeekStreams || 0;
-                });
-
-                if (totalWeeklyStreams === 0) {
-                    // New release estimation
-                    const baseStreams = Math.max(1000, Math.floor(Math.pow(aData.popularity || 0, 3) * 0.5));
-                    const songRelDate = song.releaseDate || aData.releases?.find(r => r.id === song.releaseId)?.releaseDate;
-                    const songAgeWeeks = songRelDate
-                        ? (gameState.date.year * 52 + gameState.date.week) - (songRelDate.year * 52 + songRelDate.week)
-                        : 0;
-                    let hypeMultiplier = songAgeWeeks <= 52 ? 1 + (aData.hype / 100) : 1.0;
-                    let labelMultiplier = aData.contract ? 1.5 : 1.0;
-                    totalWeeklyStreams = Math.floor(baseStreams * hypeMultiplier * labelMultiplier * 1.5);
-                }
-
-                allContenders.push({
-                    title: song.title,
-                    artist: artist?.name || song.npcArtistName || 'Unknown',
-                    weeklyStreams: totalWeeklyStreams, // This represents base engagement
-                    coverArt: song.coverArt,
-                    isPlayerSong: true,
-                    uniqueId: song.id,
-                });
-            });
-        }
-
-        // NPCs
-        gameState.npcs.forEach(npc => {
-            const peak = gameState.chartHistory[npc.uniqueId]?.peak || 100;
-            const weeks = gameState.chartHistory[npc.uniqueId]?.weeksOnChart || 0;
-            let expectedWeeksSincePeak = npc.weeksSincePeak || 0;
-            if (peak <= 20) expectedWeeksSincePeak += 1;
-            
-            let pop = npc.basePopularity;
-            if (expectedWeeksSincePeak > 4 && weeks > 20) {
-                pop = pop * 0.90;
-            }
-            if (weeks > 52) pop = pop * 0.70;
-
-            const weeklyStreams = Math.floor(pop * 1.0); // 1.0 is expected value of Math.random()*0.4 + 0.8
-            allContenders.push({
-                title: npc.title,
-                artist: npc.artist,
-                weeklyStreams: weeklyStreams,
-                coverArt: npc.coverArt,
-                isPlayerSong: false,
-                uniqueId: npc.uniqueId,
-            });
+        return predictNextHot100(gameState, {
+            defaultSpotifyPlaylists: DEFAULT_SPOTIFY_PLAYLISTS,
+            limit: 60,
         });
-
-        // Formulate points
-        allContenders.sort((a, b) => b.weeklyStreams - a.weeklyStreams);
-        
-        const hot100Contenders = allContenders.map((song, index) => {
-            const hash = song.uniqueId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-            const divisor = 750 + (hash % 250);
-            let boost = 1;
-            let additionalItunesSales = 0;
-            let additionalPhysicalSales = 0;
-            let currentRadioPlays = 0;
-            const eraConfigTemp = getEraConfiguration(gameState.date.year);
-
-            const maxPlaysForRank = Math.max(0, Math.floor(15000 * Math.pow(0.95, index)));
-
-            if (song.isPlayerSong) {
-                for (const artistId in gameState.artistsData) {
-                    const aData = gameState.artistsData[artistId];
-                    const s = aData.songs.find(x => x.id === song.uniqueId);
-                    if (s) {
-                        const currentWeek = gameState.date.year * 52 + gameState.date.week;
-                        const pushWeek = aData.lastPushToItunesWeek;
-                        if (aData.lastPushedSongId === song.uniqueId && pushWeek && currentWeek - pushWeek <= 1) {
-                            boost = 7.5; // Prediction avg for 5 + Math.random() * 5
-                        }
-                        
-                        if (s.itunesPrice === '$0.69') boost *= 2.5;
-                        else if (s.itunesPrice === '$0.99') boost *= 1.5;
-                        else if (s.itunesPrice === '$1.29') boost *= 0.9;
-                        
-                        if (s.itunesVersions) {
-                            s.itunesVersions.forEach(iv => {
-                                const verBoost = boost * 1.05; // prediction avg
-                                let vSales = Math.floor((song.weeklyStreams / divisor) * verBoost * 0.8);
-                                if (vSales === 0 && song.weeklyStreams > 1000) vSales = 35; // prediction avg
-                                additionalItunesSales += vSales;
-                            });
-                        }
-
-                        // Add merch physical sales
-                        const songMerch = aData.merch.filter(m => {
-                            if (m.releaseId) {
-                                const release = aData.releases.find(r => r.id === m.releaseId);
-                                return release?.type === 'Single' && release.songIds.includes(song.uniqueId);
-                            }
-                            return false;
-                        });
-                        additionalPhysicalSales = songMerch.reduce((sum, item) => sum + (item._actualWeeklySales || 0), 0);
-
-                        // Match radio logic perfectly
-                        if (s.isOnRadio) {
-                            let labelBoost = 1.0;
-                            const contract = aData.contract;
-                            if (contract) {
-                                if (contract.isCustom) {
-                                    const customLabel = gameState.customLabels?.find(l => l.id === contract.labelId);
-                                    if (customLabel) labelBoost = Math.max(labelBoost, customLabel.promotionMultiplier || 1);
-                                } else {
-                                    const majorLabel = LABELS.find(l => l.id === contract.labelId);
-                                    if (majorLabel) labelBoost = majorLabel.promotionMultiplier || 1;
-                                    else labelBoost = 1.3; // avg
-                                }
-                            }
-                            
-                            const activeFormats = (s.radioFormats && s.radioFormats.length > 0)
-                                ? s.radioFormats.map(normalizeRadioFormatId)
-                                : [normalizeRadioFormatId(s.radioFormat || 'chr')];
-                            const qualityBoost = (s.quality || 50) + (aData.popularity || 0);
-                            const radioEraBoost = gameState.date.year < 2010 ? (gameState.date.year < 2000 ? 5.0 : 3.0) : 1.0;
-                            const formatWeights = calculateMultiFormatWeights(s.genre || 'pop', activeFormats);
-
-                            let totalEstPlays = 0;
-                            activeFormats.forEach(fmt => {
-                                const formatMultiplier = getFormatCompatibilityMultiplier(s.genre || 'pop', fmt);
-                                const previousFmtPlays = s.formatRadioPlays?.[fmt] || 0;
-                                const fmtWeight = formatWeights[fmt] || (1 / activeFormats.length);
-                                const baseGrowth = 160 * (qualityBoost / 50) * labelBoost * formatMultiplier * radioEraBoost * (0.6 + 0.8 * fmtWeight);
-                                let targetPlays = previousFmtPlays === 0 ? baseGrowth : previousFmtPlays + baseGrowth;
-                                targetPlays += ((song.weeklyStreams || 0) * fmtWeight) * 0.00025; 
-                                
-                                const maxNaturalPlays = 20000 * formatMultiplier * radioEraBoost;
-                                if (targetPlays > maxNaturalPlays) targetPlays = maxNaturalPlays;
-                                
-                                let dropLimit = -500;
-                                if (previousFmtPlays > targetPlays * 1.5) {
-                                    dropLimit = -Math.floor(previousFmtPlays * 0.1); 
-                                }
-
-                                const fmtPromo = (s.pendingFormatRadioPromoSpins?.[fmt] || 0) + Math.floor((s.pendingRadioPromoSpins || 0) / Math.max(1, activeFormats.length));
-                                let rPlays = previousFmtPlays + Math.max(dropLimit, Math.floor((targetPlays - previousFmtPlays) * 0.2)) + fmtPromo;
-                                if (rPlays < 0) rPlays = 0;
-                                totalEstPlays += rPlays;
-                            });
-
-                            currentRadioPlays = totalEstPlays || s.radioPlays || 0;
-                        }
-
-                        break;
-                    }
-                }
-            } else {
-                const baseRadio = Math.floor(song.weeklyStreams * 0.0025);
-                const prevRadio = gameState.billboardHot100.find(x => x.uniqueId === song.uniqueId)?.radioPlays || 0;
-                let rPlays = prevRadio > 0 ? (prevRadio + Math.max(-1000, Math.floor((baseRadio - prevRadio) * 0.3))) : baseRadio;
-                if (rPlays > maxPlaysForRank) rPlays = maxPlaysForRank;
-                if (rPlays < 0) rPlays = 0;
-                currentRadioPlays = rPlays;
-            }
-
-            const baseSales = Math.floor(song.weeklyStreams / divisor) * boost;
-            const formula = eraConfigTemp.billboardFormula || getBillboardFormula(gameState.date.year);
-
-            let songDigitalSales = 0;
-            let songPhysicalSales = additionalPhysicalSales;
-
-            if (formula.digital + formula.physical > 0) {
-                const digFraction = formula.digital / (formula.digital + formula.physical);
-                const physFraction = formula.physical / (formula.digital + formula.physical);
-                songDigitalSales = Math.floor(baseSales * digFraction) + additionalItunesSales;
-                songPhysicalSales = Math.floor(baseSales * physFraction) + additionalPhysicalSales;
-            } else {
-                songPhysicalSales += baseSales;
-            }
-
-            // Billboard Hot 100 Formulas by Decade:
-            // 1990s: Radio 70%, Physical 30%, Digital 0%, Streaming 0%
-            // 2000s: Radio 55%, Digital 30%, Physical 15%, Streaming 0%
-            // 2010s: Streaming 40%, Radio 40%, Digital 10%, Physical 10%
-            // 2020s: Streaming 78%, Radio 20%, Sales 2% (Digital 1%, Physical 1%)
-            
-            // Streaming Points: Billboard added streaming in 2010
-            const streamPoints = formula.streaming > 0 ? (song.weeklyStreams * 0.5 * formula.streaming) : 0;
-            const currentRadioImpressions = currentRadioPlays * 5000;
-            const radioPoints = currentRadioImpressions * 0.25 * formula.radio;
-            const digitalPoints = songDigitalSales * 60 * formula.digital;
-            const physicalPoints = songPhysicalSales * 60 * formula.physical;
-            
-            const rawPoints = streamPoints + radioPoints + digitalPoints + physicalPoints;
-            const points = rawPoints * 0.00001;
-            
-            return {
-                ...song,
-                points: Math.round(points),
-                pointsDiff: 0,
-                sales: songDigitalSales + songPhysicalSales,
-                radioPlays: currentRadioPlays,
-            };
-        });
-
-        hot100Contenders.sort((a, b) => b.points - a.points);
-
-        // Apply Billboard Recurrent Rules to early predictions:
-        const eligibleContenders: typeof hot100Contenders = [];
-        for (const song of hot100Contenders) {
-            const history = gameState.chartHistory[song.uniqueId];
-            const nextRank = eligibleContenders.length + 1;
-            if (nextRank <= 100) {
-                if (history && history.weeksOnChart >= 52 && nextRank > 25) {
-                    continue; // 52-week recurrent rule
-                }
-                if (history && history.weeksOnChart >= 20 && nextRank > 50) {
-                    continue; // 20-week recurrent rule
-                }
-            }
-            eligibleContenders.push(song);
-        }
-
-        return eligibleContenders.slice(0, 60);
-    }, [gameState.artistsData, gameState.npcs, allPlayerArtists]);
+    }, [gameState]);
 
     if (!activeArtistData) return null;
 
@@ -355,13 +87,17 @@ export const ChartPredictionsView: React.FC = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {predictions.map((p, i) => {
-                                const rank = i + 1;
-                                const lastRank = gameState.billboardHot100.find(entry => entry.uniqueId === p.uniqueId)?.rank || null;
+                            {predictions.map((p) => {
+                                const rank = p.rank;
+                                const lastRank = p.lastRank;
                                 let diffStr: React.ReactNode = <span className="text-black font-bold">=</span>;
                                 let diffColor = 'bg-transparent';
                                 if (lastRank === null) {
-                                    diffStr = <span className="text-zinc-500 font-bold">NEW</span>;
+                                    diffStr = (
+                                        <span className="text-zinc-500 font-bold">
+                                            {p.previousWeeksOnChart > 0 ? 'RE' : 'NEW'}
+                                        </span>
+                                    );
                                     diffColor = 'bg-zinc-100/50';
                                 } else if (rank < lastRank) {
                                     const jump = lastRank - rank;
@@ -385,14 +121,14 @@ export const ChartPredictionsView: React.FC = () => {
                                             <div className="flex items-center gap-3">
                                                 <img src={p.coverArt} className="w-10 h-10 object-cover shadow-sm grayscale-[0.2]" />
                                                 <div className="flex flex-col">
-                                                    <span className="font-extrabold text-black leading-tight truncate max-w-[140px] sm:max-w-[200px]">{p.title}</span>
+                                                    <span className={`font-extrabold leading-tight truncate max-w-[140px] sm:max-w-[200px] ${p.isPlayerSong ? 'text-red-600' : 'text-black'}`}>{p.title}</span>
                                                     <span className="text-xs text-zinc-600">{p.artist}</span>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="py-2 px-2 text-right font-semibold text-zinc-800 bg-yellow-100/40">{formatNumber(Math.floor(p.sales))}</td>
                                         <td className="py-2 px-2 text-right font-semibold text-zinc-800 bg-green-100/40">{formatNumber(Math.floor(p.weeklyStreams))}</td>
-                                        <td className="py-2 px-2 text-right font-semibold text-zinc-800 bg-blue-100/40">{formatNumber(Math.floor(p.radioPlays))}</td>
+                                        <td className="py-2 px-2 text-right font-semibold text-zinc-800 bg-blue-100/40">{formatNumber(Math.floor(p.radioImpressions))}</td>
                                     </tr>
                                 );
                             })}
