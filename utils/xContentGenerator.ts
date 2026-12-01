@@ -238,7 +238,7 @@ export const generateWeeklyXContent = (
           return `${possessive} "${contender.name}"`;
         };
 
-        const content = `Rolling Stone predicts ${formatContender(predictedWinner)} will win '${catName}' at this year's #GRAMMYs.\n\nThe publication states ${formatContender(shouldWin)} "should" win.`;
+        const content = `Rolling Stone predicts ${formatContender(predictedWinner)} will win '${catName}' at this year's #GRAMAYS.\n\nThe publication states ${formatContender(shouldWin)} "should" win.`;
 
         const image =
           shouldWin.coverArt ||
@@ -554,7 +554,7 @@ export const generateWeeklyXContent = (
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "popbase",
-        content: `Spotify has reportedly removed approximately ${formatNumber(streamsRemovedThisWeek)} artificial streams from ${artistName}'s catalog following a routine review.`,
+        content: `Greenify has reportedly removed approximately ${formatNumber(streamsRemovedThisWeek)} artificial streams from ${artistName}'s catalog following a routine review.`,
         image: undefined,
         likes: Math.floor(Math.random() * 8000) + 3000,
         retweets: Math.floor(Math.random() * 2000) + 500,
@@ -592,8 +592,8 @@ export const generateWeeklyXContent = (
 
       const userIsFollowingBack = (artistData.instagramFollowing || []).includes(chosenNpc);
       const postText = userIsFollowingBack
-        ? `${chosenNpc} has followed ${artistName} back on Instagram.`
-        : `${chosenNpc} has followed ${artistName} on Instagram.`;
+        ? `${chosenNpc} has followed ${artistName} back on IG.`
+        : `${chosenNpc} has followed ${artistName} on IG.`;
 
       newPosts.push({
         id: crypto.randomUUID(),
@@ -624,7 +624,7 @@ export const generateWeeklyXContent = (
     const isBeef = Math.random() < 0.5;
     const postText = isBeef
       ? `${chosenNpc} has unfollowed ${artistName}, because of ${artistName}'s shady tweets.`
-      : `${chosenNpc} has unfollowed ${artistName} on Instagram.`;
+      : `${chosenNpc} has unfollowed ${artistName} on IG.`;
 
     newPosts.push({
       id: crypto.randomUUID(),
@@ -688,7 +688,7 @@ export const generateWeeklyXContent = (
       .sort((a, b) => b.lastWeekStreams - a.lastWeekStreams)
       .slice(0, 10);
 
-    let postContent = `${artistName}'s most streamed songs on Spotify this week:\n\n`;
+    let postContent = `${artistName}'s most streamed songs on Greenify this week:\n\n`;
 
     topSongsForPost.forEach((song) => {
       let changeDisplay = "";
@@ -769,8 +769,8 @@ export const generateWeeklyXContent = (
     if (!hasUser) {
       newUsers.push({
          id: "spotify_snapshot",
-         username: "SpotifySnapshot",
-         name: "Spotify Snapshot",
+         username: "GreenifySnapshot",
+         name: "Greenify Snapshot",
          isPlayer: false,
          isVerified: true,
          followersCount: 5400000,
@@ -1038,7 +1038,7 @@ export const generateWeeklyXContent = (
       }
 
       const retaliationTemplates = [
-        `at least ${targetArtistName} has a grammy... when will ${artistName}?`,
+        `at least ${targetArtistName} has a Gramay... when will ${artistName}?`,
         `${artistName}'s fans are the most annoying fandom I swear. insecure because their fave is a local artist.`,
         `"cultural reset"?? ${artistName}'s song sounds like every other song on the radio. ${targetArtistName} is an innovator.`,
         `all i hear is crickets from ${artistName}'s song on the charts. it TANKED.`,
@@ -1065,7 +1065,7 @@ export const generateWeeklyXContent = (
         newPosts.push({
           id: crypto.randomUUID(),
           authorId: "popbase",
-          content: `${artistName} and ${targetArtistName} have been going back on forth on twitter`,
+          content: `${artistName} and ${targetArtistName} have been going back and forth on Y`,
           likes: Math.floor(Math.random() * 85000) + 20000,
           retweets: Math.floor(Math.random() * 15000) + 5000,
           views: Math.floor(Math.random() * 2000000) + 500000,
@@ -1173,7 +1173,7 @@ export const generateWeeklyXContent = (
           username: npcUsername,
           avatar: NPC_ARTIST_IMAGES[randomArtist] || "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzMzMyIvPjwvc3ZnPg==",
           isVerified: true,
-          bio: `Official X account for ${randomArtist}`,
+          bio: `Official Y account for ${randomArtist}`,
           followersCount: Math.floor(Math.random() * 5000000) + 1000000,
           followingCount: Math.floor(Math.random() * 100) + 10,
         };
@@ -1305,7 +1305,7 @@ export const generateWeeklyXContent = (
         `I can't get "${topSong.title}" out of my head! 😭❤️`,
         `obsessed with ${artistName}'s new era. the visuals, the music... everything is perfect.`,
         `Listening to ${topSong.title} on repeat! What a masterpiece.`,
-        `Anyone else think ${artistName} deserves a Grammy for this? Just me? okay.`,
+        `Anyone else think ${artistName} deserves a Gramay for this? Just me? okay.`,
         `the vocal arrangement on "${topSong.title}" ??? ${artistName} put crack in this song omg`,
         `pop emergency!! ${artistName} just saved the music industry with ${topSong.title}`,
         `no because ${artistName} really ate that up... the production is insane.`,
@@ -1349,7 +1349,7 @@ export const generateWeeklyXContent = (
             fanTemplates.push(`clearing my schedule for this album release`);
             fanTemplates.push(`AOTY is hers your honor`);
             fanTemplates.push(`the visuals... the aesthetic... im ready`);
-            fanTemplates.push(`grammy incoming for this album`);
+            fanTemplates.push(`Gramay incoming for this album`);
             fanTemplates.push(`no skips guaranteed`);
             fanTemplates.push(
               `im taking the day off work to stream this album`,
@@ -1586,7 +1586,7 @@ export const generateWeeklyXContent = (
               haterTemplates.push(
                 `payola charting`,
                 `buying streams again I see`,
-                `no one knows this song outside of twitter`,
+                `no one knows this song outside of Y`,
               );
             }
           } else {
@@ -1904,8 +1904,8 @@ export const generateWeeklyXContent = (
         id: crypto.randomUUID(),
         authorId: "chartdata",
         content: isDaily
-          ? `${artistName}'s "${matchingPlayerSong.title}" is #1 on Global Spotify today with ${formatNumber(matchSongStreams)} daily streams.`
-          : `${artistName}'s "${matchingPlayerSong.title}" is #1 on Global Spotify this week with ${formatNumber(matchSongStreams)} streams.`,
+          ? `${artistName}'s "${matchingPlayerSong.title}" is #1 on Global Greenify today with ${formatNumber(matchSongStreams)} daily streams.`
+          : `${artistName}'s "${matchingPlayerSong.title}" is #1 on Global Greenify this week with ${formatNumber(matchSongStreams)} streams.`,
         image: matchingPlayerSong.coverArt,
         likes: Math.floor(Math.random() * 45000) + 15000,
         retweets: Math.floor(Math.random() * 12000) + 3000,
@@ -1922,7 +1922,7 @@ export const generateWeeklyXContent = (
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "chartdata",
-        content: `${artistName}'s "${song.title}" has now surpassed 1 billion streams on Spotify.`,
+        content: `${artistName}'s "${song.title}" has now surpassed 1 billion streams on Greenify.`,
         image: song.coverArt,
         likes: Math.floor(Math.random() * 60000) + 20000,
         retweets: Math.floor(Math.random() * 15000) + 5000,
@@ -2071,7 +2071,7 @@ export const generateWeeklyXContent = (
     },
     {
       category: "Music · Trending",
-      title: "Spotify",
+      title: "Greenify",
       postCount: Math.floor(Math.random() * 200000) + 50000,
     },
     {
@@ -2084,15 +2084,15 @@ export const generateWeeklyXContent = (
   if (date.week >= 48) {
     realisticPlaceholders.push({
       category: "Music · Trending",
-      title: "#SpotifyWrapped",
+      title: "#GreenifyWrapped",
       postCount: Math.floor(Math.random() * 1500000) + 500000,
     });
   }
   if (date.week === 6) {
-    // near Grammys
+    // near Gramays
     realisticPlaceholders.push({
       category: "Music · Trending",
-      title: "#GRAMMYs",
+      title: "#GRAMAYS",
       postCount: Math.floor(Math.random() * 1000000) + 200000,
     });
   }
@@ -2168,7 +2168,7 @@ export const generateWeeklyXContent = (
       const change = Math.floor(
         artistData.monthlyListeners * (Math.random() * 0.03 + 0.005),
       );
-      const postContent = `Spotify Update — Monthly Listeners:\n\n• @${playerUsername} — ${formatNumber(artistData.monthlyListeners)} (+${formatNumber(change)})`;
+      const postContent = `Greenify Update — Monthly Listeners:\n\n• @${playerUsername} — ${formatNumber(artistData.monthlyListeners)} (+${formatNumber(change)})`;
       const image =
         artistImages.length > 0
           ? pickRandom(artistImages)
@@ -2206,14 +2206,14 @@ export const generateWeeklyXContent = (
       }
 
       if (songsNearMilestone.length > 0) {
-        let postContent = `${artistName}'s next songs to reach a milestone on Spotify:\n\n`;
+        let postContent = `${artistName}'s next songs to reach a milestone on Greenify:\n\n`;
         songsNearMilestone
           .sort((a, b) => b.streams - a.streams)
           .slice(0, 4)
           .forEach((song) => {
             postContent += `${song.title}: ${formatNumber(song.streams)} streams\n`;
           });
-        postContent += `\n🚀 Keep streaming to these songs on Spotify.`;
+        postContent += `\n🚀 Keep streaming to these songs on Greenify.`;
         const image =
           artistImages.length > 0 ? pickRandom(artistImages) : undefined;
 
@@ -2460,7 +2460,7 @@ export const generateWeeklyXContent = (
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: chartFanAccount.id,
-        content: `${artistName} has a ${newKalshiChance}% chance of announcing a new album in ${date.year}, according to @Kalshi betting markets.`,
+        content: `${artistName} has a ${newKalshiChance}% chance of announcing a new album in ${date.year}, according to @Predictions betting markets.`,
         image: artistImages.length > 0 ? pickRandom(artistImages) : undefined,
         likes: Math.floor(Math.random() * 30000) + 10000,
         retweets: Math.floor(Math.random() * 8000) + 2000,
@@ -2484,7 +2484,7 @@ export const generateWeeklyXContent = (
           newPosts.push({
             id: crypto.randomUUID(),
             authorId: chartFanAccount.id,
-            content: `${artistName}'s top 10 most streamed songs as a lead artist of all-time on Apple Music will exclusively be revealed today at 6PM ET.\n\nConcluding coverage in celebration of ${yearsOfChartData} years of Chart Data.`,
+            content: `${artistName}'s top 10 most streamed songs as a lead artist of all-time on Peache Music will exclusively be revealed today at 6PM ET.\n\nConcluding coverage in celebration of ${yearsOfChartData} years of Chart Data.`,
             image:
               artistImages.length > 0 ? pickRandom(artistImages) : undefined,
             likes: Math.floor(Math.random() * 20000) + 5000,
@@ -2497,7 +2497,7 @@ export const generateWeeklyXContent = (
         newPosts.push({
           id: crypto.randomUUID(),
           authorId: chartFanAccount.id,
-          content: `"${targetSong.title}" is ${artistName}'s #${rank} most streamed song as a lead artist of all-time on Apple Music.`,
+          content: `"${targetSong.title}" is ${artistName}'s #${rank} most streamed song as a lead artist of all-time on Peache Music.`,
           image: targetSong.coverArt,
           image2: `https://ui-avatars.com/api/?name=${rank}&background=000&color=fff&size=512`,
           likes: Math.floor(Math.random() * 30000) + 5000,
@@ -2535,7 +2535,7 @@ export const generateWeeklyXContent = (
         newPosts.push({
           id: crypto.randomUUID(),
           authorId: chartFanAccount.id,
-          content: `${targetArtist.name} is the #${rank} most streamed artist in Apple Music history.`,
+          content: `${targetArtist.name} is the #${rank} most streamed artist in Peache Music history.`,
           image: targetArtist.image,
           image2: `https://ui-avatars.com/api/?name=${rank}&background=000&color=fff&size=512`,
           likes: Math.floor(Math.random() * 40000) + 5000,

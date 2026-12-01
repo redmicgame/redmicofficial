@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useGame } from '../context/GameContext';
-import XIcon from './icons/XIcon';
+import XMarkIcon from './icons/XMarkIcon';
 import BriefcaseIcon from './icons/BriefcaseIcon';
 import BanknotesIcon from './icons/BanknotesIcon';
 
@@ -81,7 +81,7 @@ export const FileLlcModal: React.FC<FileLlcModalProps> = ({ onClose }) => {
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
           >
-            <XIcon className="w-5 h-5" />
+            <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
 

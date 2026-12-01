@@ -32,7 +32,7 @@ const AmaRedCarpetView: React.FC = () => {
                 <button onClick={() => dispatch({type: 'DECLINE_AMA_RED_CARPET', payload: {emailId: activeAmaRedCarpetOffer.emailId}})} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-xl font-bold">AMAs Red Carpet</h1>
+                <h1 className="text-xl font-bold">MAMs Red Carpet</h1>
             </header>
             <main className="flex-grow p-4 md:p-6 flex flex-col justify-start items-center text-center space-y-4 max-w-sm mx-auto w-full pb-28">
                 <h2 className="text-3xl font-bold mt-2">Upload Your Look</h2>

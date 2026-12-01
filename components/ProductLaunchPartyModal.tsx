@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { BusinessBrand, BusinessProduct } from '../types';
-import XIcon from './icons/XIcon';
+import XMarkIcon from './icons/XMarkIcon';
 import TicketIcon from './icons/TicketIcon';
 import MicrophoneIcon from './icons/MicrophoneIcon';
 import SparklesIcon from './icons/FireIcon';
@@ -184,7 +184,7 @@ export const ProductLaunchPartyModal: React.FC<ProductLaunchPartyModalProps> = (
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
           >
-            <XIcon className="w-5 h-5" />
+            <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
 

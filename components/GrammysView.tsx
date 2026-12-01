@@ -6,6 +6,7 @@ import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import ChevronRightIcon from './icons/ChevronRightIcon';
 import GrammyAwardIcon from './icons/GrammyAwardIcon';
+import XIcon from './icons/XIcon';
 
 const GrammysView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
@@ -75,7 +76,7 @@ const GrammysView: React.FC = () => {
     return (
         <div className="h-full w-full bg-[#121212] text-white flex flex-col overflow-hidden">
             <div className="relative h-64 flex-shrink-0 cursor-pointer group" onClick={handleBannerClick}>
-                <img src={grammyBanner || "https://i.imgur.com/uM0fGPh.jpg"} className="w-full h-full object-cover transition-opacity group-hover:opacity-80" alt="Grammy background"/>
+                <img src={grammyBanner || "https://i.imgur.com/uM0fGPh.jpg"} className="w-full h-full object-cover transition-opacity group-hover:opacity-80" alt="GRAMAY background"/>
                 <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-black/50" />
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -96,7 +97,7 @@ const GrammysView: React.FC = () => {
                         <h1 className="text-6xl font-black">{activeArtist.name}</h1>
                     </div>
                      <div className="flex items-center gap-4 text-zinc-300">
-                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Logo_of_Twitter.svg" className="w-5 h-5 invert"/></a>
+                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><XIcon className="w-5 h-5" /></a>
                         <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" className="w-5 h-5"/></a>
                     </div>
                 </div>
@@ -116,7 +117,7 @@ const GrammysView: React.FC = () => {
                     {awardsByYear.length > 0 ? (
                         <>
                          <div className="border-b-2 border-amber-400 pb-2 flex justify-between items-center">
-                            <h2 className="text-lg font-bold">{parseInt(awardsByYear[currentYearIndex][0]) + 1} Annual GRAMMY Awards</h2>
+                            <h2 className="text-lg font-bold">{parseInt(awardsByYear[currentYearIndex][0]) + 1} Annual GRAMAY Awards</h2>
                             <div className="flex gap-2">
                                 <button onClick={handleNextYear} disabled={currentYearIndex === 0} className="p-1 disabled:opacity-30"><ChevronLeftIcon className="w-5 h-5" /></button>
                                 <button onClick={handlePrevYear} disabled={currentYearIndex === awardsByYear.length - 1} className="p-1 disabled:opacity-30"><ChevronRightIcon className="w-5 h-5" /></button>
@@ -138,7 +139,7 @@ const GrammysView: React.FC = () => {
                     ) : (
                         <div className="flex-grow flex flex-col items-center justify-center text-center text-zinc-500">
                              <GrammyAwardIcon className="w-16 h-16 mb-4" />
-                            <p className="font-bold">No GRAMMY History Yet</p>
+                            <p className="font-bold">No GRAMAY History Yet</p>
                             <p className="text-sm">Keep releasing high-quality music to earn nominations!</p>
                         </div>
                     )}

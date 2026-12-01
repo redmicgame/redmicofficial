@@ -9,7 +9,7 @@ import { db, injectMediaIntoState } from '../db/db';
 const CATEGORIES = [
     { id: 'mostStreamedSong', label: 'Most Streamed Song' },
     { id: 'bestSellingAlbum', label: 'Best Selling Album' },
-    { id: 'mostGrammys', label: 'Most GRAMMYs' },
+    { id: 'mostGrammys', label: 'Most GRAMAYS' },
     { id: 'mostIgFollowers', label: 'Most IG Followers' }
 ];
 
@@ -383,7 +383,7 @@ const LiveLeaderboardView: React.FC = () => {
                                                         {formatNumber(leaderboardData[0].score)}
                                                     </span>
                                                     <span className="text-xs text-zinc-400 font-medium">
-                                                        {activeCategory.includes('Stream') ? 'Streams' : activeCategory.includes('Sell') ? 'Sales' : activeCategory.includes('Grammy') ? 'GRAMMYs' : 'Followers'}
+                                                        {activeCategory.includes('Stream') ? 'Streams' : activeCategory.includes('Sell') ? 'Sales' : activeCategory.includes('Grammy') ? 'GRAMAYS' : 'Followers'}
                                                     </span>
                                                 </div>
                                             </div>
@@ -420,7 +420,7 @@ const LiveLeaderboardView: React.FC = () => {
                                                     {formatNumber(entry.score)}
                                                 </p>
                                                 <p className="text-[10px] sm:text-xs text-zinc-500">
-                                                    {activeCategory.includes('Stream') ? 'Streams' : activeCategory.includes('Sell') ? 'Sales' : activeCategory.includes('Grammy') ? 'GRAMMYs' : 'Followers'}
+                                                    {activeCategory.includes('Stream') ? 'Streams' : activeCategory.includes('Sell') ? 'Sales' : activeCategory.includes('Grammy') ? 'GRAMAYS' : 'Followers'}
                                                 </p>
                                             </div>
                                         </div>

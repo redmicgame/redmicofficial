@@ -114,7 +114,7 @@ const SubmitForGrammysView: React.FC = () => {
     const fycPreviewData: FycBannerData = {
         id: 'preview',
         awardShow: 'GRAMMYs',
-        awardShowTitle: 'FOR YOUR GRAMMY® CONSIDERATION',
+        awardShowTitle: 'FOR YOUR GRAMAY® CONSIDERATION',
         artistId: activeArtist.id,
         artistName: activeArtist.name,
         artistImage: activeArtist.image || activeArtistData.artistImages?.[0] || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop',
@@ -132,7 +132,7 @@ const SubmitForGrammysView: React.FC = () => {
                     <button onClick={() => dispatch({type: 'CHANGE_VIEW', payload: 'inbox'})} className="p-2 rounded-full hover:bg-white/10">
                         <ArrowLeftIcon className="w-6 h-6" />
                     </button>
-                    <h1 className="text-2xl font-bold">GRAMMY Submissions</h1>
+                    <h1 className="text-2xl font-bold">GRAMAY Submissions</h1>
                 </div>
                 {hasAnySelection && (
                     <button
@@ -261,7 +261,7 @@ const SubmitForGrammysView: React.FC = () => {
                     </button>
                 </div>
                 <p className="text-center text-xs text-zinc-400 mt-2.5 flex items-center justify-center gap-1.5">
-                    <span className="text-amber-400 font-semibold">Pop Base</span> will post your official 'For Your Consideration' banner on X next week.
+                    <span className="text-amber-400 font-semibold">Pop Base</span> will post your official 'For Your Consideration' banner on Y next week.
                 </p>
             </div>
 
@@ -285,7 +285,7 @@ const SubmitForGrammysView: React.FC = () => {
                             isInteractive={false}
                         />
                         <p className="text-center text-xs text-zinc-400 mt-3">
-                            This banner will be published by Pop Base on X one week after submission.
+                            This banner will be published by Pop Base on Y one week after submission.
                         </p>
                     </div>
                 </div>

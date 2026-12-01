@@ -132,7 +132,7 @@ const CreateVogueFeatureView: React.FC = () => {
                 <button onClick={handleCancel} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-xl font-bold truncate">Vogue Feature: {activeVogueOffer.magazine}</h1>
+                <h1 className="text-xl font-bold truncate">Vogh Feature: {activeVogueOffer.magazine.replace('Vogue', 'Vogh')}</h1>
             </header>
             <main className="flex-grow p-4 space-y-6">
                 {error && <p className="text-red-400 text-center mb-4">{error}</p>}

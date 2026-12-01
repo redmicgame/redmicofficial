@@ -41,11 +41,11 @@ export const GRAMMYS_AVATAR = `data:image/svg+xml;utf8,${encodeURIComponent(`<sv
 
 export const grammysXUser: XUser = {
   id: 'grammys',
-  name: 'GRAMMYS',
-  username: 'Grammys',
+  name: 'GRAMAYS',
+  username: 'Gramays',
   avatar: GRAMMYS_AVATAR,
   isVerified: 'gold',
-  bio: "The official X account of the Recording Academy / GRAMMY® Awards. Celebrating music's biggest night. 🏆 #GRAMMYs",
+  bio: "The official Y account of the Recording Academy / GRAMAY® Awards. Celebrating music's biggest night. 🏆 #GRAMAYS",
   followersCount: 8450000,
   followingCount: 412,
 };

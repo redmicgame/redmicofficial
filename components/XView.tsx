@@ -1110,7 +1110,7 @@ export const Post: React.FC<{
               
               <div className="mt-8 flex items-end justify-between opacity-90 pb-2">
                 <div>
-                  <div className="flex items-center gap-1 font-bold text-sm"><svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.54.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.6.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.239.54-.959.72-1.56.3z"/></svg> SpotifySnapshot</div>
+                  <div className="flex items-center gap-1 font-bold text-sm"><svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.54.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.6.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.239.54-.959.72-1.56.3z"/></svg> GreenifySnapshot</div>
                   <div className="text-[10px]">Layout by: @socasuallygay</div>
                 </div>
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M21 2v10h-2V4.414L3.414 20 2 18.586 17.586 4H8V2h13z"/></svg>
@@ -1686,22 +1686,22 @@ const FeedView: React.FC<{
     grammys: grammysXUser,
     golden_globes: {
       id: "golden_globes",
-      name: "Golden Globes",
-      username: "goldenglobes",
+      name: "Globe Actor Awards",
+      username: "globeactorawards",
       avatar: "https://upload.wikimedia.org/wikipedia/en/thumb/e/ef/Golden_Globe_Awards_logo.svg/1200px-Golden_Globe_Awards_logo.svg.png",
       isVerified: true,
-      bio: "#GoldenGlobes — LIVE Sunday, January 10, 2027 on @CBS and @paramountplus hosted by @NikkiGlaser! 📍 Hollywood, California 🔗 goldenglobes.com",
+      bio: "#GlobeActorAwards — LIVE Sunday, January 10, 2027 on @CBS and @paramountplus hosted by @NikkiGlaser! 📍 Hollywood, California 🔗 globeactorawards.com",
       followersCount: 1900000,
       followingCount: 822,
     },
     spotifysnapshot: {
       id: "spotifysnapshot",
-      name: "Spotify Snapshot",
-      username: "SnapshotSpotify",
+      name: "Greenify Snapshot",
+      username: "SnapshotGreenify",
       avatar:
         "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzFkMWQxZCIvPjxwYXRoIGQ9Ik00Ni41MzIgNDYuNTMyQzQ2LjUzMiA0Ni41MzIgNDYuNTMy...IiBmaWxsPSIjMThEMzRFIi8+PC9zdmc+",
       isVerified: true,
-      bio: "Real-time Spotify numbers for your favorite artists.",
+      bio: "Real-time Greenify numbers for your favorite artists.",
       followersCount: 1100000,
       followingCount: 0,
     },
@@ -1869,12 +1869,12 @@ const ExploreView: React.FC<{
     grammys: grammysXUser,
     spotifysnapshot: {
       id: "spotifysnapshot",
-      name: "Spotify Snapshot",
-      username: "SnapshotSpotify",
+      name: "Greenify Snapshot",
+      username: "SnapshotGreenify",
       avatar:
         "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzFkMWQxZCIvPjxwYXRoIGQ9Ik00Ni41MzIgNDYuNTMyQzQ2LjUzMiA0Ni41MzIgNDYuNTMy...IiBmaWxsPSIjMThEMzRFIi8+PC9zdmc+",
       isVerified: true,
-      bio: "Real-time Spotify numbers for your favorite artists.",
+      bio: "Real-time Greenify numbers for your favorite artists.",
       followersCount: 1100000,
       followingCount: 0,
     },
@@ -2195,7 +2195,7 @@ const AccountsView: React.FC = () => {
         accept="image/*"
         onChange={handleFileChange}
       />
-      <h1 className="text-xl font-bold mb-4">Your X Accounts</h1>
+      <h1 className="text-xl font-bold mb-4">Your Y Accounts</h1>
       <div className="space-y-4">
         {playerAccounts.map((account) => (
           <div
@@ -2485,7 +2485,7 @@ export const ComposeXPostModal: React.FC<{
       setContent(`My fans are better than ${npcArtists[0]}'s fans...`);
     } else if (postType === "push" && playerSongs.length > 0) {
       setSongId(playerSongs[0].id);
-      setContent(`push ${playerSongs[0].title} to top 10 on iTunes`);
+      setContent(`push ${playerSongs[0].title} to top 10 on uTunes`);
     } else if (postType === "announce" && scheduledItems.length > 0) {
       setAnnounceItemId(scheduledItems[0].id);
       setContent(
@@ -2676,7 +2676,7 @@ export const ComposeXPostModal: React.FC<{
                           }
                           className="text-zinc-500 hover:text-red-500 font-bold px-2"
                         >
-                          X
+                          ✕
                         </button>
                       )}
                     </div>
@@ -2723,7 +2723,7 @@ export const ComposeXPostModal: React.FC<{
                 disabled={isPushDisabled}
                 className={`py-2 text-xs font-semibold rounded-md ${postType === "push" ? "bg-green-500 text-white" : "bg-zinc-800"} disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                Push iTunes
+                Push uTunes
               </button>
               <button
                 onClick={() => setPostType("announce")}
@@ -3063,7 +3063,7 @@ const XView: React.FC = () => {
               Your account is suspended
             </h2>
             <p className="text-zinc-400 mt-2">
-              After careful review, we determined your account broke the X
+              After careful review, we determined your account broke the Y
               Rules. Your account is permanently in read-only mode, which means
               you can’t post, Repost, or Like content. You won’t be able to
               create new accounts. If you think we got this wrong, you can{" "}

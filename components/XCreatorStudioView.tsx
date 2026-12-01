@@ -289,7 +289,7 @@ const XCreatorStudioView: React.FC = () => {
                     {view === 'main' && 'Creator Studio'}
                     {view === 'revenueSharing' && (canRevShare ? (revShareActive ? 'Revenue Sharing' : 'Check back later') : 'Check back later')}
                     {view === 'subscriptions' && (canSub ? (subActive ? 'Subscriptions' : 'Subscribe') : 'Check back later')}
-                    {view === 'dashboard' && 'Creator earnings dashboard / X'}
+                    {view === 'dashboard' && 'Creator earnings dashboard / Y'}
                 </h1>
             </header>
             

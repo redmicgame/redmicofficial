@@ -4,6 +4,7 @@ import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import ChevronRightIcon from './icons/ChevronRightIcon';
 import VmaAwardIcon from './icons/VmaAwardIcon';
+import XIcon from './icons/XIcon';
 
 const VMAsView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
@@ -62,7 +63,7 @@ const VMAsView: React.FC = () => {
                         <h1 className="text-6xl font-black">{activeArtist.name}</h1>
                     </div>
                      <div className="flex items-center gap-4 text-zinc-300">
-                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Logo_of_Twitter.svg" className="w-5 h-5 invert"/></a>
+                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><XIcon className="w-5 h-5" /></a>
                         <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" className="w-5 h-5"/></a>
                     </div>
                 </div>

@@ -42,7 +42,7 @@ const ReviewDisplay: React.FC<{ release: Release; onBack: () => void }> = ({ rel
         <div className="bg-white text-black h-full w-full overflow-y-auto pb-24">
             <header className="flex justify-between items-center p-4 border-b border-gray-200 sticky top-0 bg-white z-10">
                 <MenuIcon className="w-6 h-6"/>
-                <svg className="h-6" viewBox="0 0 146 24" fill="currentColor"><path d="M42.2.33v23.34H37.6V.33h4.6zM24 .33c3.3 0 5.4 1.5 5.4 4.2V23.67h-4.6V4.53c0-1.74-1.29-2.31-2.07-2.31-.69 0-1.12.3-1.12.72v1.1l-4.6.02V4.53c0-2.7 2.1-4.2 5.4-4.2zM6 15.87V.33h4.6v12.24c0 1.74 1.29 2.31 2.07 2.31.69 0 1.12-.3 1.12-.72 0-.54-.5-.69-1.13-.84l-2.18-.5C7.78 12.3 6 13.5 6 15.87zm12.6-3.32c0-2.415-1.2-3.63-3.51-4.17l-2.19-.495c-.63-.15-1.125-.3-1.125-.84 0-.42.435-.72 1.125-.72.78 0 2.07.57 2.07 2.31v.1h4.6V4.53c0-2.7-2.1-4.2-5.4-4.2-3.3 0-5.4 1.5-5.4 4.2v3.32c0 2.415 1.2 3.63 3.51 4.17l2.19.495c.63.15 1.125.3 1.125.84 0 .42-.435-.72-1.125-.72-.78 0-2.07-.57-2.07-2.31v-.1h-4.6v11.9c0 2.7 2.1 4.2 5.4 4.2 3.3 0 5.4-1.5 5.4-4.2v-3.375zM58.7 12.57V.33h4.6v12.24c0 2.22 1.26 3.75 4.59 3.75 2.925 0 4.2-1.2 4.2-3.75V.33h4.6v12.51c0 3.315-2.73 4.155-5.61 4.155-2.715 0-5.415-.81-5.415-4.155zM88.9.33v23.34h-4.6V.33h4.6zM106.3 15.87V.33h4.6v12.24c0 1.74 1.29 2.31 2.07 2.31.69 0 1.12-.3 1.12-.72 0-.54-.5-.69-1.13-.84l-2.18-.5c-2.31-.525-4.095 1.2-4.095 3.66zm12.6-3.32c0-2.415-1.2-3.63-3.51-4.17l-2.19-.495c-.63-.15-1.125-.3-1.125-.84 0-.42.435-.72 1.125-.72.78 0 2.07.57 2.07 2.31v.1h4.6V4.53c0-2.7-2.1-4.2-5.4-4.2-3.3 0-5.4 1.5-5.4 4.2v3.32c0 2.415 1.2 3.63 3.51 4.17l2.19.495c.63.15 1.125.3 1.125.84 0 .42-.435-.72-1.125-.72-.78 0-2.07-.57-2.07-2.31v-.1h-4.6v11.9c0 2.7 2.1 4.2 5.4 4.2 3.3 0 5.4-1.5 5.4-4.2v-3.375zM141.4.33v23.34h-4.6V.33h4.6z"></path></svg>
+                <span className="font-serif font-black tracking-tight text-xl">Fork n’ Pitch</span>
                 <div className="flex items-center gap-4">
                     <span className="text-xs font-bold tracking-widest">SIGN IN</span>
                     <SearchIcon className="w-5 h-5"/>
@@ -110,7 +110,7 @@ const PitchforkView: React.FC = () => {
                     <button onClick={() => dispatch({type: 'CHANGE_VIEW', payload: 'game'})} className="p-2 rounded-full hover:bg-white/10">
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                     </button>
-                    <h1 className="text-2xl font-bold">Pitchfork Reviews</h1>
+                    <h1 className="text-2xl font-bold">Fork n’ Pitch Reviews</h1>
                 </header>
                 <div className="flex flex-col items-center justify-center h-full text-center p-8">
                     <h2 className="text-2xl font-bold text-red-500 mb-4">Blacklisted by Label</h2>
@@ -149,7 +149,7 @@ const PitchforkView: React.FC = () => {
                     reviewText = `Unfortunately, this release feels entirely derivative. ${activeArtist.name} appears stuck in a creative rut, offering little more than uninspired rehashes of better ideas.`;
                 }
             } else {
-                const prompt = `You are a music critic for Pitchfork. Write a short, one-paragraph review for a ${release.type.toLowerCase().replace(" (deluxe)", "")} titled "${release.title}" by ${activeArtist.name}. The genre is ${genres}. The ${release.type.toLowerCase().replace(" (deluxe)", "")} received a score of ${finalScore}/10. The review text must reflect this score. If the score is high (7.5+), be positive and praiseworthy. If it's mid (4-7.4), be mixed or lukewarm. If it's low (under 4), be critical or dismissive. Keep the review concise, opinionated, and in the high-brow, analytical style of a Pitchfork review. Do not mention the score in the text.`;
+                const prompt = `You are a music critic for Fork n’ Pitch. Write a short, one-paragraph review for a ${release.type.toLowerCase().replace(" (deluxe)", "")} titled "${release.title}" by ${activeArtist.name}. The genre is ${genres}. The ${release.type.toLowerCase().replace(" (deluxe)", "")} received a score of ${finalScore}/10. The review text must reflect this score. If the score is high (7.5+), be positive and praiseworthy. If it's mid (4-7.4), be mixed or lukewarm. If it's low (under 4), be critical or dismissive. Keep the review concise, opinionated, and in the high-brow, analytical style of a Fork n’ Pitch review. Do not mention the score in the text.`;
                 
                 const aiClient = getAI();
                 const response = await aiClient.models.generateContent({
@@ -186,7 +186,7 @@ const PitchforkView: React.FC = () => {
                 <button onClick={() => dispatch({type: 'CHANGE_VIEW', payload: 'game'})} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-2xl font-bold">Pitchfork Reviews</h1>
+                <h1 className="text-2xl font-bold">Fork n’ Pitch Reviews</h1>
             </header>
             <div className="p-4">
                 {error && <p className="text-red-400 text-center mb-4">{error}</p>}

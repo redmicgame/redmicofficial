@@ -1687,7 +1687,7 @@ export const DEFAULT_APPLE_MUSIC_EDITORIAL_PLAYLISTS: SpotifyPlaylist[] = [
   {
     id: "top-100-global",
     name: "Top 100: Global",
-    description: "The 100 most played songs around the world on Apple Music, updated daily.",
+    description: "The 100 most played songs around the world on Peache Music, updated daily.",
     followers: 28000000,
     type: "global",
     coverArt: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&h=500&fit=crop",
@@ -1705,7 +1705,7 @@ export const DEFAULT_APPLE_MUSIC_EDITORIAL_PLAYLISTS: SpotifyPlaylist[] = [
   {
     id: "top-100-usa",
     name: "Top 100: USA",
-    description: "The 100 most played songs in the United States right now on Apple Music.",
+    description: "The 100 most played songs in the United States right now on Peache Music.",
     followers: 22000000,
     type: "global",
     coverArt: "https://images.unsplash.com/photo-1493225457124-a1a2a5fa51cc?w=500&h=500&fit=crop",
@@ -2154,63 +2154,63 @@ export const generateSpotifyChartEmail = (
     return `${formatNumber(count)} ${streamLabel}`;
   };
 
-  let body = `Hi ${artistName},\n\nHere is your ${isDaily ? "daily" : "weekly"} Spotify Charts breakdown across all global and regional charts:\n`;
+  let body = `Hi ${artistName},\n\nHere is your ${isDaily ? "daily" : "weekly"} Greenify Charts breakdown across all global and regional charts:\n`;
 
   if (globalEntries.length > 0) {
-    body += `\n**Spotify Global Top 200**\n`;
+    body += `\n**Greenify Global Top 200**\n`;
     globalEntries.forEach((e) => {
       body += `#${e.rank} "${e.title}" - ${getStreamDisplay(e)}\n`;
     });
   }
 
   if (usEntries.length > 0) {
-    body += `\n**Spotify US Top 100**\n`;
+    body += `\n**Greenify US Top 100**\n`;
     usEntries.forEach((e) => {
       body += `#${e.rank} "${e.title}" - ${getStreamDisplay(e)}\n`;
     });
   }
 
   if (ukEntries.length > 0) {
-    body += `\n**Spotify UK Top 100**\n`;
+    body += `\n**Greenify UK Top 100**\n`;
     ukEntries.forEach((e) => {
       body += `#${e.rank} "${e.title}" - ${getStreamDisplay(e)}\n`;
     });
   }
 
   if (canadaEntries.length > 0) {
-    body += `\n**Spotify Canada Top 100**\n`;
+    body += `\n**Greenify Canada Top 100**\n`;
     canadaEntries.forEach((e) => {
       body += `#${e.rank} "${e.title}" - ${getStreamDisplay(e)}\n`;
     });
   }
 
   if (latinEntries.length > 0) {
-    body += `\n**Spotify Latin America Top 100**\n`;
+    body += `\n**Greenify Latin America Top 100**\n`;
     latinEntries.forEach((e) => {
       body += `#${e.rank} "${e.title}" - ${getStreamDisplay(e)}\n`;
     });
   }
 
   if (asiaEntries.length > 0) {
-    body += `\n**Spotify Asia Top 100**\n`;
+    body += `\n**Greenify Asia Top 100**\n`;
     asiaEntries.forEach((e) => {
       body += `#${e.rank} "${e.title}" - ${getStreamDisplay(e)}\n`;
     });
   }
 
   if (africaEntries.length > 0) {
-    body += `\n**Spotify Africa Top 100**\n`;
+    body += `\n**Greenify Africa Top 100**\n`;
     africaEntries.forEach((e) => {
       body += `#${e.rank} "${e.title}" - ${getStreamDisplay(e)}\n`;
     });
   }
 
-  body += `\nCongratulations on your streaming performance worldwide!\n- Spotify Charts Team`;
+  body += `\nCongratulations on your streaming performance worldwide!\n- Greenify Charts Team`;
 
   return {
     id: crypto.randomUUID(),
-    sender: "Spotify Charts",
-    subject: isDaily ? "Your Daily Spotify Charts Update" : "Your Weekly Spotify Charts Update",
+    sender: "Greenify Charts",
+    subject: isDaily ? "Your Daily Greenify Charts Update" : "Your Weekly Greenify Charts Update",
     body: body,
     date: date,
     isRead: false,
@@ -2440,23 +2440,23 @@ The Red Mic Team`,
       
       const goldenGlobesUser: XUser = {
         id: "golden_globes",
-        name: "Golden Globes",
-        username: "goldenglobes",
+        name: "Globe Actor Awards",
+        username: "globeactorawards",
         avatar: "https://upload.wikimedia.org/wikipedia/en/thumb/e/ef/Golden_Globe_Awards_logo.svg/1200px-Golden_Globe_Awards_logo.svg.png",
         isVerified: true,
-        bio: "#GoldenGlobes — LIVE Sunday, January 10, 2027 on @CBS and @paramountplus hosted by @NikkiGlaser! 📍 Hollywood, California 🔗 goldenglobes.com",
+        bio: "#GlobeActorAwards — LIVE Sunday, January 10, 2027 on @CBS and @paramountplus hosted by @NikkiGlaser! 📍 Hollywood, California 🔗 globeactorawards.com",
         followersCount: 1900000,
         followingCount: 822,
       };
 
       const spotifySnapshotUser: XUser = {
         id: "spotifysnapshot",
-        name: "Spotify Snapshot",
-        username: "SnapshotSpotify",
+        name: "Greenify Snapshot",
+        username: "SnapshotGreenify",
         avatar:
           "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzFkMWQxZCIvPjxwYXRoIGQ9Ik00Ni41MzIgNDYuNTMyQzQ2LjUzMiA0Ni41MzIgNDYuNTMy...IiBmaWxsPSIjMThEMzRFIi8+PC9zdmc+",
         isVerified: true,
-        bio: "Real-time Spotify numbers for your favorite artists.",
+        bio: "Real-time Greenify numbers for your favorite artists.",
         followersCount: 1100000,
         followingCount: 0,
       };
@@ -2734,23 +2734,23 @@ The Red Mic Team`,
       
       const goldenGlobesUser: XUser = {
         id: "golden_globes",
-        name: "Golden Globes",
-        username: "goldenglobes",
+        name: "Globe Actor Awards",
+        username: "globeactorawards",
         avatar: "https://upload.wikimedia.org/wikipedia/en/thumb/e/ef/Golden_Globe_Awards_logo.svg/1200px-Golden_Globe_Awards_logo.svg.png",
         isVerified: true,
-        bio: "#GoldenGlobes — LIVE Sunday, January 10, 2027 on @CBS and @paramountplus hosted by @NikkiGlaser! 📍 Hollywood, California 🔗 goldenglobes.com",
+        bio: "#GlobeActorAwards — LIVE Sunday, January 10, 2027 on @CBS and @paramountplus hosted by @NikkiGlaser! 📍 Hollywood, California 🔗 globeactorawards.com",
         followersCount: 1900000,
         followingCount: 822,
       };
 
       const spotifySnapshotUser: XUser = {
         id: "spotifysnapshot",
-        name: "Spotify Snapshot",
-        username: "SnapshotSpotify",
+        name: "Greenify Snapshot",
+        username: "SnapshotGreenify",
         avatar:
           "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzFkMWQxZCIvPjxwYXRoIGQ9Ik00Ni41MzIgNDYuNTMyQzQ2LjUzMiA0Ni41MzIgNDYuNTMy...IiBmaWxsPSIjMThEMzRFIi8+PC9zdmc+",
         isVerified: true,
-        bio: "Real-time Spotify numbers for your favorite artists.",
+        bio: "Real-time Greenify numbers for your favorite artists.",
         followersCount: 1100000,
         followingCount: 0,
       };
@@ -4489,8 +4489,8 @@ The Red Mic Team`,
                   id: crypto.randomUUID(),
                   authorId: "spotifysnapshot",
                   content: isBestDay
-                    ? `🏆 "${topSongToday.title}" by ${artistProfile.name} has earned its BEST DAY EVER on Spotify with ${formatNumber(topDailyStreams)} streams!`
-                    : `📊 "${topSongToday.title}" by ${artistProfile.name} received ${formatNumber(topDailyStreams)} streams on Spotify yesterday (${songPct >= 0 ? '+' : ''}${songPct.toFixed(2)}%).`,
+                    ? `🏆 "${topSongToday.title}" by ${artistProfile.name} has earned its BEST DAY EVER on Greenify with ${formatNumber(topDailyStreams)} streams!`
+                    : `📊 "${topSongToday.title}" by ${artistProfile.name} received ${formatNumber(topDailyStreams)} streams on Greenify yesterday (${songPct >= 0 ? '+' : ''}${songPct.toFixed(2)}%).`,
                   image: `snapshot:${jsonStr}`,
                   likes: Math.floor(Math.random() * 40000) + 10000,
                   retweets: Math.floor(Math.random() * 8000) + 2000,
@@ -5871,16 +5871,17 @@ Music Supervisor`,
           ];
           const chosenMagazine =
             magazines[Math.floor(Math.random() * magazines.length)];
+          const displayMagazine = chosenMagazine.replace("Vogue", "Vogh");
           const emailId = crypto.randomUUID();
 
           newEmails.push({
             id: emailId,
-            sender: chosenMagazine,
+            sender: displayMagazine,
             senderIcon: "vogue",
-            subject: `Invitation: Grace the Cover of ${chosenMagazine}`,
+            subject: `Invitation: Grace the Cover of ${displayMagazine}`,
             body: `Dear ${artistProfileForEmail.name},
 
-Your recent impact on the music and fashion worlds has not gone unnoticed. We at ${chosenMagazine} would be honored to feature you on our upcoming cover.
+Your recent impact on the music and fashion worlds has not gone unnoticed. We at ${displayMagazine} would be honored to feature you on our upcoming cover.
 
 This opportunity includes a full photoshoot and an in-depth interview. Please let us know if you're interested in this prestigious feature.
 
@@ -5960,17 +5961,17 @@ Please let us know if you can attend.`,
               id: emailId,
               sender: npcArtistName,
               senderIcon: "event",
-              subject: `Invitation: Grammy After Party`,
+              subject: `Invitation: Gramay After Party`,
               body: `Hey ${artistProfileForEmail.name},
 
-I'm throwing a huge Grammy after party tonight. You should come thru.
+I'm throwing a huge Gramay after party tonight. You should come thru.
 
 - ${npcArtistName}`,
               date: newDate,
               isRead: false,
               offer: {
                 type: "eventInvitation",
-                eventName: "Grammy After Party",
+                eventName: "Gramay After Party",
                 eventType: "afterParty",
                 hostName: npcArtistName,
                 emailId,
@@ -5988,17 +5989,17 @@ I'm throwing a huge Grammy after party tonight. You should come thru.
               id: emailId,
               sender: npcArtistName,
               senderIcon: "event",
-              subject: `Invitation: Oscar After Party`,
+              subject: `Invitation: Racro After Party`,
               body: `Hey ${artistProfileForEmail.name},
 
-I'm throwing an Oscars after party this weekend. Grab a drink with us.
+I'm throwing a Racros after party this weekend. Grab a drink with us.
 
 - ${npcArtistName}`,
               date: newDate,
               isRead: false,
               offer: {
                 type: "eventInvitation",
-                eventName: "Oscar After Party",
+                eventName: "Racro After Party",
                 eventType: "afterParty",
                 hostName: npcArtistName,
                 emailId,
@@ -6016,17 +6017,17 @@ I'm throwing an Oscars after party this weekend. Grab a drink with us.
               id: emailId,
               sender: npcArtistName,
               senderIcon: "event",
-              subject: `Invitation: AMA After Party`,
+              subject: `Invitation: MAM After Party`,
               body: `Hey ${artistProfileForEmail.name},
 
-Hosting a post-AMA bash. Would love to see you there.
+Hosting a post-MAM bash. Would love to see you there.
 
 - ${npcArtistName}`,
               date: newDate,
               isRead: false,
               offer: {
                 type: "eventInvitation",
-                eventName: "AMA After Party",
+                eventName: "MAM After Party",
                 eventType: "afterParty",
                 hostName: npcArtistName,
                 emailId,
@@ -6222,7 +6223,7 @@ ${npcArtistName}`,
             viralSong.quality = Math.min(10, viralSong.quality + 2); // Boost quality as it re-enters algorithm
             tiktokEncounterThisWeek = {
               id: `tiktok-${viralSong.id}-${newDate.year}-${newDate.week}`,
-              text: `CRAZY NEWS! Your decade+ old deep-cut "${viralSong.title}" just went completely viral on TikTok (Stranger Things style)!! You just got 150M streams overnight. Do you want to rush a new remix/video to capitalize on this, or let it ride naturally?`,
+              text: `CRAZY NEWS! Your decade+ old deep-cut "${viralSong.title}" just went completely viral on TocTic (Stranger Things style)!! You just got 150M streams overnight. Do you want to rush a new remix/video to capitalize on this, or let it ride naturally?`,
               requiresImage: false,
               choices: [
                 {
@@ -6380,7 +6381,7 @@ This will likely impact your official release plans. We recommend releasing the 
               artistData.xPosts.unshift({
                 id: crypto.randomUUID(),
                 authorId: "popbase",
-                content: `X has permanently suspended ${artistProfile.name}'s account (@${username}) for violations of the X Rules.`,
+                content: `Y has permanently suspended ${artistProfile.name}'s account (@${username}) for violations of the Y Rules.`,
                 likes: Math.floor(Math.random() * 40000) + 15000,
                 retweets: Math.floor(Math.random() * 9000) + 4000,
                 views: Math.floor(Math.random() * 1200000) + 400000,
@@ -6402,19 +6403,19 @@ This will likely impact your official release plans. We recommend releasing the 
               }
               newEmails.push({
                 id: crypto.randomUUID(),
-                sender: "X Support",
+                sender: "Y Support",
                 senderIcon: "x",
                 subject: "Your account has been suspended",
                 body: `Hello,
 
-Your account, @${username}, has been suspended for violating the X Rules.
+Your account, @${username}, has been suspended for violating the Y Rules.
 
-After careful review, we determined your account broke the X Rules. Your account is permanently in read-only mode, which means you can’t post, Repost, or Like content. You won’t be able to create new accounts.
+After careful review, we determined your account broke the Y Rules. Your account is permanently in read-only mode, which means you can’t post, Repost, or Like content. You won’t be able to create new accounts.
 
 If you think we got this wrong, you can submit an appeal.
 
 Thanks,
-X Support`,
+Y Support`,
                 date: newDate,
                 isRead: false,
                 offer: { type: "xSuspension", isSuspended: true },
@@ -6448,7 +6449,7 @@ X Support`,
                 artistData.xPosts.unshift({
                   id: crypto.randomUUID(),
                   authorId: "popbase",
-                  content: `X has reinstated ${artistProfile.name}'s account (@${username}) following an appeal.`,
+                  content: `Y has reinstated ${artistProfile.name}'s account (@${username}) following an appeal.`,
                   likes: Math.floor(Math.random() * 25000) + 10000,
                   retweets: Math.floor(Math.random() * 5000) + 2000,
                   views: Math.floor(Math.random() * 800000) + 300000,
@@ -6456,17 +6457,17 @@ X Support`,
                 });
                 newEmails.push({
                   id: crypto.randomUUID(),
-                  sender: "X Support",
+                  sender: "Y Support",
                   senderIcon: "x",
                   subject: "Update on your appeal",
                   body: `Hello,
 
-After a review of your appeal, we've determined that your account, @${username}, did not violate the X Rules. Your account has been reinstated and your suspension has been lifted.
+After a review of your appeal, we've determined that your account, @${username}, did not violate the Y Rules. Your account has been reinstated and your suspension has been lifted.
 
 We apologize for this error.
 
 Thanks,
-X Support`,
+Y Support`,
                   date: newDate,
                   isRead: false,
                   offer: { type: "xAppealResult", isSuccessful: true },
@@ -6477,17 +6478,17 @@ X Support`,
               if (artistProfile) {
                 newEmails.push({
                   id: crypto.randomUUID(),
-                  sender: "X Support",
+                  sender: "Y Support",
                   senderIcon: "x",
                   subject: "Update on your appeal",
                   body: `Hello,
 
 We've reviewed the appeal for your account, @${artistProfile.name.replace(/\s/g, "").toLowerCase()}.
 
-Our review found that your account broke the X Rules. As a result, your account will remain suspended.
+Our review found that your account broke the Y Rules. As a result, your account will remain suspended.
 
 Thanks,
-X Support`,
+Y Support`,
                   date: newDate,
                   isRead: false,
                   offer: { type: "xAppealResult", isSuccessful: false },
@@ -6580,6 +6581,8 @@ How do you want to handle this scandal?`,
             ];
             const randomShow =
               SHOW_OPTIONS[Math.floor(Math.random() * SHOW_OPTIONS.length)];
+            const displayShowName =
+              randomShow === "Apple Music" ? "Peache Music" : randomShow;
 
             if (artistProfileForEmail) {
               newEmails.push({
@@ -6594,7 +6597,7 @@ How do you want to handle this scandal?`,
                 subject: "Promo Opportunity Secured!",
                 body: `Hey ${artistProfileForEmail.name},
 
-I reached out to my contacts and managed to get you a slot on ${randomShow}! This is a great opportunity to promote your music.
+I reached out to my contacts and managed to get you a slot on ${displayShowName}! This is a great opportunity to promote your music.
 
 Please submit a thumbnail, pick some topics, and choose the song we are promoting. It'll get a nice streaming boost for the next 4 weeks.
 
@@ -8260,13 +8263,13 @@ Accepting this will instantly transfer the funds to your account. The content is
           if (xVerifiedMonthlyCost > 0) {
             artistData.inbox.unshift({
               id: crypto.randomUUID(),
-              sender: "X Accounts & Billing",
-              subject: "X Premium Receipt",
-              body: `Your X Premium subscription renewed this month.
+              sender: "Y Accounts & Billing",
+              subject: "Y Premium Receipt",
+              body: `Your Y Premium subscription renewed this month.
 
 Total charged: $${formatNumber(xVerifiedMonthlyCost)}
 
-Thank you for trusting X.`,
+Thank you for trusting Y.`,
               date: state.date,
               isRead: false,
             });
@@ -8374,16 +8377,16 @@ Thank you for trusting X.`,
             if (artistProfileForEmail) {
               newEmails.push({
                 id: crypto.randomUUID(),
-                sender: "Spotify",
+                sender: "Greenify",
                 subject: "Adjustment to your stream counts",
                 body: `Hi ${artistProfileForEmail.name},
 
 We're writing to let you know that we've made an adjustment to your stream counts. After a routine review, we identified and removed approximately ${formatNumber(totalRemovedStreams)} artificial streams from songs in your active promotional campaigns.
 
-This is a standard process to ensure that our data is accurate and reflects genuine listener activity. For more information on artificial streams, please visit Spotify for Artists.
+This is a standard process to ensure that our data is accurate and reflects genuine listener activity. For more information on artificial streams, please visit Greenify for Artists.
 
 Thanks,
-The Spotify Team`,
+The Greenify Team`,
                 date: newDate,
                 isRead: false,
                 senderIcon: "spotify",
@@ -8482,16 +8485,16 @@ The Spotify Team`,
             weeklyIncomeSources.creatorMonetization += totalXMonetizationEarnings;
             newEmails.push({
               id: crypto.randomUUID(),
-              sender: "X",
+              sender: "Y",
               subject: "Your Creator Earnings",
               body: `Hi ${artistProfile?.name},
 
-Your X monetization earnings for the last month have been processed.
+Your Y monetization earnings for the last month have been processed.
 
 You earned $${totalXMonetizationEarnings.toLocaleString()} from revenue sharing and subscriptions.
 
 Keep creating!
-- X Team`,
+- Y Team`,
               date: newDate,
               isRead: false,
               senderIcon: "x",
@@ -8550,14 +8553,14 @@ Keep creating!
         ) {
           newEmails.push({
             id: crypto.randomUUID(),
-            sender: "Spotify",
-            subject: "Your Spotify Recap",
+            sender: "Greenify",
+            subject: "Your Greenify Recap",
             body: `Congratulations ${artistProfile.name},
 
 Here's your performance recap for the last month. Your tracks generated a total of ${newStreamsThisMonth.toLocaleString()} new streams!
 
 Keep up the great work.
-- The Spotify Team`,
+- The Greenify Team`,
             date: newDate,
             isRead: false,
             senderIcon: "spotify",
@@ -9335,16 +9338,16 @@ Pop Base Team`,
             id: emailId,
             sender: "Recording Academy",
             senderIcon: "grammys",
-            subject: `Submit Your Music for the ${newDate.year + 1} GRAMMY Awards`,
+            subject: `Submit Your Music for the ${newDate.year + 1} GRAMAY Awards`,
             body: autoSubmit
               ? `Hi ${artistProfileForEmail.name},
 
-The submission window for the ${newDate.year + 1} GRAMMY Awards is now open. Your manager has automatically selected your best work from this year and submitted it for consideration.
+The submission window for the ${newDate.year + 1} GRAMAY Awards is now open. Your manager has automatically selected your best work from this year and submitted it for consideration.
 
 - The Recording Academy`
               : `Hi ${artistProfileForEmail.name},
 
-The submission window for the ${newDate.year + 1} GRAMMY Awards is now open. Please submit your eligible releases from this year for consideration.
+The submission window for the ${newDate.year + 1} GRAMAY Awards is now open. Please submit your eligible releases from this year for consideration.
 
 Submissions close in a few weeks.
 
@@ -9654,22 +9657,22 @@ Submissions close in a few weeks.
           const emailId = crypto.randomUUID();
           newEmails.push({
             id: emailId,
-            sender: "American Music Awards",
+            sender: "MAMs",
             senderIcon: "amas",
-            subject: `Submit Your Music for the ${newDate.year} American Music Awards`,
+            subject: `Submit Your Music for the ${newDate.year} MAMs`,
             body: autoSubmit
               ? `Hi ${artistProfileForEmail.name},
 
-The submission window for the ${newDate.year} American Music Awards is now open. Your manager has automatically selected your best work from this year and submitted it for consideration.
+The submission window for the ${newDate.year} MAMs is now open. Your manager has automatically selected your best work from this year and submitted it for consideration.
 
-- AMAs`
+- MAMs`
               : `Hi ${artistProfileForEmail.name},
 
-The submission window for the ${newDate.year} American Music Awards is now open. Please submit your eligible releases from this year for consideration.
+The submission window for the ${newDate.year} MAMs is now open. Please submit your eligible releases from this year for consideration.
 
 Submissions close in week 23.
 
-- AMAs`,
+- MAMs`,
             date: newDate,
             isRead: autoSubmit,
             offer: {
@@ -9955,16 +9958,16 @@ Nominations will be revealed in Week 13.
               const emailId = crypto.randomUUID();
               newEmails.push({
                 id: emailId,
-                sender: "Spotify",
+                sender: "Greenify",
                 senderIcon: "spotify",
                 subject: `Welcome to the Billions Club: ${song.title}`,
                 body: `Hi ${artistProfile.name},
 
-Congratulations! "${song.title}" has officially surpassed 1 BILLION streams on Spotify.
+Congratulations! "${song.title}" has officially surpassed 1 BILLION streams on Greenify.
 
-We would like to invite you to perform at a special Spotify Billions Club concert. Please upload a high-quality image of yourself to be used for the official Billions Club plaque announcement and playlist cover.
+We would like to invite you to perform at a special Greenify Billions Club concert. Please upload a high-quality image of yourself to be used for the official Billions Club plaque announcement and playlist cover.
 
-- Spotify Team`,
+- Greenify Team`,
                 date: newDate,
                 isRead: false,
                 offer: {
@@ -10148,16 +10151,16 @@ Total — ${totalStreamsMillion} Million`;
               const emailId = crypto.randomUUID();
               newEmails.push({
                 id: emailId,
-                sender: "Spotify",
+                sender: "Greenify",
                 senderIcon: "spotify",
                 subject: `Welcome to the Billions Club: ${song.title}`,
                 body: `Hi ${artistProfile.name},
 
-Congratulations! "${song.title}" has officially surpassed 1 BILLION streams on Spotify.
+Congratulations! "${song.title}" has officially surpassed 1 BILLION streams on Greenify.
 
-We would like to invite you to perform at a special Spotify Billions Club concert. Please upload a high-quality image of yourself to be used for the official Billions Club plaque announcement and playlist cover.
+We would like to invite you to perform at a special Greenify Billions Club concert. Please upload a high-quality image of yourself to be used for the official Billions Club plaque announcement and playlist cover.
 
-- Spotify Team`,
+- Greenify Team`,
                 date: newDate,
                 isRead: false,
                 offer: {
@@ -10452,7 +10455,7 @@ We would like to invite you to perform at a special Spotify Billions Club concer
                     sender: "Sterling & Vance Corporate Counsel",
                     senderIcon: "business",
                     subject: `Media Alert: Trademark Filing for '${business.name}' Leaked`,
-                    body: `Heads up from our corporate relations department: Pop Base and entertainment blogs on X have discovered public LLC registration filings for '${business.name}'. While we intended to keep the trademark confidential until launch, the leak has sparked massive fan speculation and gave your brand buzz an immediate +25 boost!`,
+                    body: `Heads up from our corporate relations department: Pop Base and entertainment blogs on Y have discovered public LLC registration filings for '${business.name}'. While we intended to keep the trademark confidential until launch, the leak has sparked massive fan speculation and gave your brand buzz an immediate +25 boost!`,
                     date: newDate,
                     isRead: false,
                   });
@@ -10622,7 +10625,7 @@ We would like to invite you to perform at a special Spotify Billions Club concer
               if (Math.random() < 0.2) {
                 const isHater = Math.random() > 0.7;
                 const content = isHater
-                  ? `spotify billions club is a joke now tbh. how did ${song.title} even get there? payola is real.`
+                  ? `greenify billions club is a joke now tbh. how did ${song.title} even get there? payola is real.`
                   : `still thinking about ${artistProfile.name}'s billions club performance for ${song.title} 😍`;
 
                 const fanAccount = artistData.xUsers.find(
@@ -11044,7 +11047,7 @@ We would like to invite you to perform at a special Spotify Billions Club concer
               id: crypto.randomUUID(),
               sender: "Production Team",
               subject: `Cover Image Needed: ${gig.title}`,
-              body: `We also need a cover image for "${gig.title}" for IMDb and promotional materials.`,
+              body: `We also need a cover image for "${gig.title}" for DBMI and promotional materials.`,
               date: newDate,
               isRead: false,
               senderIcon: "imdb",
@@ -11118,11 +11121,11 @@ We would like to invite you to perform at a special Spotify Billions Club concer
                   possibleHighlights.push(`Heartwarming parenting moments and family milestones balancing celebrity life.`);
                 }
                 possibleHighlights.push(`Behind-the-scenes recording studio chaos as a major deadline looms.`);
-                possibleHighlights.push(`Explosive cast argument that led to worldwide #1 trending hashtags on X.`);
+                possibleHighlights.push(`Explosive cast argument that led to worldwide #1 trending hashtags on Y.`);
                 possibleHighlights.push(`Paparazzi showdown outside an exclusive VIP lounge that shook Hollywood.`);
                 possibleHighlights.push(`Uncensored confessional booth interview calling out rival industry figures.`);
               } else {
-                possibleHighlights.push(`Major dramatic cliffhanger that left audience forums and Reddit buzzing.`);
+                possibleHighlights.push(`Major dramatic cliffhanger that left audience forums and Weirddit buzzing.`);
                 possibleHighlights.push(`Stellar comedic timing from ${artistProfileForEmail?.name || 'the lead'}.`);
                 possibleHighlights.push(`Unexpected character revelation driving season-high live viewership.`);
               }
@@ -11278,7 +11281,7 @@ Dear ${artistProfileForEmail?.name || 'Producer'},
 • Worldwide Box Office Gross: $${(boxOffice / 1000000).toFixed(1)} Million
 • Domestic Box Office: $${((boxOffice * 0.45) / 1000000).toFixed(1)} Million
 • Rotten Tomatoes Score: ${Math.floor(rating * 10)}% Certified Fresh
-• IMDb User Rating: ${rating}/10
+• DBMI User Rating: ${rating}/10
 • Category: ${project.category}
 
 Critics rave about your standout screen presence and filmmaking vision. This establishes substantial momentum for award season!
@@ -11423,7 +11426,7 @@ The Government`,
             incomeBreakdownList.push(`• Music Streaming Royalties: $${formatNumber(weeklyIncomeSources.streamingRoyalties)}`);
           }
           if (weeklyIncomeSources.digitalSales > 0) {
-            incomeBreakdownList.push(`• Digital & iTunes Downloads: $${formatNumber(weeklyIncomeSources.digitalSales)}`);
+            incomeBreakdownList.push(`• Digital & uTunes Downloads: $${formatNumber(weeklyIncomeSources.digitalSales)}`);
           }
           if (weeklyIncomeSources.physicalAndMerch > 0) {
             incomeBreakdownList.push(`• Physical Releases & Merch Store: $${formatNumber(weeklyIncomeSources.physicalAndMerch)}`);
@@ -11593,16 +11596,16 @@ Your Manager`;
             if (activeArtist) {
               const releaseEmail: Email = {
                 id: crypto.randomUUID(),
-                sender: "Spotify",
+                sender: "Greenify",
                 senderIcon: "spotify",
                 subject: `New Release: "${song.title}"`,
                 body: `Hi ${activeArtist.name},
 
 Your collaboration with ${song.npcArtistName}, "${song.title}", has been released today!
 
-It is now available on your Spotify profile.
+It is now available on your Greenify profile.
 
-- The Spotify Team`,
+- The Greenify Team`,
                 date: newDate,
                 isRead: false,
                 offer: {
@@ -13878,7 +13881,7 @@ It is now available on your Spotify profile.
           npcPopBasePosts.push({
             id: crypto.randomUUID(),
             authorId: "chartdata",
-            content: `${song.artist}'s "${song.title}" has reached #1 on US iTunes${beefSuffix}`,
+            content: `${song.artist}'s "${song.title}" has reached #1 on US uTunes${beefSuffix}`,
             image: song.coverArt,
             likes: Math.floor(Math.random() * 60000) + 20000,
             retweets: Math.floor(Math.random() * 20000) + 5000,
@@ -13889,7 +13892,7 @@ It is now available on your Spotify profile.
           npcPopBasePosts.push({
             id: crypto.randomUUID(),
             authorId: "chartdata",
-            content: `${song.artist}'s "${song.title}" has entered the top 5 on US iTunes${beefSuffix}`,
+            content: `${song.artist}'s "${song.title}" has entered the top 5 on US uTunes${beefSuffix}`,
             image: song.coverArt,
             likes: Math.floor(Math.random() * 30000) + 10000,
             retweets: Math.floor(Math.random() * 8000) + 2000,
@@ -13922,7 +13925,7 @@ It is now available on your Spotify profile.
         npcPopBasePosts.push({
           id: crypto.randomUUID(),
           authorId: "chartdata",
-          content: `${newSpotifyNo1.artist} replaces ${pronoun} at #1 on the global Spotify chart.\n\n"${newSpotifyNo1.title}" replaces "${prevSpotifyNo1.title}".`,
+          content: `${newSpotifyNo1.artist} replaces ${pronoun} at #1 on the global Greenify chart.\n\n"${newSpotifyNo1.title}" replaces "${prevSpotifyNo1.title}".`,
           image: newSpotifyNo1.coverArt,
           image2: prevSpotifyNo1.coverArt,
           likes: Math.floor(Math.random() * 80000) + 30000,
@@ -13955,7 +13958,7 @@ It is now available on your Spotify profile.
           npcPopBasePosts.push({
             id: crypto.randomUUID(),
             authorId: "chartdata",
-            content: `${song.artist}'s "${song.title}" reaches a new peak of #${song.rank} on the global Spotify chart with ${streamText} streams.`,
+            content: `${song.artist}'s "${song.title}" reaches a new peak of #${song.rank} on the global Greenify chart with ${streamText} streams.`,
             image: song.coverArt,
             image2: artistPic || undefined,
             likes: Math.floor(Math.random() * 40000) + 10000,
@@ -14035,7 +14038,7 @@ It is now available on your Spotify profile.
           } else {
             usStreamText = `${usStreams.toLocaleString()}`;
           }
-          usText = `\n\nIt also debuts at #${usSong.rank} on the US Spotify chart with ${usStreamText} streams.`;
+          usText = `\n\nIt also debuts at #${usSong.rank} on the US Greenify chart with ${usStreamText} streams.`;
         }
 
         // Dual image: song cover on the left & profile picture on the right
@@ -14053,7 +14056,7 @@ It is now available on your Spotify profile.
           "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop";
 
         // TWEET 1: Pop Base Global Spotify Debut (dual image)
-        const debutContent = `"${song.title}" by ${song.artist} debuts at #${song.rank} on the global Spotify chart with ${streamText} streams.${usText}`;
+        const debutContent = `"${song.title}" by ${song.artist} debuts at #${song.rank} on the global Greenify chart with ${streamText} streams.${usText}`;
         npcPopBasePosts.push({
           id: crypto.randomUUID(),
           authorId: "popbase",
@@ -14090,7 +14093,7 @@ It is now available on your Spotify profile.
             songInArtistData.hasGlobalSpotifyBiggestDebutTweeted = true;
           }
 
-          const biggestDebutContent = `"${song.title}" by ${song.artist} marks ${pronounPossessive} biggest debut on the global Spotify chart with ${streamText} streams (#${song.rank}).`;
+          const biggestDebutContent = `"${song.title}" by ${song.artist} marks ${pronounPossessive} biggest debut on the global Greenify chart with ${streamText} streams (#${song.rank}).`;
           npcPopBasePosts.push({
             id: crypto.randomUUID(),
             authorId: "popbase",
@@ -15326,7 +15329,7 @@ It is now available on your Spotify profile.
                     nomineesText += `• ${n.artistName.toUpperCase()} | ${n.name.toUpperCase()}
 `;
                 });
-                const content = `Congratulations to the 85th #GoldenGlobes nominees for ${category.name}:
+                const content = `Congratulations to the 85th #GlobeActorAwards nominees for ${category.name}:
 
 ${nomineesText}`;
                 
@@ -15367,8 +15370,8 @@ ${nomineesText}`;
              artistData.inbox.unshift({
                id: emailId,
                sender: "Hollywood Foreign Press Association",
-               subject: "Congratulations! You're a Golden Globe Nominee!",
-               body: `Congratulations! You have been nominated for ${nominatedCategories.length} Golden Globe${nominatedCategories.length > 1 ? 's' : ''}! We invite you to attend the ceremony in week 20.`,
+               subject: "Congratulations! You're a Globe Actor Award Nominee!",
+               body: `Congratulations! You have been nominated for ${nominatedCategories.length} Globe Actor Award${nominatedCategories.length > 1 ? 's' : ''}! We invite you to attend the ceremony in week 20.`,
                date: newDate,
                isRead: false,
                offer: {
@@ -15379,7 +15382,7 @@ ${nomineesText}`;
              artistData.xPosts.unshift({
                 id: crypto.randomUUID(),
                 authorId: artistProfile!.id,
-                content: `Honored to be nominated for ${nominatedCategories.length} Golden Globe${nominatedCategories.length > 1 ? 's' : ''}! Thank you HFPA! 🥂🌍`,
+                content: `Honored to be nominated for ${nominatedCategories.length} Globe Actor Award${nominatedCategories.length > 1 ? 's' : ''}! Thank you HFPA! 🥂🌍`,
                 likes: Math.floor(Math.random() * 500000) + 100000,
                 retweets: Math.floor(Math.random() * 50000) + 10000,
                 views: Math.floor(Math.random() * 5000000) + 1000000,
@@ -15391,10 +15394,10 @@ ${nomineesText}`;
              artistData.inbox.unshift({
                 id: carpetEmailId,
                 sender: "Hollywood Foreign Press Association",
-                subject: "Invitation: Golden Globes Red Carpet",
+                subject: "Invitation: Globe Actor Awards Red Carpet",
                 body: `Dear ${artistProfile.name},
 
-Congratulations on your nomination. We would be honored to have you attend the ${newDate.year} Golden Globes and walk the red carpet.
+Congratulations on your nomination. We would be honored to have you attend the ${newDate.year} Globe Actor Awards and walk the red carpet.
 
 Please accept this invitation by sharing your look for the evening.
 
@@ -15408,7 +15411,7 @@ HFPA`,
         }
       }
 
-      // Week 18: Additional Golden Globes Red Carpet invitations for notable artists / actors
+      // Week 18: Additional Globe Actor Awards Red Carpet invitations for notable artists / actors
       if (newDate.week === 18) {
         for (const artistId in updatedArtistsData) {
           const artistData = updatedArtistsData[artistId];
@@ -15422,10 +15425,10 @@ HFPA`,
             artistData.inbox.push({
               id: carpetEmailId,
               sender: "Hollywood Foreign Press Association",
-              subject: "Invitation: Golden Globes Red Carpet",
+              subject: "Invitation: Globe Actor Awards Red Carpet",
               body: `Dear ${artistProfile.name},
 
-We cordially invite you to attend the ${newDate.year} Golden Globe Awards and walk the red carpet.
+We cordially invite you to attend the ${newDate.year} Globe Actor Awards and walk the red carpet.
 
 Please accept this invitation by sharing your look for the evening.
 
@@ -15439,14 +15442,14 @@ HFPA`,
         }
       }
 
-      // Week 20: Golden Globes Ceremony
+      // Week 20: Globe Actor Awards Ceremony
       if (newDate.week === 20 && state.goldenGlobeCurrentYearNominations) {
         for (const category of state.goldenGlobeCurrentYearNominations) {
            const winner = category.nominees.sort((a, b) => b.score - a.score)[0];
            category.winner = winner;
 
            if (winner.isPlayer) {
-              const content = `Congratulations ${winner.artistName} for WINNING ${category.name} win! 🏆 #GoldenGlobes`;
+              const content = `Congratulations ${winner.artistName} for WINNING ${category.name} win! 🏆 #GlobeActorAwards`;
               Object.values(updatedArtistsData).forEach((d) =>
                 d.xPosts.unshift({
                   id: crypto.randomUUID(),
@@ -15574,8 +15577,8 @@ HFPA`,
                 id: crypto.randomUUID(),
                 authorId: "spotifysnapshot",
                 content: isDailyMode
-                  ? `🏆 "${song.title}" by ${artistProfile?.name} has earned its BEST DAY EVER on Spotify!`
-                  : `🏆 "${song.title}" by ${artistProfile?.name} has earned its BEST WEEK EVER on Spotify!`,
+                  ? `🏆 "${song.title}" by ${artistProfile?.name} has earned its BEST DAY EVER on Greenify!`
+                  : `🏆 "${song.title}" by ${artistProfile?.name} has earned its BEST WEEK EVER on Greenify!`,
                 image: `snapshot:${jsonStr}`,
                 likes: Math.floor(Math.random() * 50000) + 10000,
                 retweets: Math.floor(Math.random() * 10000) + 2000,
@@ -15658,8 +15661,8 @@ HFPA`,
                   id: crypto.randomUUID(),
                   authorId: "spotifysnapshot",
                   content: isDailyMode
-                    ? `🏆 "${release.title}" by ${artistProfile?.name} has earned its BEST DAY EVER on Spotify!`
-                    : `🏆 "${release.title}" by ${artistProfile?.name} has earned its BEST WEEK EVER on Spotify!`,
+                    ? `🏆 "${release.title}" by ${artistProfile?.name} has earned its BEST DAY EVER on Greenify!`
+                    : `🏆 "${release.title}" by ${artistProfile?.name} has earned its BEST WEEK EVER on Greenify!`,
                   image: `snapshot:${jsonStr}`,
                   likes: Math.floor(Math.random() * 80000) + 20000,
                   retweets: Math.floor(Math.random() * 15000) + 3000,
@@ -15746,7 +15749,7 @@ HFPA`,
                 post: {
                   id: crypto.randomUUID(),
                   authorId: "popcore",
-                  content: `"${sub.release.title}" by ${artistProfile?.name} has officially surpassed ${formatNumber(reachedMilestone)} pre-saves on Spotify.`,
+                  content: `"${sub.release.title}" by ${artistProfile?.name} has officially surpassed ${formatNumber(reachedMilestone)} pre-saves on Greenify.`,
                   image: sub.release.coverArt,
                   likes: Math.floor(Math.random() * 50000) + 10000,
                   retweets: Math.floor(Math.random() * 10000) + 1000,
@@ -15794,8 +15797,8 @@ HFPA`,
                       id: crypto.randomUUID(),
                       authorId: "spotifysnapshot",
                       content: isDailyMode
-                        ? `"${topPreRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayPreStreams)} streams on Spotify yesterday.\n\nIt was the #1 most streamed pre-release on Spotify.`
-                        : `"${topPreRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayPreStreams)} streams on Spotify this week.\n\nIt was the #1 most streamed pre-release on Spotify.`,
+                        ? `"${topPreRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayPreStreams)} streams on Greenify yesterday.\n\nIt was the #1 most streamed pre-release on Greenify.`
+                        : `"${topPreRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayPreStreams)} streams on Greenify this week.\n\nIt was the #1 most streamed pre-release on Greenify.`,
                       image: `snapshot:${jsonStr}`,
                       likes: Math.floor(Math.random() * 50000) + 10000,
                       retweets: Math.floor(Math.random() * 10000) + 2000,
@@ -15809,7 +15812,7 @@ HFPA`,
           }
         });
 
-        // Custom Artist Spotify Data account
+        // Custom Artist Greenify Data account
         const spotifyDataId = `${artistProfile?.name?.toLowerCase().replace(/[^a-z0-9]/g, "") || "artist"}spotifydata`;
         if (
           artistProfile &&
@@ -15817,11 +15820,11 @@ HFPA`,
         ) {
           artistData.xUsers.push({
             id: spotifyDataId,
-            name: `${artistProfile.name} Spotify Data`,
-            username: `${artistProfile.name.replace(/\s+/g, "")}Spotify`,
+            name: `${artistProfile.name} Greenify Data`,
+            username: `${artistProfile.name.replace(/\s+/g, "")}Greenify`,
             followers: Math.floor(Math.random() * 50000) + 10000,
             avatar: artistProfile.imageUrl || "https://via.placeholder.com/150",
-            bio: `Tracking all Spotify data and charts for ${artistProfile.name}.`,
+            bio: `Tracking all Greenify data and charts for ${artistProfile.name}.`,
             isVerified: "blue",
           });
         }
@@ -15941,8 +15944,8 @@ HFPA`,
                   id: crypto.randomUUID(),
                   authorId: "spotifysnapshot",
                   content: isDailyMode
-                    ? `"${topRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayAlbumStreams)} streams on Spotify yesterday${percentChangeStr}.${gainerText}`
-                    : `"${topRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayAlbumStreams)} streams on Spotify this week${percentChangeStr}.${gainerText}`,
+                    ? `"${topRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayAlbumStreams)} streams on Greenify yesterday${percentChangeStr}.${gainerText}`
+                    : `"${topRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayAlbumStreams)} streams on Greenify this week${percentChangeStr}.${gainerText}`,
                   image: `snapshot:${jsonStr}`,
                   likes: Math.floor(Math.random() * 20000) + 5000,
                   retweets: Math.floor(Math.random() * 5000) + 1000,
@@ -15986,7 +15989,7 @@ HFPA`,
               post: {
                 id: crypto.randomUUID(),
                 authorId: spotifyDataId,
-                content: `'${popularTracks[0].title}' is the #1 most popular song by ${artistProfile?.name} on Spotify.
+                content: `'${popularTracks[0].title}' is the #1 most popular song by ${artistProfile?.name} on Greenify.
 
 ${isDailyMode ? 'Daily' : 'Weekly'} streams:
 #1. ${popularTracks[0].title} - ${formatNumber(displayPop1)}
@@ -16039,8 +16042,8 @@ ${isDailyMode ? 'Daily' : 'Weekly'} streams:
                       id: crypto.randomUUID(),
                       authorId: "spotifysnapshot",
                       content: isDailyMode
-                        ? `Top 15 Most Streamed Albums of the Day on Spotify! 📊\n\n#1. ${top15Data[0].albumName}\n#2. ${top15Data[1]?.albumName}\n#3. ${top15Data[2]?.albumName}`
-                        : `Top 15 Most Streamed Albums of the Week on Spotify! 📊\n\n#1. ${top15Data[0].albumName}\n#2. ${top15Data[1]?.albumName}\n#3. ${top15Data[2]?.albumName}`,
+                        ? `Top 15 Most Streamed Albums of the Day on Greenify! 📊\n\n#1. ${top15Data[0].albumName}\n#2. ${top15Data[1]?.albumName}\n#3. ${top15Data[2]?.albumName}`
+                        : `Top 15 Most Streamed Albums of the Week on Greenify! 📊\n\n#1. ${top15Data[0].albumName}\n#2. ${top15Data[1]?.albumName}\n#3. ${top15Data[2]?.albumName}`,
                       image: `snapshot:${jsonStr}`,
                       likes: Math.floor(Math.random() * 100000) + 20000,
                       retweets: Math.floor(Math.random() * 20000) + 5000,
@@ -16143,12 +16146,12 @@ ${isDailyMode ? 'Daily' : 'Weekly'} streams:
                 id: emailId,
                 sender: "The Academy",
                 senderIcon: "oscars",
-                subject: `Submit for the ${newDate.year} Academy Awards`,
+                subject: `Submit for the ${newDate.year} Racros`,
                 body: `Hi ${artistProfile.name},
 
-The submission window for the ${newDate.year} Academy Awards is open. Please submit your eligible soundtrack releases and acting roles from last year.
+The submission window for the ${newDate.year} Racros is open. Please submit your eligible soundtrack releases and acting roles from last year.
 
-- The Academy of Motion Picture Arts and Sciences`,
+- The Racros Academy`,
                 date: newDate,
                 isRead: false,
                 offer: { type: "oscarSubmission", emailId, isSubmitted: false },
@@ -16237,7 +16240,7 @@ The submission window for the ${newDate.year} Academy Awards is open. Please sub
         finalState.oscarCurrentYearNominations = newNominations;
 
         for (const category of newNominations) {
-            let postContent = `The nominees for ${category.name} at the ${newDate.year} #Oscars have been announced:
+            let postContent = `The nominees for ${category.name} at the ${newDate.year} #Racros have been announced:
 `;
             postContent += category.nominees.map((n) => `• ${n.artistName} - "${n.name}"`).join("\n");
 
@@ -16290,7 +16293,7 @@ The Academy`;
                     id: emailId,
                     sender: "The Academy",
                     senderIcon: "oscars",
-                    subject: "Congratulations! You're an Oscar Nominee!",
+                    subject: "Congratulations! You're a Racro Nominee!",
                     body,
                     date: newDate,
                     isRead: false,
@@ -16301,21 +16304,21 @@ The Academy`;
                     },
                 });
 
-                // Also invite to Oscars red carpet
+                // Also invite to Racros red carpet
                 const oscarCarpetEmailId = crypto.randomUUID();
                 artistData.inbox.push({
                     id: oscarCarpetEmailId,
                     sender: "The Academy",
                     senderIcon: "oscars",
-                    subject: "Invitation: Oscars Red Carpet",
+                    subject: "Invitation: Racros Red Carpet",
                     body: `Dear ${artistProfile?.name || 'Artist'},
 
-Congratulations on your nomination. We cordially invite you to walk the red carpet at the ${newDate.year} Academy Awards.
+Congratulations on your nomination. We cordially invite you to walk the red carpet at the ${newDate.year} Racros.
 
 Please accept this invitation by sharing your red carpet look for the evening.
 
 Sincerely,
-The Academy of Motion Picture Arts and Sciences`,
+The Racros Academy`,
                     date: newDate,
                     isRead: false,
                     offer: {
@@ -16327,7 +16330,7 @@ The Academy of Motion Picture Arts and Sciences`,
         }
       }
 
-      // Week 8: Additional Oscars Red Carpet invitations for notable artists / actors
+      // Week 8: Additional Racros Red Carpet invitations for notable artists / actors
       if (newDate.week === 8) {
         for (const artistId in updatedArtistsData) {
           const artistData = updatedArtistsData[artistId];
@@ -16342,15 +16345,15 @@ The Academy of Motion Picture Arts and Sciences`,
               id: oscarCarpetEmailId,
               sender: "The Academy",
               senderIcon: "oscars",
-              subject: "Invitation: Oscars Red Carpet",
+              subject: "Invitation: Racros Red Carpet",
               body: `Dear ${artistProfile.name},
 
-The Academy cordially invites you to attend the ${newDate.year} Academy Awards ceremony and walk the official red carpet.
+The Academy cordially invites you to attend the ${newDate.year} Racros ceremony and walk the official red carpet.
 
 Please share your red carpet look for the evening.
 
 Sincerely,
-The Academy of Motion Picture Arts and Sciences`,
+The Racros Academy`,
               date: newDate,
               isRead: false,
               offer: {
@@ -16362,12 +16365,12 @@ The Academy of Motion Picture Arts and Sciences`,
         }
       }
 
-      // Week 10: Oscar Ceremony
+      // Week 10: Racro Ceremony
       if (newDate.week === 10 && state.oscarCurrentYearNominations) {
         for (const category of state.oscarCurrentYearNominations) {
           if (category.winner) {
             const winner = category.winner;
-            const content = `The Oscar for ${category.name} goes to... "${winner.name}" by ${winner.artistName}! #Oscars`;
+            const content = `The Racro for ${category.name} goes to... "${winner.name}" by ${winner.artistName}! #Racros`;
             Object.values(updatedArtistsData).forEach((d) =>
               d.xPosts.unshift({
                 id: crypto.randomUUID(),
@@ -16471,8 +16474,8 @@ Please note: This is not a guarantee of placement, but a request for considerati
               artistData.inbox.unshift({
                 id: emailId,
                 sender: "Hollywood Foreign Press Association",
-                subject: "Golden Globe Submissions Now Open",
-                body: "The HFPA is now accepting submissions for the upcoming Golden Globe Awards. Please submit your eligible film and television work for consideration.",
+                subject: "Globe Actor Awards Submissions Now Open",
+                body: "The HFPA is now accepting submissions for the upcoming Globe Actor Awards. Please submit your eligible film and television work for consideration.",
                 date: newDate,
                 isRead: false,
                 offer: {
@@ -16867,7 +16870,7 @@ Please select your setlist below. Selected setlist songs will receive a 10% boos
                   ? "her"
                   : "their";
               const nomWord = artistNominations.length > 1 ? "nominations" : "nomination";
-              const grammyPostContent = `${artistProfile.name} earns ${pronounPossessive} first ever #GRAMMYs ${nomWord}.`;
+              const grammyPostContent = `${artistProfile.name} earns ${pronounPossessive} first ever #GRAMAYS ${nomWord}.`;
               const artistPic =
                 (artistProfile as any)?.image ||
                 (artistProfile as any)?.imageUrl ||
@@ -16892,7 +16895,7 @@ Please select your setlist below. Selected setlist songs will receive a 10% boos
             const hasPerformanceOffer = Math.random() < 0.5;
             let body = `Dear ${artistProfile.name},
 
-Congratulations! We are pleased to announce your nomination(s) for the ${newDate.year} American Music Awards:
+Congratulations! We are pleased to announce your nomination(s) for the ${newDate.year} MAMs:
 
 `;
             artistNominations.forEach((nom) => {
@@ -16909,13 +16912,13 @@ Additionally, we would be honored to have you perform at the ceremony. Please re
 `;
             body += `
 Sincerely,
-AMAs`;
+MAMs`;
             const emailId = crypto.randomUUID();
             artistData.inbox.push({
               id: emailId,
-              sender: "American Music Awards",
+              sender: "MAMs",
               senderIcon: "amas",
-              subject: "Congratulations! You're an AMA Nominee!",
+              subject: "Congratulations! You're a MAM Nominee!",
               body,
               date: newDate,
               isRead: false,
@@ -16925,16 +16928,16 @@ AMAs`;
             const redCarpetEmailId = crypto.randomUUID();
             artistData.inbox.push({
               id: redCarpetEmailId,
-              sender: "American Music Awards",
+              sender: "MAMs",
               senderIcon: "amas",
-              subject: "Invitation: AMAs Red Carpet",
+              subject: "Invitation: MAMs Red Carpet",
               body: `Hi ${artistProfile.name},
 
-We're excited to invite you to walk the red carpet at this year's AMAs. Pop Base and other outlets will be covering the event.
+We're excited to invite you to walk the red carpet at this year's MAMs. Pop Base and other outlets will be covering the event.
 
 Please let us know if you'll be attending by sharing your look.
 
-- AMAs`,
+- MAMs`,
               date: newDate,
               isRead: false,
               offer: { type: "amaRedCarpet", emailId: redCarpetEmailId },
@@ -16943,14 +16946,14 @@ Please let us know if you'll be attending by sharing your look.
         }
       }
 
-      // Week 25: AMA Awards Ceremony
+      // Week 25: MAMs Ceremony
       if (newDate.week === 25 && state.amaCurrentYearNominations) {
         for (const category of state.amaCurrentYearNominations) {
           if (category.winner) {
             const winner = category.winner;
-            const content = `American Music Awards 🏆
+            const content = `MAMs 🏆
 
-Congrats ${category.name} winner - '${winner.itemName}' @${winner.artistName.replace(/\s/g, "")} #AMAs`;
+Congrats ${category.name} winner - '${winner.itemName}' @${winner.artistName.replace(/\s/g, "")} #MAMs`;
             Object.values(updatedArtistsData).forEach((d) =>
               d.xPosts.unshift({
                 id: crypto.randomUUID(),
@@ -17829,7 +17832,7 @@ ${cat.name}: ${winner.itemName} - ${winner.artistName}`;
         newNominations.forEach((category) => {
           if (majorCatsForPosts.includes(category.name)) {
             const playerNominee = category.nominees.find((n) => n.isPlayer);
-            let content = `The nominees for ${category.name} at the ${newDate.year + 1} #GRAMMYs have been announced:
+            let content = `The nominees for ${category.name} at the ${newDate.year + 1} #GRAMAYS have been announced:
 
 `;
             content += category.nominees
@@ -17890,7 +17893,7 @@ ${cat.name}: ${winner.itemName} - ${winner.artistName}`;
             const hasPerformanceOffer = Math.random() < 0.5;
             let body = `Dear ${artistProfile.name},
 
-Congratulations! The Recording Academy is pleased to announce your nomination(s) for the ${newDate.year + 1} GRAMMY Awards:
+Congratulations! The Recording Academy is pleased to announce your nomination(s) for the ${newDate.year + 1} GRAMAY Awards:
 
 `;
             artistNominations.forEach((nom) => {
@@ -17913,7 +17916,7 @@ The Recording Academy`;
               id: emailId,
               sender: "Recording Academy",
               senderIcon: "grammys",
-              subject: "Congratulations! You're a GRAMMY Nominee!",
+              subject: "Congratulations! You're a GRAMAY Nominee!",
               body,
               date: newDate,
               isRead: false,
@@ -17929,10 +17932,10 @@ The Recording Academy`;
               id: redCarpetEmailId,
               sender: "Recording Academy",
               senderIcon: "grammys",
-              subject: "Invitation: GRAMMYs Red Carpet",
+              subject: "Invitation: GRAMAYS Red Carpet",
               body: `Hi ${artistProfile.name},
 
-We're excited to invite you to walk the red carpet at this year's GRAMMY Awards ceremony. Pop Base and other outlets will be covering the event.
+We're excited to invite you to walk the red carpet at this year's GRAMAY Awards ceremony. Pop Base and other outlets will be covering the event.
 
 Please let us know if you'll be attending by sharing your look.
 
@@ -17945,7 +17948,7 @@ Please let us know if you'll be attending by sharing your look.
         }
       }
 
-      // Week 52: Grammy Awards Ceremony
+      // Week 52: GRAMAYS Ceremony
       if (newDate.week === 52 && state.grammyCurrentYearNominations) {
         for (const aId in updatedArtistsData) {
           if (!updatedArtistsData[aId].xUsers.some((u) => u.id === "grammys")) {
@@ -17999,8 +18002,8 @@ Please let us know if you'll be attending by sharing your look.
 
             const content =
               category.name === "Best New Artist"
-                ? `Congrats Best New Artist winner - ${winner.artistName} – @${winnerHandle} #GRAMMYs 🏆`
-                : `Congrats ${category.name} winner - "${winner.name}" – @${winnerHandle} #GRAMMYs 🏆`;
+                ? `Congrats Best New Artist winner - ${winner.artistName} – @${winnerHandle} #GRAMAYS 🏆`
+                : `Congrats ${category.name} winner - "${winner.name}" – @${winnerHandle} #GRAMAYS 🏆`;
 
             grammyWinnerPosts.push({
               id: crypto.randomUUID(),
@@ -19187,7 +19190,7 @@ Congratulations on your chart success!
                     `BREAKING: ${aProfile.name} spotted in Paris for Fashion Week.`,
                     `${aProfile.name} is literally the music industry right now.`,
                     `Why does ${aProfile.name} look so good in EVERYTHING?`,
-                    `Stan Twitter is currently at war over ${aProfile.name}'s latest chart position.`,
+                    `Stan Y is currently at war over ${aProfile.name}'s latest chart position.`,
                     `I met ${aProfile.name} today and they were so sweet 😭`,
                     `${aProfile.name} just posted a new selfie on IG and the internet is breaking.`,
                     `Imagine going to a ${aProfile.name} concert and not knowing all the words... couldn't be me.`
@@ -20312,15 +20315,15 @@ The Tonight Show Team`;
       if (releaseWithLabel.isExclusive && releaseWithLabel.exclusiveTo) {
         const plat = releaseWithLabel.exclusiveTo;
         const fan1Templates: Record<string, string> = {
-          'iTunes': `WAIT ${artistName} released on iTunes exclusively?! Buying immediately to get it to #1 on iTunes! 💸`,
-          'Spotify': `The Spotify exclusive from ${artistName} is finally here!! Spotify users won today 🔥`,
-          'Apple Music': `Apple Music exclusive for ${artistName}! The Spatial Audio quality is unreal 🎧✨`,
+          'iTunes': `WAIT ${artistName} released on uTunes exclusively?! Buying immediately to get it to #1 on uTunes! 💸`,
+          'Spotify': `The Greenify exclusive from ${artistName} is finally here!! Greenify users won today 🔥`,
+          'Apple Music': `Peache Music exclusive for ${artistName}! The Spatial Audio quality is unreal 🎧✨`,
           'YouTube Music': `${artistName} dropped an exclusive on YouTube Music?! Streaming the audio and video on repeat! 🎥🎶`,
         };
         const fan2Templates: Record<string, string> = {
-          'iTunes': `Purchased "${releaseWithLabel.title}" on iTunes! Digital sales about to go crazy.`,
-          'Spotify': `Stream "${releaseWithLabel.title}" on Spotify right now! It's an exclusive!`,
-          'Apple Music': `Opening Apple Music right this second. ${artistName} never misses!`,
+          'iTunes': `Purchased "${releaseWithLabel.title}" on uTunes! Digital sales about to go crazy.`,
+          'Spotify': `Stream "${releaseWithLabel.title}" on Greenify right now! It's an exclusive!`,
+          'Apple Music': `Opening Peache Music right this second. ${artistName} never misses!`,
           'YouTube Music': `YouTube Music users eating good tonight with the new ${artistName} exclusive.`,
         };
         exclusiveFanPosts = [
@@ -21196,7 +21199,7 @@ The Tonight Show Team`;
         title: action.payload.title,
         type: action.payload.playlistType,
         badgeText: action.payload.badgeText,
-        curatorText: action.payload.curatorText || 'Apple Music Pop',
+        curatorText: action.payload.curatorText || 'Peache Music Pop',
         bannerColor: action.payload.bannerColor || '#93c5fd',
         customCoverUrl: action.payload.customCoverUrl,
         songIds: action.payload.songIds || [],
@@ -22369,7 +22372,7 @@ We wish you the best in your future endeavors.
         const popBaseTweet: XPost = {
           id: crypto.randomUUID(),
           authorId: "popbase",
-          content: `${artistName} has followed ${npcName} back on Instagram.`,
+          content: `${artistName} has followed ${npcName} back on IG.`,
           image: npcImg,
           image2: userImg,
           likes: Math.floor(Math.random() * 250000) + 80000,
@@ -22537,7 +22540,7 @@ We wish you the best in your future endeavors.
         updatedXPosts.unshift({
             id: crypto.randomUUID(),
             authorId: "popbase",
-            content: `${artistName}, a famous ${actorOrSinger} joins the viral '${songNameForPost}' TikTok trend.`,
+            content: `${artistName}, a famous ${actorOrSinger} joins the viral '${songNameForPost}' TocTic trend.`,
             likes: Math.floor(Math.random() * 50000) + 10000,
             retweets: Math.floor(Math.random() * 10000) + 1000,
             views: Math.floor(Math.random() * 1000000) + 500000,
@@ -22675,7 +22678,7 @@ We wish you the best in your future endeavors.
 
       updatedInbox.unshift({
         id: crypto.randomUUID(),
-        sender: "Spotify",
+        sender: "Greenify",
         senderIcon: "spotify",
         subject: `Your Billions Club Plaque & Concert Details`,
         body: `Hi ${artistProfile.name},
@@ -22686,7 +22689,7 @@ The concert in Paris was an absolute success, and the fans loved your performanc
 
 Keep breaking records.
 
-- Spotify Team`,
+- Greenify Team`,
         date: state.date,
         isRead: false,
       });
@@ -22697,7 +22700,7 @@ Keep breaking records.
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "popcrave",
-        content: `${artistProfile.name} delivers gorgeous performance of "${song.title}" at their Spotify Billions Club concert in Paris.`,
+        content: `${artistProfile.name} delivers gorgeous performance of "${song.title}" at their Greenify Billions Club concert in Paris.`,
         image: imageUrl,
         likes: Math.floor(Math.random() * 50000) + 20000,
         retweets: Math.floor(Math.random() * 10000) + 5000,
@@ -22708,7 +22711,7 @@ Keep breaking records.
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "popbase",
-        content: `${artistProfile.name} receives their Spotify Billions Club plaque for "${song.title}" surpassing 1 BILLION streams on the platform.`,
+        content: `${artistProfile.name} receives their Greenify Billions Club plaque for "${song.title}" surpassing 1 BILLION streams on the platform.`,
         image: imageUrl,
         likes: Math.floor(Math.random() * 60000) + 25000,
         retweets: Math.floor(Math.random() * 12000) + 6000,
@@ -22724,7 +22727,7 @@ Keep breaking records.
       const tmzPostToSet: XPost = {
         id: crypto.randomUUID(),
         authorId: "tmz",
-        content: `BILLIONS CLUB: ${artistProfile.name.toUpperCase()} is officially a Spotify Billions Club member as "${song.title}" crosses 1B streams!`,
+        content: `BILLIONS CLUB: ${artistProfile.name.toUpperCase()} is officially a Greenify Billions Club member as "${song.title}" crosses 1B streams!`,
         image: imageUrl, // we'll use a template UI for TMZ article with profile pic in the component
         likes: Math.floor(Math.random() * 10000) + 5000,
         retweets: Math.floor(Math.random() * 2000) + 1000,
@@ -23177,6 +23180,70 @@ Watch: youtu.be/sIdlL8V83Cc`;
         }
       };
     }
+    case "UPDATE_CUSTOM_APP": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { view, name, logoUrl } = action.payload;
+      const existingCustomApps = activeData.redMicPro?.customApps || {};
+      const currentEntry = existingCustomApps[view] || {};
+      const updatedEntry = {
+        ...currentEntry,
+        ...(name !== undefined ? { name } : {}),
+        ...(logoUrl !== undefined ? { logoUrl } : {}),
+      };
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            redMicPro: {
+              ...activeData.redMicPro,
+              customApps: {
+                ...existingCustomApps,
+                [view]: updatedEntry,
+              },
+            },
+          },
+        },
+      };
+    }
+    case "RESET_CUSTOM_APP": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const existingCustomApps = { ...(activeData.redMicPro?.customApps || {}) };
+      delete existingCustomApps[action.payload.view];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            redMicPro: {
+              ...activeData.redMicPro,
+              customApps: existingCustomApps,
+            },
+          },
+        },
+      };
+    }
+    case "RESET_ALL_CUSTOM_APPS": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            redMicPro: {
+              ...activeData.redMicPro,
+              customApps: {},
+            },
+          },
+        },
+      };
+    }
     case "DELETE_ARTIST_IMAGE": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
@@ -23348,7 +23415,7 @@ Watch: youtu.be/sIdlL8V83Cc`;
         activeData.lastPushedSongId = action.payload.songId;
         newMySpaceData.bulletins = [
           {
-            content: action.payload.content || "Buy my new song on iTunes!",
+            content: action.payload.content || "Buy my new song on uTunes!",
             year: state.date.year,
             week: state.date.week,
           },
@@ -23547,7 +23614,7 @@ Watch: youtu.be/sIdlL8V83Cc`;
         if (song) {
           postContent = content.trim()
             ? content
-            : `push ${song.title} to top 10 on iTunes`;
+            : `push ${song.title} to top 10 on uTunes`;
         }
       }
 
@@ -24351,13 +24418,13 @@ Out Week ${weekRelease}.`;
 
       const newEmail: Email = {
         id: crypto.randomUUID(),
-        sender: "X Accounts & Billing",
-        subject: "Welcome to X Premium",
-        body: `You have successfully subscribed to X Premium (${action.payload.tier === "gold" ? "Gold" : "Blue"}).
+        sender: "Y Accounts & Billing",
+        subject: "Welcome to Y Premium",
+        body: `You have successfully subscribed to Y Premium (${action.payload.tier === "gold" ? "Gold" : "Blue"}).
 
 You were charged $${formatNumber(action.payload.cost)} for your first month. Your subscription will renew automatically every month.
 
-Thank you for trusting X.`,
+Thank you for trusting Y.`,
         date: state.date,
         isRead: false,
       };
@@ -26579,7 +26646,7 @@ ${npcArtistName}`,
       const grammyFycBanner: FycBannerData = {
         id: crypto.randomUUID(),
         awardShow: "GRAMMYs",
-        awardShowTitle: "FOR YOUR GRAMMY® CONSIDERATION",
+        awardShowTitle: "FOR YOUR GRAMAY® CONSIDERATION",
         artistId: state.activeArtistId,
         artistName: activeArtistProfile.name,
         artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
@@ -26689,7 +26756,7 @@ ${npcArtistName}`,
         const popBasePost: XPost = {
           id: crypto.randomUUID(),
           authorId: "popbase",
-          content: `${artistName} arrives at the #GRAMMYs red carpet.`,
+          content: `${artistName} arrives at the #GRAMAYS red carpet.`,
           image: lookUrl,
           likes: Math.floor(Math.random() * 99000) + 16000,
           retweets: Math.floor(Math.random() * 16000) + 7000,
@@ -26807,7 +26874,7 @@ ${npcArtistName}`,
       const amaFycBanner: FycBannerData = {
         id: crypto.randomUUID(),
         awardShow: "AMAs",
-        awardShowTitle: "FOR YOUR AMAs CONSIDERATION",
+        awardShowTitle: "FOR YOUR MAMs CONSIDERATION",
         artistId: state.activeArtistId,
         artistName: activeArtistProfile.name,
         artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
@@ -26874,7 +26941,7 @@ ${npcArtistName}`,
       const performancePost: XPost = {
         id: crypto.randomUUID(),
         authorId: "popbase",
-        content: `${artistName} performs "${action.payload.video.title}" at the #AMAs`,
+        content: `${artistName} performs "${action.payload.video.title}" at the #MAMs`,
         image: action.payload.video.thumbnail,
         likes: Math.floor(Math.random() * 800000) + 100000,
         retweets: Math.floor(Math.random() * 150000) + 20000,
@@ -26933,7 +27000,7 @@ ${npcArtistName}`,
         const popBasePost: XPost = {
           id: crypto.randomUUID(),
           authorId: "popbase",
-          content: `${artistName} arrives at the #AMAs red carpet.`,
+          content: `${artistName} arrives at the #MAMs red carpet.`,
           image: lookUrl,
           likes: Math.floor(Math.random() * 99000) + 16000,
           retweets: Math.floor(Math.random() * 16000) + 7000,
@@ -27514,7 +27581,7 @@ ${npcArtistName}`,
       const globesFycBanner: FycBannerData = {
         id: crypto.randomUUID(),
         awardShow: "Golden Globes",
-        awardShowTitle: "FOR YOUR GOLDEN GLOBES CONSIDERATION",
+        awardShowTitle: "FOR YOUR GLOBE ACTOR AWARDS CONSIDERATION",
         artistId: state.activeArtistId,
         artistName: activeArtistProfile.name,
         artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
@@ -27574,7 +27641,7 @@ ${npcArtistName}`,
       const oscarsFycBanner: FycBannerData = {
         id: crypto.randomUUID(),
         awardShow: "OSCARS",
-        awardShowTitle: "FOR YOUR OSCAR® CONSIDERATION",
+        awardShowTitle: "FOR YOUR RACRO® CONSIDERATION",
         artistId: state.activeArtistId,
         artistName: activeArtistProfile.name,
         artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
@@ -27858,7 +27925,7 @@ ${npcArtistName}`,
             const popBasePost = {
               id: crypto.randomUUID(),
               authorId: "popbase",
-              content: `${artistName} arrives at the #GoldenGlobes red carpet.`,
+              content: `${artistName} arrives at the #GlobeActorAwards red carpet.`,
               image: lookUrl,
               likes: Math.floor(Math.random() * 99000) + 16000,
               retweets: Math.floor(Math.random() * 16000) + 7000,
@@ -27932,7 +27999,7 @@ ${npcArtistName}`,
         const popBasePost: XPost = {
           id: crypto.randomUUID(),
           authorId: "popbase",
-          content: `${artistName} arrives at the #Oscars red carpet.`,
+          content: `${artistName} arrives at the #Racros red carpet.`,
           image: lookUrl,
           likes: Math.floor(Math.random() * 99000) + 16000,
           retweets: Math.floor(Math.random() * 16000) + 7000,
@@ -30001,11 +30068,13 @@ ${npcArtistName}`,
 
       const newPosts: XPost[] = [];
 
+      const displayMagazine = photoshoot.magazine.replace("Vogue", "Vogh");
+
       // PopBase posts
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "popbase",
-        content: `${activeArtist.name} is gorgeous on the cover of ${photoshoot.magazine}.`,
+        content: `${activeArtist.name} is gorgeous on the cover of ${displayMagazine}.`,
         image: photoshoot.coverImage,
         likes: Math.floor(Math.random() * 40000) + 25000,
         retweets: Math.floor(Math.random() * 8000) + 4000,
@@ -30016,7 +30085,7 @@ ${npcArtistName}`,
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "popbase",
-        content: `${activeArtist.name} looks flawless for ${photoshoot.magazine}.`,
+        content: `${activeArtist.name} looks flawless for ${displayMagazine}.`,
         image: photoshoot.photoshootImages[0], // Use one of the photoshoot images
         likes: Math.floor(Math.random() * 20000) + 10000,
         retweets: Math.floor(Math.random() * 3000) + 1000,
@@ -30028,7 +30097,7 @@ ${npcArtistName}`,
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "popbase",
-        content: `${activeArtist.name} tells ${photoshoot.magazine} the craziest rumor they have heard about themself:
+        content: `${activeArtist.name} tells ${displayMagazine} the craziest rumor they have heard about themself:
 
 “${interviewAnswer.answer}”`,
         image: photoshoot.photoshootImages[1],
@@ -30046,10 +30115,10 @@ ${npcArtistName}`,
             ? "her"
             : "their";
       const shadyComments = [
-        `Is that... hair? ${activeArtist.name}'s new ${photoshoot.magazine} cover has people talking, and not in a good way.`,
-        `Sources say ${activeArtist.name} was a nightmare on the set of ${pronounPossessive} ${photoshoot.magazine} shoot. Diva alert?`,
+        `Is that... hair? ${activeArtist.name}'s new ${displayMagazine} cover has people talking, and not in a good way.`,
+        `Sources say ${activeArtist.name} was a nightmare on the set of ${pronounPossessive} ${displayMagazine} shoot. Diva alert?`,
         `Another magazine cover for ${activeArtist.name}. Groundbreaking. 🙄`,
-        `Someone's trying hard to stay relevant. ${activeArtist.name}'s ${photoshoot.magazine} spread is... a choice.`,
+        `Someone's trying hard to stay relevant. ${activeArtist.name}'s ${displayMagazine} spread is... a choice.`,
       ];
 
       newPosts.push({
@@ -33037,7 +33106,7 @@ Statement Given: "${reason.toUpperCase()}"`,
         social_blitz: "Social Media Viral Blitz",
         influencer_gift: "A-List Influencer PR Gifting",
         popup_store: "Flagship Pop-Up Experience",
-        vogue_ad: "Vogue & Billboard National Campaign",
+        vogue_ad: "Vogh & Billboard National Campaign",
         times_square: "Times Square Digital Billboard Takeover",
         brand_ambassador: "Global Celebrity Face & Ambassador Campaign",
       };
@@ -33059,7 +33128,7 @@ Statement Given: "${reason.toUpperCase()}"`,
       } else if (campaignType === "popup_store") {
         campaignPostContent = `CROWDS: Massive queues are stretching over four blocks in SoHo for ${activeArtistName}’s official ${business.name} flagship pop-up experience! 🏙️🛍️`;
       } else if (campaignType === "vogue_ad") {
-        campaignPostContent = `HIGH FASHION: Vogue unveils an exclusive double-page feature on ${activeArtistName} and their luxury enterprise ${business.name}: “Setting the standard for modern glamour.” 📸👑`;
+        campaignPostContent = `HIGH FASHION: Vogh unveils an exclusive double-page feature on ${activeArtistName} and their luxury enterprise ${business.name}: “Setting the standard for modern glamour.” 📸👑`;
       } else if (campaignType === "times_square") {
         campaignPostContent = `TAKEOVER: ${activeArtistName} lights up Times Square with massive panoramic 4K digital billboards for ${business.name}! 🗽✨🛍️`;
       } else if (campaignType === "brand_ambassador") {

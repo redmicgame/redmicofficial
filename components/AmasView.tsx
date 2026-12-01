@@ -4,6 +4,7 @@ import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import ChevronRightIcon from './icons/ChevronRightIcon';
 import AmaAwardIcon from './icons/AmaAwardIcon';
+import XIcon from './icons/XIcon';
 
 const AmasView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
@@ -66,7 +67,7 @@ const AmasView: React.FC = () => {
                         <h1 className="text-6xl font-black">{activeArtist.name}</h1>
                     </div>
                      <div className="flex items-center gap-4 text-zinc-300">
-                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Logo_of_Twitter.svg" className="w-5 h-5 invert"/></a>
+                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><XIcon className="w-5 h-5" /></a>
                         <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" className="w-5 h-5"/></a>
                     </div>
                 </div>
@@ -86,7 +87,7 @@ const AmasView: React.FC = () => {
                     {awardsByYear.length > 0 ? (
                         <>
                          <div className="border-b-2 border-red-500 pb-2 flex justify-between items-center">
-                            <h2 className="text-lg font-bold">{parseInt(awardsByYear[currentYearIndex][0])} American Music Awards</h2>
+                            <h2 className="text-lg font-bold">{parseInt(awardsByYear[currentYearIndex][0])} MAMs</h2>
                             <div className="flex gap-2">
                                 <button onClick={handleNextYear} disabled={currentYearIndex === 0} className="p-1 disabled:opacity-30"><ChevronLeftIcon className="w-5 h-5" /></button>
                                 <button onClick={handlePrevYear} disabled={currentYearIndex === awardsByYear.length - 1} className="p-1 disabled:opacity-30"><ChevronRightIcon className="w-5 h-5" /></button>
@@ -108,7 +109,7 @@ const AmasView: React.FC = () => {
                     ) : (
                         <div className="flex-grow flex flex-col items-center justify-center text-center text-zinc-500">
                              <AmaAwardIcon className="w-16 h-16 mb-4" />
-                            <p className="font-bold">No AMA History Yet</p>
+                            <p className="font-bold">No MAM History Yet</p>
                             <p className="text-sm">Keep releasing high-quality music to earn nominations!</p>
                         </div>
                     )}

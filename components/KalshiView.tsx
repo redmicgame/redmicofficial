@@ -38,7 +38,7 @@ const KalshiView: React.FC = () => {
             🏆
           </div>
           <h2 className="text-lg font-bold flex-1">{title}</h2>
-          <span className="text-xl font-bold text-[#00D182]">Kalshi</span>
+          <span className="text-xl font-bold text-[#00D182]">Predictions</span>
         </div>
 
         <div className="space-y-4">
@@ -190,7 +190,7 @@ const KalshiView: React.FC = () => {
   return (
     <div className="bg-[#00D182] h-full overflow-y-auto p-4 text-white pb-24">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Kalshi</h1>
+        <h1 className="text-3xl font-bold">Predictions</h1>
         <button
           onClick={() => dispatch({ type: "CHANGE_VIEW", payload: "game" })}
           className="p-2 bg-black/20 rounded-full hover:bg-black/30 flex-shrink-0"

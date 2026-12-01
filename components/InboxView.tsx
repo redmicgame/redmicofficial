@@ -110,7 +110,7 @@ const SenderAvatar: React.FC<{ email: Email }> = ({ email }) => {
             </div>
         )
     }
-    if (senderIcon === 'goldenglobes' || senderIcon === 'hfpa' || sender?.toLowerCase().includes('golden globe') || sender?.toLowerCase().includes('hollywood foreign press')) {
+    if (senderIcon === 'goldenglobes' || senderIcon === 'hfpa' || sender?.toLowerCase().includes('golden globe') || sender?.toLowerCase().includes('globe actor') || sender?.toLowerCase().includes('hollywood foreign press')) {
         return (
             <div className="w-10 h-10 rounded-full bg-amber-400 flex items-center justify-center">
                 <TrophyIcon className="w-6 h-6 text-black" />
@@ -358,7 +358,7 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                                         </svg>
                                     </div>
                                     <h3 className="font-bold text-lg text-white">Upload Plaque Photo</h3>
-                                    <p className="text-sm text-zinc-400">Select an image to be featured on your Spotify Billions Club plaque and official playlist cover.</p>
+                                    <p className="text-sm text-zinc-400">Select an image to be featured on your Greenify Billions Club plaque and official playlist cover.</p>
                                     <label className="block w-full cursor-pointer bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
                                         Choose Image
                                         <input 
@@ -541,14 +541,14 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                 isAccepted = email.offer.isAccepted;
                 break;
             case 'grammySubmission':
-                buttonText = "Submit For GRAMMYs";
+                buttonText = "Submit For GRAMAYS";
                 buttonClass = "bg-amber-400 hover:bg-amber-500 text-black shadow-amber-400/20";
                 acceptedText = "Submissions Sent";
                 isAccepted = email.offer.isSubmitted;
                 break;
             case 'grammyNominations':
                 if (email.offer.hasPerformanceOffer) {
-                    buttonText = "Accept GRAMMYs Performance";
+                    buttonText = "Accept GRAMAYS Performance";
                     buttonClass = "bg-amber-400 hover:bg-amber-500 text-black shadow-amber-400/20";
                     acceptedText = "Performance Accepted";
                     isAccepted = !!email.offer.isPerformanceAccepted;
@@ -565,24 +565,24 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
             case 'grammyRedCarpet':
                 buttonText = "Attend Red Carpet";
                 buttonClass = "bg-red-500 hover:bg-red-600 text-white shadow-red-500/20";
-                acceptedText = "You are attending the GRAMMYs";
+                acceptedText = "You are attending the GRAMAYS";
                 isAccepted = !!email.offer.isAttending;
                 break;
             case 'oscarRedCarpet':
                 buttonText = "Attend Red Carpet";
                 buttonClass = "bg-yellow-500 hover:bg-yellow-600 text-black shadow-yellow-500/20";
-                acceptedText = "You are attending the Oscars";
+                acceptedText = "You are attending the Racros";
                 isAccepted = !!email.offer.isAttending;
                 break;
             case 'amaSubmission':
-                buttonText = "Submit For AMAs";
+                buttonText = "Submit For MAMs";
                 buttonClass = "bg-red-600 hover:bg-red-700 text-white shadow-red-600/20";
                 acceptedText = "Submissions Sent";
                 isAccepted = email.offer.isSubmitted;
                 break;
             case 'amaNominations':
                 if (email.offer.hasPerformanceOffer) {
-                    buttonText = "Accept AMAs Performance";
+                    buttonText = "Accept MAMs Performance";
                     buttonClass = "bg-red-600 hover:bg-red-700 text-white shadow-red-600/20";
                     acceptedText = "Performance Accepted";
                     isAccepted = !!email.offer.isPerformanceAccepted;
@@ -593,7 +593,7 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
             case 'amaRedCarpet':
                 buttonText = "Attend Red Carpet";
                 buttonClass = "bg-red-600 hover:bg-red-700 text-white shadow-red-600/20";
-                acceptedText = "You are attending the AMAs";
+                acceptedText = "You are attending the MAMs";
                 isAccepted = !!email.offer.isAttending;
                 break;
             case 'britSubmission':
@@ -627,17 +627,17 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
             case 'goldenGlobeRedCarpet':
                 buttonText = "Attend Red Carpet";
                 buttonClass = "bg-amber-400 hover:bg-amber-500 text-black shadow-amber-400/20";
-                acceptedText = "You are attending the Golden Globes";
+                acceptedText = "You are attending the Globe Actor Awards";
                 isAccepted = !!email.offer.isAccepted;
                 break;
             case 'goldenGlobeSubmission':
-                buttonText = "Submit For Golden Globes";
+                buttonText = "Submit For Globe Actor Awards";
                 buttonClass = "bg-amber-400 hover:bg-amber-500 text-black shadow-amber-400/20";
                 acceptedText = "Submissions Sent";
                 isAccepted = email.offer.isSubmitted;
                 break;
             case 'oscarSubmission':
-                buttonText = "Submit For Oscars";
+                buttonText = "Submit For Racros";
                 buttonClass = "bg-amber-400 hover:bg-amber-500 text-black shadow-amber-400/20";
                 acceptedText = "Submissions Sent";
                 isAccepted = email.offer.isSubmitted;
@@ -650,7 +650,7 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                 break;
             case 'oscarNominations':
                 if (email.offer.hasPerformanceOffer) {
-                    buttonText = "Accept Oscars Performance";
+                    buttonText = "Accept Racros Performance";
                     buttonClass = "bg-amber-400 hover:bg-amber-500 text-black shadow-amber-400/20";
                     acceptedText = "Performance Accepted";
                     isAccepted = !!email.offer.isPerformanceAccepted;
@@ -683,9 +683,9 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                 isAccepted = email.offer.isAccepted;
                 break;
             case 'vogueOffer':
-                buttonText = `Accept ${email.offer.magazine} Cover`;
+                buttonText = `Accept ${email.offer.magazine.replace('Vogue', 'Vogh')} Cover`;
                 buttonClass = "bg-zinc-200 hover:bg-zinc-300 text-black";
-                acceptedText = "Vogue Offer Accepted";
+                acceptedText = "Vogh Offer Accepted";
                 isAccepted = email.offer.isAccepted;
                 break;
             case 'npcContractRenewal':

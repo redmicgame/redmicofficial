@@ -339,7 +339,7 @@ const SubmitForBritsView: React.FC = () => {
 
                 <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-zinc-900/60 p-4 rounded-2xl border border-zinc-800">
                     <p className="text-xs text-zinc-400 flex items-center gap-1.5">
-                        <span className="text-amber-400 font-semibold">Pop Base</span> will post your official 'For Your Consideration' banner on X next week.
+                        <span className="text-amber-400 font-semibold">Pop Base</span> will post your official 'For Your Consideration' banner on Y next week.
                     </p>
                     <div className="flex items-center gap-2 w-full sm:w-auto">
                         {hasAnySelection && (
@@ -383,7 +383,7 @@ const SubmitForBritsView: React.FC = () => {
                             isInteractive={false}
                         />
                         <p className="text-center text-xs text-zinc-400 mt-3">
-                            This banner will be published by Pop Base on X one week after submission.
+                            This banner will be published by Pop Base on Y one week after submission.
                         </p>
                     </div>
                 </div>

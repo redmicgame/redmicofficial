@@ -1009,7 +1009,7 @@ export const TvAndFilmProductionView: React.FC = () => {
             className="px-3 py-1.5 bg-amber-400/10 text-amber-300 border border-amber-400/30 rounded-lg text-xs font-semibold hover:bg-amber-400/20 transition flex items-center gap-1.5 cursor-pointer"
           >
             <Star className="w-3.5 h-3.5" />
-            <span>IMDb</span>
+            <span>DBMI</span>
           </button>
           <button
             id="tv-film-close-button"
@@ -1206,7 +1206,7 @@ export const TvAndFilmProductionView: React.FC = () => {
 
                           <div>
                             <span className="text-[10px] uppercase text-zinc-500 font-bold block">
-                              IMDb Score
+                              DBMI Score
                             </span>
                             <span className="text-xs font-bold text-emerald-400 flex items-center justify-center gap-1">
                               <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
@@ -1467,7 +1467,7 @@ export const TvAndFilmProductionView: React.FC = () => {
             <div className="space-y-2 pt-2 border-t border-zinc-800">
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center justify-between">
                 <span>Show Cover / Key Art (Device Upload)</span>
-                <span className="text-amber-400 font-medium lowercase">Pop Base will announce this on X</span>
+                <span className="text-amber-400 font-medium lowercase">Pop Base will announce this on Y</span>
               </label>
 
               <div className="flex items-center gap-4">

@@ -7,6 +7,7 @@ import { LABELS, NPC_ARTIST_NAMES } from '../constants';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import { CustomAwardShowBuilder } from './CustomAwardShowBuilder';
 import { RedMicProCodeModal } from './RedMicProCodeModal';
+import { ALL_DEFAULT_APPS, getAppCustomLogo, getAppDisplayName } from '../constants/apps';
 
 const QualityEditor: React.FC<{ song: Song }> = ({ song }) => {
     const { dispatch } = useGame();
@@ -37,7 +38,7 @@ const QualityEditor: React.FC<{ song: Song }> = ({ song }) => {
             >
                 <option value="Normal">Normal</option>
                 <option value="Smash Hit">Smash Hit</option>
-                <option value="TikTok Hit">TikTok Hit</option>
+                <option value="TikTok Hit">TocTic Hit</option>
                 <option value="Slow Burner">Slow Burner</option>
                 <option value="Radio Hit">Radio Hit</option>
                 <option value="Flop">Flop</option>
@@ -312,6 +313,163 @@ const NpcFeatureRequestSender: React.FC = () => {
     );
 };
 
+const AppBrandingEditor: React.FC = () => {
+    const { activeArtistData, dispatch } = useGame();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [draftNames, setDraftNames] = useState<Record<string, string>>({});
+
+    const customApps = activeArtistData?.redMicPro?.customApps || {};
+
+    const filteredApps = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return ALL_DEFAULT_APPS;
+        return ALL_DEFAULT_APPS.filter((app) => {
+            const currentName = getAppDisplayName(app.view, activeArtistData, app.name).toLowerCase();
+            return (
+                currentName.includes(q) ||
+                app.name.toLowerCase().includes(q) ||
+                app.description.toLowerCase().includes(q)
+            );
+        });
+    }, [searchQuery, activeArtistData]);
+
+    const handleNameCommit = (view: string, defaultName: string) => {
+        const rawDraft = draftNames[view];
+        if (rawDraft === undefined) return;
+        const trimmed = rawDraft.trim();
+        const nextName = trimmed || defaultName;
+        dispatch({ type: 'UPDATE_CUSTOM_APP', payload: { view, name: nextName } });
+        setDraftNames(prev => {
+            const copy = { ...prev };
+            delete copy[view];
+            return copy;
+        });
+    };
+
+    const hasAnyCustomizations = Object.keys(customApps).length > 0;
+
+    return (
+        <div className="bg-zinc-800 p-4 rounded-lg space-y-3">
+            <div className="flex items-center justify-between gap-2">
+                <div>
+                    <h2 className="text-lg font-bold">Edit App Names & Logos</h2>
+                    <p className="text-sm text-zinc-400">Customize the name and icon logo of any app in the game.</p>
+                </div>
+                {hasAnyCustomizations && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setDraftNames({});
+                            dispatch({ type: 'RESET_ALL_CUSTOM_APPS' });
+                        }}
+                        className="bg-zinc-700 hover:bg-zinc-600 text-xs font-bold px-3 py-1.5 rounded-md text-zinc-200 shrink-0"
+                    >
+                        Reset All
+                    </button>
+                )}
+            </div>
+            <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Search apps (e.g. Greenify, Y, IG, GRAMAYS)..."
+                className="w-full bg-zinc-700 p-2 rounded-md text-sm text-white placeholder-zinc-400"
+            />
+            <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
+                {filteredApps.map((app) => {
+                    const currentName = getAppDisplayName(app.view, activeArtistData, app.name);
+                    const customLogo = getAppCustomLogo(app.view, activeArtistData);
+                    const isCustomized = Boolean(customApps[app.view]?.name || customApps[app.view]?.logoUrl);
+                    const inputValue = draftNames[app.view] !== undefined ? draftNames[app.view] : currentName;
+
+                    return (
+                        <div key={app.view} className="flex items-center gap-3 bg-zinc-700/40 p-2.5 rounded-lg border border-zinc-700">
+                            <label htmlFor={`app-logo-upload-${app.view}`} className="cursor-pointer group relative shrink-0">
+                                <div
+                                    className="w-12 h-12 rounded-xl flex items-center justify-center overflow-hidden"
+                                    style={{ backgroundColor: customLogo ? '#18181b' : app.bgColor || '#3f3f46' }}
+                                >
+                                    {customLogo ? (
+                                        <img src={customLogo} alt={currentName} className="w-full h-full object-cover" />
+                                    ) : (
+                                        <div className="scale-75 flex items-center justify-center" style={{ color: app.iconColor || '#ffffff' }}>
+                                            {app.icon}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="absolute inset-0 bg-black/60 rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                            </label>
+                            <input
+                                id={`app-logo-upload-${app.view}`}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={async (e) => {
+                                    if (e.target.files && e.target.files[0]) {
+                                        const file = e.target.files[0];
+                                        const url = await storeUploadedImageInVault(file, { maxWidth: 512, maxHeight: 512 });
+                                        dispatch({ type: 'UPDATE_CUSTOM_APP', payload: { view: app.view, logoUrl: url } });
+                                    }
+                                }}
+                            />
+                            <div className="flex-grow min-w-0">
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="text"
+                                        value={inputValue}
+                                        onChange={e => setDraftNames(prev => ({ ...prev, [app.view]: e.target.value }))}
+                                        onBlur={() => handleNameCommit(app.view, app.name)}
+                                        onKeyDown={e => {
+                                            if (e.key === 'Enter') {
+                                                handleNameCommit(app.view, app.name);
+                                                (e.target as HTMLInputElement).blur();
+                                            }
+                                        }}
+                                        placeholder={app.name}
+                                        className="w-full bg-zinc-700 p-1.5 rounded-md text-sm text-white"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => handleNameCommit(app.view, app.name)}
+                                        className="bg-blue-600 hover:bg-blue-500 text-white font-bold px-2.5 py-1.5 rounded text-xs shrink-0"
+                                    >
+                                        Save
+                                    </button>
+                                </div>
+                                <p className="text-[11px] text-zinc-400 mt-1 truncate">Default: {app.name}</p>
+                            </div>
+                            {isCustomized && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setDraftNames(prev => {
+                                            const copy = { ...prev };
+                                            delete copy[app.view];
+                                            return copy;
+                                        });
+                                        dispatch({ type: 'RESET_CUSTOM_APP', payload: { view: app.view } });
+                                    }}
+                                    className="bg-zinc-600 hover:bg-zinc-500 text-white text-xs font-semibold px-2.5 py-1.5 rounded shrink-0"
+                                >
+                                    Reset
+                                </button>
+                            )}
+                        </div>
+                    );
+                })}
+                {filteredApps.length === 0 && (
+                    <p className="text-sm text-zinc-500 text-center py-4">No matching apps found.</p>
+                )}
+            </div>
+        </div>
+    );
+};
+
 const RedMicProDashboardView: React.FC = () => {
     const { dispatch, activeArtistData, gameState } = useGame();
     const activeArtistId = gameState.activeArtistId || '';
@@ -531,7 +689,7 @@ const RedMicProDashboardView: React.FC = () => {
                     
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-zinc-300 flex items-center gap-2">
-                            <span>TikTok Followers</span>
+                            <span>TocTic Followers</span>
                             <span className="text-xs text-zinc-500">({formatNumber(tiktokFollowers || 0)})</span>
                         </label>
                         <div className="flex gap-2">
@@ -553,7 +711,7 @@ const RedMicProDashboardView: React.FC = () => {
 
                     <div className="space-y-2 pt-2 border-t border-zinc-700/50">
                         <label className="text-sm font-semibold text-zinc-300 flex items-center gap-2">
-                            <span>Instagram Followers</span>
+                            <span>IG Followers</span>
                             <span className="text-xs text-zinc-500">({formatNumber(instagramFollowers || 0)})</span>
                         </label>
                         <div className="flex gap-2">
@@ -699,8 +857,8 @@ const RedMicProDashboardView: React.FC = () => {
                 </div>
 
                 <div className="bg-zinc-800 p-4 rounded-lg space-y-3">
-                    <h2 className="text-lg font-bold">Pitchfork Score Editor</h2>
-                    <p className="text-sm text-zinc-400">Edit the Pitchfork review score for your releases.</p>
+                    <h2 className="text-lg font-bold">Fork n’ Pitch Score Editor</h2>
+                    <p className="text-sm text-zinc-400">Edit the Fork n’ Pitch review score for your releases.</p>
                     <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
                         {activeArtistData.releases.filter(r => r.review).map(release => (
                             <div key={release.id} className="flex items-center justify-between bg-zinc-700 p-2 rounded-md">
@@ -848,6 +1006,8 @@ const RedMicProDashboardView: React.FC = () => {
                 <CustomFeatureBuilder />
 
                 <CustomAwardShowBuilder />
+
+                <AppBrandingEditor />
 
                 <div className="bg-zinc-900/50 border-2 border-purple-500/30 p-4 rounded-lg space-y-3">
                     <h2 className="text-lg font-bold text-purple-400">Admin Panel</h2>

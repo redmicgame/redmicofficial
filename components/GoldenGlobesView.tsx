@@ -6,6 +6,7 @@ import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import ChevronRightIcon from './icons/ChevronRightIcon';
 import GrammyAwardIcon from './icons/GrammyAwardIcon';
+import XIcon from './icons/XIcon';
 
 const GoldenGlobesView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
@@ -80,7 +81,7 @@ const GoldenGlobesView: React.FC = () => {
     return (
         <div className="h-full w-full bg-[#121212] text-white flex flex-col overflow-hidden">
             <div className="relative h-64 flex-shrink-0 cursor-pointer group" onClick={handleBannerClick}>
-                <img src={goldenGlobeBanner || "https://i.imgur.com/8N45gY1.jpg"} className="w-full h-full object-cover transition-opacity group-hover:opacity-80" alt="Oscars background"/>
+                <img src={goldenGlobeBanner || "https://i.imgur.com/8N45gY1.jpg"} className="w-full h-full object-cover transition-opacity group-hover:opacity-80" alt="Globe Actor Awards background"/>
                 <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-black/50" />
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -101,7 +102,7 @@ const GoldenGlobesView: React.FC = () => {
                         <h1 className="text-6xl font-black">{activeArtist.name}</h1>
                     </div>
                      <div className="flex items-center gap-4 text-zinc-300">
-                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Logo_of_Twitter.svg" className="w-5 h-5 invert"/></a>
+                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><XIcon className="w-5 h-5" /></a>
                         <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" className="w-5 h-5"/></a>
                     </div>
                 </div>
@@ -121,7 +122,7 @@ const GoldenGlobesView: React.FC = () => {
                     {awardsByYear.length > 0 ? (
                         <>
                          <div className="border-b-2 border-amber-400 pb-2 flex justify-between items-center">
-                            <h2 className="text-lg font-bold">{parseInt(awardsByYear[currentYearIndex][0]) + 1} Golden Globe Awards</h2>
+                            <h2 className="text-lg font-bold">{parseInt(awardsByYear[currentYearIndex][0]) + 1} Globe Actor Awards</h2>
                             <div className="flex gap-2">
                                 <button onClick={handleNextYear} disabled={currentYearIndex === 0} className="p-1 disabled:opacity-30"><ChevronLeftIcon className="w-5 h-5" /></button>
                                 <button onClick={handlePrevYear} disabled={currentYearIndex === awardsByYear.length - 1} className="p-1 disabled:opacity-30"><ChevronRightIcon className="w-5 h-5" /></button>
@@ -143,8 +144,8 @@ const GoldenGlobesView: React.FC = () => {
                     ) : (
                         <div className="flex-grow flex flex-col items-center justify-center text-center text-zinc-500">
                              <GrammyAwardIcon className="w-16 h-16 mb-4 text-amber-500" />
-                            <p className="font-bold text-amber-400 text-lg">No Golden Globe History Yet</p>
-                            <p className="text-sm max-w-xs mt-1">Act in Movies & TV shows or contribute to movie soundtracks to earn Golden Globe nominations!</p>
+                            <p className="font-bold text-amber-400 text-lg">No Globe Actor Award History Yet</p>
+                            <p className="text-sm max-w-xs mt-1">Act in Movies & TV shows or contribute to movie soundtracks to earn Globe Actor Award nominations!</p>
                         </div>
                     )}
                 </div>

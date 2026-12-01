@@ -7,7 +7,7 @@ import {
   calculateEstimatedDemand,
   PRESET_LOGOS,
 } from '../utils/businessSimulation';
-import XIcon from './icons/XIcon';
+import XMarkIcon from './icons/XMarkIcon';
 import PlusIcon from './icons/PlusIcon';
 import TrashIcon from './icons/TrashIcon';
 import CameraIcon from './icons/CameraIcon';
@@ -243,7 +243,7 @@ export const SetupBusinessBrandModal: React.FC<SetupBusinessBrandModalProps> = (
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
           >
-            <XIcon className="w-5 h-5" />
+            <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
 

@@ -114,7 +114,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                 title: `${activeArtist.name}: Essentials`,
                 playlistType: 'playlist',
                 badgeText: 'Essentials',
-                curatorText: 'Apple Music',
+                curatorText: 'Peache Music',
                 bannerColor: '#fa243c',
                 songIds: topTracks.map(s => s.id),
             }
@@ -128,7 +128,7 @@ const AppleMusicForArtistsView: React.FC = () => {
             alert("You need to release at least one song before creating a Popular playlist.");
             return;
         }
-        // Most popular tracks sorted by Apple Music streams
+        // Most popular tracks sorted by Peache Music streams
         const sortedByPopularity = [...released].sort((a, b) => getSongAmPlays(b) - getSongAmPlays(a));
         const topTracks = sortedByPopularity.slice(0, 20);
 
@@ -138,7 +138,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                 title: `${activeArtist.name}: Popular`,
                 playlistType: 'playlist',
                 badgeText: 'Popular',
-                curatorText: 'Apple Music',
+                curatorText: 'Peache Music',
                 bannerColor: '#93c5fd',
                 songIds: topTracks.map(s => s.id),
             }
@@ -217,7 +217,7 @@ const AppleMusicForArtistsView: React.FC = () => {
     const handleToggleEssential = (album: Release, isChecked: boolean) => {
         if (isChecked) {
             if (currentEssentialAlbums.length >= 3) {
-                alert("You can select up to 3 essential albums on Apple Music.");
+                alert("You can select up to 3 essential albums on Peache Music.");
                 return;
             }
             const defaultReview = album.appleMusicEssentialReview || `${activeArtist.name}'s defining album, featuring groundbreaking production and hit singles.`;
@@ -282,7 +282,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                 <button onClick={handleBack} className="text-[#fa243c] flex items-center font-semibold">
                     <ChevronLeftIcon className="w-5 h-5 -ml-2" /> Back
                 </button>
-                <h1 className="font-bold text-lg">Apple Music for Artists</h1>
+                <h1 className="font-bold text-lg">Peache Music for Artists</h1>
                 <div className="w-8"></div>
             </header>
             
@@ -348,7 +348,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                                             <span className="text-[11px] text-zinc-400">{pl.songIds.length} tracks</span>
                                         </div>
                                         <h3 className="font-bold text-white text-sm truncate mt-1">{pl.title}</h3>
-                                        <p className="text-xs text-zinc-400 truncate">{pl.curatorText || 'Apple Music Pop'}</p>
+                                        <p className="text-xs text-zinc-400 truncate">{(pl.curatorText || 'Peache Music Pop').replace(/Apple Music/g, 'Peache Music')}</p>
                                         
                                         <div className="flex items-center gap-2 mt-2">
                                             <button
@@ -380,7 +380,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                             <div>
                                 <h3 className="font-bold text-white text-sm">No Artist Playlists Created Yet</h3>
                                 <p className="text-xs text-zinc-400 max-w-md mx-auto mt-1">
-                                    Create a tour Set List or custom Artist Playlist with your profile photo and ordered tracklist to display directly on Apple Music.
+                                    Create a tour Set List or custom Artist Playlist with your profile photo and ordered tracklist to display directly on Peache Music.
                                 </p>
                             </div>
                             <button
@@ -405,7 +405,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                                 </span>
                             </div>
                             <p className="text-xs text-zinc-400 mt-0.5">
-                                Customize the official cover art for Apple Music editorial playlists you are featured on, or any playlist once your popularity is over 50.
+                                Customize the official cover art for Peache Music editorial playlists you are featured on, or any playlist once your popularity is over 50.
                             </p>
                         </div>
                     </div>
@@ -529,7 +529,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                     <div className="border-b border-zinc-800 pb-3 flex justify-between items-center">
                         <div>
                             <h2 className="text-xl font-bold">Profile Aesthetics & Video</h2>
-                            <p className="text-xs text-zinc-400">Customize your Apple Music profile banner video, typography, and background color</p>
+                            <p className="text-xs text-zinc-400">Customize your Peache Music profile banner video, typography, and background color</p>
                         </div>
                     </div>
 
@@ -539,7 +539,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                         className="p-6 rounded-2xl border border-zinc-800 text-center relative overflow-hidden transition-colors"
                     >
                         <span className="text-[10px] text-zinc-400 uppercase tracking-widest block mb-2 font-bold">
-                            Live Apple Music Profile Name Preview
+                            Live Peache Music Profile Name Preview
                         </span>
                         <div className="py-4">
                             <span 
@@ -593,7 +593,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                     {/* 2. Profile Video Upload (FileReader fixed!) */}
                     <div className="space-y-3 border-t border-zinc-800 pt-4">
                         <label className="font-semibold text-sm block">3. Profile Video (Up to 10s Looping Video)</label>
-                        <p className="text-xs text-zinc-400">Replaces the static artist header image with a seamless motion profile video on Apple Music.</p>
+                        <p className="text-xs text-zinc-400">Replaces the static artist header image with a seamless motion profile video on Peache Music.</p>
                         
                         {currentVideoUrl ? (
                             <div className="relative rounded-2xl overflow-hidden bg-black aspect-video max-w-sm shadow-xl border border-zinc-800">
@@ -655,7 +655,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                     {/* 3. Background Color Selection */}
                     <div className="space-y-3 border-t border-zinc-800 pt-4">
                         <label className="font-semibold text-sm block">4. Ambient Background Theme</label>
-                        <p className="text-xs text-zinc-400">Choose deep black or a luxury accent tint for your Apple Music pages.</p>
+                        <p className="text-xs text-zinc-400">Choose deep black or a luxury accent tint for your Peache Music pages.</p>
                         
                         <div className="flex flex-wrap items-center gap-2">
                             {PRESET_COLORS.map(c => (
@@ -741,7 +741,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                                             <div className="flex items-center justify-between bg-zinc-950 p-3 rounded-xl border border-zinc-800">
                                                 <div>
                                                     <span className="text-xs font-bold text-white block">Expanded Cover Hero View</span>
-                                                    <span className="text-[10px] text-zinc-400">Large immersive hero header on Apple Music</span>
+                                                    <span className="text-[10px] text-zinc-400">Large immersive hero header on Peache Music</span>
                                                 </div>
                                                 <input 
                                                     type="checkbox" 
@@ -754,7 +754,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                                             <div className="flex items-center justify-between bg-zinc-950 p-3 rounded-xl border border-zinc-800">
                                                 <div>
                                                     <span className="text-xs font-bold text-white block">Mark as Essential Album</span>
-                                                    <span className="text-[10px] text-zinc-400">Highlighted banner & Pitchfork snippet</span>
+                                                    <span className="text-[10px] text-zinc-400">Highlighted banner & Fork n’ Pitch snippet</span>
                                                 </div>
                                                 <input 
                                                     type="checkbox" 
@@ -774,7 +774,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                                                         <span>Animated Album Cover Video (Up to 10s Loop)</span>
                                                     </span>
                                                     <span className="text-[10px] text-zinc-400">
-                                                        Plays automatically in expanded detailed view on Apple Music.
+                                                        Plays automatically in expanded detailed view on Peache Music.
                                                     </span>
                                                 </div>
                                             </div>
@@ -889,7 +889,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                 {/* 5. PITCH TO APPLE MUSIC EDITORS */}
                 <div>
                     <div className="bg-zinc-100 p-5 rounded-2xl space-y-3">
-                        <h2 className="font-bold text-lg">Pitch to Apple Music Editors</h2>
+                        <h2 className="font-bold text-lg">Pitch to Peache Music Editors</h2>
                         <p className="text-sm text-zinc-600">
                             Pitch a song from an upcoming or recent release for placement on Today's Hits, A-List Pop, and more.
                         </p>
@@ -955,14 +955,14 @@ const AppleMusicForArtistsView: React.FC = () => {
                         onClick={(e) => e.stopPropagation()}
                     >
                         <h2 className="text-xl font-bold">
-                            Pitch "{showPitchModal.title}" to Apple Music?
+                            Pitch "{showPitchModal.title}" to Peache Music?
                         </h2>
                         <p className="text-zinc-600 my-4 text-sm leading-relaxed">
                             This will cost{" "}
                             <span className="font-bold text-black">
                                 ${formatNumber(PLAYLIST_PITCH_COST)}
                             </span>
-                            . Placement boosts streams across Apple Music editorial playlists.
+                            . Placement boosts streams across Peache Music editorial playlists.
                         </p>
                         <div className="flex gap-3">
                             <button
@@ -1020,7 +1020,7 @@ const AppleMusicSongDetail: React.FC<{ song: Song, onBack: () => void }> = ({ so
                 <button onClick={onBack} className="text-[#fa243c] flex items-center text-lg font-semibold">
                     <ChevronLeftIcon className="w-7 h-7 -ml-2" /> Back
                 </button>
-                <span className="text-[#fa243c] text-sm font-semibold">Apple Music</span>
+                <span className="text-[#fa243c] text-sm font-semibold">Peache Music</span>
             </header>
 
             <div className="p-4 pt-2 max-w-2xl mx-auto">
@@ -1033,7 +1033,7 @@ const AppleMusicSongDetail: React.FC<{ song: Song, onBack: () => void }> = ({ so
                 </div>
 
                 <div className="border-t border-zinc-200">
-                    <StatRow label="Weekly Apple Music Streams" value={formatNumber(stats.weeklyPlays)} />
+                    <StatRow label="Weekly Peache Music Streams" value={formatNumber(stats.weeklyPlays)} />
                     <StatRow label="Plays (Lifetime)" value={formatNumber(stats.plays)} />
                     <StatRow label="Average Daily Listeners" value={formatNumber(stats.avgDaily)} />
                     <StatRow label="Shazams" value={formatNumber(stats.shazams)} />

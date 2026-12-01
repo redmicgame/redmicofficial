@@ -89,7 +89,7 @@ const KaiStreamSetupView: React.FC = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-bold text-zinc-400 mb-2">Promo Banner (X Post)</label>
+                            <label className="block text-sm font-bold text-zinc-400 mb-2">Promo Banner (Y Post)</label>
                             <button 
                                 onClick={() => handleImageUpload(setPromoBanner)}
                                 className="w-full h-40 bg-zinc-800 border-2 border-dashed border-zinc-600 rounded-xl flex flex-col items-center justify-center hover:border-[#9146FF] hover:bg-zinc-800/80 transition-colors relative overflow-hidden"

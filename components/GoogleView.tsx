@@ -39,15 +39,15 @@ export const GoogleView: React.FC = () => {
     const isTmzQuery = lowerQuery.includes('tmz') || lowerQuery.includes('paparazzi');
     const isMatchTmzArtist = isTmzQuery && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchTmzGeneral = isTmzQuery && !isMatchTmzArtist;
-    const isMatchBeef = (lowerQuery.includes('beef') || lowerQuery.includes('drama') || lowerQuery.includes('twitter') || lowerQuery.includes('x')) && lowerQuery.includes(artistProfile.name.toLowerCase());
+    const isMatchBeef = (lowerQuery.includes('beef') || lowerQuery.includes('drama') || lowerQuery.includes('twitter') || lowerQuery.includes('x') || lowerQuery.includes('y')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchDating = (lowerQuery.includes('dating') || lowerQuery.includes('boyfriend') || lowerQuery.includes('girlfriend') || lowerQuery.includes('relationships')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchUpcoming = (lowerQuery.includes('album countdown') || lowerQuery.includes('upcoming album') || lowerQuery.includes('new album') || lowerQuery.includes('upcoming release') || lowerQuery.includes('release')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchBillboard = lowerQuery.includes('billboard') && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchOnlyFans = (lowerQuery.includes('onlyfans') || lowerQuery.includes('of')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchCatalog = (lowerQuery.includes('catalog') || lowerQuery.includes('masters')) && lowerQuery.includes(artistProfile.name.toLowerCase());
-    const isMatchAwards = (lowerQuery.includes('grammy') || lowerQuery.includes('award') || lowerQuery.includes('oscars') || lowerQuery.includes('amas') || lowerQuery.includes('vmas')) && lowerQuery.includes(artistProfile.name.toLowerCase());
+    const isMatchAwards = (lowerQuery.includes('grammy') || lowerQuery.includes('gramay') || lowerQuery.includes('award') || lowerQuery.includes('oscars') || lowerQuery.includes('racros') || lowerQuery.includes('amas') || lowerQuery.includes('mams') || lowerQuery.includes('vmas')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchCoachella = (lowerQuery.includes('coachella') || lowerQuery.includes('festival') || lowerQuery.includes('gigs')) && lowerQuery.includes(artistProfile.name.toLowerCase());
-    const isMatchSpotifyCharts = (lowerQuery.includes('spotify chart') || lowerQuery.includes('spotify record') || lowerQuery.includes('spotify streams') || lowerQuery.includes('spotify')) && lowerQuery.includes(artistProfile.name.toLowerCase());
+    const isMatchSpotifyCharts = (lowerQuery.includes('spotify') || lowerQuery.includes('greenify')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchPayola = (lowerQuery.includes('payola') || lowerQuery.includes('buying streams') || lowerQuery.includes('scandal')) && lowerQuery.includes(artistProfile.name.toLowerCase());
 
     const isMatchWeather = lowerQuery.includes('weather');
@@ -332,7 +332,7 @@ export const GoogleView: React.FC = () => {
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search Google or type a URL"
+                        placeholder="Search Gaggle or type a URL"
                         className="bg-transparent outline-none flex-1 text-sm text-gray-200"
                     />
                     <button type="submit" className="ml-2 text-gray-400 hover:text-[#8ab4f8]">
@@ -345,8 +345,8 @@ export const GoogleView: React.FC = () => {
                 <div className="flex-1 flex flex-col items-center justify-center p-6">
                     <div className="text-4xl font-bold mb-6 tracking-tighter">
                         <span className="text-[#8ab4f8]">G</span>
-                        <span className="text-red-500">o</span>
-                        <span className="text-yellow-500">o</span>
+                        <span className="text-red-500">a</span>
+                        <span className="text-yellow-500">g</span>
                         <span className="text-[#8ab4f8]">g</span>
                         <span className="text-green-500">l</span>
                         <span className="text-red-500">e</span>
@@ -357,7 +357,7 @@ export const GoogleView: React.FC = () => {
                             type="text"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            placeholder="Search Google"
+                            placeholder="Search Gaggle"
                             className="flex-1 bg-transparent outline-none text-base"
                         />
                     </form>
@@ -559,11 +559,11 @@ export const GoogleView: React.FC = () => {
                                     <p className="text-sm text-gray-300 font-medium bg-gray-50 p-3 border-l-4 border-blue-500 rounded-r-lg">
                                         Active feud confirmed: Your fans are currently warring with {activeArtistData.fanWarStatus.targetArtistName}'s fan base. This will continue for {activeArtistData.fanWarStatus.weeksRemaining} more weeks.
                                     </p>
-                                    <div className="text-xs text-gray-400 uppercase font-bold tracking-widest mt-2">{activeArtistData.fanWarStatus.targetArtistName} | Twitter Drama</div>
+                                    <div className="text-xs text-gray-400 uppercase font-bold tracking-widest mt-2">{activeArtistData.fanWarStatus.targetArtistName} | Y Drama</div>
                                 </div>
                             ) : (
                                 <div className="flex flex-col gap-2">
-                                    <p className="text-sm text-gray-400 font-medium">Surprisingly, there are no active major feuds or twitter battles happening right now for {artistProfile.name}.</p>
+                                    <p className="text-sm text-gray-400 font-medium">Surprisingly, there are no active major feuds or Y battles happening right now for {artistProfile.name}.</p>
                                 </div>
                             )}
                         </div>
@@ -727,21 +727,21 @@ export const GoogleView: React.FC = () => {
                             </p>
                             <div className="space-y-2 mb-3">
                                 <div className="flex justify-between items-center text-sm border-b pb-1">
-                                    <span className="font-medium">GRAMMY Wins</span>
+                                    <span className="font-medium">GRAMAY Wins</span>
                                     <span className="font-bold">{activeArtistData.grammyHistory ? activeArtistData.grammyHistory.length : 0}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-sm border-b pb-1">
-                                    <span className="font-medium">AMA Wins</span>
+                                    <span className="font-medium">MAM Wins</span>
                                     <span className="font-bold">{activeArtistData.amaHistory ? activeArtistData.amaHistory.length : 0}</span>
                                 </div>
                             </div>
                             <button className="text-sm font-bold text-yellow-700 hover:text-yellow-900 w-full text-center" onClick={() => setReadingArticle({
                                 title: `${artistProfile.name}'s Historic Award Run`,
-                                url: 'https://www.grammy.com/news',
+                                url: 'https://www.gramay.com/news',
                                 content: `An unforgettable night for music.\n\n${artistProfile.name} swept major categories, proving their dominance in the industry space. Their heartfelt acceptance speech has already gone viral.\n\nFans are celebrating this massive milestone.`,
                                 type: 'news'
                             })}>
-                                View GRAMMYs
+                                View GRAMAYS
                             </button>
                         </div>
                     )}
@@ -765,7 +765,7 @@ export const GoogleView: React.FC = () => {
 
                     {activeTab === 'All' && isMatchSpotifyCharts && (
                         <div className="border-t-4 border-[#1DB954] border border-zinc-700 rounded-xl overflow-hidden shadow-sm bg-[#202124] p-4">
-                            <h2 className="text-[#1DB954] font-bold text-xl mb-2">Spotify Charts Data</h2>
+                            <h2 className="text-[#1DB954] font-bold text-xl mb-2">Greenify Charts Data</h2>
                             <div className="grid grid-cols-2 gap-4 mb-3">
                                 <div className="bg-gray-50 p-3 rounded">
                                     <div className="text-xs text-gray-400 font-bold uppercase">Monthly Listeners</div>
@@ -777,12 +777,12 @@ export const GoogleView: React.FC = () => {
                                 </div>
                             </div>
                             <button className="w-full py-2 bg-[#1DB954] text-white font-bold rounded-full hover:bg-green-600 transition-colors" onClick={() => setReadingArticle({
-                                title: `${artistProfile.name} Breaks Spotify Streaming Record`,
-                                url: 'https://newsroom.spotify.com',
+                                title: `${artistProfile.name} Breaks Greenify Streaming Record`,
+                                url: 'https://newsroom.greenify.com',
                                 content: `Numbers don't lie.\n\n${artistProfile.name} has just surpassed massive milestones on the platform. Earning millions of monthly listeners, they are officially one of the top trending artists globally this week.`,
                                 type: 'news'
                             })}>
-                                View Spotify For Artists
+                                View Greenify For Artists
                             </button>
                         </div>
                     )}
@@ -818,7 +818,7 @@ export const GoogleView: React.FC = () => {
                                     { id: 'pepsi', name: 'Pepsi', cash: 10000000, reqPop: 60, reqImg: 40, desc: 'Star in a major Super Bowl commercial.', hashtag: '#PepsiPartner', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/0/0f/Pepsi_logo_2014.svg' },
                                     { id: 'calvinklein', name: 'Calvin Klein', cash: 5000000, reqPop: 40, reqImg: 30, desc: 'Underwear modeling campaign across billboards worldwide.', hashtag: '#MyCalvins', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/4/4b/Calvin_Klein_logo.svg' },
                                     { id: 'loreal', name: 'L\'Oréal', cash: 8000000, reqPop: 55, reqImg: 50, desc: 'Global cosmetics and beauty ambassadorship.', hashtag: '#LorealPartner', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/9/9d/L%27Or%C3%A9al_logo.svg' },
-                                    { id: 'spotify', name: 'Spotify', cash: 12000000, reqPop: 75, reqImg: 40, desc: 'Exclusive podcast and curated playlist partnership.', hashtag: '#SpotifyExclusive', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/2/26/Spotify_logo_with_text.svg' }
+                                    { id: 'spotify', name: 'Greenify', cash: 12000000, reqPop: 75, reqImg: 40, desc: 'Exclusive podcast and curated playlist partnership.', hashtag: '#GreenifyExclusive', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/2/26/Spotify_logo_with_text.svg' }
                                 ].map(deal => {
                                     const canAfford = activeArtistData.popularity >= deal.reqPop && (activeArtistData.publicImage ?? 80) >= deal.reqImg;
                                     const isSigned = activeArtistData.signedBrandDeals?.includes(deal.id);
@@ -1033,7 +1033,7 @@ export const GoogleView: React.FC = () => {
                                     <div className="font-bold">London (LHR)</div>
                                 </div>
                             </div>
-                            <div className="px-4 text-sm text-[#8ab4f8] font-medium hover:underline text-[#8ab4f8] cursor-pointer">View flights on Google Travel</div>
+                            <div className="px-4 text-sm text-[#8ab4f8] font-medium hover:underline text-[#8ab4f8] cursor-pointer">View flights on Gaggle Travel</div>
                         </div>
                     )}
 
@@ -1160,14 +1160,14 @@ export const GoogleView: React.FC = () => {
                             </div>
 
                             <div className="max-w-xl">
-                                <p className="text-sm text-gray-200 mb-1">https://www.vogue.com › {activeQuery.replace(/ /g, '-')}</p>
+                                <p className="text-sm text-gray-200 mb-1">https://www.vogh.com › {activeQuery.replace(/ /g, '-')}</p>
                                 <h3 className="text-xl text-[#8ab4f8] hover:underline text-[#8ab4f8] cursor-pointer leading-tight mb-1" onClick={() => setReadingArticle({
                                     title: `The Style Evolution of ${activeQuery}`,
-                                    url: 'https://www.vogue.com',
+                                    url: 'https://www.vogh.com',
                                     content: `A deep dive into the fashion and aesthetic of ${activeQuery}.\n\nOver the years, the visual presentation has shifted dramatically, marking distinct "eras" in the public eye. Let's rank the top 10 best looks.`,
                                     type: 'vogue'
                                 })}>
-                                    The Style Evolution of {activeQuery} | Vogue
+                                    The Style Evolution of {activeQuery} | Vogh
                                 </h3>
                                 <p className="text-sm text-gray-400 line-clamp-2">
                                     Breaking down the fashion, looks, and cultural impacts of {activeQuery}'s most iconic moments.
@@ -1175,10 +1175,10 @@ export const GoogleView: React.FC = () => {
                             </div>
 
                             {gameState.date.year >= 2012 && (<div className="max-w-xl">
-                                <p className="text-sm text-gray-200 mb-1">https://www.reddit.com › r › popheads › comments</p>
+                                <p className="text-sm text-gray-200 mb-1">https://www.weirddit.com › r › popheads › comments</p>
                                 <h3 className="text-xl text-[#8ab4f8] hover:underline text-[#8ab4f8] cursor-pointer leading-tight mb-1" onClick={() => setReadingArticle({
                                     title: `Discussion: Unpopular Opinions about ${activeQuery}?`,
-                                    url: 'https://www.reddit.com/r/popheads',
+                                    url: 'https://www.weirddit.com/r/popheads',
                                     content: `*User_123:* I feel like their older work was way more cohesive than what they are putting out now. Does anyone else agree?\n\n*Stan_Forever:* Are you kidding? Their new stuff is completely redefining the genre. You just don't get the vision.`,
                                     type: 'reddit'
                                 })}>
@@ -1239,7 +1239,7 @@ export const GoogleView: React.FC = () => {
                         <div className="mt-8 pt-6 border-t border-zinc-700">
                             <h3 className="font-medium text-lg mb-4">Related searches</h3>
                             <div className="flex flex-wrap gap-2">
-                                {[`${artistProfile.name} net worth`, `${artistProfile.name} dating`, `${artistProfile.name} newest album`, `${artistProfile.name} tour dates`, `${artistProfile.name} TMZ controversy`, `${artistProfile.name} twitter drama`, `${artistProfile.name} Spotify record`, `${artistProfile.name} masters catalog`].map((str, i) => (
+                                {[`${artistProfile.name} net worth`, `${artistProfile.name} dating`, `${artistProfile.name} newest album`, `${artistProfile.name} tour dates`, `${artistProfile.name} TMZ controversy`, `${artistProfile.name} Y drama`, `${artistProfile.name} Greenify record`, `${artistProfile.name} masters catalog`].map((str, i) => (
                                     <button key={i} onClick={() => { setQuery(str); setActiveQuery(str); }} className="px-4 py-2 bg-gray-100 hover:bg-zinc-700 rounded-full text-sm text-gray-200 font-medium transition-colors flex items-center shadow-sm">
                                         <SearchIcon className="w-4 h-4 mr-2 text-gray-400"/>
                                         {str}

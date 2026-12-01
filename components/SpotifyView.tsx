@@ -101,7 +101,7 @@ const PopularReleaseItem: React.FC<{ release: Release; isLatest: boolean; onClic
                     <p className="font-semibold text-white text-lg truncate">{release.title}</p>
                     {isSpotifyExclusive && (
                         <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase tracking-wider shrink-0">
-                            Spotify Exclusive
+                            Greenify Exclusive
                         </span>
                     )}
                 </div>
@@ -174,10 +174,10 @@ const VerifiedModal: React.FC<{ isOpen: boolean; onClose: () => void; sinceYear:
                 <div className="bg-zinc-800/50 rounded-xl p-4 mb-6">
                     <div className="flex items-center gap-2 mb-2">
                         <VerifiedBadgeIcon className="w-5 h-5 text-[#A0D9B1]" />
-                        <span className="font-bold text-white">Verified by Spotify</span>
+                        <span className="font-bold text-white">Verified by Greenify</span>
                     </div>
                     <p className="text-sm text-zinc-300">
-                        This artist has grown an active fanbase to be eligible for review and has met Spotify's criteria for profile authenticity. <a href="#" className="text-zinc-400 hover:text-white underline">Learn more</a>
+                        This artist has grown an active fanbase to be eligible for review and has met Greenify's criteria for profile authenticity. <a href="#" className="text-zinc-400 hover:text-white underline">Learn more</a>
                     </p>
                 </div>
 
@@ -189,7 +189,7 @@ const VerifiedModal: React.FC<{ isOpen: boolean; onClose: () => void; sinceYear:
                 <div className="space-y-6 mt-6">
                     <div className="flex gap-4">
                         <MusicNoteIcon className="w-6 h-6 text-zinc-400 shrink-0" />
-                        <p className="text-sm text-zinc-300">Has released music since {sinceYear}, with {releasesCount} {releasesCount === 1 ? 'album, EP, single, or remix' : 'albums, EPs, singles, or remixes'} on Spotify globally.</p>
+                        <p className="text-sm text-zinc-300">Has released music since {sinceYear}, with {releasesCount} {releasesCount === 1 ? 'album, EP, single, or remix' : 'albums, EPs, singles, or remixes'} on Greenify globally.</p>
                     </div>
                     
                     {playlists.length > 0 && (
@@ -197,7 +197,7 @@ const VerifiedModal: React.FC<{ isOpen: boolean; onClose: () => void; sinceYear:
                             <div className="w-6 h-6 shrink-0 flex items-center justify-center">
                                 <SpotifyIcon className="w-5 h-5 text-zinc-400 grayscale opacity-80" />
                             </div>
-                            <p className="text-sm text-zinc-300">Playlisted by Spotify's editors on {formatPlaylistsList(playlists)} in the past year.</p>
+                            <p className="text-sm text-zinc-300">Playlisted by Greenify's editors on {formatPlaylistsList(playlists)} in the past year.</p>
                         </div>
                     )}
                     
@@ -207,7 +207,7 @@ const VerifiedModal: React.FC<{ isOpen: boolean; onClose: () => void; sinceYear:
                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                             </svg>
                             <p className="text-sm text-zinc-300">
-                                Most recent concerts listed on Spotify were in 2026, and has played recently at {
+                                Most recent concerts listed on Greenify were in 2026, and has played recently at {
                                    recentVenues.map(v => v.name).join(', ').replace(/, ([^,]*)$/, ' and $1')
                                 }.
                             </p>
@@ -216,7 +216,7 @@ const VerifiedModal: React.FC<{ isOpen: boolean; onClose: () => void; sinceYear:
 
                     <div className="flex gap-4">
                         <UserIcon className="w-6 h-6 text-zinc-400 shrink-0" />
-                        <p className="text-sm text-zinc-300">This artist has a claimed profile in Spotify for Artists.</p>
+                        <p className="text-sm text-zinc-300">This artist has a claimed profile in Greenify for Artists.</p>
                     </div>
                 </div>
             </div>
@@ -628,7 +628,7 @@ const SpotifyView: React.FC = () => {
                     </button>
                     <div className="flex items-center gap-2">
                         <SpotifyIcon className="w-5 h-5 text-[#1db954]" />
-                        <span className="font-bold text-gray-900 text-base tracking-tight">Spotify</span>
+                        <span className="font-bold text-gray-900 text-base tracking-tight">Greenify</span>
                     </div>
                     <div className="w-16"></div>
                 </div>
@@ -724,7 +724,7 @@ const SpotifyView: React.FC = () => {
                         </div>
                     ) : (
                         <div className="py-12 text-center text-gray-400 text-sm">
-                            No tracks released on Spotify yet.
+                            No tracks released on Greenify yet.
                         </div>
                     )}
                 </div>
@@ -759,7 +759,7 @@ const SpotifyView: React.FC = () => {
                             onClick={(e) => { e.stopPropagation(); setShowVerifiedModal(true); }}
                         >
                             <VerifiedBadgeIcon className="w-6 h-6 text-[#A0D9B1]" />
-                            <span className="font-semibold text-white drop-shadow-md">Verified by Spotify</span>
+                            <span className="font-semibold text-white drop-shadow-md">Verified by Greenify</span>
                         </div>
                     )}
                 </div>

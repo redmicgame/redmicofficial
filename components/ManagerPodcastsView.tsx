@@ -43,7 +43,7 @@ const ManagerPodcastsView: React.FC = () => {
         });
 
         if (isAccepted) {
-            alert("Pitch Accepted! You will appear on the podcast this week. Check the podcast's page on Spotify for Creators to see the episode.");
+            alert("Pitch Accepted! You will appear on the podcast this week. Check the podcast's page on Greenify for Creators to see the episode.");
             
             // Generate episode on the podcast
             const release = activeArtistData.releases?.find(r => r.id === selectedReleaseId);

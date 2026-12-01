@@ -52,7 +52,7 @@ export const VogueSiteView: React.FC<{ initialArticle?: any, onClose: () => void
                     className="font-serif text-4xl tracking-widest text-zinc-900 uppercase mx-auto cursor-pointer"
                     onClick={() => setCurrentView('home')}
                 >
-                    VOGUE
+                    VOGH
                 </div>
                 <div className="p-2 text-zinc-600">
                     <SearchIcon className="w-5 h-5" />
@@ -126,13 +126,13 @@ export const VogueSiteView: React.FC<{ initialArticle?: any, onClose: () => void
                         {selectedArticle.title}
                     </h1>
                     <p className="text-center font-sans tracking-widest text-xs uppercase text-zinc-500 mb-10 pb-8 border-b border-zinc-200">
-                        By Vogue Editors • {selectedArticle.date || 'Exclusive'}
+                        By Vogh Editors • {selectedArticle.date || 'Exclusive'}
                     </p>
                     
                     {selectedArticle.image && (
                         <div className="mb-12">
                             <img src={selectedArticle.image} className="w-full h-auto object-cover shadow-sm" alt="Article image" />
-                            <p className="text-right text-[10px] text-zinc-400 font-sans mt-2 uppercase tracking-wide">Photographed for Vogue</p>
+                            <p className="text-right text-[10px] text-zinc-400 font-sans mt-2 uppercase tracking-wide">Photographed for Vogh</p>
                         </div>
                     )}
                     
@@ -141,7 +141,7 @@ export const VogueSiteView: React.FC<{ initialArticle?: any, onClose: () => void
                             <p key={i}>{paragraph}</p>
                         ))}
                         <p>It's clear that the cultural trajectory of {artistProfile?.name} is just beginning to take shape. With a keen eye for aesthetics and a wardrobe that continues to turn heads, the music industry is watching to see what happens next.</p>
-                        <p>For more exclusive fashion breakdowns, keep an eye on Vogue's rising stars coverage.</p>
+                        <p>For more exclusive fashion breakdowns, keep an eye on Vogh's rising stars coverage.</p>
                     </div>
                 </article>
             )}

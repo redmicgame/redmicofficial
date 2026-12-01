@@ -98,7 +98,7 @@ const ChartsTab: React.FC = () => {
                     <div className="flex justify-between items-center mb-4">
                         <div className="flex items-center gap-2">
                             <SpotifyIcon className="w-6 h-6"/>
-                            <h3 className="font-bold text-lg">Spotify Charts</h3>
+                            <h3 className="font-bold text-lg">Greenify Charts</h3>
                         </div>
                         <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'spotifyChart' })} className="text-sm text-red-400 flex items-center gap-1">
                             View Chart <ChevronRightIcon className="w-4 h-4" />

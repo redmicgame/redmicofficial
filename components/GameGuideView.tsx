@@ -239,9 +239,9 @@ const guideSections: GuideSection[] = [
                 <p>The most important stat in the game is <strong className="text-white">Song Quality</strong>. If your song quality is below 80, it will be hard to make it a global smash. Always use the most expensive studio you can afford (e.g. Abbey Road) to maximize your chances of generating an 80+ or 90+ quality song.</p>
                 
                 <h3 className="font-bold text-red-400 mt-4">2. Build Hype Pre-Release</h3>
-                <p>Hype acts as a multiplier for streams. Before dropping your single, do gigs, answer PopBase questions favorably, start fan wars on X, and accept feature/magazine offers. You want your Hype to be as high as possible the week the song drops.</p>
+                <p>Hype acts as a multiplier for streams. Before dropping your single, do gigs, answer PopBase questions favorably, start fan wars on Y, and accept feature/magazine offers. You want your Hype to be as high as possible the week the song drops.</p>
                 <h3 className="font-bold text-red-400 mt-4">3. Massive Playlist & Payola Push</h3>
-                <p>In the "Spotify for Artists" app, ALWAYS pitch your single to Editorial Playlists before launch. Once released, immediately go to the Payola app and dump money into Radio rotation, TikTok influencers, and Spotify playlisting. The more you spend, the higher it climbs.</p>
+                <p>In the "Greenify for Artists" app, ALWAYS pitch your single to Editorial Playlists before launch. Once released, immediately go to the Payola app and dump money into Radio rotation, TocTic influencers, and Greenify playlisting. The more you spend, the higher it climbs.</p>
                 <h3 className="font-bold text-red-400 mt-4">4. Drop A Music Video</h3>
                 <p>Go to the YouTube app and drop a High Budget Music Video for the song simultaneously. This adds massive first-week streams and pushes the song further up the Billboard Hot 100.</p>
             </>
@@ -356,14 +356,14 @@ const guideSections: GuideSection[] = [
         icon: <AmaAwardIcon className="w-5 h-5 text-zinc-300" />,
         content: (
             <>
-                <p>To win GRAMMYs, AMAs, Oscars, and end up with a legacy that lasts forever, you need a different strategy than just raw streams.</p>
+                <p>To win GRAMAYS, MAMs, Racros, and end up with a legacy that lasts forever, you need a different strategy than just raw streams.</p>
                 <h3 className="font-bold text-red-400 mt-4">1. Quality Over Everything</h3>
-                <p>Award shows look heavily at the underlying quality of your music. A 95-quality album with moderate streams will almost always beat a 70-quality album with billions of streams at the GRAMMYs. Delete low-quality songs from your studio so they don't drag down your album's average.</p>
+                <p>Award shows look heavily at the underlying quality of your music. A 95-quality album with moderate streams will almost always beat a 70-quality album with billions of streams at the GRAMAYS. Delete low-quality songs from your studio so they don't drag down your album's average.</p>
                 
                 <h3 className="font-bold text-red-400 mt-4">2. Submit on Time</h3>
-                <p>Check your Inbox religiously. Submissions for Oscars, VMAs, AMAs, and GRAMMYs come at specific times of the year and have a limited submission window. If you miss the email, you miss the awards year.</p>
+                <p>Check your Inbox religiously. Submissions for Racros, VMAs, MAMs, and GRAMAYS come at specific times of the year and have a limited submission window. If you miss the email, you miss the awards year.</p>
                 <h3 className="font-bold text-red-400 mt-4">3. Soundtrack Dominance</h3>
-                <p>If you get offered to write a track for a movie (e.g. <em>Wicked</em>, <em>Breaking Bad</em>), make an incredibly high-quality song for it. Movie soundtracks are the ONLY way to be nominated for "Best Original Song" at the Oscars.</p>
+                <p>If you get offered to write a track for a movie (e.g. <em>Wicked</em>, <em>Breaking Bad</em>), make an incredibly high-quality song for it. Movie soundtracks are the ONLY way to be nominated for "Best Original Song" at the Racros.</p>
                 <h3 className="font-bold text-red-400 mt-4">4. Perform at the Shows</h3>
                 <p>If you are nominated, the award show committee will often reach out to ask you to perform on their stage. Doing so boosts your favor with the voting body and significantly raises your popularity.</p>
             </>
@@ -376,12 +376,12 @@ const guideSections: GuideSection[] = [
         content: (
             <>
                 <h3 className="font-bold text-red-400">Auditions & Roles</h3>
-                <p>Once you achieve high popularity, you can start an acting career in the IMDb app. You can audition for roles in Movies, TV Shows, and Theater. Roles vary from Lead, Supporting, to Cameo.</p>
+                <p>Once you achieve high popularity, you can start an acting career in the DBMI app. You can audition for roles in Movies, TV Shows, and Theater. Roles vary from Lead, Supporting, to Cameo.</p>
                 <h3 className="font-bold text-red-400 mt-4">Filming & Premieres</h3>
                 <p>Booking a role will take up your time for a few weeks (or months) as you film. Upon completion, you will be asked to upload a Trailer and Cover image for the project.</p>
                 <p>After uploading, you'll receive an invitation to the <strong>Movie Premiere</strong>. You can upload your red carpet look, choose the premiere location, and generate massive buzz across PopBase and social media.</p>
-                <h3 className="font-bold text-red-400 mt-4">Oscars & Red Carpets</h3>
-                <p>As you attend award shows (GRAMMYs, Oscars, Golden Globes) and premieres, you'll build up a Red Carpet History tracking your best looks throughout your career.</p>
+                <h3 className="font-bold text-red-400 mt-4">Racros & Red Carpets</h3>
+                <p>As you attend award shows (GRAMAYS, Racros, Globe Actor Awards) and premieres, you'll build up a Red Carpet History tracking your best looks throughout your career.</p>
             </>
         )
     },
@@ -433,13 +433,13 @@ const guideSections: GuideSection[] = [
         icon: <FireIcon className="w-5 h-5" />,
         content: (
             <>
-                <h3 className="font-bold text-red-400">Social Media (X)</h3>
-                <p>Use the 'X' app to engage with your fanbase. You can make normal posts, start "fan wars" against rival artists for a hype boost, or "push" a song on iTunes during a fan war. The media (PopBase, TMZ) will also post about your activities, creating buzz and sometimes controversy.</p>
+                <h3 className="font-bold text-red-400">Social Media (Y)</h3>
+                <p>Use the 'Y' app to engage with your fanbase. You can make normal posts, start "fan wars" against rival artists for a hype boost, or "push" a song on uTunes during a fan war. The media (PopBase, TMZ) will also post about your activities, creating buzz and sometimes controversy.</p>
                 <h3 className="font-bold text-red-400 mt-4">Stage Name Changes</h3>
-                <p>As an independent artist, you are allowed to reinvent yourself by changing your stage name up to two times via the 'Profile' tab in Spotify for Artists.</p>
+                <p>As an independent artist, you are allowed to reinvent yourself by changing your stage name up to two times via the 'Profile' tab in Greenify for Artists.</p>
                 <p>However, when dealing with record labels, they may have an opinion on your brand: <br/>Micro, Small, and "Petty" labels have a 50% chance of demanding a name change when you try to sign. Petty labels will force you into picking from random names, while smaller labels will allow you to pick your own, or force you to pay a costly "Name Change Settlement Fee" if you want to keep your current name.</p>
                 <h3 className="font-bold text-red-400 mt-4">Media Features</h3>
-                <p>As you gain traction, you'll receive offers in your 'Inbox' for interviews and performances with platforms like Genius, The Tonight Show, and Vogue. Accepting these provides significant hype and popularity boosts.</p>
+                <p>As you gain traction, you'll receive offers in your 'Inbox' for interviews and performances with platforms like Genius, The Tonight Show, and Vogh. Accepting these provides significant hype and popularity boosts.</p>
                 <h3 className="font-bold text-red-400 mt-4">Exclusive Content (OnlyFans)</h3>
                 <p>Once you've built a dedicated fanbase, you can create an OnlyFans profile to monetize exclusive content and interact more directly with your top supporters, creating a new revenue stream.</p>
             </>
@@ -485,18 +485,18 @@ const guideSections: GuideSection[] = [
                 <h3 className="font-bold text-red-400 mt-4">Pre-2003: The Physical Golden Age</h3>
                 <p><strong>Physical Sales (90% market share):</strong> CDs, Cassettes, and Vinyl rule the world. <strong>Radio (100% impact):</strong> Radio play is the primary way your songs chart. You must dominate radio to succeed. No streaming or digital downloads exist.</p>
                 <h3 className="font-bold text-red-400 mt-4">2003 - 2007: The Digital Revolution Begins</h3>
-                <p><strong>iTunes & MySpace:</strong> In 2003, digital downloads (iTunes) become active, opening up the digital sales market. Additionally, MySpace becomes available from 2003-2011, allowing you to connect directly with fans, post blogs, and update your profile song for huge hype.</p>
+                <p><strong>uTunes & MySpace:</strong> In 2003, digital downloads (uTunes) become active, opening up the digital sales market. Additionally, MySpace becomes available from 2003-2011, allowing you to connect directly with fans, post blogs, and update your profile song for huge hype.</p>
                 <p><strong>YouTube (2005):</strong> The ability to post Music Videos, Interviews, and Live Performances debuts. A very critical visual era begins.</p>
                 
                 <h3 className="font-bold text-red-400 mt-4">2008 - 2011: The Streaming Dawn</h3>
-                <p><strong>Spotify & Twitter (X):</strong> In 2008, streaming (Spotify) goes live, slowly eating into market share. 'X' (Twitter) also goes mainstream, shifting organic hype towards micro-blogging and viral fan wars.</p>
+                <p><strong>Greenify & Y:</strong> In 2008, streaming (Greenify) goes live, slowly eating into market share. 'Y' also goes mainstream, shifting organic hype towards micro-blogging and viral fan wars.</p>
                 <p><strong>Market Dynamics:</strong> Physical sales steadily decline (dropping to 60%). Digital downloads peak in relevance alongside radio.</p>
                 <h3 className="font-bold text-red-400 mt-4">2012 - 2017: The Social Media Boom</h3>
-                <p><strong>Instagram (2012):</strong> Visual dominance shifts to Instagram. MySpace dies and is no longer available.</p>
+                <p><strong>IG (2012):</strong> Visual dominance shifts to IG. MySpace dies and is no longer available.</p>
                 <p><strong>OnlyFans (2016):</strong> A new way to monetize hardcore fans. Streaming slowly becomes the dominant force over digital and physical sales.</p>
                 
                 <h3 className="font-bold text-red-400 mt-4">2018+: The Streaming & Short-Form Era</h3>
-                <p><strong>TikTok (2018):</strong> Viral short-form video takes over. Songs explode seemingly overnight through trends.</p>
+                <p><strong>TocTic (2018):</strong> Viral short-form video takes over. Songs explode seemingly overnight through trends.</p>
                 <p><strong>Market Dynamics:</strong> Streaming has an 85% market share. Pure digital downloads are mostly dead. Physical sales only exist as niche record sales (5% - vinyl resurgence). Radio impact is significantly diluted to 30% of its former glory.</p>
             </>
         )

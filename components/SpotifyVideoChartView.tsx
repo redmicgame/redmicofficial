@@ -42,7 +42,7 @@ const SpotifyVideoChartView: React.FC = () => {
                         <svg className="w-5 h-5 text-[#1DB954]" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z"/>
                         </svg>
-                        <span>Spotify</span>
+                        <span>Greenify</span>
                     </div>
                 </div>
 

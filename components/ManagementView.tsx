@@ -185,7 +185,7 @@ const ManagementView: React.FC = () => {
                                             : 'bg-zinc-800 text-zinc-300 border-zinc-700 hover:bg-zinc-700'
                                     }`}
                                 >
-                                    <span>🟢</span> Spotify
+                                    <span>🟢</span> Greenify
                                 </button>
                                 <button
                                     type="button"
@@ -196,7 +196,7 @@ const ManagementView: React.FC = () => {
                                             : 'bg-zinc-800 text-zinc-300 border-zinc-700 hover:bg-zinc-700'
                                     }`}
                                 >
-                                    <span></span> Apple Music
+                                    <span></span> Peache Music
                                 </button>
                             </div>
                         </div>
@@ -637,7 +637,7 @@ const ManagementView: React.FC = () => {
                                             onClick={() => dispatch({ type: 'ANNOUNCE_HIATUS' })}
                                             className="w-full bg-blue-600 hover:bg-blue-500 font-bold p-3 rounded-lg text-white"
                                         >
-                                            Announce Hiatus on X
+                                            Announce Hiatus on Y
                                         </button>
                                     )}
                                     <p className="text-zinc-500 text-xs italic">

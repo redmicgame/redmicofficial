@@ -94,8 +94,8 @@ const ItunesVersionManager: React.FC<{ song: Song }> = ({ song }) => {
 
     return (
         <div className="col-span-2 mt-4 space-y-2 border-t border-zinc-700/50 pt-2">
-            <p className="font-bold text-xs text-zinc-400 uppercase tracking-wider">Release iTunes Version</p>
-            <p className="text-[10px] text-zinc-500 leading-tight">These chart exclusively on iTunes & boost original Hot 100 standing (Max 10).</p>
+            <p className="font-bold text-xs text-zinc-400 uppercase tracking-wider">Release uTunes Version</p>
+            <p className="text-[10px] text-zinc-500 leading-tight">These chart exclusively on uTunes & boost original Hot 100 standing (Max 10).</p>
             {(!song.itunesVersions || song.itunesVersions.length < 10) ? (
                 <div className="space-y-2 bg-zinc-900 p-2 rounded">
                     <div>
@@ -131,11 +131,11 @@ const ItunesVersionManager: React.FC<{ song: Song }> = ({ song }) => {
                     </button>
                 </div>
             ) : (
-                <p className="text-xs text-rose-400">Max iTunes versions reached (10).</p>
+                <p className="text-xs text-rose-400">Max uTunes versions reached (10).</p>
             )}
             {(song.itunesVersions?.length || 0) > 0 && (
                 <div className="space-y-1 mt-2">
-                    <p className="text-[10px] text-zinc-400 font-bold mb-1 border-b border-zinc-800 pb-1">Released iTunes Versions:</p>
+                    <p className="text-[10px] text-zinc-400 font-bold mb-1 border-b border-zinc-800 pb-1">Released uTunes Versions:</p>
                     {song.itunesVersions?.map(iv => (
                         <div key={iv.id} className="flex gap-2 items-center text-[10px] bg-zinc-900/50 p-1.5 rounded pr-2">
                             <img src={iv.coverArt} className="w-6 h-6 object-cover rounded-sm border border-zinc-700" />
@@ -331,10 +331,10 @@ const TrackItem: React.FC<TrackItemProps> = ({ song, chartInfo, isExpanded, onTo
                          <p className="font-semibold">{song.title}</p>
                          {song.isExclusive && song.exclusiveTo && (
                              <span className="text-[10px] font-bold bg-indigo-900/60 text-indigo-300 border border-indigo-500/40 px-1.5 py-0.5 rounded-full">
-                                 {song.exclusiveTo} Exclusive
+                                 {song.exclusiveTo === 'Spotify' ? 'Greenify' : song.exclusiveTo === 'Apple Music' ? 'Peache Music' : song.exclusiveTo === 'iTunes' ? 'uTunes' : song.exclusiveTo} Exclusive
                              </span>
                          )}
-                         {grammyWin && <GrammyAwardIcon className="w-4 h-4 text-yellow-400" title={`GRAMMY Winner: ${grammyWin}`} />}
+                         {grammyWin && <GrammyAwardIcon className="w-4 h-4 text-yellow-400" title={`GRAMAY Winner: ${grammyWin}`} />}
                          {song.isTakenDown && <span className="text-[10px] font-bold bg-red-900/80 text-red-400 px-1.5 py-0.5 rounded-full">TAKEN DOWN</span>}
                          {song.isVaulted && <span className="text-[10px] font-bold bg-zinc-700 text-zinc-300 px-1.5 py-0.5 rounded-full">VAULTED</span>}
                     </div>
@@ -726,7 +726,7 @@ const CatalogView: React.FC = () => {
                                             <div className="flex-grow">
                                                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                                                     <p className="font-bold text-lg">{project.title} {(project as any).hasDeluxe ? '(Deluxe)' : ''}</p>
-                                                    {grammyWin && <GrammyAwardIcon className="w-5 h-5 text-yellow-400" title={`GRAMMY Winner: ${grammyWin}`} />}
+                                                    {grammyWin && <GrammyAwardIcon className="w-5 h-5 text-yellow-400" title={`GRAMAY Winner: ${grammyWin}`} />}
                                                     <AlbumCertificationBadge streams={project.streams} sales={(project as any).sales} />
                                                 </div>
                                                 <p className="text-sm text-zinc-400">{formatNumber(totalUnits)} total units</p>
@@ -962,7 +962,7 @@ const CatalogView: React.FC = () => {
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex items-center gap-2 mb-1">
                                                             <p className="font-bold text-lg">{song.title}</p>
-                                                            {grammyWin && <GrammyAwardIcon className="w-5 h-5 text-yellow-400" title={`GRAMMY Winner: ${grammyWin}`} />}
+                                                            {grammyWin && <GrammyAwardIcon className="w-5 h-5 text-yellow-400" title={`GRAMAY Winner: ${grammyWin}`} />}
                                                             <SongCertificationBadge streams={song.streams} sales={song.sales} />
                                                         </div>
                                                         <button onClick={() => setExpandedSingleId(prev => prev === song.id ? null : song.id)} className="p-2 self-start text-zinc-400 hover:text-white">

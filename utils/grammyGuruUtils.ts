@@ -6,11 +6,11 @@ export const GRAMMY_GURU_AVATAR = `data:image/svg+xml;utf8,<svg xmlns="http://ww
 
 export const theGrammyGuruUser: XUser = {
   id: "thegrammyguru",
-  name: "The Grammy Guru",
-  username: "TheGrammyGuru",
+  name: "The Gramay Guru",
+  username: "TheGramayGuru",
   avatar: GRAMMY_GURU_AVATAR,
   isVerified: true,
-  bio: "Grammy predictions, eligibility screening, and official submissions coverage. Tracking the Recording Academy.",
+  bio: "Gramay predictions, eligibility screening, and official submissions coverage. Tracking the Recording Academy.",
   followersCount: 385000,
   followingCount: 142,
 };
@@ -209,12 +209,12 @@ export const generateGrammyGuruPredictionsPoster = (
   <path d="M 860 780 C 780 860 680 870 580 880" fill="none" stroke="#fde047" stroke-width="1.5" opacity="0.4" />
   
   <!-- Header Text -->
-  <text x="450" y="65" text-anchor="middle" font-family="'Cinzel', Georgia, serif" font-size="15" letter-spacing="4" fill="#fde047" font-weight="700">THE GRAMMY GURU'S</text>
+  <text x="450" y="65" text-anchor="middle" font-family="'Cinzel', Georgia, serif" font-size="15" letter-spacing="4" fill="#fde047" font-weight="700">THE GRAMAY GURU'S</text>
   <line x1="260" y1="95" x2="330" y2="95" stroke="#fde047" stroke-width="1.5" opacity="0.7" />
   <text x="450" y="100" text-anchor="middle" font-family="'Cinzel', Georgia, serif" font-size="19" letter-spacing="6" fill="#ffffff" font-weight="bold">FINAL PREDICTIONS</text>
   <line x1="570" y1="95" x2="640" y2="95" stroke="#fde047" stroke-width="1.5" opacity="0.7" />
   <text x="450" y="148" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="34" letter-spacing="2" fill="#fff5cc" font-weight="900" filter="url(#goldGlow)">${escapeXml(categoryName.toUpperCase())}</text>
-  <text x="450" y="180" text-anchor="middle" font-family="'Cinzel', Georgia, serif" font-size="13" letter-spacing="3" fill="#fde047" font-weight="600">AT THE ${ceremonyYear} GRAMMYs</text>
+  <text x="450" y="180" text-anchor="middle" font-family="'Cinzel', Georgia, serif" font-size="13" letter-spacing="3" fill="#fde047" font-weight="600">AT THE ${ceremonyYear} GRAMAYS</text>
 
   <!-- Contender Cards -->
   ${cardsSvg}
@@ -287,7 +287,7 @@ export const processGrammyGuruWeeklyTweets = (args: {
     if (yearsElapsed >= 3) {
       const bestContending = getBestContendingCategories(artistData, artistName, newDate.year);
       const isPluralNom = yearsElapsed > 5;
-      const content = `${artistName} is expected to earn ${pronouns.poss} first #GRAMMYs 🪩 ${isPluralNom ? "nominations" : "nomination"} in over ${yearsElapsed} years.\n\n${pronouns.Subj} is among the strongest contenders for ${bestContending} at the ${ceremonyYear} ceremony, and could pick up nominations in other categories.`;
+      const content = `${artistName} is expected to earn ${pronouns.poss} first #GRAMAYS 🪩 ${isPluralNom ? "nominations" : "nomination"} in over ${yearsElapsed} years.\n\n${pronouns.Subj} is among the strongest contenders for ${bestContending} at the ${ceremonyYear} ceremony, and could pick up nominations in other categories.`;
 
       postsToAdd.push({
         id: crypto.randomUUID(),
@@ -330,7 +330,7 @@ export const processGrammyGuruWeeklyTweets = (args: {
       }
     });
 
-    const content = `${artistName}'s Official Submissions for the ${ceremonyYear} #GRAMMYs 🪩 (exclusive to The Grammy Guru):\n\n${lines.join("\n")}\n\nPlease credit us (@TheGrammyGuru) if you're posting our exclusive submissions on your account.`;
+    const content = `${artistName}'s Official Submissions for the ${ceremonyYear} #GRAMAYS 🪩 (exclusive to The Gramay Guru):\n\n${lines.join("\n")}\n\nPlease credit us (@TheGramayGuru) if you're posting our exclusive submissions on your account.`;
 
     // Find song cover for submitted items (or top song)
     const submittedSongItem = userSubmissions.find((sub: any) => {
@@ -403,7 +403,7 @@ export const processGrammyGuruWeeklyTweets = (args: {
         predictedCat = "Best Country Solo Performance";
       }
 
-      const content = `${artistName} is expected to earn ${pronouns.poss} first-ever #GRAMMYs 🪩 nomination for "${forecastSong.title}"${withFeatureText}.\n\n${descriptor} is strongly forecasted for a nomination in ${predictedCat}, and could contend in more categories.`;
+      const content = `${artistName} is expected to earn ${pronouns.poss} first-ever #GRAMAYS 🪩 nomination for "${forecastSong.title}"${withFeatureText}.\n\n${descriptor} is strongly forecasted for a nomination in ${predictedCat}, and could contend in more categories.`;
 
       postsToAdd.push({
         id: crypto.randomUUID(),
@@ -445,8 +445,8 @@ export const processGrammyGuruWeeklyTweets = (args: {
       const npcChoice = pool[Math.floor(Math.random() * pool.length)];
 
       const subjectLine = includeNpc
-        ? `The Recording Academy's Screening Committee rejected ${artistName} and ${npcChoice}'s submissions for Best New Artist at the ${ceremonyYear} #GRAMMYs 🪩 , according to HITSDD.`
-        : `The Recording Academy's Screening Committee rejected ${artistName}'s submission for Best New Artist at the ${ceremonyYear} #GRAMMYs 🪩 , according to HITSDD.`;
+        ? `The Recording Academy's Screening Committee rejected ${artistName} and ${npcChoice}'s submissions for Best New Artist at the ${ceremonyYear} #GRAMAYS 🪩 , according to HITSDD.`
+        : `The Recording Academy's Screening Committee rejected ${artistName}'s submission for Best New Artist at the ${ceremonyYear} #GRAMAYS 🪩 , according to HITSDD.`;
 
       const content = `${subjectLine}\n\nThis continues Best New Artist's infamous history of subjective, ever-changing and inconsistent eligibility rules.`;
 
@@ -514,7 +514,7 @@ export const processGrammyGuruWeeklyTweets = (args: {
       const guruQuotePost: XPost = {
         id: crypto.randomUUID(),
         authorId: "thegrammyguru",
-        content: `${artistName} has ${countStr} for the ${ceremonyYear} #GRAMMYs 🪩 .`,
+        content: `${artistName} has ${countStr} for the ${ceremonyYear} #GRAMAYS 🪩 .`,
         quoteOf: fanPost,
         likes: Math.floor(Math.random() * 15000) + 4000,
         retweets: Math.floor(Math.random() * 3000) + 800,
@@ -564,7 +564,7 @@ export const processGrammyGuruWeeklyTweets = (args: {
       const lastName = artistName.split(" ").slice(-1)[0] || artistName;
       const isAlbum = topAlbum && topAlbum.songIds.includes(crossGenreSong.id);
       const itemTypeStr = isAlbum ? "album" : "single";
-      const content = `'${crossGenreSong.title}' by ${artistName} will be eligible at the ${ceremonyYear} #GRAMMYs 🪩 . However, due to its genre-bending sound, it is uncertain if it will end up placed in ${catA} or ${catB}.\n\n${lastName} is allowed to submit the ${itemTypeStr} to any genre category ${pronouns.subj} pleases, but the Recording Academy's Screening Committee will be able to move it if they disagree with the ${itemTypeStr}'s genre placement.`;
+      const content = `'${crossGenreSong.title}' by ${artistName} will be eligible at the ${ceremonyYear} #GRAMAYS 🪩 . However, due to its genre-bending sound, it is uncertain if it will end up placed in ${catA} or ${catB}.\n\n${lastName} is allowed to submit the ${itemTypeStr} to any genre category ${pronouns.subj} pleases, but the Recording Academy's Screening Committee will be able to move it if they disagree with the ${itemTypeStr}'s genre placement.`;
 
       postsToAdd.push({
         id: crypto.randomUUID(),
@@ -704,7 +704,7 @@ export const processGrammyGuruWeeklyTweets = (args: {
     const posterImage = generateGrammyGuruPredictionsPoster(targetCat, ceremonyYear, contenders);
 
     const bulletList = contenders.map((c) => `• ${c.artist} - "${c.title}"`).join("\n");
-    const content = `The Grammy Guru's final predictions for ${targetCat} nominations at the ${ceremonyYear} #GRAMMYs 🪩 :\n\n${bulletList}\n\nAlternate: ${alternateContender.artist} - "${alternateContender.title}"`;
+    const content = `The Gramay Guru's final predictions for ${targetCat} nominations at the ${ceremonyYear} #GRAMAYS 🪩 :\n\n${bulletList}\n\nAlternate: ${alternateContender.artist} - "${alternateContender.title}"`;
 
     postsToAdd.push({
       id: crypto.randomUUID(),

@@ -48,9 +48,9 @@ const CreateAmaPerformanceView: React.FC = () => {
         }
 
         const songTitles = Array.from(selectedSongIds).map(id => songs.find(s=>s.id === id)?.title).filter((title): title is string => !!title).join(' / ');
-        const videoTitle = `${activeArtist.name} Performs "${songTitles}" at the AMAs`;
+        const videoTitle = `${activeArtist.name} Performs "${songTitles}" at the MAMs`;
         
-        const description = `Watch ${activeArtist.name} perform a medley of "${songTitles}" live from the ${date.year} American Music Awards.`;
+        const description = `Watch ${activeArtist.name} perform a medley of "${songTitles}" live from the ${date.year} MAMs.`;
 
         const newVideo: Video = {
             id: crypto.randomUUID(),
@@ -74,7 +74,7 @@ const CreateAmaPerformanceView: React.FC = () => {
                 <button onClick={() => dispatch({ type: 'DECLINE_AMA_PERFORMANCE', payload: { emailId: activeAmaPerformanceOffer.emailId }})} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-xl font-bold">Plan AMAs Performance</h1>
+                <h1 className="text-xl font-bold">Plan MAMs Performance</h1>
             </header>
             <main className="flex-grow p-4 space-y-6 overflow-y-auto">
                 <div className="bg-red-600 text-white p-4 rounded-lg">

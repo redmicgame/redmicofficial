@@ -260,7 +260,7 @@ const InstagramView: React.FC = () => {
                 <div className="font-semibold text-base flex items-center gap-1">
                     {currentTab === 'profile' && <span className="flex items-center">{username} {isVerified && <VerifiedBadge />}</span>}
                     {currentTab === 'create' && <span>New post</span>}
-                    {currentTab === 'home' && <span className="font-serif italic font-bold text-xl tracking-tight">Instagram</span>}
+                    {currentTab === 'home' && <span className="font-serif italic font-bold text-xl tracking-tight">IG</span>}
                     {currentTab === 'reels' && <span>Reels</span>}
                     {currentTab === 'discover' && <span>Explore Celebrities</span>}
                     {currentTab === 'followers' && <span>Followers</span>}
@@ -421,7 +421,7 @@ const InstagramView: React.FC = () => {
                             <div className="mb-4 text-[13px]">
                                 <h2 className="font-semibold">{activeArtist.name}</h2>
                                 <p className="text-zinc-300">Musician/band</p>
-                                <p className="whitespace-pre-wrap mt-0.5">{activeArtistData.instagramBio || 'Official Instagram account.'}</p>
+                                <p className="whitespace-pre-wrap mt-0.5">{activeArtistData.instagramBio || 'Official IG account.'}</p>
                                 {activeArtistData.instagramLink && (
                                     <a href="#" className="flex items-center gap-1 text-[#E0F1FF] mt-1 font-semibold">
                                         <svg aria-label="Link icon" fill="currentColor" height="12" viewBox="0 0 24 24" width="12"><path d="M9.736 15.656a4.873 4.873 0 0 0 6.945.045l4.58-4.58a4.873 4.873 0 1 0-6.892-6.891L12.592 6.01a1 1 0 0 0 1.414 1.414l1.777-1.78a2.873 2.873 0 1 1 4.064 4.063l-4.58 4.58a2.872 2.872 0 0 1-4.062-.058 1 1 0 1 0-1.469 1.427Z"></path><path d="M14.264 8.344a4.873 4.873 0 0 0-6.945-.045l-4.58 4.58a4.873 4.873 0 1 0 6.892 6.891l1.777-1.78a1 1 0 1 0-1.414-1.414l-1.777 1.78a2.873 2.873 0 1 1-4.064-4.063l4.58-4.58a2.872 2.872 0 0 1 4.062.058 1 1 0 1 0 1.469-1.427Z"></path></svg>

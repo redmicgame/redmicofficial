@@ -52,11 +52,11 @@ export function generateSmartFanPosts(
   if (artistData.instagramPosts && artistData.instagramPosts.length > 0 && Math.random() < 0.45) {
     const recentPost = artistData.instagramPosts[0];
     const templates = [
-      `did y'all see what ${artistName} posted on instagram?! the visuals are UNREAL 😭`,
-      `${artistName}'s new instagram photo dump literally cleared every aesthetic this year.`,
-      `the caption "${recentPost.caption ? recentPost.caption.slice(0, 40) + '...' : '...'}" on ${artistName}'s new ig post... something huge is coming`,
-      `everyone go like and comment on ${artistName}'s new instagram post right now!! 📸`,
-      `${artistName} on instagram today. that's it. that's the whole tweet. pure perfection`,
+      `did y'all see what ${artistName} posted on IG?! the visuals are UNREAL 😭`,
+      `${artistName}'s new IG photo dump literally cleared every aesthetic this year.`,
+      `the caption "${recentPost.caption ? recentPost.caption.slice(0, 40) + '...' : '...'}" on ${artistName}'s new IG post... something huge is coming`,
+      `everyone go like and comment on ${artistName}'s new IG post right now!! 📸`,
+      `${artistName} on IG today. that's it. that's the whole post. pure perfection`,
     ];
     posts.push({
       id: crypto.randomUUID(),
@@ -73,10 +73,10 @@ export function generateSmartFanPosts(
   if (artistData.instagramReels && artistData.instagramReels.length > 0 && Math.random() < 0.35) {
     const recentReel = artistData.instagramReels[0];
     const templates = [
-      `not ${artistName} becoming an instagram reels comedian lmaoo i've watched this 50 times 😭`,
-      `${artistName}'s new reel already racking up ${formatNumber(recentReel.views)} views on instagram! pure star quality`,
-      `the way ${artistName} is hilarious on instagram reels... need them in a comedy movie immediately`,
-      `i literally cannot stop replaying ${artistName}'s latest reel on ig help me`,
+      `not ${artistName} becoming an IG reels comedian lmaoo i've watched this 50 times 😭`,
+      `${artistName}'s new reel already racking up ${formatNumber(recentReel.views)} views on IG! pure star quality`,
+      `the way ${artistName} is hilarious on IG reels... need them in a comedy movie immediately`,
+      `i literally cannot stop replaying ${artistName}'s latest reel on IG help me`,
     ];
     posts.push({
       id: crypto.randomUUID(),
@@ -140,7 +140,7 @@ export function generateSmartFanPosts(
     const templates = [
       `the notifications from ${artistName}'s '${channelName}' broadcast channel always make my day ❤️`,
       `the way ${artistName} texts in the '${channelName}' channel like we've been childhood besties`,
-      `if you're not in the '${channelName}' broadcast channel on instagram what are you doing with your life?? [${memberCount} members]`,
+      `if you're not in the '${channelName}' broadcast channel on IG what are you doing with your life?? [${memberCount} members]`,
       `the reactions in ${artistName}'s broadcast channel literally moving live the second they hit send 🏃‍♀️💨`,
     ];
 
@@ -171,10 +171,10 @@ export function generateSmartFanPosts(
     const recentTikTok = artistData.tiktokVideos[0];
     const viewsStr = formatNumber(recentTikTok.views || 250000);
     const templates = [
-      `${artistName}'s new tiktok audio has half of tiktok in an absolute chokehold right now 😭`,
-      `${artistName} being an effortless tiktok comedian on top of making hit records will always be iconic`,
-      `my whole for you page is just people recreating ${artistName}'s latest tiktok`,
-      `${artistName}'s tiktok has over ${viewsStr} views already... viral queen/king`,
+      `${artistName}'s new toctic audio has half of toctic in an absolute chokehold right now 😭`,
+      `${artistName} being an effortless toctic comedian on top of making hit records will always be iconic`,
+      `my whole for you page is just people recreating ${artistName}'s latest toctic`,
+      `${artistName}'s toctic has over ${viewsStr} views already... viral queen/king`,
     ];
     posts.push({
       id: crypto.randomUUID(),
@@ -388,7 +388,7 @@ export function getSmartCommentTemplates(
       );
     } else {
       templates.push(
-        `promoting on X instead of your onlyfans?`,
+        `promoting on Y instead of your onlyfans?`,
         `onlyfans era is crazy`
       );
     }
@@ -397,17 +397,17 @@ export function getSmartCommentTemplates(
   // Instagram Posts / Reels
   if (artistData.instagramPosts && artistData.instagramPosts.length > 0 && !isHater) {
     templates.push(
-      `now post the outtakes on instagram please!`,
-      `the instagram post earlier was lethal mother`,
-      `drop the outfit details from your ig`
+      `now post the outtakes on IG please!`,
+      `the IG post earlier was lethal mother`,
+      `drop the outfit details from your IG`
     );
   }
 
   // TikTok
   if (artistData.tiktokVideos && artistData.tiktokVideos.length > 0 && !isHater) {
     templates.push(
-      `make a tiktok to this sound please!!`,
-      `your tiktok sound is trending everywhere right now`
+      `make a toctic to this sound please!!`,
+      `your toctic sound is trending everywhere right now`
     );
   }
 

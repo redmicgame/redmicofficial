@@ -303,7 +303,7 @@ const SpotifyChartView: React.FC = () => {
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="bg-white text-[#00247d] text-[10px] font-black px-1.5 py-0.5 rounded">KWORB</span>
-                            <p className="font-bold text-base">Kworb Spotify Data</p>
+                            <p className="font-bold text-base">Kworb Greenify Data</p>
                         </div>
                         <p className="text-xs text-blue-200 mt-1">Weekly artist streams, solo vs feature breakdowns & album rankings</p>
                     </div>

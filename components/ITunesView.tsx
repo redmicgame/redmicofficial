@@ -464,7 +464,7 @@ const AlbumGridItem: React.FC<{ album: ITunesAlbum; onClick: () => void }> = ({ 
                 <img src={album.coverArt} alt={album.title} className="w-40 h-40 rounded-lg object-cover" />
                 {isExclusive && (
                     <span className="absolute top-1.5 left-1.5 bg-sky-600/90 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow tracking-wider uppercase">
-                        {isDeluxe ? 'Deluxe Excl.' : 'iTunes Excl.'}
+                        {isDeluxe ? 'Deluxe Excl.' : 'uTunes Excl.'}
                     </span>
                 )}
             </div>
@@ -758,7 +758,7 @@ const ITunesAlbumDetail: React.FC<{ albumData: any; navigateTo: Function; allAlb
                                 <h2 className="text-xl font-bold leading-tight">{title} <span className="inline-block bg-red-600 text-black text-[10px] font-black px-1 rounded-sm align-middle ml-1">E</span></h2>
                                 {albumData.isExclusive && (albumData.exclusiveTo === 'iTunes' || albumData.exclusivePlatforms?.includes('iTunes')) && (
                                     <span className="inline-block bg-sky-500/20 border border-sky-400 text-sky-300 text-[10px] font-bold px-2 py-0.5 rounded-full align-middle">
-                                        {albumData.isDeluxe ? 'iTunes Exclusive Deluxe' : 'iTunes Exclusive'}
+                                        {albumData.isDeluxe ? 'uTunes Exclusive Deluxe' : 'uTunes Exclusive'}
                                     </span>
                                 )}
                             </div>
@@ -803,7 +803,7 @@ const ITunesAlbumDetail: React.FC<{ albumData: any; navigateTo: Function; allAlb
             {tab === 'songs' && (
                 <div className="px-4">
                     <div className="mb-6">
-                        <h3 className="text-xl font-bold mb-1">iTunes Review</h3>
+                        <h3 className="text-xl font-bold mb-1">uTunes Review</h3>
                         <p className="text-zinc-400 text-sm italic">above you, below zero.</p>
                         <div className="mt-4 flex items-center gap-2">
                              <div className="text-white font-bold tracking-tighter text-sm flex items-center gap-1">

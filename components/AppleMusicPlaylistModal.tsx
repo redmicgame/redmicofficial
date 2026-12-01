@@ -17,17 +17,17 @@ const BANNER_COLOR_OPTIONS = [
 ];
 
 const CURATOR_TAG_OPTIONS = [
-    'Apple Music Pop',
-    'Apple Music R&B',
-    'Apple Music Hip-Hop',
-    'Apple Music Rock',
-    'Apple Music Country',
-    'Apple Music Electronic',
-    'Apple Music Indie',
-    'Apple Music Latin',
-    'Apple Music K-Pop',
-    'Apple Music Alternative',
-    'Apple Music Dance',
+    'Peache Music Pop',
+    'Peache Music R&B',
+    'Peache Music Hip-Hop',
+    'Peache Music Rock',
+    'Peache Music Country',
+    'Peache Music Electronic',
+    'Peache Music Indie',
+    'Peache Music Latin',
+    'Peache Music K-Pop',
+    'Peache Music Alternative',
+    'Peache Music Dance',
 ];
 
 interface AppleMusicPlaylistModalProps {
@@ -49,7 +49,9 @@ export const AppleMusicPlaylistModal: React.FC<AppleMusicPlaylistModalProps> = (
             ? playlist.badgeText 
             : (playlist?.type === 'playlist' ? 'Playlist' : 'Set List')
     );
-    const [curatorText, setCuratorText] = useState(playlist?.curatorText || 'Apple Music Pop');
+    const [curatorText, setCuratorText] = useState(
+        (playlist?.curatorText || 'Peache Music Pop').replace(/Apple Music/g, 'Peache Music')
+    );
     const [bannerColor, setBannerColor] = useState(playlist?.bannerColor || '#93c5fd');
     const [selectedSongIds, setSelectedSongIds] = useState<string[]>(playlist?.songIds || []);
     const [songSearch, setSongSearch] = useState('');
@@ -256,7 +258,7 @@ export const AppleMusicPlaylistModal: React.FC<AppleMusicPlaylistModalProps> = (
 
                         <div>
                             <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">
-                                Apple Music Curator Tag / Subtitle
+                                Peache Music Curator Tag / Subtitle
                             </label>
                             <div className="flex gap-2">
                                 <select 

@@ -273,11 +273,11 @@ const StartScreen: React.FC = () => {
                             </p>
                             <p className="text-[10px] text-zinc-500 leading-tight">
                                 {startYear < 2003 ? 'Physical sales dominate the charts. No digital or streaming platforms exist.' : 
-                                 startYear < 2006 ? 'Physical sales are strong, but digital downloads (iTunes) are beginning to rise. No streaming.' :
-                                 startYear < 2010 ? 'Digital downloads are booming. Social media (X/Twitter) is emerging.' :
-                                 startYear < 2013 ? 'Digital and physical sales remain, but streaming is on the horizon. Instagram is available.' :
+                                 startYear < 2006 ? 'Physical sales are strong, but digital downloads (uTunes) are beginning to rise. No streaming.' :
+                                 startYear < 2010 ? 'Digital downloads are booming. Social media (Y) is emerging.' :
+                                 startYear < 2013 ? 'Digital and physical sales remain, but streaming is on the horizon. IG is available.' :
                                  startYear < 2018 ? 'Streaming takes over as the primary way people consume music. Physical sales plummet.' :
-                                 'Streaming dominates everything. TikTok is the main driver of viral hits. Physical sales are for collectors.'}
+                                 'Streaming dominates everything. TocTic is the main driver of viral hits. Physical sales are for collectors.'}
                             </p>
                         </div>
                         <div>

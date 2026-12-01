@@ -316,18 +316,18 @@ const UkSinglesChartRaceView: React.FC = () => {
             if (contentType.includes('application/json')) {
                 data = await res.json();
             } else {
-                throw new Error(`Spotify service unavailable (${res.status}). Please check the link.`);
+                throw new Error(`Greenify service unavailable (${res.status}). Please check the link.`);
             }
 
             if (!res.ok || data?.error) {
-                throw new Error(data?.error || `Failed to fetch Spotify track (${res.status})`);
+                throw new Error(data?.error || `Failed to fetch Greenify track (${res.status})`);
             }
 
             if (!data.previewUrl) {
-                throw new Error('This track does not have an audio preview on Spotify.');
+                throw new Error('This track does not have an audio preview on Greenify.');
             }
 
-            const displayName = data.title ? `${data.title}${data.artist ? ` - ${data.artist}` : ''}` : 'Spotify Track';
+            const displayName = data.title ? `${data.title}${data.artist ? ` - ${data.artist}` : ''}` : 'Greenify Track';
             const audioEntry: SongAudioEntry = {
                 type: 'spotify',
                 url: data.previewUrl,
@@ -345,7 +345,7 @@ const UkSinglesChartRaceView: React.FC = () => {
             setActiveSpotifyInputSongId(null);
             setSpotifyInputUrl('');
         } catch (e: any) {
-            setSpotifyInputError(e.message || 'Failed to fetch Spotify track. Please check the URL.');
+            setSpotifyInputError(e.message || 'Failed to fetch Greenify track. Please check the URL.');
         } finally {
             setIsFetchingSpotify(false);
         }
@@ -1173,7 +1173,7 @@ const UkSinglesChartRaceView: React.FC = () => {
                                     Charting Songs in UK Race ({songsData.length})
                                 </span>
                                 <p className="text-[11px] text-indigo-300">
-                                    Upload MP3 files or paste Spotify links to play the track while each song is charting at top position
+                                    Upload MP3 files or paste Greenify links to play the track while each song is charting at top position
                                 </p>
                             </div>
                             <span className="text-[11px] text-pink-300 font-semibold bg-pink-950/60 border border-pink-800/40 px-2.5 py-0.5 rounded-full w-fit">
@@ -1284,9 +1284,9 @@ const UkSinglesChartRaceView: React.FC = () => {
                                                                 setSpotifyInputError('');
                                                             }}
                                                             className="bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-800/60 text-emerald-300 hover:text-emerald-100 font-bold text-xs px-2.5 py-1 rounded-xl transition-all flex items-center gap-1"
-                                                            title="Paste Spotify link for this song"
+                                                            title="Paste Greenify link for this song"
                                                         >
-                                                            <span>🟢 Spotify</span>
+                                                            <span>🟢 Greenify</span>
                                                         </button>
                                                     </div>
                                                 )}
@@ -1299,7 +1299,7 @@ const UkSinglesChartRaceView: React.FC = () => {
                                                 <div className="flex items-center gap-2">
                                                     <input
                                                         type="text"
-                                                        placeholder="Paste Spotify track link (e.g. https://open.spotify.com/track/...)"
+                                                        placeholder="Paste Greenify track link (e.g. https://open.spotify.com/track/...)"
                                                         value={spotifyInputUrl}
                                                         onChange={(e) => setSpotifyInputUrl(e.target.value)}
                                                         onKeyDown={(e) => {

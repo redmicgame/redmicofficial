@@ -93,7 +93,7 @@ const ImdbView: React.FC = () => {
                     <svg fill="currentColor" viewBox="0 0 24 24" width="24" height="24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg>
                 </button>
                 <div className="font-bold text-lg flex items-center gap-1">
-                    <span className="text-[#f5c518] font-black">IMDb</span>
+                    <span className="text-[#f5c518] font-black">DBMI</span>
                 </div>
                 <div className="w-6"></div>
             </div>
@@ -130,7 +130,7 @@ const ImdbView: React.FC = () => {
                         <div className="w-full h-full flex flex-col items-center justify-center text-zinc-600 font-medium p-4 text-center">
                             <span className="text-3xl mb-2">🎬</span>
                             <p className="text-sm">No Trailers Released Yet</p>
-                            <p className="text-xs text-zinc-500 mt-1">Accept movie & TV roles to premiere official trailers on IMDb!</p>
+                            <p className="text-xs text-zinc-500 mt-1">Accept movie & TV roles to premiere official trailers on DBMI!</p>
                         </div>
                     )}
                 </div>
@@ -146,7 +146,7 @@ const ImdbView: React.FC = () => {
                                 ✕
                             </button>
                             <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
-                                <span className="text-xs bg-[#f5c518] text-black font-black px-2 py-0.5 rounded">IMDb EXCLUSIVE</span>
+                                <span className="text-xs bg-[#f5c518] text-black font-black px-2 py-0.5 rounded">DBMI EXCLUSIVE</span>
                                 <h3 className="font-bold text-base text-white">{latestTrailer.title} ({latestTrailer.year})</h3>
                             </div>
                             <div className="aspect-video bg-black rounded-lg overflow-hidden relative flex items-center justify-center">

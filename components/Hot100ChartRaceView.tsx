@@ -320,18 +320,18 @@ const Hot100ChartRaceView: React.FC = () => {
                 data = await res.json();
             } else {
                 const text = await res.text();
-                throw new Error(`Spotify service unavailable (${res.status}). Please check the link.`);
+                throw new Error(`Greenify service unavailable (${res.status}). Please check the link.`);
             }
 
             if (!res.ok || data?.error) {
-                throw new Error(data?.error || `Failed to fetch Spotify track (${res.status})`);
+                throw new Error(data?.error || `Failed to fetch Greenify track (${res.status})`);
             }
 
             if (!data.previewUrl) {
-                throw new Error('This track does not have an audio preview on Spotify.');
+                throw new Error('This track does not have an audio preview on Greenify.');
             }
 
-            const displayName = data.title ? `${data.title}${data.artist ? ` - ${data.artist}` : ''}` : 'Spotify Track';
+            const displayName = data.title ? `${data.title}${data.artist ? ` - ${data.artist}` : ''}` : 'Greenify Track';
             const audioEntry: SongAudioEntry = {
                 type: 'spotify',
                 url: data.previewUrl,
@@ -349,7 +349,7 @@ const Hot100ChartRaceView: React.FC = () => {
             setActiveSpotifyInputSongId(null);
             setSpotifyInputUrl('');
         } catch (e: any) {
-            setSpotifyInputError(e.message || 'Failed to fetch Spotify track. Please check the URL.');
+            setSpotifyInputError(e.message || 'Failed to fetch Greenify track. Please check the URL.');
         } finally {
             setIsFetchingSpotify(false);
         }
@@ -1182,7 +1182,7 @@ const Hot100ChartRaceView: React.FC = () => {
                                     Charting Songs in Race ({songsData.length})
                                 </span>
                                 <p className="text-[11px] text-zinc-400">
-                                    Upload MP3 files or paste Spotify links to play the track while each song is charting at #1 position
+                                    Upload MP3 files or paste Greenify links to play the track while each song is charting at #1 position
                                 </p>
                             </div>
                             <span className="text-[11px] text-amber-300 font-semibold bg-amber-950/60 border border-amber-800/40 px-2.5 py-0.5 rounded-full w-fit">
@@ -1276,7 +1276,7 @@ const Hot100ChartRaceView: React.FC = () => {
                                                             </span>
                                                             <span className="max-w-[110px] sm:max-w-[140px] truncate">
                                                                 {audioInfo.type === 'spotify'
-                                                                    ? `Spotify: ${audioInfo.name}`
+                                                                    ? `Greenify: ${audioInfo.name}`
                                                                     : audioInfo.name}
                                                             </span>
                                                             {isCurrentlyPlaying && (
@@ -1335,22 +1335,22 @@ const Hot100ChartRaceView: React.FC = () => {
                                                                 }
                                                             }}
                                                             className="bg-emerald-950/80 hover:bg-emerald-900/90 text-emerald-300 hover:text-emerald-200 border border-emerald-700/60 hover:border-emerald-500 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
-                                                            title="Paste a Spotify song link"
+                                                            title="Paste a Greenify song link"
                                                         >
                                                             <span>🟢</span>
-                                                            <span>Spotify link</span>
+                                                            <span>Greenify link</span>
                                                         </button>
                                                     </div>
                                                 )}
                                             </div>
                                         </div>
 
-                                        {/* Inline Spotify Link Input Box */}
+                                        {/* Inline Greenify Link Input Box */}
                                         {isInputtingSpotify && (
                                             <div className="mt-1 bg-zinc-900 border border-emerald-500/50 rounded-xl p-3 flex flex-col gap-2">
                                                 <div className="flex items-center justify-between text-xs text-zinc-300 font-bold">
                                                     <span className="flex items-center gap-1.5 text-emerald-400">
-                                                        <span>🟢</span> Paste Spotify Track Link for "{s.title}"
+                                                        <span>🟢</span> Paste Greenify Track Link for "{s.title}"
                                                     </span>
                                                     <button
                                                         onClick={() => {
@@ -1391,7 +1391,7 @@ const Hot100ChartRaceView: React.FC = () => {
                                                     <p className="text-[11px] text-red-400 font-medium">{spotifyInputError}</p>
                                                 ) : (
                                                     <p className="text-[11px] text-zinc-400">
-                                                        Paste any Spotify track URL (e.g. from Spotify's Share &gt; Copy Song Link). It will play during this song's charting weeks.
+                                                        Paste any Greenify track URL (e.g. from Greenify's Share &gt; Copy Song Link). It will play during this song's charting weeks.
                                                     </p>
                                                 )}
                                             </div>

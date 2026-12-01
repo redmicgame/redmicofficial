@@ -218,7 +218,7 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
           text: `"${standout1}" and "${standout2}" back-to-back is an insane run. There are virtually no skips on the entire project for me so far.`,
           replies: [
             { text: `Came here to comment this exact thing! The cohesion from front to back is remarkable. One of the strongest bodies of work this year.` },
-            { text: `Pitchfork better give this at least an 8.0 BNM or we riot.` },
+            { text: `Fork n’ Pitch better give this at least an 8.0 BNM or we riot.` },
           ],
         },
         {
@@ -315,11 +315,11 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
           {
             text: `Top 10 locked in! Looking at the tracking data, could this actually make a push for top 3 next week?`,
             replies: [
-              { text: `If the radio adds keep coming in at this rate, absolutely. Spotify US is holding steady in the top 5 too.` },
+              { text: `If the radio adds keep coming in at this rate, absolutely. Greenify US is holding steady in the top 5 too.` },
             ],
           },
           {
-            text: `Well deserved. It's been everywhere on TikTok and Instagram Reels for the past two weeks.`,
+            text: `Well deserved. It's been everywhere on TocTic and IG Reels for the past two weeks.`,
           },
         ],
         artistProfile,
@@ -492,7 +492,7 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
       const comments = buildCommentThread(
         [
           {
-            text: `GRAMMY WINNER ${artistName.toUpperCase()}! The acceptance speech had me tearing up, so well deserved after years of dedication.`,
+            text: `GRAMAY WINNER ${artistName.toUpperCase()}! The acceptance speech had me tearing up, so well deserved after years of dedication.`,
             replies: [
               { text: `They truly earned this. The academy finally made the right call in ${topWin.name}.` },
               { text: `And the live performance earlier in the broadcast was easily the highlight of the entire telecast.` },
@@ -509,14 +509,14 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
         id: crypto.randomUUID(),
         author: getRandomUsername(),
         timeAgo: getRandomTimeAgo(),
-        title: `[AWARDS] ${artistName} officially wins ${topWin.name} at the Grammy Awards!`,
-        content: `Major congratulations to ${artistName} on their Grammy victory for ${topWin.name}! \n\nDrop your thoughts on the win and their telecast performance below!`,
+        title: `[AWARDS] ${artistName} officially wins ${topWin.name} at the Gramay Awards!`,
+        content: `Major congratulations to ${artistName} on their Gramay victory for ${topWin.name}! \n\nDrop your thoughts on the win and their telecast performance below!`,
         upvotes: baseUpvotes,
         commentCount: Math.floor(baseUpvotes * 0.15) + 75,
         image: artistData.artistImages?.[0] || null,
         subreddit: 'popheads',
         flair: 'AWARDS',
-        userFlair: 'Grammy Winner Stan',
+        userFlair: 'Gramay Winner Stan',
         comments,
       });
     } else if (userNomCategories.length > 0) {
@@ -542,14 +542,14 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
         id: crypto.randomUUID(),
         author: getRandomUsername(),
         timeAgo: getRandomTimeAgo(),
-        title: `[AWARDS] Grammy Nominations: ${artistName} scores ${userNomCategories.length} nomination(s) including ${topNom.name}!`,
-        content: `The Recording Academy has officially announced the nominees for the upcoming Grammy ceremony! \n\n${artistName} picked up ${userNomCategories.length} nomination(s). Can they bring home the win?`,
+        title: `[AWARDS] Gramay Nominations: ${artistName} scores ${userNomCategories.length} nomination(s) including ${topNom.name}!`,
+        content: `The Recording Academy has officially announced the nominees for the upcoming Gramay ceremony! \n\n${artistName} picked up ${userNomCategories.length} nomination(s). Can they bring home the win?`,
         upvotes: baseUpvotes,
         commentCount: Math.floor(baseUpvotes * 0.12) + 40,
         image: artistData.artistImages?.[0] || null,
         subreddit: 'popheads',
         flair: 'AWARDS',
-        userFlair: 'Grammy Campaigner',
+        userFlair: 'Gramay Campaigner',
         comments,
       });
     }
@@ -664,7 +664,7 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
         author: getRandomUsername(),
         timeAgo: getRandomTimeAgo(),
         title: `[RUMOR] Low quality snippet of unreleased ${artistName} track surfaces online — sounds like an 80s synth-pop banger`,
-        content: `A 20-second low quality audio snippet allegedly from recent studio sessions was shared on Discord and Twitter today.\n\nThe snippet features energetic synths and signature soaring vocals. Have you heard it? Do you think it's intended for the next era?`,
+        content: `A 20-second low quality audio snippet allegedly from recent studio sessions was shared on Discord and Y today.\n\nThe snippet features energetic synths and signature soaring vocals. Have you heard it? Do you think it's intended for the next era?`,
         upvotes: baseUpvotes,
         commentCount: Math.floor(baseUpvotes * 0.18) + 40,
         image: artistData.artistImages?.[0] || null,

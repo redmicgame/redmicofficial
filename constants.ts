@@ -82,11 +82,11 @@ export const getPromotionPackages = (year: number) => {
     }
 
     if (year >= 2010 && year < 2020) {
-        packages.song.push({ name: 'Twitter PR Beef', weeklyCost: 40000, boost: 3.5, description: 'Manufacture a beef online to drive song streams.', requiredTier: 'Mid-high' });
+        packages.song.push({ name: 'Y PR Beef', weeklyCost: 40000, boost: 3.5, description: 'Manufacture a beef online to drive song streams.', requiredTier: 'Mid-high' });
     }
 
     if (year >= 2018) {
-        packages.song.push({ name: 'TikTok Dance Challenge', weeklyCost: 80000, boost: 5.0, description: 'Pay influencers to make your hook go viral.', requiredTier: 'Mid-high' });
+        packages.song.push({ name: 'TocTic Dance Challenge', weeklyCost: 80000, boost: 5.0, description: 'Pay influencers to make your hook go viral.', requiredTier: 'Mid-high' });
     }
 
     // Modern super-tier
@@ -104,7 +104,7 @@ export const getPromotionPackages = (year: number) => {
     // --- RESURGENCE ---
     packages.resurgence.push({ name: 'Memory Machine', weeklyCost: 31250, boost: 10, description: 'Revive a classic with a modern "organic" trend.' });
     if (year >= 2018) {
-        packages.resurgence.push({ name: 'TikTok Sound Rebirth', weeklyCost: 150000, boost: 40, description: 'Your old acoustic bridge becomes the #1 global trend.' });
+        packages.resurgence.push({ name: 'TocTic Sound Rebirth', weeklyCost: 150000, boost: 40, description: 'Your old acoustic bridge becomes the #1 global trend.' });
     } else {
         packages.resurgence.push({ name: 'Feature Film Sync', weeklyCost: 125000, boost: 25, description: 'Get your old song featured in a blockbuster teen drama.' });
     }
@@ -728,7 +728,7 @@ export const TALENT_AGENCIES: TalentAgency[] = [
     { id: 'ta_boutique', name: 'Boutique Talent Agency', feePercent: 25, minPopularity: 0, minSkill: 0, perks: ['Entry-level auditions', 'Voice acting & indie projects'] },
     { id: 'ta3', name: 'United Talent Agency (UTA)', feePercent: 20, minPopularity: 30, minSkill: 20, perks: ['Indie movies', 'TV guest star roles', 'Cable drama auditions'] },
     { id: 'ta2', name: 'William Morris Endeavor (WME)', feePercent: 15, minPopularity: 55, minSkill: 40, perks: ['Major TV Series', 'Studio comedies & dramas', 'Press junket placement'] },
-    { id: 'ta1', name: 'Creative Artists Agency (CAA)', feePercent: 10, minPopularity: 80, minSkill: 65, perks: ['A-List Blockbusters', 'Oscar-bait lead roles', 'Top pay & negotiations'] }
+    { id: 'ta1', name: 'Creative Artists Agency (CAA)', feePercent: 10, minPopularity: 80, minSkill: 65, perks: ['A-List Blockbusters', 'Racro-bait lead roles', 'Top pay & negotiations'] }
 ];
 
 export const NPC_ARTIST_IMAGES: Record<string, string> = {

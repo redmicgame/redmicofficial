@@ -238,7 +238,7 @@ const S4AUpcomingReleaseDetailView: React.FC<{
                   </button>
                   <p className="text-xs text-zinc-400 mt-2">
                     Track names will be revealed on your countdown page, and Pop
-                    Base will post on X.
+                    Base will post on Y.
                   </p>
                 </div>
               ) : (
@@ -254,7 +254,7 @@ const S4AUpcomingReleaseDetailView: React.FC<{
                     />
                   )}
                   <p className="text-xs text-zinc-400 text-center">
-                    Pop Base announced your tracklist on X!
+                    Pop Base announced your tracklist on Y!
                   </p>
                 </div>
               )}
@@ -1585,7 +1585,7 @@ const S4AProfile: React.FC = () => {
 
       <div className="bg-zinc-100 p-4 rounded-lg space-y-3">
         <h2 className="font-bold flex items-center gap-1">
-          Spotify Verification{" "}
+          Greenify Verification{" "}
           {activeArtistData.isSpotifyVerified && (
             <span className="text-blue-500 w-4 h-4 rounded-full flex items-center justify-center text-[10px] border border-blue-500">
               ✓
@@ -1594,7 +1594,7 @@ const S4AProfile: React.FC = () => {
         </h2>
         {activeArtistData.isSpotifyVerified ? (
           <p className="text-sm font-semibold text-green-600">
-            You are verified on Spotify.
+            You are verified on Greenify.
           </p>
         ) : (
           <>

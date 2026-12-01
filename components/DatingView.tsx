@@ -1544,7 +1544,7 @@ const DatingView: React.FC = () => {
                                 className="w-full bg-zinc-800 hover:bg-zinc-750 border border-zinc-700 p-4 rounded-xl text-left space-y-1 transition-all"
                             >
                                 <span className="font-bold text-sm text-indigo-300 block">🎬 Cast Partner in Upcoming Music Video</span>
-                                <p className="text-xs text-zinc-400">Put your partner in front of the lens. +25 Hype, +10 Affection, and viral TikTok trends.</p>
+                                <p className="text-xs text-zinc-400">Put your partner in front of the lens. +25 Hype, +10 Affection, and viral TocTic trends.</p>
                             </button>
                         </div>
 
@@ -1778,7 +1778,7 @@ const DatingView: React.FC = () => {
                                     <span className="font-bold text-sm text-amber-300">🎪 Celebrity Extravaganza Carnival</span>
                                     <span className="text-xs font-mono font-bold text-zinc-300">$50,000</span>
                                 </div>
-                                <p className="text-xs text-zinc-400 mt-1">Ferris wheel, petting zoo, celebrity guests, and viral TikTok coverage (+35 Hype).</p>
+                                <p className="text-xs text-zinc-400 mt-1">Ferris wheel, petting zoo, celebrity guests, and viral TocTic coverage (+35 Hype).</p>
                             </button>
                         </div>
 

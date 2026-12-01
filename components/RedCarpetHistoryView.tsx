@@ -2,21 +2,34 @@ import React, { useState, useMemo } from 'react';
 import { useGame } from '../context/GameContext';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 
+const formatAwardShowLabel = (show: string): string => {
+    if (show === 'GRAMMYs' || show === 'GRAMAYS') return 'GRAMAYS';
+    if (show === 'AMAs' || show === 'MAMs') return 'MAMs';
+    if (show === 'Golden Globes' || show === 'Globe Actor Awards') return 'Globe Actor Awards';
+    if (show === 'Oscars' || show === 'Racros') return 'Racros';
+    return show;
+};
+
 const RedCarpetHistoryView: React.FC = () => {
     const { dispatch, activeArtistData } = useGame();
     const [selectedAwardShow, setSelectedAwardShow] = useState<string>('All');
 
     const looks = useMemo(() => {
-        let allLooks = activeArtistData?.pastRedCarpetLooks ? [...activeArtistData.pastRedCarpetLooks] : [];
+        let allLooks = activeArtistData?.pastRedCarpetLooks
+            ? activeArtistData.pastRedCarpetLooks.map(look => ({
+                ...look,
+                awardShow: formatAwardShowLabel(look.awardShow),
+            }))
+            : [];
         if (activeArtistData?.xPosts) {
             activeArtistData.xPosts.forEach(post => {
                 if (post.image && (post.content.includes('red carpet.') || post.content.includes('premiere in'))) {
                     let awardShow = 'Unknown';
-                    if (post.content.includes('#GRAMMYs')) awardShow = 'GRAMMYs';
+                    if (post.content.includes('#GRAMAYS') || post.content.includes('#GRAMMYs')) awardShow = 'GRAMAYS';
                     else if (post.content.includes('#VMAs')) awardShow = 'VMAs';
-                    else if (post.content.includes('#AMAs')) awardShow = 'AMAs';
-                    else if (post.content.includes('#GoldenGlobes')) awardShow = 'Golden Globes';
-                    else if (post.content.includes('#Oscars')) awardShow = 'Oscars';
+                    else if (post.content.includes('#MAMs') || post.content.includes('#AMAs')) awardShow = 'MAMs';
+                    else if (post.content.includes('#GlobeActorAwards') || post.content.includes('#GoldenGlobes')) awardShow = 'Globe Actor Awards';
+                    else if (post.content.includes('#Racros') || post.content.includes('#Oscars')) awardShow = 'Racros';
                     else if (post.content.includes('premiere in')) {
                         const match = post.content.match(/stuns for '(.*?)' premiere/);
                         if (match && match[1]) awardShow = 'Premiere: ' + match[1];

@@ -1842,6 +1842,11 @@ export interface CustomAwardShowCategory {
   genre?: string;
 }
 
+export interface CustomAppOverride {
+  name?: string;
+  logoUrl?: string;
+}
+
 export interface RedMicProState {
   unlocked: boolean;
   subscriptionType: "yearly" | "lifetime" | "code" | null;
@@ -1849,6 +1854,7 @@ export interface RedMicProState {
   subscriptionEndDate?: GameDate;
   hypeMode?: "locked" | "manual";
   appOrder?: string[];
+  customApps?: Record<string, CustomAppOverride>;
 }
 
 export interface OnlyFansPost {
@@ -3747,6 +3753,17 @@ export type GameAction =
   | {
       type: "UPDATE_NPC_COVER";
       payload: { artistName: string; newCover: string };
+    }
+  | {
+      type: "UPDATE_CUSTOM_APP";
+      payload: { view: string; name?: string; logoUrl?: string };
+    }
+  | {
+      type: "RESET_CUSTOM_APP";
+      payload: { view: string };
+    }
+  | {
+      type: "RESET_ALL_CUSTOM_APPS";
     }
   | {
       type: "ACCEPT_VOGUE_OFFER";

@@ -165,7 +165,7 @@ const AchievementsView: React.FC = () => {
                         <div className="flex items-center gap-4">
                             <div className="flex-1 w-full flex flex-col justify-center">
                                 <p className="text-5xl font-black text-white">{formatNumber(activeArtistData.peakMonthlyListeners)}</p>
-                                <p className="text-zinc-400 font-semibold mt-1">Listeners on Spotify</p>
+                                <p className="text-zinc-400 font-semibold mt-1">Listeners on Greenify</p>
                             </div>
                         </div>
                     </div>
@@ -223,11 +223,11 @@ const AchievementsView: React.FC = () => {
                     />
                 </AchievementCard>
                 
-                <AchievementCard title="Highest Rated Projects (Pitchfork)" accentColorClass="text-red-400">
+                <AchievementCard title="Highest Rated Projects (Fork n’ Pitch)" accentColorClass="text-red-400">
                     <ExpandableList 
                         items={bestReviewedProjects} 
                         getValue={(item) => item.pitchforkReview?.score ?? 0} 
-                        emptyMessage="No projects reviewed by Pitchfork yet." 
+                        emptyMessage="No projects reviewed by Fork n’ Pitch yet." 
                     />
                 </AchievementCard>
                 

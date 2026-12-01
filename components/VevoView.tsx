@@ -32,7 +32,7 @@ const VevoView: React.FC = () => {
 
         dispatch({ type: 'UPDATE_ARTIST_FUNDS', payload: -cost });
         dispatch({ type: 'UPDATE_VIDEO', payload: { id: videoId, updates: { isOnSpotify: true, spotifyViews: 0, spotifyDailyViews: [] } } });
-        alert('Video distributed to Spotify!');
+        alert('Video distributed to Greenify!');
     };
 
     return (
@@ -48,8 +48,8 @@ const VevoView: React.FC = () => {
             </div>
 
             <div className="p-4">
-                <h2 className="text-2xl font-bold mb-2">Spotify Distribution</h2>
-                <p className="text-zinc-400 mb-6">Distribute your YouTube music videos to Spotify. Cost is based on your popularity.</p>
+                <h2 className="text-2xl font-bold mb-2">Greenify Distribution</h2>
+                <p className="text-zinc-400 mb-6">Distribute your YouTube music videos to Greenify. Cost is based on your popularity.</p>
                 <div className="bg-zinc-900 p-4 rounded-lg mb-6 border border-zinc-800">
                     <p className="text-sm text-zinc-400">Current Cost per Video</p>
                     <p className="text-3xl font-bold text-green-500">${formatNumber(cost)}</p>

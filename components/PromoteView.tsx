@@ -69,12 +69,12 @@ const PromotionModal: React.FC<{
                                         : 'bg-zinc-900 text-zinc-400 border-zinc-700 hover:text-white'
                                 }`}
                             >
-                                <span></span> Apple Music Only
+                                <span>🍑</span> Peache Music Only
                             </button>
                         </div>
                         {targetPlatform === 'appleMusic' && (
                             <p className="text-xs text-rose-400 mt-1.5 font-medium">
-                                Payola boost / resurgence will apply exclusively to Apple Music streams and Apple Music charts.
+                                Payola boost / resurgence will apply exclusively to Peache Music streams and Peache Music charts.
                             </p>
                         )}
                     </div>
@@ -487,7 +487,7 @@ const PromoteView: React.FC = () => {
                                                     <span className="text-xs font-normal bg-zinc-700 px-2 py-0.5 rounded capitalize">{promo.promoQuality} Quality</span>
                                                     {promo.targetPlatform === 'appleMusic' && (
                                                         <span className="text-[11px] font-bold bg-[#fa243c]/20 text-[#fa243c] border border-[#fa243c]/40 px-2 py-0.5 rounded flex items-center gap-1">
-                                                            <span></span> Apple Music Only
+                                                            <span>🍑</span> Peache Music Only
                                                         </span>
                                                     )}
                                                 </div>

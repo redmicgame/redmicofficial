@@ -170,7 +170,7 @@ const ActingCareerView: React.FC = () => {
   const completedRoles = roles.filter(r => r.status === 'Completed' || r.status === 'Released');
 
   const skillTitle = useMemo(() => {
-    if (actingSkill >= 85) return 'A-List Oscar Contender';
+    if (actingSkill >= 85) return 'A-List Racro Contender';
     if (actingSkill >= 65) return 'Mainstream Lead Actor';
     if (actingSkill >= 45) return 'Rising Hollywood Talent';
     if (actingSkill >= 25) return 'Recognizable Supporting Actor';
@@ -356,7 +356,7 @@ const ActingCareerView: React.FC = () => {
           <span className="text-xs bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded font-semibold border border-zinc-700">Acting Hub</span>
         </div>
         <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'imdb' })} className="text-xs bg-[#f5c518] text-black font-bold px-2 py-1 rounded hover:bg-yellow-400">
-          IMDb Page
+          DBMI Page
         </button>
       </div>
 

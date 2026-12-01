@@ -206,7 +206,7 @@ const YouTubeHome: React.FC = () => {
     }, [allPlayerArtists, artistsData]);
 
     const filters = useMemo(() => {
-        const baseFilters = ['All', 'Music Videos', 'Live', 'Interviews', 'Genius', 'GRAMMYs'];
+        const baseFilters = ['All', 'Music Videos', 'Live', 'Interviews', 'Genius', 'GRAMAYS'];
         if (careerMode === 'group' && group) {
             const memberFilters = [group.name, ...group.members.map(m => m.name)];
             return [...baseFilters, ...memberFilters];
@@ -239,8 +239,8 @@ const YouTubeHome: React.FC = () => {
         if (activeFilter === 'Genius') {
             return sortedByDate.filter(v => v.type === 'Genius Verified');
         }
-        if (activeFilter === 'GRAMMYs') {
-            return sortedByDate.filter(v => v.type === 'Live Performance' && v.title.toLowerCase().includes('grammys'));
+        if (activeFilter === 'GRAMAYS') {
+            return sortedByDate.filter(v => v.type === 'Live Performance' && (v.title.toLowerCase().includes('gramays') || v.title.toLowerCase().includes('grammys')));
         }
 
         const artistToFilter = allPlayerArtists.find(a => a.name === activeFilter);

@@ -117,7 +117,7 @@ export async function loadAllAudioFromDB(): Promise<Record<string, SongAudioEntr
                 results[item.songId] = {
                     type: 'spotify',
                     url: item.url,
-                    name: item.name || 'Spotify Track',
+                    name: item.name || 'Greenify Track',
                     spotifyTrackId: item.spotifyTrackId,
                     spotifyUrl: item.spotifyUrl,
                 };

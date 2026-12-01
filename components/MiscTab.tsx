@@ -269,16 +269,16 @@ const MiscTab: React.FC = () => {
 
                 <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'grammys' })} className="w-full bg-zinc-800 p-4 rounded-lg text-left hover:bg-zinc-700 transition-colors flex justify-between items-center">
                     <div>
-                        <h3 className="font-bold text-lg">GRAMMY History</h3>
-                        <p className="text-sm text-zinc-400">View your lifetime GRAMMY performance.</p>
+                        <h3 className="font-bold text-lg">GRAMAY History</h3>
+                        <p className="text-sm text-zinc-400">View your lifetime GRAMAYS performance.</p>
                     </div>
                     <ChevronRightIcon className="w-6 h-6 text-zinc-500" />
                 </button>
                 
                 <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'amas' })} className="w-full bg-zinc-800 p-4 rounded-lg text-left hover:bg-zinc-700 transition-colors flex justify-between items-center">
                     <div>
-                        <h3 className="font-bold text-lg text-red-500">AMA History</h3>
-                        <p className="text-sm text-zinc-400">View your lifetime American Music Awards performance.</p>
+                        <h3 className="font-bold text-lg text-red-500">MAM History</h3>
+                        <p className="text-sm text-zinc-400">View your lifetime MAMs performance.</p>
                     </div>
                     <ChevronRightIcon className="w-6 h-6 text-zinc-500" />
                 </button>
@@ -453,8 +453,8 @@ const MiscTab: React.FC = () => {
                 )}
 
                  <div className="bg-zinc-800 p-4 rounded-lg">
-                    <h3 className="font-bold text-lg mb-2">X Fan Content (Images)</h3>
-                    <p className="text-sm text-zinc-400 mb-4">Upload images of your artist here. Fan accounts on X will randomly use them in their posts about you.</p>
+                    <h3 className="font-bold text-lg mb-2">Y Fan Content (Images)</h3>
+                    <p className="text-sm text-zinc-400 mb-4">Upload images of your artist here. Fan accounts on Y will randomly use them in their posts about you.</p>
                     <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mb-4">
                         {activeArtistData.artistImages.map((img, index) => {
                             const url = typeof img === 'string' ? img : img.url;
@@ -479,7 +479,7 @@ const MiscTab: React.FC = () => {
                 </div>
                 
                  <div className="bg-zinc-800 p-4 rounded-lg">
-                    <h3 className="font-bold text-lg mb-2">X Fan Content (Videos)</h3>
+                    <h3 className="font-bold text-lg mb-2">Y Fan Content (Videos)</h3>
                     <p className="text-sm text-zinc-400 mb-4">Upload short video clips. Fan accounts will post them. A thumbnail will be generated automatically.</p>
                     <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mb-4">
                         {activeArtistData.artistVideoThumbnails.map((thumb, index) => {
@@ -509,7 +509,7 @@ const MiscTab: React.FC = () => {
 
                 <div className="bg-zinc-800 p-4 rounded-lg">
                     <h3 className="font-bold text-lg mb-2">Paparazzi Photos (for TMZ)</h3>
-                    <p className="text-sm text-zinc-400 mb-4">Upload "paparazzi" style photos. TMZ may post these on X, creating news and controversy.</p>
+                    <p className="text-sm text-zinc-400 mb-4">Upload "paparazzi" style photos. TMZ may post these on Y, creating news and controversy.</p>
                     <div className="space-y-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <label htmlFor="paparazzi-upload" className="w-full aspect-video bg-zinc-700 rounded-md border-2 border-dashed border-zinc-500 flex items-center justify-center cursor-pointer hover:border-red-500">
@@ -522,7 +522,7 @@ const MiscTab: React.FC = () => {
                                     <option>Scandal</option>
                                     <option>Fashion</option>
                                     <option>Candid</option>
-                                    <option>TikTok Fan</option>
+                                    <option value="TikTok Fan">TocTic Fan</option>
                                 </select>
                                 <button onClick={handleAddPaparazziPhoto} disabled={!paparazziImage} className="w-full h-10 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg disabled:bg-zinc-600">
                                     Add Photo
@@ -600,8 +600,8 @@ const MiscTab: React.FC = () => {
 
                     <div className="flex items-center justify-between mb-4 border-b border-zinc-700 pb-4">
                         <div className="flex-grow pr-4">
-                            <p className="font-bold">Spotify Snapshot Frequency</p>
-                            <p className="text-xs text-zinc-400">Toggle whether Spotify snapshots display daily or weekly stats.</p>
+                            <p className="font-bold">Greenify Snapshot Frequency</p>
+                            <p className="text-xs text-zinc-400">Toggle whether Greenify snapshots display daily or weekly stats.</p>
                         </div>
                         <div className="flex bg-zinc-800 p-1 rounded-lg border border-zinc-700 shrink-0">
                             <button
@@ -629,8 +629,8 @@ const MiscTab: React.FC = () => {
 
                     <div className="flex items-center justify-between mb-4 border-b border-zinc-700 pb-4">
                         <div className="flex-grow pr-4">
-                            <p className="font-bold">Spotify Snapshot Style</p>
-                            <p className="text-xs text-zinc-400">Choose the visual style for your Spotify snapshot images.</p>
+                            <p className="font-bold">Greenify Snapshot Style</p>
+                            <p className="text-xs text-zinc-400">Choose the visual style for your Greenify snapshot images.</p>
                         </div>
                         <select 
                             value={gameState.spotifySnapshotStyle || 'normal'}

@@ -69,7 +69,7 @@ const AscapView: React.FC = () => {
                 <div className="bg-white p-6 shadow-md border-t-8 border-blue-900 mb-6">
                     <h2 className="text-2xl font-bold mb-2">Digital Streaming Rights Management</h2>
                     <p className="text-sm text-gray-700">
-                        In the modern era, music generates revenue primarily through streaming services like Spotify and Apple Music. 
+                        In the modern era, music generates revenue primarily through streaming services like Greenify and Peache Music. 
                         Songs are NOT automatically available on streaming platforms. 
                         You must negotiate back-catalog clearances and pay server hosting fees to distribute your music digitally.
                     </p>

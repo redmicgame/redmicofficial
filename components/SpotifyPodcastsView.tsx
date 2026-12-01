@@ -50,7 +50,7 @@ const SpotifyPodcastsView: React.FC = () => {
                         <div className="flex items-center text-xs text-zinc-400 mt-2">
                             <span className="bg-[#a970ff] text-black font-bold px-1 rounded mr-2 flex items-center gap-1">
                                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                Verified by Spotify
+                                Verified by Greenify
                             </span>
                         </div>
                     </div>

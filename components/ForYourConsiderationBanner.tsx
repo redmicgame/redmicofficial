@@ -5,7 +5,7 @@ import AmaAwardIcon from './icons/AmaAwardIcon';
 import OscarAwardIcon from './icons/OscarAwardIcon';
 import BritAwardIcon from './icons/BritAwardIcon';
 import GoldenGlobeAwardIcon from './icons/GoldenGlobeAwardIcon';
-import XIcon from './icons/XIcon';
+import XMarkIcon from './icons/XMarkIcon';
 
 interface ForYourConsiderationBannerProps {
   dataString?: string;
@@ -58,17 +58,28 @@ export const ForYourConsiderationBanner: React.FC<ForYourConsiderationBannerProp
   // Format award show title
   const formattedAwardTitle =
     awardShowTitle ||
-    (awardShow === 'GRAMMYs'
-      ? 'FOR YOUR GRAMMY® CONSIDERATION'
-      : awardShow === 'AMAs'
-      ? 'FOR YOUR AMAs CONSIDERATION'
+    (awardShow === 'GRAMMYs' || (awardShow as string) === 'GRAMAYS'
+      ? 'FOR YOUR GRAMAY® CONSIDERATION'
+      : awardShow === 'AMAs' || (awardShow as string) === 'MAMs'
+      ? 'FOR YOUR MAMs CONSIDERATION'
       : awardShow === 'BRITs'
       ? 'FOR YOUR BRIT AWARDS CONSIDERATION'
-      : awardShow === 'OSCARS'
-      ? 'FOR YOUR OSCAR® CONSIDERATION'
-      : awardShow === 'Golden Globes'
-      ? 'FOR YOUR GOLDEN GLOBES CONSIDERATION'
+      : awardShow === 'OSCARS' || (awardShow as string) === 'Racros'
+      ? 'FOR YOUR RACRO® CONSIDERATION'
+      : awardShow === 'Golden Globes' || (awardShow as string) === 'Globe Actor Awards'
+      ? 'FOR YOUR GLOBE ACTOR AWARDS CONSIDERATION'
       : `FOR YOUR ${(awardShow as string).toUpperCase()} CONSIDERATION`);
+
+  const displayAwardShowName =
+    awardShow === 'GRAMMYs'
+      ? 'GRAMAYS'
+      : awardShow === 'AMAs'
+      ? 'MAMs'
+      : awardShow === 'OSCARS'
+      ? 'RACROS'
+      : awardShow === 'Golden Globes'
+      ? 'GLOBE ACTOR AWARDS'
+      : (awardShow as string).toUpperCase();
 
   // Award Show Icon
   const renderAwardIcon = () => {
@@ -222,7 +233,7 @@ export const ForYourConsiderationBanner: React.FC<ForYourConsiderationBannerProp
               FOR VOTING ACADEMY CONSIDERATION ONLY
             </p>
             <p className="text-[8px] sm:text-[9px] tracking-[0.2em] uppercase text-amber-300/70 font-semibold mt-0.5">
-              OFFICIAL {awardShow.toUpperCase()} FYC CAMPAIGN • {date ? date.year : new Date().getFullYear()}
+              OFFICIAL {displayAwardShowName} FYC CAMPAIGN • {date ? date.year : new Date().getFullYear()}
             </p>
           </div>
         </div>
@@ -250,7 +261,7 @@ export const ForYourConsiderationBanner: React.FC<ForYourConsiderationBannerProp
               className="absolute top-4 right-4 z-30 bg-black/70 hover:bg-black text-white p-2.5 rounded-full border border-zinc-700 transition-colors shadow-lg"
               title="Close"
             >
-              <XIcon className="w-5 h-5" />
+              <XMarkIcon className="w-5 h-5" />
             </button>
 
             {/* Full Banner Display */}
@@ -268,7 +279,7 @@ export const ForYourConsiderationBanner: React.FC<ForYourConsiderationBannerProp
               <button
                 onClick={() => {
                   navigator.clipboard?.writeText?.(
-                    `For Your Consideration: ${artistName} - ${mainProjectName} for ${awardShow}`
+                    `For Your Consideration: ${artistName} - ${mainProjectName} for ${displayAwardShowName}`
                   );
                   alert('FYC Campaign details copied to clipboard!');
                 }}

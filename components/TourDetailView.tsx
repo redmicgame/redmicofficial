@@ -188,7 +188,7 @@ const TourDetailView: React.FC = () => {
                 {tour.status === 'finished' && (!activeArtistData.actingRoles || !activeArtistData.actingRoles.some(r => r.title === `${tour.name}: The Documentary`)) && (
                     <div className="bg-zinc-800 p-4 rounded-xl space-y-3 border border-zinc-700">
                         <h3 className="font-bold text-lg text-white">Release Tour Documentary</h3>
-                        <p className="text-sm text-zinc-400">Release a movie documenting the tour to boost hype and popularity, which will appear on your IMDb profile.</p>
+                        <p className="text-sm text-zinc-400">Release a movie documenting the tour to boost hype and popularity, which will appear on your DBMI profile.</p>
                         <button 
                             onClick={() => {
                                 dispatch({ type: 'RELEASE_TOUR_DOCUMENTARY', payload: { tourId: tour.id, coverUrl: tour.bannerImage }});

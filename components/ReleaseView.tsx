@@ -433,9 +433,9 @@ const ReleaseView: React.FC = () => {
                                 </label>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                     {([
-                                        { id: 'iTunes', label: 'iTunes', sub: 'Digital Sales', color: 'border-sky-500 bg-sky-500/20 text-sky-300' },
-                                        { id: 'Apple Music', label: 'Apple Music', sub: 'Streaming Exclusive', color: 'border-rose-500 bg-rose-500/20 text-rose-300' },
-                                        { id: 'Spotify', label: 'Spotify', sub: 'Streaming Exclusive', color: 'border-emerald-500 bg-emerald-500/20 text-emerald-300' },
+                                        { id: 'iTunes', label: 'uTunes', sub: 'Digital Sales', color: 'border-sky-500 bg-sky-500/20 text-sky-300' },
+                                        { id: 'Apple Music', label: 'Peache Music', sub: 'Streaming Exclusive', color: 'border-rose-500 bg-rose-500/20 text-rose-300' },
+                                        { id: 'Spotify', label: 'Greenify', sub: 'Streaming Exclusive', color: 'border-emerald-500 bg-emerald-500/20 text-emerald-300' },
                                         { id: 'YouTube Music', label: 'YouTube Music', sub: 'Streaming Exclusive', color: 'border-red-500 bg-red-500/20 text-red-300' },
                                     ] as const).map((plat) => (
                                         <button
@@ -456,8 +456,8 @@ const ReleaseView: React.FC = () => {
                             </div>
                             <p className="text-[11px] text-zinc-400 italic bg-zinc-900/60 p-2.5 rounded-lg border border-zinc-800">
                                 {exclusivePlatform === 'iTunes'
-                                    ? `Available exclusively on iTunes! Deluxes and songs will be sold as digital downloads and chart on iTunes.`
-                                    : `Streams exclusively on ${exclusivePlatform}! Fans on other streaming platforms will react and talk about the exclusivity on social media.`}
+                                    ? `Available exclusively on uTunes! Deluxes and songs will be sold as digital downloads and chart on uTunes.`
+                                    : `Streams exclusively on ${exclusivePlatform === 'Spotify' ? 'Greenify' : exclusivePlatform === 'Apple Music' ? 'Peache Music' : exclusivePlatform}! Fans on other streaming platforms will react and talk about the exclusivity on social media.`}
                             </p>
                         </div>
                     )}

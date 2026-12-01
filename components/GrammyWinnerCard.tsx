@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { GrammyWinnerCardData } from '../utils/grammyCardUtils';
-import XIcon from './icons/XIcon';
+import XMarkIcon from './icons/XMarkIcon';
 
 interface GrammyWinnerCardProps {
   dataString?: string;
@@ -179,7 +179,7 @@ export const GrammyWinnerCard: React.FC<GrammyWinnerCardProps> = ({
               {/* Top Title */}
               <div className="relative z-10 leading-[0.94] font-black tracking-tight text-[17px] sm:text-[26px] md:text-[28px] bg-gradient-to-r from-[#f3ff78] via-[#8af7b8] to-[#3be3c5] bg-clip-text text-transparent">
                 <div>
-                  Grammy
+                  Gramay
                   <span className="text-[8px] sm:text-[11px] align-top ml-0.5 text-[#a7f7bd]">
                     ®
                   </span>
@@ -233,9 +233,9 @@ export const GrammyWinnerCard: React.FC<GrammyWinnerCardProps> = ({
               type="button"
               onClick={() => setShowFullModal(false)}
               className="absolute -top-11 right-0 bg-zinc-800 hover:bg-zinc-700 text-white p-2 rounded-full border border-zinc-700 transition-colors"
-              aria-label="Close Grammy Winner graphic"
+              aria-label="Close Gramay Winner graphic"
             >
-              <XIcon className="w-5 h-5" />
+              <XMarkIcon className="w-5 h-5" />
             </button>
             <GrammyWinnerCard cardData={data} isInteractive={false} className="mt-0" />
           </div>

@@ -406,7 +406,7 @@ export const KworbDataView: React.FC = () => {
 
                 {/* Main Artist Page Heading */}
                 <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-gray-950 mt-5 font-['Arial',sans-serif]">
-                    {currentArtistName} - Spotify Top {activeTab === 'songs' ? 'Songs |' : 'Albums'}
+                    {currentArtistName} - Greenify Top {activeTab === 'songs' ? 'Songs |' : 'Albums'}
                 </h1>
 
                 {/* Last Updated Date */}
@@ -504,7 +504,7 @@ export const KworbDataView: React.FC = () => {
                                 {songsData.length === 0 && (
                                     <tr>
                                         <td colSpan={4} className="py-12 text-center text-gray-500">
-                                            No songs recorded yet for this artist. Record and release songs in the Studio to view your Spotify Kworb data!
+                                            No songs recorded yet for this artist. Record and release songs in the Studio to view your Greenify Kworb data!
                                         </td>
                                     </tr>
                                 )}
@@ -563,7 +563,7 @@ export const KworbDataView: React.FC = () => {
                                 {albumsData.length === 0 && (
                                     <tr>
                                         <td colSpan={4} className="py-12 text-center text-gray-500">
-                                            No albums or EPs released yet for this artist. Release an album or mixtape to view your Spotify Kworb album rankings!
+                                            No albums or EPs released yet for this artist. Release an album or mixtape to view your Greenify Kworb album rankings!
                                         </td>
                                     </tr>
                                 )}
@@ -576,7 +576,7 @@ export const KworbDataView: React.FC = () => {
                 <div className="mt-8 text-xs text-gray-500 space-y-1 pb-16">
                     <p>* Feature tracks are denoted with an asterisk.</p>
                     <p>^ Deluxe, Anniversary, or Compilation editions are marked with a caret symbol.</p>
-                    <p>Data reflects Spotify streaming activity tabulated weekly.</p>
+                    <p>Data reflects Greenify streaming activity tabulated weekly.</p>
                 </div>
             </div>
         </div>

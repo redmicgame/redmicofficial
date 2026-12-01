@@ -202,7 +202,7 @@ const AppleMusicReleaseDetailView: React.FC<{ releaseId: string; onBack: () => v
                                 {release.isExclusive && (release.exclusiveTo === 'Apple Music' || release.exclusivePlatforms?.includes('Apple Music')) && (
                                     <>
                                         <span>•</span>
-                                        <span className="text-[#fa243c] font-black"> Apple Music Exclusive</span>
+                                        <span className="text-[#fa243c] font-black">Peache Music Exclusive</span>
                                     </>
                                 )}
                             </p>
@@ -296,7 +296,7 @@ const AppleMusicReleaseDetailView: React.FC<{ releaseId: string; onBack: () => v
                                 {release.review ? release.review.text : release.wikipediaSummary}
                                 <button onClick={() => release.review ? setIsReviewExpanded(true) : setIsDescriptionExpanded(true)} className="font-bold text-white ml-1">MORE</button>
                             </p>
-                            {release.review && <p className="text-zinc-400 text-sm mt-2">Pitchfork • {release.review.score.toFixed(1)}</p>}
+                            {release.review && <p className="text-zinc-400 text-sm mt-2">Fork n’ Pitch • {release.review.score.toFixed(1)}</p>}
                         </section>
                     )}
 
@@ -357,7 +357,7 @@ const AppleMusicReleaseDetailView: React.FC<{ releaseId: string; onBack: () => v
                                             <img src={pl.coverArt} className="w-36 h-36 sm:w-40 sm:h-40 rounded-xl object-cover shadow-lg group-hover:scale-105 transition-transform duration-300" alt={pl.name} />
                                         </div>
                                         <p className="font-semibold truncate mt-2 text-white text-sm">{pl.name}</p>
-                                        <p className="text-xs text-zinc-400 truncate mt-0.5">Apple Music Editorial</p>
+                                        <p className="text-xs text-zinc-400 truncate mt-0.5">Peache Music Editorial</p>
                                     </div>
                                 ))}
                             </div>
@@ -570,7 +570,7 @@ const AppleMusicView: React.FC = () => {
     if (!activeArtist || !activeArtistData) {
         return (
             <div className="bg-black text-white h-full overflow-y-auto flex items-center justify-center pb-24">
-                <p>Loading Apple Music...</p>
+                <p>Loading Peache Music...</p>
             </div>
         );
     }
@@ -698,7 +698,7 @@ const AppleMusicView: React.FC = () => {
                                 <button 
                                     onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'appleMusicForArtists' })}
                                     className="w-11 h-11 bg-zinc-900/80 backdrop-blur-md border border-zinc-700/50 rounded-full flex items-center justify-center text-white hover:bg-zinc-800 font-serif font-bold text-lg"
-                                    title="Apple Music for Artists"
+                                    title="Peache Music for Artists"
                                 >
                                     i
                                 </button>
@@ -899,7 +899,7 @@ const AppleMusicView: React.FC = () => {
                                             </span>
                                         </div>
                                         <p className="font-semibold text-sm text-white truncate mt-2">{clip.title}</p>
-                                        <p className="text-xs text-zinc-400 mt-0.5">Vevo • Apple Music Exclusive</p>
+                                        <p className="text-xs text-zinc-400 mt-0.5">Vevo • Peache Music Exclusive</p>
                                     </div>
                                 ))}
                             </div>
@@ -934,7 +934,7 @@ const AppleMusicView: React.FC = () => {
                                             {pl.title}
                                         </h3>
                                         <p className="text-xs text-zinc-400 truncate mt-0.5 font-medium">
-                                            {pl.curatorText || 'Apple Music Pop'}
+                                            {(pl.curatorText || 'Peache Music Pop').replace(/Apple Music/g, 'Peache Music')}
                                         </p>
                                     </div>
                                 ))}

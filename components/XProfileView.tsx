@@ -236,7 +236,7 @@ const XProfileView: React.FC = () => {
             {user.isPlayer && xSuspensionStatus?.isSuspended && xSuspensionStatus.accountId === user.id && (
                 <div className="bg-zinc-800 p-3 text-center text-sm text-zinc-300">
                     <strong>Account suspended</strong>
-                    <p className="text-xs">X suspends accounts which violate the X Rules.</p>
+                    <p className="text-xs">Y suspends accounts which violate the Y Rules.</p>
                 </div>
             )}
 
@@ -730,7 +730,7 @@ const XProfileView: React.FC = () => {
                             <img src={user.avatar} className="w-20 h-20 rounded-full object-cover filter grayscale bg-zinc-800" alt={user.name} />
                             <h3 className="font-bold text-lg mt-3 flex items-center gap-1">{user.name} <UserVerifiedBadge isVerified={user.isVerified} className="w-5 h-5" /></h3>
                             <p className="text-zinc-500">@{user.username}</p>
-                            <p className="font-bold text-xl mt-3">𝕏.com</p>
+                            <p className="font-bold text-xl mt-3">Y.com</p>
                         </div>
                         <div className="mt-8 p-4 space-y-6">
                             <div className="flex items-center gap-4">
@@ -760,7 +760,7 @@ const XProfileView: React.FC = () => {
                                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
                                 <div>
                                     <p className="font-bold text-white text-lg">Connected via</p>
-                                    <p className="text-zinc-500">{['X for Android', 'X for iPhone', 'X Web App', 'United States App Store'][(user.username.length || 0) % 4]}</p>
+                                    <p className="text-zinc-500">{['Y for Android', 'Y for iPhone', 'Y Web App', 'United States App Store'][(user.username.length || 0) % 4]}</p>
                                 </div>
                             </div>
                         </div>

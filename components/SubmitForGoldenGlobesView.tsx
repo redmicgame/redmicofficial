@@ -146,7 +146,7 @@ const SubmitForGoldenGlobesView: React.FC = () => {
     const fycPreviewData: FycBannerData = {
         id: 'preview',
         awardShow: 'Golden Globes',
-        awardShowTitle: 'FOR YOUR GOLDEN GLOBES CONSIDERATION',
+        awardShowTitle: 'FOR YOUR GLOBE ACTOR AWARDS CONSIDERATION',
         artistId: activeArtist.id,
         artistName: activeArtist.name,
         artistImage: activeArtist.image || activeArtistData.artistImages?.[0] || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop',
@@ -164,7 +164,7 @@ const SubmitForGoldenGlobesView: React.FC = () => {
                     <button onClick={() => dispatch({type: 'CHANGE_VIEW', payload: 'game'})} className="p-2 rounded-full hover:bg-white/10">
                         <ArrowLeftIcon className="w-6 h-6" />
                     </button>
-                    <h1 className="text-xl font-bold text-amber-400">Golden Globe Submissions</h1>
+                    <h1 className="text-xl font-bold text-amber-400">Globe Actor Awards Submissions</h1>
                 </div>
                 {hasAnySelection && (
                     <button
@@ -179,7 +179,7 @@ const SubmitForGoldenGlobesView: React.FC = () => {
             <main className="flex-grow overflow-y-auto p-4 space-y-6">
                 <div className="bg-amber-400/10 border border-amber-400/30 p-4 rounded-xl text-amber-100">
                     <p className="font-bold text-amber-400 mb-1">Hollywood Foreign Press Association</p>
-                    <p className="text-sm">Submit your eligible film and television work from this year for Golden Globe consideration.</p>
+                    <p className="text-sm">Submit your eligible film and television work from this year for Globe Actor Awards consideration.</p>
                 </div>
 
                 <div className="space-y-6">
@@ -228,7 +228,7 @@ const SubmitForGoldenGlobesView: React.FC = () => {
                         </button>
                     </div>
                     <p className="text-center text-xs text-zinc-400 flex items-center justify-center gap-1.5">
-                        <span className="text-amber-400 font-semibold">Pop Base</span> will post your official 'For Your Consideration' banner on X next week.
+                        <span className="text-amber-400 font-semibold">Pop Base</span> will post your official 'For Your Consideration' banner on Y next week.
                     </p>
                 </div>
             </main>
@@ -253,7 +253,7 @@ const SubmitForGoldenGlobesView: React.FC = () => {
                             isInteractive={false}
                         />
                         <p className="text-center text-xs text-zinc-400 mt-3">
-                            This banner will be published by Pop Base on X one week after submission.
+                            This banner will be published by Pop Base on Y one week after submission.
                         </p>
                     </div>
                 </div>

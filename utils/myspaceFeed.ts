@@ -41,7 +41,7 @@ export function getInitialMySpaceFeed(artistName: string, date: GameDate): MySpa
       authorHandle: 'tom',
       authorAvatar: MYSPACE_AVATARS.tom,
       isVerified: true,
-      content: `Welcome to MySpace, ${artistName}! Thanks for joining my network. So hyped to follow your musical journey! Make sure to set your profile song, track your weekly CD sales & iTunes downloads, and code your custom HTML layout!`,
+      content: `Welcome to MySpace, ${artistName}! Thanks for joining my network. So hyped to follow your musical journey! Make sure to set your profile song, track your weekly CD sales & uTunes downloads, and code your custom HTML layout!`,
       kudos: 84210,
       commentsCount: 1420,
       repostsCount: 320,
@@ -135,7 +135,7 @@ export function generateWeeklyMySpaceFeedPosts(
       authorHandle: 'apple_keynote',
       authorAvatar: MYSPACE_AVATARS.apple,
       isVerified: true,
-      content: `STEVE JOBS INTRODUCES THE ITUNES MUSIC STORE: "Rip. Mix. Burn." Today digital music changes forever! Songs cost just 99¢ with zero monthly subscription fees! Fans are already racing to purchase and sync ${artistName}'s tracks directly to their iPods!`,
+      content: `STEVE JOBS INTRODUCES THE UTUNES MUSIC STORE: "Rip. Mix. Burn." Today digital music changes forever! Songs cost just 99¢ with zero monthly subscription fees! Fans are already racing to purchase and sync ${artistName}'s tracks directly to their iPods!`,
       kudos: Math.floor(Math.random() * 35000) + 18000,
       commentsCount: Math.floor(Math.random() * 1200) + 400,
       repostsCount: Math.floor(Math.random() * 500) + 150,
@@ -151,7 +151,7 @@ export function generateWeeklyMySpaceFeedPosts(
       authorHandle: 'billboard_charts',
       authorAvatar: MYSPACE_AVATARS.billboard,
       isVerified: true,
-      content: `DIGITAL REVOLUTION: Billboard announces that legal digital downloads purchased on Apple's newly launched iTunes Music Store will begin tracking toward official music sales charts! ${artistName}'s fanbase is leading the digital frontier!`,
+      content: `DIGITAL REVOLUTION: Billboard announces that legal digital downloads purchased on Apple's newly launched uTunes Music Store will begin tracking toward official music sales charts! ${artistName}'s fanbase is leading the digital frontier!`,
       kudos: Math.floor(Math.random() * 25000) + 12000,
       commentsCount: Math.floor(Math.random() * 750) + 220,
       date,
@@ -164,7 +164,7 @@ export function generateWeeklyMySpaceFeedPosts(
       authorName: 'xX_MacUser_03_Xx',
       authorHandle: 'mac_user_03',
       authorAvatar: MYSPACE_AVATARS.fanPop,
-      content: `I just plugged my 10GB 3rd-Gen iPod with touch buttons into my Mac via FireWire and bought ${artistName}'s songs on the iTunes Store for 99 cents each! The download took 10 seconds! No more waiting for CDs to rip! The future is officially here!!`,
+      content: `I just plugged my 10GB 3rd-Gen iPod with touch buttons into my Mac via FireWire and bought ${artistName}'s songs on the uTunes Store for 99 cents each! The download took 10 seconds! No more waiting for CDs to rip! The future is officially here!!`,
       kudos: Math.floor(Math.random() * 1200) + 320,
       commentsCount: Math.floor(Math.random() * 95) + 25,
       date,
@@ -196,11 +196,11 @@ export function generateWeeklyMySpaceFeedPosts(
         generatedPosts.push({
           id: randId(),
           authorId: 'itunes',
-          authorName: 'iTunes Music Store',
-          authorHandle: 'itunes_charts',
+          authorName: 'uTunes Music Store',
+          authorHandle: 'utunes_charts',
           authorAvatar: MYSPACE_AVATARS.itunes,
           isVerified: true,
-          content: `🚨 NUMBER ONE ON US ITUNES: '${song.title}' by ${artistName} has officially TAKEN OVER the #1 spot on the US iTunes Store! Over ${sales.toLocaleString()} digital downloads purchased this week alone! Digital listeners can't get enough!`,
+          content: `🚨 NUMBER ONE ON US UTUNES: '${song.title}' by ${artistName} has officially TAKEN OVER the #1 spot on the US uTunes Store! Over ${sales.toLocaleString()} digital downloads purchased this week alone! Digital listeners can't get enough!`,
           image: song.coverArt,
           kudos: Math.floor(Math.random() * 48000) + 24000,
           commentsCount: Math.floor(Math.random() * 1600) + 500,
@@ -216,7 +216,7 @@ export function generateWeeklyMySpaceFeedPosts(
           authorHandle: 'perezhilton',
           authorAvatar: MYSPACE_AVATARS.perez,
           isVerified: true,
-          content: `CHART TOPPER: Perez is bowing down! ${artistName} just booted all the competition out of the way to hit #1 on US iTunes with '${song.title}'! The download velocity is insane! Eat your heart out haters!`,
+          content: `CHART TOPPER: Perez is bowing down! ${artistName} just booted all the competition out of the way to hit #1 on US uTunes with '${song.title}'! The download velocity is insane! Eat your heart out haters!`,
           image: song.coverArt,
           kudos: Math.floor(Math.random() * 28000) + 12000,
           commentsCount: Math.floor(Math.random() * 850) + 240,
@@ -230,11 +230,11 @@ export function generateWeeklyMySpaceFeedPosts(
         generatedPosts.push({
           id: randId(),
           authorId: 'itunes',
-          authorName: 'iTunes Music Store',
-          authorHandle: 'itunes_charts',
+          authorName: 'uTunes Music Store',
+          authorHandle: 'utunes_charts',
           authorAvatar: MYSPACE_AVATARS.itunes,
           isVerified: true,
-          content: `ITUNES CLIMBER: Big surge for ${artistName}! '${song.title}' leaps +${jump} SPOTS this week, rocketing from #${prevRank} up to #${rank} on the US iTunes Top 100! Fans are gifting the track in bulk to their buddy list!`,
+          content: `UTUNES CLIMBER: Big surge for ${artistName}! '${song.title}' leaps +${jump} SPOTS this week, rocketing from #${prevRank} up to #${rank} on the US uTunes Top 100! Fans are gifting the track in bulk to their buddy list!`,
           image: song.coverArt,
           kudos: Math.floor(Math.random() * 26000) + 11000,
           commentsCount: Math.floor(Math.random() * 750) + 190,
@@ -248,7 +248,7 @@ export function generateWeeklyMySpaceFeedPosts(
           authorName: 'xX_SceneQueen_Jen_Xx',
           authorHandle: 'jen_scene',
           authorAvatar: MYSPACE_AVATARS.fanGirl,
-          content: `WE MOVED UP +${jump} SPOTS ON ITUNES THIS WEEK!! '${song.title}' is up to #${rank}! MySpace stans please keep gifting it for 99¢ so we can push ${artistName} into the Top 3 next week!!`,
+          content: `WE MOVED UP +${jump} SPOTS ON UTUNES THIS WEEK!! '${song.title}' is up to #${rank}! MySpace stans please keep gifting it for 99¢ so we can push ${artistName} into the Top 3 next week!!`,
           kudos: Math.floor(Math.random() * 1100) + 280,
           commentsCount: Math.floor(Math.random() * 95) + 22,
           date,
@@ -266,7 +266,7 @@ export function generateWeeklyMySpaceFeedPosts(
           authorHandle: 'perezhilton',
           authorAvatar: MYSPACE_AVATARS.perez,
           isVerified: true,
-          content: `ITUNES CHART SLIP: Uh oh! '${song.title}' by ${artistName} slipped -${drop} spots to #${rank} on the iTunes Store this week (down from #${prevRank}) as rivals push hard. Can the stans rally another download push to reclaim the top spot?!`,
+          content: `UTUNES CHART SLIP: Uh oh! '${song.title}' by ${artistName} slipped -${drop} spots to #${rank} on the uTunes Store this week (down from #${prevRank}) as rivals push hard. Can the stans rally another download push to reclaim the top spot?!`,
           image: song.coverArt,
           kudos: Math.floor(Math.random() * 19000) + 8500,
           commentsCount: Math.floor(Math.random() * 640) + 180,
@@ -281,7 +281,7 @@ export function generateWeeklyMySpaceFeedPosts(
           authorName: 'xX_Ashley_Rawr_Xx',
           authorHandle: 'ashley_rawr',
           authorAvatar: MYSPACE_AVATARS.fanEmo,
-          content: `EMERGENCY MYSPACE BULLETIN: '${song.title}' by ${artistName} fell from #${prevRank} to #${rank} on iTunes! Go buy a copy with your allowance right now! Re-post this bulletin to all your friends or else ${artistName} will fall off the chart!!`,
+          content: `EMERGENCY MYSPACE BULLETIN: '${song.title}' by ${artistName} fell from #${prevRank} to #${rank} on uTunes! Go buy a copy with your allowance right now! Re-post this bulletin to all your friends or else ${artistName} will fall off the chart!!`,
           kudos: Math.floor(Math.random() * 950) + 240,
           commentsCount: Math.floor(Math.random() * 85) + 18,
           date,
@@ -289,15 +289,15 @@ export function generateWeeklyMySpaceFeedPosts(
           mood: '🖤 Emo',
         });
       } else if (prevRank === null) {
-        // iTunes Debut
+        // uTunes Debut
         generatedPosts.push({
           id: randId(),
           authorId: 'itunes',
-          authorName: 'iTunes Music Store',
-          authorHandle: 'itunes_charts',
+          authorName: 'uTunes Music Store',
+          authorHandle: 'utunes_charts',
           authorAvatar: MYSPACE_AVATARS.itunes,
           isVerified: true,
-          content: `ITUNES CHART DEBUT: ${artistName} enters the US iTunes Top 100 this week as '${song.title}' debuts at #${rank}! Early download velocity is explosive across all 50 states!`,
+          content: `UTUNES CHART DEBUT: ${artistName} enters the US uTunes Top 100 this week as '${song.title}' debuts at #${rank}! Early download velocity is explosive across all 50 states!`,
           image: song.coverArt,
           kudos: Math.floor(Math.random() * 24000) + 9500,
           commentsCount: Math.floor(Math.random() * 720) + 180,
@@ -309,11 +309,11 @@ export function generateWeeklyMySpaceFeedPosts(
         generatedPosts.push({
           id: randId(),
           authorId: 'itunes',
-          authorName: 'iTunes Music Store',
-          authorHandle: 'itunes_charts',
+          authorName: 'uTunes Music Store',
+          authorHandle: 'utunes_charts',
           authorAvatar: MYSPACE_AVATARS.itunes,
           isVerified: true,
-          content: `TOP 5 DIGITAL SMASH: '${song.title}' by ${artistName} holds strong at #${rank} on the US iTunes Store! Over ${sales.toLocaleString()} downloads counted toward Billboard this week!`,
+          content: `TOP 5 DIGITAL SMASH: '${song.title}' by ${artistName} holds strong at #${rank} on the US uTunes Store! Over ${sales.toLocaleString()} downloads counted toward Billboard this week!`,
           image: song.coverArt,
           kudos: Math.floor(Math.random() * 22000) + 8500,
           commentsCount: Math.floor(Math.random() * 580) + 160,
@@ -324,7 +324,7 @@ export function generateWeeklyMySpaceFeedPosts(
     });
   }
 
-  // User Digital Albums on iTunes
+  // User Digital Albums on uTunes
   const playerAlbumsOnBillboard = (newBillboardTopAlbums || []).filter((a) => a.isPlayerAlbum);
   if (isItunesLaunched && playerAlbumsOnBillboard.length > 0) {
     const topAlbum = playerAlbumsOnBillboard[0];
@@ -332,11 +332,11 @@ export function generateWeeklyMySpaceFeedPosts(
       generatedPosts.push({
         id: randId(),
         authorId: 'itunes',
-        authorName: 'iTunes Music Store',
-        authorHandle: 'itunes_charts',
+        authorName: 'uTunes Music Store',
+        authorHandle: 'utunes_charts',
         authorAvatar: MYSPACE_AVATARS.itunes,
         isVerified: true,
-        content: `ITUNES ALBUMS CHART: ${artistName}'s '${topAlbum.title}' sold ${topAlbum.itunesSales.toLocaleString()} full digital albums on iTunes this week! Stans are syncing the entire tracklist in high-bitrate AAC to their 40GB iPod Classics!`,
+        content: `UTUNES ALBUMS CHART: ${artistName}'s '${topAlbum.title}' sold ${topAlbum.itunesSales.toLocaleString()} full digital albums on uTunes this week! Stans are syncing the entire tracklist in high-bitrate AAC to their 40GB iPod Classics!`,
         image: topAlbum.coverArt,
         kudos: Math.floor(Math.random() * 25000) + 10000,
         commentsCount: Math.floor(Math.random() * 680) + 190,
@@ -371,8 +371,11 @@ export function generateWeeklyMySpaceFeedPosts(
         p.content.toLowerCase().includes('red carpet') ||
         p.content.toLowerCase().includes('golden globes') ||
         p.content.toLowerCase().includes('goldenglobes') ||
+        p.content.toLowerCase().includes('globe actor') ||
         p.content.toLowerCase().includes('oscars') ||
+        p.content.toLowerCase().includes('racros') ||
         p.content.toLowerCase().includes('grammys') ||
+        p.content.toLowerCase().includes('gramays') ||
         p.content.toLowerCase().includes('premiere') ||
         p.content.toLowerCase().includes('vma') ||
         p.content.toLowerCase().includes('nominee')
@@ -383,10 +386,11 @@ export function generateWeeklyMySpaceFeedPosts(
     if (recentCarpetPost) {
       attendedRedCarpet = true;
       redCarpetLookImg = recentCarpetPost.image || recentCarpetPost.image2 || artistPic;
-      if (recentCarpetPost.content.toLowerCase().includes('golden globe')) redCarpetEventName = 'Golden Globe Awards Red Carpet';
-      else if (recentCarpetPost.content.toLowerCase().includes('oscar')) redCarpetEventName = 'Academy Awards (Oscars) Red Carpet';
-      else if (recentCarpetPost.content.toLowerCase().includes('grammy')) redCarpetEventName = 'GRAMMY Awards Red Carpet';
-      else if (recentCarpetPost.content.toLowerCase().includes('premiere')) redCarpetEventName = 'Hollywood Movie Premiere Red Carpet';
+      const lower = recentCarpetPost.content.toLowerCase();
+      if (lower.includes('golden globe') || lower.includes('globe actor')) redCarpetEventName = 'Globe Actor Awards Red Carpet';
+      else if (lower.includes('oscar') || lower.includes('racro')) redCarpetEventName = 'Racros Red Carpet';
+      else if (lower.includes('grammy') || lower.includes('gramay')) redCarpetEventName = 'GRAMAY Awards Red Carpet';
+      else if (lower.includes('premiere')) redCarpetEventName = 'Hollywood Movie Premiere Red Carpet';
       else redCarpetEventName = 'Star-Studded Red Carpet';
     }
   }
@@ -455,7 +459,7 @@ export function generateWeeklyMySpaceFeedPosts(
       authorHandle: 'bestbuy_music',
       authorAvatar: MYSPACE_AVATARS.bestbuy,
       isVerified: true,
-      content: `NEW CD SINGLE TUESDAY: ${artistName}'s brand new single '${freshSingle.title}' has arrived in store racks nationwide! Grab the 2-track physical CD single with collectible cardboard slipcase for only $1.99! Also available on iTunes!`,
+      content: `NEW CD SINGLE TUESDAY: ${artistName}'s brand new single '${freshSingle.title}' has arrived in store racks nationwide! Grab the 2-track physical CD single with collectible cardboard slipcase for only $1.99! Also available on uTunes!`,
       image: freshSingle.coverArt,
       kudos: Math.floor(Math.random() * 14000) + 6000,
       commentsCount: Math.floor(Math.random() * 420) + 120,
@@ -513,7 +517,7 @@ export function generateWeeklyMySpaceFeedPosts(
       authorName: 'xX_Ashley_Rawr_Xx',
       authorHandle: 'ashley_rawr',
       authorAvatar: MYSPACE_AVATARS.fanEmo,
-      content: `I skipped 3rd period to buy ${artistName}'s new album '${freshAlbum.title}' on CD at Target! Ripping it into iTunes at 320kbps right now so I can sync it to my iPod Mini. ${artistName} is permanently #1 on my Top 8 forever!!`,
+      content: `I skipped 3rd period to buy ${artistName}'s new album '${freshAlbum.title}' on CD at Target! Ripping it into uTunes at 320kbps right now so I can sync it to my iPod Mini. ${artistName} is permanently #1 on my Top 8 forever!!`,
       image: freshAlbum.coverArt,
       kudos: Math.floor(Math.random() * 1400) + 400,
       commentsCount: Math.floor(Math.random() * 110) + 30,
@@ -542,7 +546,7 @@ export function generateWeeklyMySpaceFeedPosts(
         authorHandle: 'billboard_charts',
         authorAvatar: MYSPACE_AVATARS.billboard,
         isVerified: true,
-        content: `OFFICIAL: ${artistName}'s '${topSongEntry.title}' is the #1 SONG IN THE UNITED STATES on the Billboard Hot 100! Massive pure physical single sales at music retail plus skyrocketing iTunes downloads drive this historic victory!`,
+        content: `OFFICIAL: ${artistName}'s '${topSongEntry.title}' is the #1 SONG IN THE UNITED STATES on the Billboard Hot 100! Massive pure physical single sales at music retail plus skyrocketing uTunes downloads drive this historic victory!`,
         image: topSongEntry.coverArt,
         kudos: Math.floor(Math.random() * 45000) + 25000,
         commentsCount: Math.floor(Math.random() * 1800) + 600,
@@ -568,7 +572,7 @@ export function generateWeeklyMySpaceFeedPosts(
   }
 
   // =========================================================================
-  // 7. BILLBOARD 200 PURE ALBUM SALES & ITUNES (USER ONLY)
+  // 7. BILLBOARD 200 PURE ALBUM SALES & UTUNES (USER ONLY)
   // =========================================================================
   if (playerAlbumsOnBillboard.length > 0) {
     const topAlbum = playerAlbumsOnBillboard[0];
@@ -583,7 +587,7 @@ export function generateWeeklyMySpaceFeedPosts(
       authorHandle: 'billboard_charts',
       authorAvatar: MYSPACE_AVATARS.billboard,
       isVerified: true,
-      content: `BILLBOARD 200 SALES: ${artistName}'s '${topAlbum.title}' takes position #${topAlbum.rank} this week, selling an impressive ${totalSales.toLocaleString()} pure units! (${physicalSales.toLocaleString()} physical CDs/cassettes in stores${itunesSales > 0 ? ` + ${itunesSales.toLocaleString()} digital album downloads on iTunes` : ''}).`,
+      content: `BILLBOARD 200 SALES: ${artistName}'s '${topAlbum.title}' takes position #${topAlbum.rank} this week, selling an impressive ${totalSales.toLocaleString()} pure units! (${physicalSales.toLocaleString()} physical CDs/cassettes in stores${itunesSales > 0 ? ` + ${itunesSales.toLocaleString()} digital album downloads on uTunes` : ''}).`,
       image: topAlbum.coverArt,
       kudos: Math.floor(totalSales * 0.12) + 2500,
       commentsCount: Math.floor(totalSales * 0.015) + 120,
@@ -618,7 +622,7 @@ export function generateWeeklyMySpaceFeedPosts(
       authorName: 'Sk8er_Matt_04',
       authorHandle: 'sk8er_matt',
       authorAvatar: MYSPACE_AVATARS.fanSkater,
-      content: `My Motorola RAZR went off in homeroom with the polyphonic ringtone for ${artistName}'s '${userLeadSong.title}' and everyone asked me what song that was! I told them to go download it on iTunes immediately!`,
+      content: `My Motorola RAZR went off in homeroom with the polyphonic ringtone for ${artistName}'s '${userLeadSong.title}' and everyone asked me what song that was! I told them to go download it on uTunes immediately!`,
       kudos: Math.floor(Math.random() * 850) + 220,
       commentsCount: Math.floor(Math.random() * 65) + 18,
       date,
@@ -638,7 +642,7 @@ export function generateWeeklyMySpaceFeedPosts(
       authorName: 'xX_Kat_DropDead_Xx',
       authorHandle: 'kat_scene',
       authorAvatar: MYSPACE_AVATARS.fanEmo,
-      content: `PLEASE READ: If you're trying to download ${artistName}'s '${userLeadSong.title}' on LimeWire or Kazaa, STOP! Half of those MP3 files are infected with computer viruses that will wipe your hard drive! Support ${artistName} on iTunes for 99¢ or buy the real CD at Best Buy!`,
+      content: `PLEASE READ: If you're trying to download ${artistName}'s '${userLeadSong.title}' on LimeWire or Kazaa, STOP! Half of those MP3 files are infected with computer viruses that will wipe your hard drive! Support ${artistName} on uTunes for 99¢ or buy the real CD at Best Buy!`,
       kudos: Math.floor(Math.random() * 1300) + 380,
       commentsCount: Math.floor(Math.random() * 110) + 30,
       date,
@@ -765,7 +769,7 @@ export function generateWeeklyMySpaceFeedPosts(
     authorHandle: 'tom',
     authorAvatar: MYSPACE_AVATARS.tom,
     isVerified: true,
-    content: `Hey everyone! Huge shoutout to my friend ${artistName}! Their music is blowing up across MySpace profiles, message boards, and the iTunes & Billboard charts this week. Leave them some love on their page!`,
+    content: `Hey everyone! Huge shoutout to my friend ${artistName}! Their music is blowing up across MySpace profiles, message boards, and the uTunes & Billboard charts this week. Leave them some love on their page!`,
     kudos: Math.floor(Math.random() * 38000) + 18000,
     commentsCount: Math.floor(Math.random() * 950) + 380,
     date,

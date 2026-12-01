@@ -569,7 +569,7 @@ const TikTokView: React.FC = () => {
                                 <span>{formatPrice(0)}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span>TikTok Service Fee</span>
+                                <span>TocTic Service Fee</span>
                                 <span className="text-green-400 font-semibold">Included</span>
                             </div>
                             <div className="border-t border-zinc-800 pt-3 flex justify-between font-bold text-white text-base">
@@ -647,7 +647,7 @@ const TikTokView: React.FC = () => {
 
                                     {showGoalInfo && (
                                         <div className="mb-3 p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-300">
-                                            Select what you want to achieve with this promotion campaign. TikTok algorithm optimizes distribution accordingly.
+                                            Select what you want to achieve with this promotion campaign. TocTic algorithm optimizes distribution accordingly.
                                         </div>
                                     )}
 
@@ -775,7 +775,7 @@ const TikTokView: React.FC = () => {
                                         </div>
                                     ) : (
                                         <div className="p-4 bg-zinc-900 rounded-xl text-center text-xs text-zinc-400">
-                                            No videos created yet. Post a video on TikTok first to select as a creative.
+                                            No videos created yet. Post a video on TocTic first to select as a creative.
                                         </div>
                                     )}
                                 </div>
@@ -866,7 +866,7 @@ const TikTokView: React.FC = () => {
                                                     onClick={() => setCustomAudience('default')}
                                                     className="flex items-center justify-between p-3 bg-zinc-950 rounded-xl border border-zinc-900 cursor-pointer"
                                                 >
-                                                    <span className="text-xs font-semibold text-zinc-200">Default audience (TikTok chooses for you)</span>
+                                                    <span className="text-xs font-semibold text-zinc-200">Default audience (TocTic chooses for you)</span>
                                                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${customAudience === 'default' ? 'border-[#FE2C55]' : 'border-zinc-600'}`}>
                                                         {customAudience === 'default' && <div className="w-2 h-2 bg-[#FE2C55] rounded-full"></div>}
                                                     </div>
@@ -937,8 +937,8 @@ const TikTokView: React.FC = () => {
                                 {/* Terms Notice */}
                                 <div className="pt-2 text-[10px] text-zinc-500 space-y-2 border-t border-zinc-900">
                                     <h4 className="font-bold text-zinc-400">Terms</h4>
-                                    <p>By continuing, you agree to the TikTok Promote Program and the Payment Terms and Advertising Policy.</p>
-                                    <p>TikTok does not allow paid political ads or ads by political figures/entities. I declare any post complies with all Advertising Policies.</p>
+                                    <p>By continuing, you agree to the TocTic Promote Program and the Payment Terms and Advertising Policy.</p>
+                                    <p>TocTic does not allow paid political ads or ads by political figures/entities. I declare any post complies with all Advertising Policies.</p>
                                 </div>
                             </div>
                         )}
@@ -1219,7 +1219,7 @@ const TikTokView: React.FC = () => {
                         <textarea 
                             value={createContent}
                             onChange={(e) => setCreateContent(e.target.value)}
-                            placeholder="Caption your TikTok..."
+                            placeholder="Caption your TocTic..."
                             className="w-full h-32 bg-zinc-800 rounded-xl p-4 text-white resize-none outline-none focus:ring-1 focus:ring-[#25F4EE] mb-6"
                         />
                         
@@ -1237,7 +1237,7 @@ const TikTokView: React.FC = () => {
                                     ))}
                                 </optgroup>
                                 {viralNpcSongs.length > 0 && (
-                                    <optgroup label="Viral TikTok Sounds">
+                                    <optgroup label="Viral TocTic Sounds">
                                         {viralNpcSongs.map(s => (
                                             <option key={s.uniqueId} value={`npc_${s.uniqueId}`}>{s.title} - {s.artist}</option>
                                         ))}
@@ -1385,7 +1385,7 @@ const TikTokView: React.FC = () => {
                                 <div>
                                     <h1 className="text-5xl font-black leading-none tracking-tight flex flex-col items-start gap-1">
                                         <div className="flex items-center text-lg gap-1 border-b-2 border-black pb-1 mb-1 font-sans font-bold">
-                                            <TikTokIcon className="w-5 h-5 text-black"/> TikTok
+                                            <TikTokIcon className="w-5 h-5 text-black"/> TocTic
                                         </div>
                                         <span>Music</span>
                                         <span>Charts</span>

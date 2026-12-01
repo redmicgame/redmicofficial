@@ -5,7 +5,7 @@ import {
   BUSINESS_CATEGORIES,
   calculateEstimatedDemand,
 } from '../utils/businessSimulation';
-import XIcon from './icons/XIcon';
+import XMarkIcon from './icons/XMarkIcon';
 import PlusIcon from './icons/PlusIcon';
 import BanknotesIcon from './icons/BanknotesIcon';
 import MegaphoneIcon from './icons/MegaphoneIcon';
@@ -138,7 +138,7 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
       title: 'Social Media Viral Blitz',
       cost: 50000,
       hype: '+15 Brand Hype',
-      desc: 'Sponsored TikTok creator reviews, trending sound integration, and X takeover pushes.',
+      desc: 'Sponsored TocTic creator reviews, trending sound integration, and Y takeover pushes.',
     },
     {
       id: 'influencer_gift',
@@ -149,10 +149,10 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
     },
     {
       id: 'vogue_ad',
-      title: 'Exclusive Vogue & Editorial Spread',
+      title: 'Exclusive Vogh & Editorial Spread',
       cost: 200000,
       hype: '+22 Brand Hype',
-      desc: 'High-fashion double-page editorial photoshoot and founder interview in Vogue & GQ.',
+      desc: 'High-fashion double-page editorial photoshoot and founder interview in Vogh & GQ.',
     },
     {
       id: 'popup_store',
@@ -237,7 +237,7 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
           >
-            <XIcon className="w-5 h-5" />
+            <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
 

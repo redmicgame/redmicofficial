@@ -144,7 +144,7 @@ export const AppleMusicPlaylistDetailView: React.FC<{
                     {playlist.title}
                 </h1>
                 <p className="text-sm sm:text-base font-semibold text-zinc-300 mt-1">
-                    {playlist.curatorText || 'Apple Music Pop'}
+                    {(playlist.curatorText || 'Peache Music Pop').replace(/Apple Music/g, 'Peache Music')}
                 </p>
 
                 {/* Actions Row */}
@@ -165,7 +165,7 @@ export const AppleMusicPlaylistDetailView: React.FC<{
                         <span className="font-extrabold text-black text-lg pb-0.5">Play</span>
                     </button>
                     <button 
-                        onClick={() => alert("Added playlist to your Apple Music Library!")}
+                        onClick={() => alert("Added playlist to your Peache Music Library!")}
                         className="bg-zinc-800/80 backdrop-blur-md hover:bg-zinc-700 transition-colors rounded-full w-12 h-12 flex-shrink-0 flex items-center justify-center shadow-lg active:scale-95"
                     >
                         <PlusIcon className="w-6 h-6 text-zinc-300" />
@@ -223,7 +223,7 @@ export const AppleMusicPlaylistDetailView: React.FC<{
                 {/* Footer details */}
                 <div className="pt-6 text-xs text-zinc-500 space-y-1">
                     <p>{playlistSongs.length} Songs, {totalDurationMinutes} Minutes</p>
-                    <p>&copy; Apple Music • Curated Artist Playlist</p>
+                    <p>&copy; Peache Music • Curated Artist Playlist</p>
                 </div>
             </main>
 
@@ -301,7 +301,7 @@ export const AppleMusicPlaylistDetailView: React.FC<{
                         </div>
                         <h3 className="text-xl font-bold">Delete "{playlist.title}"?</h3>
                         <p className="text-zinc-400 text-xs leading-relaxed">
-                            This will remove this playlist from your Apple Music profile and Apple Music for Artists. This action cannot be undone.
+                            This will remove this playlist from your Peache Music profile and Peache Music for Artists. This action cannot be undone.
                         </p>
                         <div className="flex gap-3 pt-2">
                             <button 

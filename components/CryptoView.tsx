@@ -270,7 +270,7 @@ const CryptoView: React.FC = () => {
                                 disabled={money < 50000}
                                 className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold p-3 rounded-lg border border-zinc-700 transition-colors"
                             >
-                                Market on X ({currency}50k)
+                                Market on Y ({currency}50k)
                             </button>
                             <button 
                                 onClick={() => {

@@ -144,7 +144,7 @@ const SpotifyForCreatorsView: React.FC = () => {
                 {!selectedPodcast ? (
                     <div className="flex flex-col items-center justify-center h-full text-zinc-500">
                         <Mic className="w-16 h-16 mb-4 text-zinc-300" />
-                        <h2 className="text-2xl font-bold text-black mb-2">Welcome to Spotify for Creators</h2>
+                        <h2 className="text-2xl font-bold text-black mb-2">Welcome to Greenify for Creators</h2>
                         <p className="mb-6">Start your podcast journey today.</p>
                         <button onClick={handleCreatePodcast} className="bg-black text-white font-bold rounded-full py-3 px-8 hover:scale-105 transition-transform">
                             Create a Podcast
@@ -169,8 +169,8 @@ const SpotifyForCreatorsView: React.FC = () => {
                                     <span className="pb-2 text-zinc-500 font-bold text-sm cursor-pointer hover:text-black transition-colors">Audience</span>
                                 </div>
                                 
-                                <h3 className="font-bold text-xl mb-1">On Spotify</h3>
-                                <p className="text-sm text-zinc-500 underline mb-6 cursor-pointer hover:text-black">About key stats on Spotify</p>
+                                <h3 className="font-bold text-xl mb-1">On Greenify</h3>
+                                <p className="text-sm text-zinc-500 underline mb-6 cursor-pointer hover:text-black">About key stats on Greenify</p>
                                 
                                 <div className="flex flex-wrap gap-4 mb-8">
                                     <div className="bg-white p-4 rounded-lg shadow-sm border border-zinc-200 flex-1 min-w-[200px] cursor-pointer ring-2 ring-[#7b61ff]">

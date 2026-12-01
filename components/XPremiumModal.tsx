@@ -29,7 +29,7 @@ const XPremiumModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <div className="fixed inset-0 bg-black flex flex-col z-[100] text-white">
             <header className="flex justify-between items-center p-4 border-b border-zinc-800">
                 <button onClick={onClose} className="text-zinc-400 hover:text-white font-bold p-2 text-xl">&times;</button>
-                <h1 className="font-bold text-xl flex-1 text-center">X Premium</h1>
+                <h1 className="font-bold text-xl flex-1 text-center">Y Premium</h1>
                 <div className="w-8"></div>
             </header>
 
@@ -67,7 +67,7 @@ const XPremiumModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
                 {isAlreadyPremium ? (
                     <div className="bg-green-500/10 text-green-500 border border-green-500/30 p-4 rounded-xl text-center font-bold">
-                        You're already subscribed to X Premium!
+                        You're already subscribed to Y Premium!
                     </div>
                 ) : (
                     <button 

@@ -318,7 +318,7 @@ const MySpaceView: React.FC = () => {
                                     </span>
                                 </div>
                                 <div className="flex justify-between items-center border-b border-gray-200 pb-1.5">
-                                    <span className="text-gray-600">iTunes Digital Album Sales:</span>
+                                    <span className="text-gray-600">uTunes Digital Album Sales:</span>
                                     <span className="font-bold text-emerald-700">
                                         {totalWeeklyItunesAlbumSales > 0 ? totalWeeklyItunesAlbumSales.toLocaleString() : '0'}
                                     </span>
@@ -330,7 +330,7 @@ const MySpaceView: React.FC = () => {
                                     </span>
                                 </div>
                                 <div className="text-[10px] text-gray-500 pt-1 leading-relaxed bg-amber-50 border border-amber-200 p-2 rounded">
-                                    💡 <strong>SoundScan Era Fact:</strong> In the 2000s, Billboard 200 is driven by pure physical CD sales at Best Buy & Target, plus iTunes digital downloads!
+                                    💡 <strong>SoundScan Era Fact:</strong> In the 2000s, Billboard 200 is driven by pure physical CD sales at Best Buy & Target, plus uTunes digital downloads!
                                 </div>
                             </div>
                         </div>
@@ -440,7 +440,7 @@ const MySpaceView: React.FC = () => {
                                         : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
                                 }`}
                             >
-                                📀 iTunes & Billboard Sales
+                                📀 uTunes & Billboard Sales
                             </button>
                             <button
                                 onClick={() => setFeedFilter('industry')}
@@ -732,8 +732,8 @@ const MySpaceView: React.FC = () => {
                             <div className="flex gap-4 p-4 bg-white border border-gray-300 shadow-sm items-start">
                                 <div className="flex-1 space-y-4">
                                     <div>
-                                        <label className="text-xs font-bold text-gray-700">Push to iTunes</label>
-                                        <p className="text-[10px] text-zinc-500 mb-1">Direct your MySpace friends to buy your song on iTunes. (Can only push once per week)</p>
+                                        <label className="text-xs font-bold text-gray-700">Push to uTunes</label>
+                                        <p className="text-[10px] text-zinc-500 mb-1">Direct your MySpace friends to buy your song on uTunes. (Can only push once per week)</p>
                                         <div className="flex gap-2">
                                             <select value={selectedSongId} onChange={e => setSelectedSongId(e.target.value)} className="text-sm p-1 border border-gray-400 flex-1">
                                                 <option value="">Select a released song...</option>
@@ -744,16 +744,16 @@ const MySpaceView: React.FC = () => {
                                             <button 
                                                 onClick={() => {
                                                     if (!selectedSongId) return;
-                                                    dispatch({ type: 'POST_ON_MYSPACE', payload: { type: 'push', songId: selectedSongId, content: `Buy ${releasedSongs.find(s=>s.id===selectedSongId)?.title || 'my new song'} on iTunes!` } });
+                                                    dispatch({ type: 'POST_ON_MYSPACE', payload: { type: 'push', songId: selectedSongId, content: `Buy ${releasedSongs.find(s=>s.id===selectedSongId)?.title || 'my new song'} on uTunes!` } });
                                                     setSelectedSongId('');
                                                 }} 
                                                 disabled={!selectedSongId || (activeData?.lastPushToItunesWeek === gameState.date.year * 52 + gameState.date.week)} 
                                                 className="px-3 py-1 bg-[#003399] hover:bg-[#002266] text-white font-bold text-xs rounded disabled:opacity-50 tracking-wider">
-                                                PUSH TO ITUNES
+                                                PUSH TO UTUNES
                                             </button>
                                         </div>
                                         {activeData?.lastPushToItunesWeek === gameState.date.year * 52 + gameState.date.week && (
-                                            <p className="text-xs text-red-500 mt-1">You already pushed a song to iTunes this week.</p>
+                                            <p className="text-xs text-red-500 mt-1">You already pushed a song to uTunes this week.</p>
                                         )}
                                     </div>
                                 </div>
@@ -818,7 +818,7 @@ const MySpaceView: React.FC = () => {
                     <div className="bg-white max-w-2xl w-full p-4 border-2 border-[#003399] max-h-[90vh] overflow-y-auto">
                         <div className="flex justify-between items-center mb-4 border-b border-gray-200 pb-2">
                             <h2 className="text-xl font-bold text-[#003399]">Edit Profile</h2>
-                            <button onClick={() => setIsEditingProfile(false)} className="text-gray-500 hover:text-black">X</button>
+                            <button onClick={() => setIsEditingProfile(false)} className="text-gray-500 hover:text-black">✕</button>
                         </div>
                         <div className="space-y-4">
                             <div>

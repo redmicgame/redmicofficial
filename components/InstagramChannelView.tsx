@@ -267,7 +267,7 @@ export const InstagramChannelView: React.FC<InstagramChannelViewProps> = ({ onBa
                         </div>
                         <p className="text-sm font-semibold text-zinc-300 mb-1">Your channel is live!</p>
                         <p className="text-xs text-zinc-500 max-w-xs leading-relaxed">
-                            Text your fans, send pictures, share your Instagram posts and reels. Fans will react with emojis!
+                            Text your fans, send pictures, share your IG posts and reels. Fans will react with emojis!
                         </p>
                     </div>
                 ) : (
@@ -316,7 +316,7 @@ export const InstagramChannelView: React.FC<InstagramChannelViewProps> = ({ onBa
                                                     <div className="aspect-square w-full max-h-52 bg-zinc-950 overflow-hidden">
                                                         <img
                                                             src={msg.post.imageUrls?.[0] || ''}
-                                                            alt="Instagram post thumbnail"
+                                                            alt="IG post thumbnail"
                                                             className="w-full h-full object-cover"
                                                         />
                                                     </div>
@@ -489,7 +489,7 @@ export const InstagramChannelView: React.FC<InstagramChannelViewProps> = ({ onBa
                                     className="w-14 h-14 rounded-lg object-cover border border-zinc-800"
                                 />
                                 <div className="text-xs text-zinc-300">
-                                    <p className="font-semibold text-white">Instagram Post attached</p>
+                                    <p className="font-semibold text-white">IG Post attached</p>
                                     <p className="text-[10px] text-zinc-400 line-clamp-1">{selectedPost.caption || 'No caption'}</p>
                                 </div>
                             </div>
@@ -503,7 +503,7 @@ export const InstagramChannelView: React.FC<InstagramChannelViewProps> = ({ onBa
                                     className="w-10 h-14 rounded-lg object-cover border border-zinc-800"
                                 />
                                 <div className="text-xs text-zinc-300">
-                                    <p className="font-semibold text-white">Instagram Reel attached</p>
+                                    <p className="font-semibold text-white">IG Reel attached</p>
                                     <p className="text-[10px] text-zinc-400 line-clamp-1">{selectedReel.caption || 'No caption'}</p>
                                 </div>
                             </div>
@@ -539,7 +539,7 @@ export const InstagramChannelView: React.FC<InstagramChannelViewProps> = ({ onBa
                         className={`p-2 rounded-full transition-colors ${
                             selectedPost ? 'bg-blue-600/30 text-blue-400' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
                         }`}
-                        title="Share Instagram Post"
+                        title="Share IG Post"
                     >
                         <svg aria-label="Posts" fill="currentColor" height="20" viewBox="0 0 24 24" width="20"><rect fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" width="18" x="3" y="3"></rect><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="9.015" x2="9.015" y1="3" y2="21"></line><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="14.985" x2="14.985" y1="3" y2="21"></line><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="21" x2="3" y1="9.015" y2="9.015"></line><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="21" x2="3" y1="14.985" y2="14.985"></line></svg>
                     </button>
@@ -550,7 +550,7 @@ export const InstagramChannelView: React.FC<InstagramChannelViewProps> = ({ onBa
                         className={`p-2 rounded-full transition-colors ${
                             selectedReel ? 'bg-pink-600/30 text-pink-400' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
                         }`}
-                        title="Share Instagram Reel"
+                        title="Share IG Reel"
                     >
                         <svg aria-label="Reels" fill="currentColor" height="20" viewBox="0 0 24 24" width="20"><line fill="none" stroke="currentColor" strokeLinejoin="round" strokeWidth="2" x1="2.049" x2="21.95" y1="7.002" y2="7.002"></line><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="9.725" x2="13.764" y1="17.018" y2="17.018"></line><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="11.744" x2="11.744" y1="15" y2="19.036"></line><rect fill="none" height="20" rx="3.003" stroke="currentColor" strokeLinejoin="round" strokeWidth="2" width="20" x="2" y="2"></rect></svg>
                     </button>

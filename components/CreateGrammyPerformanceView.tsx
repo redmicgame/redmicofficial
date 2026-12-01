@@ -51,9 +51,9 @@ const CreateGrammyPerformanceView: React.FC = () => {
         }
 
         const songTitles = Array.from(selectedSongIds).map(id => songs.find(s=>s.id === id)?.title).filter((title): title is string => !!title).join(' / ');
-        const videoTitle = `${activeArtist.name} Performs "${songTitles}" at the GRAMMYs`;
+        const videoTitle = `${activeArtist.name} Performs "${songTitles}" at the GRAMAYS`;
         
-        const description = `Watch ${activeArtist.name} perform a medley of "${songTitles}" live from the ${date.year + 1} GRAMMY Awards.`;
+        const description = `Watch ${activeArtist.name} perform a medley of "${songTitles}" live from the ${date.year + 1} GRAMAY Awards.`;
 
         const newVideo: Video = {
             id: crypto.randomUUID(),
@@ -77,7 +77,7 @@ const CreateGrammyPerformanceView: React.FC = () => {
                 <button onClick={() => dispatch({ type: 'DECLINE_GRAMMY_PERFORMANCE', payload: { emailId: activeGrammyPerformanceOffer.emailId }})} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-xl font-bold">Plan GRAMMY Performance</h1>
+                <h1 className="text-xl font-bold">Plan GRAMAY Performance</h1>
             </header>
             <main className="flex-grow p-4 space-y-6 overflow-y-auto">
                 <div className="bg-amber-400 text-black p-4 rounded-lg">

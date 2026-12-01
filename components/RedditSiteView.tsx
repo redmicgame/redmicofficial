@@ -301,7 +301,7 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
         return posts;
     }, [artistName, activeArtistData]);
 
-    if (!artistProfile || !activeArtistData) return <div className="bg-gray-100 h-full flex flex-col items-center justify-center"><div className="text-gray-500 mb-4">Failed to load Reddit data.</div><button onClick={onClose} className="px-4 py-2 bg-blue-500 text-white rounded-full">Go Back</button></div>;
+    if (!artistProfile || !activeArtistData) return <div className="bg-gray-100 h-full flex flex-col items-center justify-center"><div className="text-gray-500 mb-4">Failed to load Weirddit data.</div><button onClick={onClose} className="px-4 py-2 bg-blue-500 text-white rounded-full">Go Back</button></div>;
 
     const actualPosts = activeArtistData?.redditPosts && activeArtistData.redditPosts.length > 0 ? activeArtistData.redditPosts : mockPosts;
     const allPosts = [...localPosts, ...actualPosts];
@@ -330,7 +330,7 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
             ]}
         ]},
         { author: getRandomUsername(), upvotes: 1500, text: `I can't stop listening. This has been on repeat all day.`, timeAgo: '5h ago', userFlair: getRandomFlair(), replies: [
-            { author: getRandomUsername(), upvotes: 340, text: `Same! My Spotify wrapped is going to be ruined just by this one track lol`, timeAgo: '4h ago', userFlair: getRandomFlair() },
+            { author: getRandomUsername(), upvotes: 340, text: `Same! My Greenify wrapped is going to be ruined just by this one track lol`, timeAgo: '4h ago', userFlair: getRandomFlair() },
             { author: getRandomUsername(), upvotes: 190, text: `It's already my most played song of the month.`, timeAgo: '2h ago', userFlair: getRandomFlair() }
         ]},
         { author: getRandomUsername(), upvotes: 950, text: `The bridge is the best part. I ascend every time.`, timeAgo: '6h ago', userFlair: getRandomFlair(), replies: [
@@ -390,7 +390,7 @@ export const RedditSiteView: React.FC<{ initialPost?: any, onClose: () => void }
                 </div>
                 <div className="flex-1 max-w-2xl bg-gray-100 hover:bg-white hover:border-blue-500 rounded-md border border-transparent flex items-center px-3 py-1.5 transition-colors cursor-text">
                     <svg className="w-5 h-5 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <input type="text" placeholder="Search Reddit" className="bg-transparent outline-none flex-1 text-sm text-gray-900" />
+                    <input type="text" placeholder="Search Weirddit" className="bg-transparent outline-none flex-1 text-sm text-gray-900" />
                 </div>
             </header>
 

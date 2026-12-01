@@ -441,7 +441,7 @@ const AppleMusicBrowseView: React.FC<AppleMusicBrowseViewProps> = ({ browseView,
                     <div className="mt-4 flex flex-col items-center">
                         <h2 className="text-2xl font-black text-white">{playlist.name}</h2>
                         <p className="text-[#fa243c] font-semibold text-sm mt-1">{playlist.description}</p>
-                        <p className="text-xs text-zinc-400 mt-1">Apple Music Editorial • Updated this week</p>
+                        <p className="text-xs text-zinc-400 mt-1">Peache Music Editorial • Updated this week</p>
                     </div>
 
                     <div className="flex gap-4 mt-6 justify-center items-center">
@@ -462,7 +462,7 @@ const AppleMusicBrowseView: React.FC<AppleMusicBrowseViewProps> = ({ browseView,
 
                 <div className="px-4 mt-4 relative z-10 pb-4 border-b border-zinc-800">
                     <p className="text-sm text-zinc-400 leading-snug">
-                        {playlist.name} features the definitive tracks curated specifically by Apple Music editors.
+                        {playlist.name} features the definitive tracks curated specifically by Peache Music editors.
                     </p>
                 </div>
 

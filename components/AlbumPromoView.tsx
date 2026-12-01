@@ -83,12 +83,12 @@ const AlbumPromoView: React.FC = () => {
 
                 <div className="space-y-4">
                     <h2 className="text-xl font-bold">Actions</h2>
-                     {/* Spotify Countdown */}
+                     {/* Greenify Countdown */}
                      <div className={`p-4 rounded-lg border-2 ${submission.hasCountdownPage ? 'border-green-500 bg-green-900/30' : 'border-zinc-700 bg-zinc-800'}`}>
                         <div className="flex items-center gap-3">
                             <SpotifyIcon className="w-10 h-10 flex-shrink-0" />
                             <div>
-                                <h3 className="font-bold text-lg">Launch Spotify Countdown</h3>
+                                <h3 className="font-bold text-lg">Launch Greenify Countdown</h3>
                                 <p className="text-sm text-zinc-400">Create a pre-save page with a live countdown. Needs 10K+ monthly listeners.</p>
                             </div>
                         </div>

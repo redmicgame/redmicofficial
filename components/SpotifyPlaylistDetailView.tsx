@@ -70,7 +70,7 @@ const SpotifyPlaylistDetailView: React.FC<{ playlistId: string; onBack: () => vo
                 </p>
                 <div className="flex items-center gap-2">
                     <SpotifyIcon className="w-6 h-6 text-[#1ed760]" />
-                    <span className="text-white font-bold text-sm">Spotify</span>
+                    <span className="text-white font-bold text-sm">Greenify</span>
                 </div>
                 <div className="text-xs sm:text-sm font-medium text-zinc-400">
                     {formatNumber(playlist.followers)} saves • {durationStr}

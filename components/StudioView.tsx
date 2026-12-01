@@ -697,7 +697,7 @@ const StudioView: React.FC = () => {
                 tracks: initialTracks
             });
         } catch (e: any) {
-            setAutoWriteError(e.message || 'Failed to fetch Spotify data');
+            setAutoWriteError(e.message || 'Failed to fetch Greenify data');
         } finally {
             setIsFetchingSpotify(false);
         }
@@ -867,7 +867,7 @@ const StudioView: React.FC = () => {
                         onClick={() => { setMode('autoWrite'); setError(''); }}
                         className={`px-4 py-1 rounded-md text-sm font-semibold transition-colors shrink-0 ${mode === 'autoWrite' ? 'bg-zinc-600 text-white' : 'text-zinc-400 hover:text-white'}`}
                     >
-                        Auto Write (Spotify)
+                        Auto Write (Greenify)
                     </button>
                     <button
                         onClick={() => { setMode('liveAlbum'); setError(''); }}
@@ -1433,10 +1433,10 @@ const StudioView: React.FC = () => {
 
                 {mode === 'autoWrite' && (
                     <>
-                        <h2 className="text-xl font-bold mb-4">Auto Write from Spotify</h2>
+                        <h2 className="text-xl font-bold mb-4">Auto Write from Greenify</h2>
                         <div className="space-y-6">
                             <div>
-                                <label className="block text-sm font-medium text-zinc-300 mb-1">Spotify Album/Single Link</label>
+                                <label className="block text-sm font-medium text-zinc-300 mb-1">Greenify Album/Single Link</label>
                                 <div className="flex gap-2">
                                     <input 
                                         type="text" 

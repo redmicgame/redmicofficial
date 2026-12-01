@@ -2,7 +2,7 @@ import React from 'react';
 
 const XIcon: React.FC<{ className?: string }> = ({ className }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="currentColor" viewBox="0 0 16 16">
-        <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z" />
+        <path d="M1.2.75h2.65L8 7.3 12.15.75h2.65L9.15 9.25v6h-2.3v-6L1.2.75Zm2.05.95 4.3 6.8h.9l4.3-6.8h-1.15L8.2 7.25 4.8 1.7H3.25Z" />
     </svg>
 );
 

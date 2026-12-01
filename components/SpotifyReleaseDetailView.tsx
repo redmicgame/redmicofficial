@@ -242,7 +242,7 @@ const SpotifyReleaseDetailView: React.FC<{ releaseId: string; onBack: () => void
                             {release.isExclusive && (release.exclusiveTo === 'Spotify' || release.exclusivePlatforms?.includes('Spotify')) && (
                                 <div className="mt-2">
                                     <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-500/20 text-green-400 border border-green-500/40">
-                                        ✨ Spotify Exclusive
+                                        ✨ Greenify Exclusive
                                     </span>
                                 </div>
                             )}
