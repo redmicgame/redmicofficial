@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
-import { ChartEntry, GameDate } from '../types';
+import { ChartEntry, GameDate, YearEndSongEntry, YearEndAlbumEntry } from '../types';
 import { getBillboardFormula, isSpotifyUnlockedForPlayer, getPlayerRegion } from '../utils/eraUtils';
 import { getArtistImage } from '../constants';
 import ArrowUpIcon from './icons/ArrowUpIcon';
@@ -304,17 +304,113 @@ const ChartEntryItem: React.FC<{ entry: any, isAlbumChart?: boolean, isSpotify?:
     );
 };
 
-type SubChart = 'hot100' | 'bubblingUnder' | 'topAlbums' | 'hotPop' | 'hotRap' | 'electronic' | 'country' | 'spotify';
+const YearEndEntryItem: React.FC<{ entry: YearEndSongEntry | YearEndAlbumEntry; isAlbum?: boolean; year: number }> = ({ entry, isAlbum, year }) => {
+    const [expanded, setExpanded] = useState(false);
+    const isPlayerItem = isAlbum
+        ? (entry as YearEndAlbumEntry).isPlayerAlbum
+        : (entry as YearEndSongEntry).isPlayerSong;
+    const totalVal = isAlbum
+        ? (entry as YearEndAlbumEntry).totalUnits
+        : (entry as YearEndSongEntry).totalPoints;
+    const releaseDate = isAlbum ? (entry as YearEndAlbumEntry).releaseDate : undefined;
+
+    return (
+        <div className="w-full relative bg-[#f4f4f4] mb-2 shadow-sm rounded-sm overflow-hidden flex flex-col transition-all">
+            <div
+                className="w-full flex items-center p-3 gap-3 bg-white cursor-pointer relative z-10"
+                onClick={() => setExpanded(!expanded)}
+            >
+                <div className="w-12 flex flex-col items-center justify-center flex-shrink-0">
+                    <span className="text-2xl font-black">{entry.rank}</span>
+                    <div className="bg-black text-[#12FF80] text-[9px] font-black px-1 py-0.5 rounded-sm tracking-wider mt-1 w-full text-center">
+                        YE {year}
+                    </div>
+                </div>
+
+                <img
+                    src={getArtistImage(entry.artist, entry.coverArt, isPlayerItem)}
+                    alt={entry.title}
+                    onError={(e) => {
+                        const fallback = entry.coverArt || getArtistImage(entry.artist, undefined, isPlayerItem);
+                        if (e.currentTarget.src !== fallback) {
+                            e.currentTarget.src = fallback;
+                        }
+                    }}
+                    className="w-[84px] h-[84px] object-cover bg-zinc-200 border border-zinc-100 flex-shrink-0"
+                />
+
+                <div className="flex-grow flex flex-col justify-center min-w-0 pr-2">
+                    <h3 className={`text-xl font-black mt-1 leading-tight truncate ${isPlayerItem ? 'text-red-600' : 'text-black'}`}>{entry.title}</h3>
+                    <p className="text-[15px] text-zinc-800 truncate mb-1">{entry.artist}</p>
+
+                    <div className="flex items-center text-[10px] text-zinc-500 font-semibold tracking-wider gap-3">
+                        <span>
+                            {isAlbum ? 'YEAR UNITS' : 'YEAR POINTS'}{' '}
+                            <span className="text-zinc-900 font-bold">{formatNumber(Math.round(totalVal || 0))}</span>
+                        </span>
+                        {entry.genre && (
+                            <span className="uppercase">{entry.genre}</span>
+                        )}
+                    </div>
+                </div>
+
+                <div className="flex flex-col h-full gap-4 items-center justify-between flex-shrink-0">
+                    <button className="text-zinc-400 hover:text-black mt-1 p-1">
+                        <PlusIcon expanded={expanded} />
+                    </button>
+                    {isPlayerItem && (
+                        <div className="mb-1"><StarIcon /></div>
+                    )}
+                </div>
+            </div>
+
+            <div className={`overflow-hidden transition-all duration-300 ease-in-out bg-[#f4f4f4] ${expanded ? 'max-h-48 opacity-100 py-3' : 'max-h-0 opacity-0'}`}>
+                <div className="flex px-4 items-center justify-around">
+                    <div className="text-center">
+                        <p className="text-[10px] font-bold text-zinc-400 tracking-wider">YEAR-END RANK</p>
+                        <p className="text-lg font-black text-black">#{entry.rank}</p>
+                    </div>
+                    <div className="w-px h-8 bg-zinc-300"></div>
+                    <div className="text-center">
+                        <p className="text-[10px] font-bold text-zinc-400 tracking-wider">
+                            {isAlbum ? 'WEEKS 1–45 UNITS' : 'WEEKS 1–45 POINTS'}
+                        </p>
+                        <p className="text-lg font-black text-emerald-600">{Math.round(totalVal || 0).toLocaleString()}</p>
+                    </div>
+                    {releaseDate && (
+                        <>
+                            <div className="w-px h-8 bg-zinc-300"></div>
+                            <div className="text-center">
+                                <p className="text-[10px] font-bold text-zinc-400 tracking-wider">RELEASED</p>
+                                <p className="text-lg font-black text-black">W{releaseDate.week} {releaseDate.year}</p>
+                            </div>
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+type SubChart = 'hot100' | 'bubblingUnder' | 'topAlbums' | 'yearEndSongs' | 'yearEndAlbums' | 'hotPop' | 'hotRap' | 'electronic' | 'country' | 'spotify';
 
 const BillboardView: React.FC = () => {
     const { gameState, dispatch } = useGame();
-    const { billboardHot100, billboardBubblingUnder25, billboardTopAlbums, hotPopSongs, hotRapRnb, electronicChart, countryChart, spotifyGlobal = [], date } = gameState;
+    const { billboardHot100, billboardBubblingUnder25, billboardTopAlbums, hotPopSongs, hotRapRnb, electronicChart, countryChart, spotifyGlobal = [], date, billboardYearEndCharts } = gameState;
     const activeArtistData = gameState.artistsData[gameState.activeArtistId || ''];
     const playerRegion = getPlayerRegion(activeArtistData, gameState.soloArtist, gameState.group);
     const spotifyUnlocked = isSpotifyUnlockedForPlayer(playerRegion, date.year);
+    const isYearEndViewable = date.week >= 45 && date.week <= 52;
+    const currentYearEndData = billboardYearEndCharts?.[date.year];
 
     const [selectedChart, setSelectedChart] = useState<SubChart>('hot100');
     const [showSelector, setShowSelector] = useState(false);
+
+    useEffect(() => {
+        if (!isYearEndViewable && (selectedChart === 'yearEndSongs' || selectedChart === 'yearEndAlbums')) {
+            setSelectedChart('hot100');
+        }
+    }, [isYearEndViewable, selectedChart]);
 
     const getWeekDate = (d: GameDate) => {
         const dateObj = new Date(d.year, 0, (d.week - 1) * 7 + 1);
@@ -323,10 +419,14 @@ const BillboardView: React.FC = () => {
         return `${month} ${day}, ${d.year}`;
     }
 
-    const chartsData: Record<string, { title: string, data: ChartEntry[], isAlbum?: boolean }> = {
+    const chartsData: Record<string, { title: string, data: any[], isAlbum?: boolean, isYearEnd?: boolean }> = {
         hot100: { title: 'BILLBOARD HOT 100™', data: billboardHot100 },
         bubblingUnder: { title: 'BUBBLING UNDER HOT 100™', data: billboardBubblingUnder25 || [] },
         topAlbums: { title: 'BILLBOARD 200™', data: billboardTopAlbums as any, isAlbum: true },
+        ...(isYearEndViewable ? {
+            yearEndSongs: { title: `YEAR-END HOT 100 (${date.year})™`, data: currentYearEndData?.songs || [], isYearEnd: true },
+            yearEndAlbums: { title: `YEAR-END BILLBOARD 200 (${date.year})™`, data: currentYearEndData?.albums || [], isAlbum: true, isYearEnd: true },
+        } : {}),
         hotPop: { title: 'HOT POP SONGS™', data: hotPopSongs },
         hotRap: { title: 'HOT RAP & R&B SONGS™', data: hotRapRnb },
         electronic: { title: 'HOT DANCE/ELECTRONIC SONGS™', data: electronicChart },
@@ -388,13 +488,27 @@ const BillboardView: React.FC = () => {
                         <SearchIcon />
                     </button>
                 </div>
-                <div className="bg-black w-full py-2 px-4 flex justify-between items-center relative">
+                <div className="bg-black w-full py-2 px-4 flex justify-between items-center gap-2 relative">
                     <button 
                         onClick={() => setShowFormulaModal(true)}
                         className="text-[#12FF80] uppercase font-bold text-xs border border-[#12FF80] px-3 py-1 tracking-wider hover:bg-[#12FF80]/10"
                     >
                         VIEW RULES
                     </button>
+                    {isYearEndViewable && (
+                        <button
+                            onClick={() => setSelectedChart(selectedChart === 'yearEndSongs' ? 'yearEndAlbums' : 'yearEndSongs')}
+                            className={`uppercase font-bold text-xs border px-3 py-1 tracking-wider transition-colors ${
+                                currentChart.isYearEnd
+                                    ? 'bg-[#12FF80] text-black border-[#12FF80]'
+                                    : 'text-amber-300 border-amber-400 hover:bg-amber-400/10'
+                            }`}
+                        >
+                            {currentChart.isYearEnd
+                                ? (selectedChart === 'yearEndSongs' ? 'VIEW YE ALBUMS' : 'VIEW YE SONGS')
+                                : `YEAR-END ${date.year}`}
+                        </button>
+                    )}
                     <button 
                         onClick={() => setShowSelector(!showSelector)}
                         className="text-[#12FF80] uppercase font-bold text-xs border border-[#12FF80] px-3 py-1 tracking-wider hover:bg-[#12FF80]/10"
@@ -418,7 +532,11 @@ const BillboardView: React.FC = () => {
                 </div>
                 <div className="bg-[#fcfcfc] w-full text-center py-6 border-b border-zinc-200 shadow-sm relative overflow-hidden">
                     <h2 className="text-[32px] sm:text-5xl font-black tracking-tighter text-black" style={{ fontFamily: 'Impact, sans-serif'}}>{currentChart.title}</h2>
-                    <p className="text-xs font-bold tracking-widest text-black mt-2">WEEK OF {getWeekDate(date).toUpperCase()}</p>
+                    <p className="text-xs font-bold tracking-widest text-black mt-2">
+                        {currentChart.isYearEnd
+                            ? `OFFICIAL ${date.year} YEAR-END RANKINGS • WEEKS 1–45 TOTALS (LOCKED WEEKS 45–52)`
+                            : `WEEK OF ${getWeekDate(date).toUpperCase()}`}
+                    </p>
                 </div>
                 <div className="bg-[#12FF80] w-full py-2 flex justify-center gap-12 border-b border-black">
                     <button className="hover:scale-110 transition-transform"><CalendarIcon /></button>
@@ -437,14 +555,22 @@ const BillboardView: React.FC = () => {
                                 ref={isHighestPlayer ? highestPlayerItemRef : undefined}
                                 className={isHighestPlayer ? "scroll-mt-36 ring-2 ring-[#12FF80] shadow-[0_0_15px_rgba(18,255,128,0.4)] rounded-sm mb-2" : ""}
                             >
-                                <ChartEntryItem entry={entry} isAlbumChart={currentChart.isAlbum} isSpotify={selectedChart === 'spotify'} />
+                                {currentChart.isYearEnd ? (
+                                    <YearEndEntryItem entry={entry} isAlbum={currentChart.isAlbum} year={date.year} />
+                                ) : (
+                                    <ChartEntryItem entry={entry} isAlbumChart={currentChart.isAlbum} isSpotify={selectedChart === 'spotify'} />
+                                )}
                             </div>
                         );
                     })
                 ) : (
                     <div className="text-center py-20 text-zinc-500 bg-white rounded-md mt-4 shadow-sm border border-gray-200">
                         <p className="font-bold text-black text-xl">Chart is empty</p>
-                        <p className="text-sm mt-2 font-medium">Release music and wait for the week to pass.</p>
+                        <p className="text-sm mt-2 font-medium">
+                            {currentChart.isYearEnd
+                                ? 'Year-End rankings lock on Week 45 once weekly totals from Weeks 1–45 are recorded.'
+                                : 'Release music and wait for the week to pass.'}
+                        </p>
                     </div>
                 )}
             </main>
@@ -581,6 +707,16 @@ const BillboardView: React.FC = () => {
                                     <ul className="list-disc pl-5 space-y-1 text-zinc-600">
                                         <li>Follow the same decade weighting formulas (Streaming, Radio airplay, Digital and Physical sales) filtered by genre.</li>
                                         <li>Subject to recurrent rules (50 positions) to keep genre charts fresh and competitive.</li>
+                                    </ul>
+                                </div>
+
+                                <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200 space-y-2 text-xs">
+                                    <p className="font-bold text-black flex items-center gap-1">
+                                        🏆 Billboard Year-End Charts (Songs & Albums)
+                                    </p>
+                                    <ul className="list-disc pl-5 space-y-1 text-zinc-600">
+                                        <li><strong>Tracking Window:</strong> Calculated strictly from Weeks 1–45 of the current year (total weekly chart points for songs; total weekly units sold for albums).</li>
+                                        <li><strong>Availability:</strong> Viewable only from <strong>Weeks 45–52</strong>. Once revealed on Week 45, positions lock and never change until the following year.</li>
                                     </ul>
                                 </div>
                             </div>

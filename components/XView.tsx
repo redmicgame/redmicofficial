@@ -1731,11 +1731,11 @@ const FeedView: React.FC<{
   const findUser = (id: string) =>
     resolveUser(id, xUsers, gameState, activeArtist);
 
-  const [postsToShow, setPostsToShow] = useState(10);
+  const [postsToShow, setPostsToShow] = useState(30);
 
   const sortedPosts = [...xPosts].sort((a, b) => {
-    const dateA = a.date.year * 52 + a.date.week;
-    const dateB = b.date.year * 52 + b.date.week;
+    const dateA = ((a.date?.year || 0) * 52 + (a.date?.week || 0)) * 10 + (a.date?.day || 1);
+    const dateB = ((b.date?.year || 0) * 52 + (b.date?.week || 0)) * 10 + (b.date?.day || 1);
     return dateB - dateA;
   });
 
@@ -1795,7 +1795,7 @@ const FeedView: React.FC<{
       {postsToShow < sortedPosts.length && (
         <div className="p-4 flex justify-center border-t border-zinc-700/70">
            <button 
-             onClick={() => setPostsToShow(p => p + 10)}
+             onClick={() => setPostsToShow(p => p + 20)}
              className="px-6 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-full font-bold text-sm transition-colors"
            >
              Load More
@@ -1858,12 +1858,17 @@ const ExploreView: React.FC<{
     posts: XPost[];
   }>({ users: [], posts: [] });
 
-  // Find latest posts from PopBase/TMZ for news
+  // Find latest posts from PopBase/TMZ/chartdata for news
   const newsPosts = [...xPosts]
     .filter((p) =>
       ["popbase", "tmz", "chartdata", "spotifysnapshot", "talkofthecharts", "golden_globes", "grammys"].includes(p.authorId),
     )
-    .slice(0, 3);
+    .sort((a, b) => {
+      const dateA = ((a.date?.year || 0) * 52 + (a.date?.week || 0)) * 10 + (a.date?.day || 1);
+      const dateB = ((b.date?.year || 0) * 52 + (b.date?.week || 0)) * 10 + (b.date?.day || 1);
+      return dateB - dateA;
+    })
+    .slice(0, 6);
 
   const SYSTEM_USERS_FALLBACK: Record<string, XUser> = {
     grammys: grammysXUser,
@@ -1995,7 +2000,7 @@ const ExploreView: React.FC<{
           <div className="mb-6 space-y-4">
             {newsPosts.length > 0 ? (
               newsPosts.map((post, index) => {
-                const author = xUsers.find((u) => u.id === post.authorId);
+                const author = findUser(post.authorId);
                 return (
                   <div
                     key={post.id}

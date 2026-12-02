@@ -995,6 +995,7 @@ export interface NpcAlbum {
   coverArt: string;
   songIds: string[]; // uniqueId of NpcSong
   salesPotential: number;
+  releaseDate?: GameDate;
 }
 
 export interface ChartEntry {
@@ -1067,6 +1068,32 @@ export interface AlbumChartEntry {
   weeklyPureSales?: number;
   itunesSales?: number;
   digitalSales?: number;
+}
+
+export interface YearEndSongEntry {
+  rank: number;
+  uniqueId: string;
+  title: string;
+  artist: string;
+  coverArt: string;
+  isPlayerSong: boolean;
+  songId?: string;
+  genre?: string;
+  totalPoints: number;
+}
+
+export interface YearEndAlbumEntry {
+  rank: number;
+  uniqueId: string;
+  title: string;
+  artist: string;
+  label?: string;
+  coverArt: string;
+  isPlayerAlbum: boolean;
+  albumId?: string;
+  genre?: string;
+  releaseDate?: GameDate;
+  totalUnits: number;
 }
 
 export interface ChartRunEntry {
@@ -2778,6 +2805,25 @@ export interface GameState {
   billboardBubblingUnder25?: ChartEntry[];
   bubblingUnderHistory?: { [uniqueId: string]: number };
   billboardTopAlbums: AlbumChartEntry[];
+  yearlySongPointsAccumulator?: {
+    [year: number]: {
+      [uniqueId: string]: Omit<YearEndSongEntry, "rank">;
+    };
+  };
+  yearlyAlbumUnitsAccumulator?: {
+    [year: number]: {
+      [uniqueId: string]: Omit<YearEndAlbumEntry, "rank">;
+    };
+  };
+  billboardYearEndCharts?: {
+    [year: number]: {
+      songs: YearEndSongEntry[];
+      albums: YearEndAlbumEntry[];
+      revealedAtWeek: number;
+    };
+  };
+  hasTweetedYearEndWeek44?: { [year: number]: boolean };
+  hasTweetedYearEndAwardsWeek50?: { [year: number]: boolean };
   albumChartHistory: ChartHistory;
   chartHistory: ChartHistory;
   videoChartHistory: ChartHistory;

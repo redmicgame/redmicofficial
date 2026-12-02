@@ -32,6 +32,8 @@ import type {
   PopBaseOffer,
   NpcAlbum,
   AlbumChartEntry,
+  YearEndSongEntry,
+  YearEndAlbumEntry,
   RedMicProState,
   GrammyCategory,
   GrammyAward,
@@ -1112,6 +1114,8 @@ const generateNpcAlbums = (
   count: number,
   allNpcSongs: NpcSong[],
   npcImages?: Record<string, string>,
+  releaseDate?: GameDate,
+  startYearForInit?: number,
 ): NpcAlbum[] => {
   const albums: NpcAlbum[] = [];
   const labels: Array<NpcAlbum["label"]> = ["UMG", "Republic", "RCA", "Island"];
@@ -1153,14 +1157,25 @@ const generateNpcAlbums = (
     // Ensure top tier sales potential spanning from 8k to 350k+
     const salesPotential = Math.floor(Math.pow(Math.random(), 2.2) * 350000) + 8000;
 
+    let albumReleaseDate = releaseDate;
+    if (!albumReleaseDate && startYearForInit) {
+      const isPrevYear = Math.random() < 0.35;
+      albumReleaseDate = {
+        week: isPrevYear ? Math.floor(Math.random() * 52) + 1 : Math.floor(Math.random() * 44) + 1,
+        year: isPrevYear ? startYearForInit - 1 : startYearForInit,
+      };
+    }
+
     albums.push({
       uniqueId,
       title,
       artist: mainArtist,
+      genre: albumSongs[0]?.genre || "Pop",
       label: labels[Math.floor(Math.random() * labels.length)],
       coverArt: getArtistImage(mainArtist, npcImages?.[mainArtist]),
       songIds: albumSongs.map((s) => s.uniqueId),
       salesPotential,
+      releaseDate: albumReleaseDate,
     });
   }
   return albums;
@@ -1892,6 +1907,11 @@ const initialState: GameState = {
   billboardHot100WeeklyArchive: [],
   ukSinglesChartWeeklyArchive: [],
   billboardTopAlbums: [],
+  yearlySongPointsAccumulator: {},
+  yearlyAlbumUnitsAccumulator: {},
+  billboardYearEndCharts: {},
+  hasTweetedYearEndWeek44: {},
+  hasTweetedYearEndAwardsWeek50: {},
   albumChartHistory: {},
   chartHistory: {},
   videoChartHistory: {},
@@ -2646,7 +2666,7 @@ The Red Mic Team`,
       };
       // Increase songs and albums for more realistic charts
       const npcs = generateNpcs(600, [], undefined, [action.payload.artist.name], action.payload.startYear);
-      const npcAlbums = generateNpcAlbums(60, npcs);
+      const npcAlbums = generateNpcAlbums(60, npcs, undefined, undefined, action.payload.startYear);
       const billboardTopAlbums = generateInitialBillboardTopAlbums(npcAlbums, action.payload.startYear);
 
       return {
@@ -2956,7 +2976,7 @@ The Red Mic Team`,
 
       // Increase songs and albums for more realistic charts
       const npcs = generateNpcs(600, [], undefined, [action.payload.group.name], action.payload.startYear);
-      const npcAlbums = generateNpcAlbums(60, npcs);
+      const npcAlbums = generateNpcAlbums(60, npcs, undefined, undefined, action.payload.startYear);
       const billboardTopAlbums = generateInitialBillboardTopAlbums(npcAlbums, action.payload.startYear);
 
       return {
@@ -4639,6 +4659,7 @@ The Red Mic Team`,
         ALBUM_CHURN_COUNT,
         newestSongsForAlbums,
         state.npcImages,
+        newDate,
       );
       newNpcAlbums.unshift(...newlyGeneratedAlbums); // Add new albums to the top
 
@@ -12548,6 +12569,29 @@ It is now available on your Greenify profile.
       });
       hot100Contenders.sort((a, b) => b.hot100Points - a.hot100Points);
 
+      // Year-End Hot 100 Song Points Accumulator (strictly Weeks 1-45 of newDate.year)
+      const currentYearSongAcc: Record<string, Omit<YearEndSongEntry, "rank">> =
+        newDate.week >= 1 && newDate.week <= 45
+          ? { ...(state.yearlySongPointsAccumulator?.[newDate.year] || {}) }
+          : (state.yearlySongPointsAccumulator?.[newDate.year] || {});
+      if (newDate.week >= 1 && newDate.week <= 45) {
+        hot100Contenders.forEach((song) => {
+          const pts = song.hot100Points || 0;
+          if (pts <= 0) return;
+          const prev = currentYearSongAcc[song.uniqueId];
+          currentYearSongAcc[song.uniqueId] = {
+            uniqueId: song.uniqueId,
+            title: song.title,
+            artist: song.artist,
+            coverArt: song.coverArt,
+            isPlayerSong: !!song.isPlayerSong,
+            songId: song.songId,
+            genre: (song as any).genre || prev?.genre,
+            totalPoints: (prev?.totalPoints || 0) + pts,
+          };
+        });
+      }
+
       // Billboard Recurrent Rules:
       // A song is removed from the Hot 100 if:
       // - 20+ weeks on chart and rank falls below #50 (rank > 50)
@@ -13644,6 +13688,105 @@ It is now available on your Greenify profile.
         });
       });
 
+      // Year-End Billboard 200 Album Units Accumulator (strictly Weeks 1-45 of newDate.year)
+      const currentYearAlbumAcc: Record<string, Omit<YearEndAlbumEntry, "rank">> =
+        newDate.week >= 1 && newDate.week <= 45
+          ? { ...(state.yearlyAlbumUnitsAccumulator?.[newDate.year] || {}) }
+          : (state.yearlyAlbumUnitsAccumulator?.[newDate.year] || {});
+
+      if (newDate.week >= 1 && newDate.week <= 45) {
+        allAlbumContenders.forEach((album) => {
+          const units = Math.max(0, Math.round(album.weeklyActivity || 0));
+          if (units <= 0) return;
+          const prev = currentYearAlbumAcc[album.uniqueId];
+          let genre = prev?.genre;
+          let releaseDate = prev?.releaseDate;
+
+          if (album.isPlayerAlbum) {
+            const rel = allPlayerReleases.find((r) => r.id === album.albumId);
+            if (rel) {
+              if (!releaseDate && rel.releaseDate) releaseDate = rel.releaseDate;
+              if (!genre && rel.songIds?.length) {
+                const aData = updatedArtistsData[rel.artistId];
+                const firstSong = aData?.songs?.find((s) => s.id === rel.songIds[0]);
+                const artistProf = allPlayerArtistsAndGroups.find((a) => a.id === rel.artistId);
+                genre = firstSong?.genre || artistProf?.genre;
+              }
+            }
+          } else {
+            const npcAlb = newNpcAlbums.find((a) => a.uniqueId === album.uniqueId);
+            if (npcAlb) {
+              if (!genre && npcAlb.genre) genre = npcAlb.genre;
+              if (!releaseDate && npcAlb.releaseDate) releaseDate = npcAlb.releaseDate;
+            }
+            if (!genre) {
+              const matchingNpcSong = npcAlb?.songIds?.length
+                ? newNpcsWithReleases.find((s) => npcAlb.songIds.includes(s.uniqueId))
+                : newNpcsWithReleases.find(
+                    (s) => s.artist.toLowerCase() === album.artist.toLowerCase(),
+                  );
+              if (matchingNpcSong?.genre) genre = matchingNpcSong.genre;
+            }
+            if (!releaseDate) {
+              const albumHist =
+                newAlbumChartHistory[album.uniqueId] ||
+                state.albumChartHistory?.[album.uniqueId];
+              if (albumHist?.firstEntered) {
+                releaseDate = albumHist.firstEntered;
+              }
+            }
+          }
+
+          currentYearAlbumAcc[album.uniqueId] = {
+            uniqueId: album.uniqueId,
+            title: album.title,
+            artist: album.artist,
+            label: album.label,
+            coverArt: album.coverArt,
+            isPlayerAlbum: !!album.isPlayerAlbum,
+            albumId: album.albumId,
+            genre,
+            releaseDate,
+            totalUnits: (prev?.totalUnits || 0) + units,
+          };
+        });
+
+        finalState.yearlySongPointsAccumulator = { [newDate.year]: currentYearSongAcc };
+        finalState.yearlyAlbumUnitsAccumulator = { [newDate.year]: currentYearAlbumAcc };
+      }
+
+      // Freeze Billboard Year-End Charts at Week 45 (never changes until next year's Week 45)
+      if (newDate.week === 45 && !state.billboardYearEndCharts?.[newDate.year]) {
+        const yearEndSongs: YearEndSongEntry[] = Object.values(currentYearSongAcc)
+          .filter((s) => s.totalPoints > 0)
+          .sort((a, b) => b.totalPoints - a.totalPoints)
+          .slice(0, 100)
+          .map((s, idx) => ({
+            ...s,
+            rank: idx + 1,
+            totalPoints: Math.round(s.totalPoints),
+          }));
+
+        const yearEndAlbums: YearEndAlbumEntry[] = Object.values(currentYearAlbumAcc)
+          .filter((a) => a.totalUnits > 0)
+          .sort((a, b) => b.totalUnits - a.totalUnits)
+          .slice(0, 200)
+          .map((a, idx) => ({
+            ...a,
+            rank: idx + 1,
+            totalUnits: Math.round(a.totalUnits),
+          }));
+
+        finalState.billboardYearEndCharts = {
+          ...(state.billboardYearEndCharts || {}),
+          [newDate.year]: {
+            songs: yearEndSongs,
+            albums: yearEndAlbums,
+            revealedAtWeek: 45,
+          },
+        };
+      }
+
       // --- UK OFFICIAL ALBUMS CHART (TOP 100) ---
       const UK_NATIVE_ARTISTS = new Set([
         'Ed Sheeran', 'Adele', 'Dua Lipa', 'Harry Styles', 'Coldplay', 'Arctic Monkeys', 'Dave', 'Central Cee',
@@ -13842,6 +13985,8 @@ It is now available on your Greenify profile.
 
       // --- NPC Pop Base #1 Debut Posts ---
       const npcPopBasePosts: XPost[] = [];
+      const priorityGlobalChartDataPosts: XPost[] = [];
+      const priorityPlayerChartDataPosts: Record<string, XPost[]> = {};
 
       // --- US ITUNES CHARTDATA POSTS ---
       const currentItunesSongs = [...allContenders].map((song) => {
@@ -14404,6 +14549,386 @@ It is now available on your Greenify profile.
               likes: Math.floor(Math.random() * 85000) + 35000,
               retweets: Math.floor(Math.random() * 22000) + 6000,
               views: Math.floor(Math.random() * 1600000) + 500000,
+              date: newDate,
+            });
+          }
+        }
+
+        // 1b. Chartdata: Billboard Year-End Charts tweets on Week 44 (Top 10 Albums + Top 5 Songs + multiple songs in Top 5)
+        if (!finalState.hasTweetedYearEndWeek44) {
+          finalState.hasTweetedYearEndWeek44 = { ...(state.hasTweetedYearEndWeek44 || {}) };
+        }
+        if (!finalState.hasTweetedYearEndWeek44[newDate.year]) {
+          finalState.hasTweetedYearEndWeek44[newDate.year] = true;
+
+          const rankedYearAlbums = Object.values(currentYearAlbumAcc)
+            .filter((a) => a.totalUnits > 0)
+            .map((a) => {
+              let resolvedGenre = a.genre;
+              let resolvedReleaseDate = a.releaseDate;
+              if (!resolvedGenre || !resolvedReleaseDate) {
+                if (a.isPlayerAlbum && a.albumId) {
+                  const rel = allPlayerReleases.find((r) => r.id === a.albumId);
+                  if (rel) {
+                    if (!resolvedReleaseDate && rel.releaseDate) resolvedReleaseDate = rel.releaseDate;
+                    if (!resolvedGenre && rel.songIds?.length) {
+                      const aData = updatedArtistsData[rel.artistId];
+                      const firstSong = aData?.songs?.find((s) => s.id === rel.songIds[0]);
+                      const artistProf = allPlayerArtistsAndGroups.find((ap) => ap.id === rel.artistId);
+                      resolvedGenre = firstSong?.genre || artistProf?.genre;
+                    }
+                  }
+                } else {
+                  const npcAlb = newNpcAlbums.find((na) => na.uniqueId === a.uniqueId);
+                  if (npcAlb) {
+                    if (!resolvedGenre && npcAlb.genre) resolvedGenre = npcAlb.genre;
+                    if (!resolvedReleaseDate && npcAlb.releaseDate) resolvedReleaseDate = npcAlb.releaseDate;
+                  }
+                  if (!resolvedGenre) {
+                    const matchingSong = npcAlb?.songIds?.length
+                      ? newNpcsWithReleases.find((s) => npcAlb.songIds.includes(s.uniqueId))
+                      : newNpcsWithReleases.find((s) => s.artist.toLowerCase() === a.artist.toLowerCase());
+                    if (matchingSong?.genre) resolvedGenre = matchingSong.genre;
+                  }
+                  if (!resolvedReleaseDate) {
+                    const hist = newAlbumChartHistory[a.uniqueId] || state.albumChartHistory?.[a.uniqueId];
+                    if (hist?.firstEntered) resolvedReleaseDate = hist.firstEntered;
+                  }
+                }
+              }
+              return { ...a, genre: resolvedGenre, releaseDate: resolvedReleaseDate };
+            })
+            .sort((a, b) => b.totalUnits - a.totalUnits);
+          const rankedYearSongs = Object.values(currentYearSongAcc)
+            .filter((s) => s.totalPoints > 0)
+            .sort((a, b) => b.totalPoints - a.totalPoints);
+
+          const top10YearAlbums = rankedYearAlbums.slice(0, 10);
+          const top5YearSongs = rankedYearSongs.slice(0, 5);
+
+          const normalizeGenreLabel = (rawGenre?: string): string | null => {
+            if (!rawGenre) return null;
+            const g = rawGenre.toLowerCase();
+            if (g.includes("hip hop") || g.includes("rap") || g.includes("trap") || g.includes("drill")) return "rap";
+            if (g.includes("r&b")) return "R&B";
+            if (g.includes("country")) return "country";
+            if (g.includes("k-pop") || g.includes("kpop")) return "K-Pop";
+            if (g.includes("latin") || g.includes("reggaeton")) return "Latin";
+            if (g.includes("rock") || g.includes("punk") || g.includes("metal")) return "rock";
+            if (g.includes("electronic") || g.includes("dance") || g.includes("house")) return "dance/electronic";
+            if (g.includes("pop")) return "pop";
+            return null;
+          };
+
+          // Highest rank seen per genre across the full Year-End album ranking
+          const highestRankByGenre: Record<string, string> = {};
+          rankedYearAlbums.forEach((alb) => {
+            const label = normalizeGenreLabel(alb.genre);
+            if (label && !highestRankByGenre[label]) {
+              highestRankByGenre[label] = alb.uniqueId;
+            }
+          });
+
+          // Multi-songs in Top 5 check (2+ songs by same artist in Top 5)
+          const songsByArtistTop5 = new Map<string, string[]>();
+          top5YearSongs.forEach((s) => {
+            const list = songsByArtistTop5.get(s.artist) || [];
+            list.push(s.title);
+            songsByArtistTop5.set(s.artist, list);
+          });
+          const multiTop5Artists = Array.from(songsByArtistTop5.entries()).filter(
+            ([, titles]) => titles.length >= 2,
+          );
+          const countWords: Record<number, string> = {
+            2: "two",
+            3: "three",
+            4: "four",
+            5: "five",
+          };
+
+          multiTop5Artists.forEach(([artistName, titles]) => {
+            const countWord = countWords[titles.length] || String(titles.length);
+            const quoted = titles.map((t) => `"${t}"`);
+            const titlesText =
+              quoted.length === 2
+                ? `${quoted[0]} and ${quoted[1]}`
+                : `${quoted.slice(0, -1).join(", ")}, and ${quoted[quoted.length - 1]}`;
+            const prefix =
+              multiTop5Artists.length === 1
+                ? `${artistName} is the only artist with ${countWord} songs`
+                : `${artistName} has ${countWord} songs`;
+            const playerArtProfile = allPlayerArtistsAndGroups.find(
+              (a) => a.name.toLowerCase() === artistName.toLowerCase(),
+            );
+            const artistImg = getArtistImage(
+              artistName,
+              playerArtProfile?.image || (playerArtProfile as any)?.imageUrl,
+              !!playerArtProfile,
+            );
+
+            priorityGlobalChartDataPosts.push({
+              id: crypto.randomUUID(),
+              authorId: "chartdata",
+              content: `${prefix} in the top 5 on the Hot 100 Year End ${newDate.year} chart (${titlesText}).`,
+              image: artistImg,
+              likes: Math.floor(Math.random() * 90000) + 35000,
+              retweets: Math.floor(Math.random() * 25000) + 7000,
+              views: Math.floor(Math.random() * 1800000) + 600000,
+              date: newDate,
+            });
+          });
+
+          // Top 5 Songs on Year End Hot 100
+          top5YearSongs.forEach((song, idx) => {
+            const rank = idx + 1;
+            const possessive = song.artist.endsWith("s")
+              ? `${song.artist}'`
+              : `${song.artist}'s`;
+            priorityGlobalChartDataPosts.push({
+              id: crypto.randomUUID(),
+              authorId: "chartdata",
+              content: `${possessive} "${song.title}" is ranked #${rank} on the Hot 100 Year End ${newDate.year} chart.`,
+              image: song.coverArt,
+              likes: Math.floor(Math.random() * 80000) + 30000,
+              retweets: Math.floor(Math.random() * 20000) + 5000,
+              views: Math.floor(Math.random() * 1500000) + 500000,
+              date: newDate,
+            });
+          });
+
+          // Top 10 Albums on Year End Billboard 200
+          top10YearAlbums.forEach((album, idx) => {
+            const rank = idx + 1;
+            const possessive = album.artist.endsWith("s")
+              ? `${album.artist}'`
+              : `${album.artist}'s`;
+            let content = `${possessive} '${album.title}' is ranked #${rank} on the Billboard 200 Year End ${newDate.year} albums chart.`;
+
+            if (album.releaseDate && album.releaseDate.year < newDate.year) {
+              const monthObj = new Date(
+                album.releaseDate.year,
+                0,
+                Math.max(0, (album.releaseDate.week - 1) * 7) + 1,
+              );
+              const monthName = monthObj.toLocaleString("en-US", { month: "long" });
+              content += `\n\nDespite being released in ${monthName} ${album.releaseDate.year}.`;
+            } else if (rank > 1) {
+              const gLabel = normalizeGenreLabel(album.genre);
+              if (gLabel && highestRankByGenre[gLabel] === album.uniqueId) {
+                content += `\n\nIt's the highest ranked ${gLabel} album.`;
+              }
+            }
+
+            priorityGlobalChartDataPosts.push({
+              id: crypto.randomUUID(),
+              authorId: "chartdata",
+              content,
+              image: album.coverArt,
+              likes: Math.floor(Math.random() * 85000) + 32000,
+              retweets: Math.floor(Math.random() * 22000) + 5500,
+              views: Math.floor(Math.random() * 1600000) + 500000,
+              date: newDate,
+            });
+          });
+        }
+      }
+
+      // 1c. Week 50: Best Album of the Year (Fork n’ Pitch) & Worst Album of the Year (Rolling Stone) via @chartdata
+      if (newDate.week === 50) {
+        if (!finalState.hasTweetedYearEndAwardsWeek50) {
+          finalState.hasTweetedYearEndAwardsWeek50 = {
+            ...(state.hasTweetedYearEndAwardsWeek50 || {}),
+          };
+        }
+        if (!finalState.hasTweetedYearEndAwardsWeek50[newDate.year]) {
+          finalState.hasTweetedYearEndAwardsWeek50[newDate.year] = true;
+
+          // Build player album candidates strictly released in newDate.year
+          const playerYearAlbums: {
+            title: string;
+            artist: string;
+            coverArt: string;
+            reviewScore: number | null;
+            totalStreams: number;
+            avgQuality: number;
+            allSongsUnder50: boolean;
+            isPlayer: true;
+          }[] = [];
+
+          allPlayerArtistsAndGroups.forEach((artProf) => {
+            const aData = updatedArtistsData[artProf.id];
+            if (!aData) return;
+            (aData.releases || []).forEach((rel) => {
+              if (
+                rel.type !== "Album" &&
+                rel.type !== "EP" &&
+                rel.type !== "Album (Deluxe)" &&
+                rel.type !== "Studio Album" &&
+                rel.type !== "Mixtape"
+              ) {
+                return;
+              }
+              if (!rel.isReleased || rel.standardEditionId || rel.soundtrackInfo) return;
+              if (rel.releaseDate?.year !== newDate.year) return;
+
+              const deluxe = deluxeMap.get(rel.id);
+              const combinedSongIds = Array.from(
+                new Set([...(rel.songIds || []), ...(deluxe?.songIds || [])]),
+              );
+              const albumSongs = combinedSongIds
+                .map((sid) => aData.songs.find((s) => s.id === sid))
+                .filter((s): s is Song => Boolean(s));
+
+              const totalStreams = albumSongs.reduce(
+                (sum, s) => sum + (s.streams || 0),
+                0,
+              );
+              const avgQuality =
+                albumSongs.length > 0
+                  ? albumSongs.reduce((sum, s) => sum + (s.quality || 0), 0) /
+                    albumSongs.length
+                  : 0;
+              const allSongsUnder50 =
+                albumSongs.length > 0 &&
+                albumSongs.every((s) => (s.quality || 0) < 50);
+
+              const score =
+                rel.review?.score ??
+                deluxe?.review?.score ??
+                (rel.pitchforkReview?.score as number | undefined) ??
+                null;
+
+              playerYearAlbums.push({
+                title: rel.title,
+                artist: artProf.name || "Artist",
+                coverArt: rel.coverArt,
+                reviewScore: typeof score === "number" ? score : null,
+                totalStreams,
+                avgQuality,
+                allSongsUnder50,
+                isPlayer: true,
+              });
+            });
+          });
+
+          // NPC albums released in newDate.year
+          let npcYearAlbums = newNpcAlbums.filter((a) => {
+            if (a.releaseDate?.year === newDate.year) return true;
+            const hist =
+              newAlbumChartHistory[a.uniqueId] ||
+              state.albumChartHistory?.[a.uniqueId];
+            return hist?.firstEntered?.year === newDate.year;
+          });
+          if (npcYearAlbums.length === 0) {
+            npcYearAlbums = newNpcAlbums.slice(0, 20);
+          }
+
+          // --- BEST ALBUM OF THE YEAR BY FORK N’ PITCH ---
+          const eligibleBestPlayerAlbums = playerYearAlbums
+            .filter((a) => a.reviewScore !== null && a.reviewScore >= 9.0)
+            .sort((a, b) => {
+              if ((b.reviewScore || 0) !== (a.reviewScore || 0)) {
+                return (b.reviewScore || 0) - (a.reviewScore || 0);
+              }
+              if (b.avgQuality !== a.avgQuality) return b.avgQuality - a.avgQuality;
+              return b.totalStreams - a.totalStreams;
+            });
+
+          let bestWinner: { title: string; artist: string; coverArt: string } | null = null;
+          if (eligibleBestPlayerAlbums.length > 0) {
+            const topPlayer = eligibleBestPlayerAlbums[0];
+            const score = topPlayer.reviewScore || 0;
+            // 10.0 always wins #1; 9.0-9.9 is eligible and competes against NPC critic score (8.9-9.5)
+            const npcCriticCeiling = 8.9 + ((newDate.year * 7) % 6) * 0.1;
+            if (score >= 10 || score >= npcCriticCeiling || Math.random() < 0.75) {
+              bestWinner = {
+                title: topPlayer.title,
+                artist: topPlayer.artist,
+                coverArt: topPlayer.coverArt,
+              };
+            }
+          }
+
+          if (!bestWinner && npcYearAlbums.length > 0) {
+            const topNpcPool = [...npcYearAlbums]
+              .sort((a, b) => (b.salesPotential || 0) - (a.salesPotential || 0))
+              .slice(0, 12);
+            const pickedNpc = topNpcPool[Math.floor(Math.random() * topNpcPool.length)];
+            if (pickedNpc) {
+              bestWinner = {
+                title: pickedNpc.title,
+                artist: pickedNpc.artist,
+                coverArt: pickedNpc.coverArt,
+              };
+            }
+          }
+
+          if (bestWinner) {
+            const possessive = bestWinner.artist.endsWith("s")
+              ? `${bestWinner.artist}'`
+              : `${bestWinner.artist}'s`;
+            priorityGlobalChartDataPosts.push({
+              id: crypto.randomUUID(),
+              authorId: "chartdata",
+              content: `${possessive} '${bestWinner.title}' has been ranked the #1 best album of ${newDate.year} by Fork n’ Pitch.`,
+              image: bestWinner.coverArt,
+              likes: Math.floor(Math.random() * 95000) + 35000,
+              retweets: Math.floor(Math.random() * 25000) + 7000,
+              views: Math.floor(Math.random() * 1900000) + 600000,
+              date: newDate,
+            });
+          }
+
+          // --- WORST ALBUM OF THE YEAR BY ROLLING STONE ---
+          const eligibleWorstPlayerAlbums = playerYearAlbums
+            .filter(
+              (a) =>
+                a.totalStreams < 100_000_000 &&
+                (a.reviewScore === null || a.reviewScore < 5.0) &&
+                a.allSongsUnder50,
+            )
+            .sort((a, b) => {
+              if (a.avgQuality !== b.avgQuality) return a.avgQuality - b.avgQuality;
+              const scoreA = a.reviewScore ?? 0;
+              const scoreB = b.reviewScore ?? 0;
+              if (scoreA !== scoreB) return scoreA - scoreB;
+              return a.totalStreams - b.totalStreams;
+            });
+
+          let worstWinner: { title: string; artist: string; coverArt: string } | null = null;
+          if (eligibleWorstPlayerAlbums.length > 0) {
+            const worstPlayer = eligibleWorstPlayerAlbums[0];
+            worstWinner = {
+              title: worstPlayer.title,
+              artist: worstPlayer.artist,
+              coverArt: worstPlayer.coverArt,
+            };
+          } else if (npcYearAlbums.length > 0) {
+            const bottomNpcPool = [...npcYearAlbums]
+              .sort((a, b) => (a.salesPotential || 0) - (b.salesPotential || 0))
+              .slice(0, 10);
+            const pickedNpc = bottomNpcPool[Math.floor(Math.random() * bottomNpcPool.length)];
+            if (pickedNpc) {
+              worstWinner = {
+                title: pickedNpc.title,
+                artist: pickedNpc.artist,
+                coverArt: pickedNpc.coverArt,
+              };
+            }
+          }
+
+          if (worstWinner) {
+            const possessive = worstWinner.artist.endsWith("s")
+              ? `${worstWinner.artist}'`
+              : `${worstWinner.artist}'s`;
+            priorityGlobalChartDataPosts.push({
+              id: crypto.randomUUID(),
+              authorId: "chartdata",
+              content: `${possessive} '${worstWinner.title}' has been ranked the #1 worst album of ${newDate.year} by Rolling Stone.`,
+              image: worstWinner.coverArt,
+              likes: Math.floor(Math.random() * 75000) + 25000,
+              retweets: Math.floor(Math.random() * 20000) + 5000,
+              views: Math.floor(Math.random() * 1600000) + 450000,
               date: newDate,
             });
           }
@@ -15017,6 +15542,65 @@ It is now available on your Greenify profile.
               }
             }
           }
+        }
+      });
+
+      // Generate chartdata posts for player songs charting on Bubbling Under Hot 100 (player-only)
+      newBillboardBubblingUnder25.forEach((entry) => {
+        if (!entry.isPlayerSong || !entry.songId) return;
+        const song = allPlayerSongsFlat.find((s) => s.id === entry.songId);
+        const ownerArtistId =
+          song && updatedArtistsData[song.artistId]
+            ? song.artistId
+            : Object.keys(updatedArtistsData).find((id) =>
+                updatedArtistsData[id].songs.some((s) => s.id === entry.songId),
+              ) || state.activeArtistId;
+        const aData = updatedArtistsData[ownerArtistId];
+        if (!song || !aData) return;
+
+        const artistProfile = allPlayerArtistsAndGroups.find((a) => a.id === ownerArtistId);
+        const songArtistName = entry.artist || artistProfile?.name || "Artist";
+        const playerHandle = aData.xUsers.find((u) => u.isPlayer)?.username || "";
+        const handle = playerHandle || songArtistName.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const cleanHandle = handle && handle !== "undefined" ? handle.replace(/^@/, "").trim() : "";
+        const handleStr = cleanHandle ? ` (@${cleanHandle})` : "";
+
+        let status = "new";
+        if (entry.lastWeek === null || entry.lastWeek === undefined) {
+          status = entry.weeksOnChart > 1 ? "re-entry" : "new";
+        } else if (entry.lastWeek > entry.rank) {
+          status = `+${entry.lastWeek - entry.rank}`;
+        } else if (entry.lastWeek < entry.rank) {
+          status = `-${entry.rank - entry.lastWeek}`;
+        } else {
+          status = "=";
+        }
+
+        const bubblingPostContent = `Billboard Bubbling Under Hot 100: #${entry.rank}(${status})\n${entry.title}, ${songArtistName}${handleStr}.`;
+        const alreadyPostedThisWeek =
+          aData.xPosts.some(
+            (p) =>
+              p.authorId === "chartdata" &&
+              p.content === bubblingPostContent &&
+              p.date?.year === newDate.year &&
+              p.date?.week === newDate.week,
+          ) ||
+          (priorityPlayerChartDataPosts[ownerArtistId] || []).some(
+            (p) => p.content === bubblingPostContent,
+          );
+        if (!alreadyPostedThisWeek) {
+          if (!priorityPlayerChartDataPosts[ownerArtistId]) {
+            priorityPlayerChartDataPosts[ownerArtistId] = [];
+          }
+          priorityPlayerChartDataPosts[ownerArtistId].push({
+            id: crypto.randomUUID(),
+            authorId: "chartdata",
+            content: bubblingPostContent,
+            likes: Math.floor(Math.random() * 14000) + 3000,
+            retweets: Math.floor(Math.random() * 3500) + 500,
+            views: Math.floor(Math.random() * 220000) + 50000,
+            date: newDate,
+          });
         }
       });
 
@@ -18095,6 +18679,25 @@ Please let us know if you'll be attending by sharing your look.
         }
       }
 
+      // Unshift priority @chartdata posts (Week 44 Year-End, Week 50 Best/Worst Album, Bubbling Under)
+      // after Grammy Guru tweets so they are never buried below other weekly chatter
+      if (
+        priorityGlobalChartDataPosts.length > 0 ||
+        Object.keys(priorityPlayerChartDataPosts).length > 0
+      ) {
+        for (const artistId in updatedArtistsData) {
+          const aData = updatedArtistsData[artistId];
+          const playerChartPosts = priorityPlayerChartDataPosts[artistId] || [];
+          const combinedPriority = [
+            ...playerChartPosts,
+            ...priorityGlobalChartDataPosts.map((p) => ({ ...p, id: crypto.randomUUID() })),
+          ];
+          if (combinedPriority.length > 0) {
+            aData.xPosts.unshift(...combinedPriority);
+          }
+        }
+      }
+
       // --- ADD CHART EMAILS TO INBOX ---
       // This is done last, after all other logic for the week.
       for (const artistId in updatedArtistsData) {
@@ -18715,13 +19318,20 @@ Congratulations on your chart success!
           );
         };
 
+        const isRecentChartDataPost = (post: XPost) => {
+          if (post.authorId !== "chartdata" || !post.date) return false;
+          const postWeeks = post.date.year * 52 + post.date.week;
+          const currentWeeks = newDate.year * 52 + newDate.week;
+          return currentWeeks - postWeeks <= 8;
+        };
+
         let nonPlayerCount = 0;
         aData.xPosts = aData.xPosts.filter((post) => {
-          if (isUserContent(post)) {
-            return true; // Keep ALL user tweets, replies, and reposts forever
+          if (isUserContent(post) || isRecentChartDataPost(post)) {
+            return true; // Keep ALL user content and recent chartdata posts
           }
           nonPlayerCount++;
-          return nonPlayerCount <= 80; // Keep rolling 80 latest media/NPC posts
+          return nonPlayerCount <= 160; // Keep rolling 160 latest media/NPC posts
         });
       }
 
@@ -34080,7 +34690,15 @@ const gameReducer = (state: GameState, action: GameAction): GameState => {
             likes: Math.floor(p.likes * (Math.random() * 0.4 + 0.8)),
             retweets: Math.floor(p.retweets * (Math.random() * 0.4 + 0.8)),
           }));
-          finalNewPosts = [...popCravePosts, ...finalNewPosts];
+          const isChartDataPriority = (p: XPost) =>
+            p.authorId === "chartdata" &&
+            (p.content.includes("Year End") ||
+              p.content.includes("Bubbling Under Hot 100") ||
+              p.content.includes("Fork n’ Pitch") ||
+              p.content.includes("Rolling Stone"));
+          const priorityNewPosts = finalNewPosts.filter(isChartDataPriority);
+          const otherNewPosts = finalNewPosts.filter((p) => !isChartDataPriority(p));
+          finalNewPosts = [...priorityNewPosts, ...popCravePosts, ...otherNewPosts];
         }
       }
 
@@ -34292,9 +34910,9 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
                 );
                 let npcCount = 0;
                 aData.xPosts = aData.xPosts.filter((p: any) => {
-                  if (isUserPost(p)) return true;
+                  if (isUserPost(p) || p.authorId === "chartdata") return true;
                   npcCount++;
-                  return npcCount <= 80;
+                  return npcCount <= 160;
                 });
               }
             }
