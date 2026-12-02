@@ -34,12 +34,33 @@ const ReleaseView: React.FC = () => {
     const [selectedLiveTourId, setSelectedLiveTourId] = useState<string>('');
     const [isExclusive, setIsExclusive] = useState<boolean>(false);
     const [exclusivePlatform, setExclusivePlatform] = useState<'iTunes' | 'Apple Music' | 'Spotify' | 'YouTube Music'>('Spotify');
+    const [isWaterfall, setIsWaterfall] = useState<boolean>(false);
+    const [waterfallOldSongId, setWaterfallOldSongId] = useState<string>('');
 
     const [showComebackConfirm, setShowComebackConfirm] = useState(false);
 
     const songs = activeArtistData?.songs || [];
     const releases = activeArtistData?.releases || [];
     const labelSubmissions = activeArtistData?.labelSubmissions;
+
+    const eligibleWaterfallSingles = useMemo(() => {
+        return songs.filter(s => {
+            if (!s.isReleased || s.isTakenDown || s.isFeatureToNpc || s.remixOfSongId) return false;
+            if (selectedSongIds.has(s.id)) return false;
+            return Boolean(
+                s.singleType ||
+                s.isPreReleaseSingle ||
+                s.isLeadSingle ||
+                releases.some(r => r.type === 'Single' && !r.isTakenDown && r.songIds[0] === s.id)
+            );
+        });
+    }, [songs, releases, selectedSongIds]);
+
+    useEffect(() => {
+        if (waterfallOldSongId && selectedSongIds.has(waterfallOldSongId)) {
+            setWaterfallOldSongId('');
+        }
+    }, [selectedSongIds, waterfallOldSongId]);
 
     const availableSongs = useMemo(() => {
         const songsInEPOrAlbum = new Set<string>();
@@ -195,9 +216,19 @@ const ReleaseView: React.FC = () => {
             if (allRemixes && (releaseType === 'EP' || releaseType === 'Album' || releaseType === 'Single')) {
                 finalReleaseType = 'Single';
             }
+
+            if (finalReleaseType === 'Single' && isWaterfall) {
+                if (!waterfallOldSongId) {
+                    setError('Please select an already-released single to pair with your waterfall release.'); return;
+                }
+                if (selectedSongIds.has(waterfallOldSongId)) {
+                    setError('The older single must be different from the new track.'); return;
+                }
+            }
         }
         
 
+        const useWaterfall = finalReleaseType === 'Single' && isWaterfall && !!waterfallOldSongId;
         const newRelease: Release = {
             id: crypto.randomUUID(),
             title: title.trim(),
@@ -205,13 +236,17 @@ const ReleaseView: React.FC = () => {
             coverArt: coverArt!,
             songIds: releaseType === 'Album (Deluxe)'
                 ? [...(releases.find(r => r.id === baseAlbumForDeluxe)?.songIds || []), ...Array.from(selectedSongIds)]
-                : Array.from(selectedSongIds),
+                : useWaterfall
+                    ? [...Array.from(selectedSongIds), waterfallOldSongId]
+                    : Array.from(selectedSongIds),
             releaseDate: date, // This will be updated by label if approved
             artistId: activeArtist.id,
             standardEditionId: releaseType === 'Album (Deluxe)' ? baseAlbumForDeluxe : undefined,
             isExclusive: isExclusive,
             exclusiveTo: isExclusive ? exclusivePlatform : undefined,
             exclusivePlatforms: isExclusive ? [exclusivePlatform] : undefined,
+            isWaterfall: useWaterfall ? true : undefined,
+            waterfallOldSongId: useWaterfall ? waterfallOldSongId : undefined,
         };
 
         if (contract) {
@@ -283,7 +318,7 @@ const ReleaseView: React.FC = () => {
                     <label className="block text-sm font-medium text-zinc-300">Release Type</label>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                         {(['Single', 'EP', 'Album', 'Album (Deluxe)', 'Compilation', 'Live Album'] as ReleaseType[]).map(type => (
-                            <button key={type} onClick={() => { setReleaseType(type); setSelectedSongIds(new Set()); setBaseAlbumForDeluxe(''); setTitle(''); }} className={`py-2 px-4 rounded-md text-sm font-semibold transition-colors ${releaseType === type ? 'bg-red-600 text-white' : 'bg-zinc-700 hover:bg-zinc-600'}`}>
+                            <button key={type} onClick={() => { setReleaseType(type); setSelectedSongIds(new Set()); setBaseAlbumForDeluxe(''); setTitle(''); setIsWaterfall(false); setWaterfallOldSongId(''); }} className={`py-2 px-4 rounded-md text-sm font-semibold transition-colors ${releaseType === type ? 'bg-red-600 text-white' : 'bg-zinc-700 hover:bg-zinc-600'}`}>
                                 {type}
                             </button>
                         ))}
@@ -393,6 +428,101 @@ const ReleaseView: React.FC = () => {
                     </>
                 )}
                 
+                {/* WATERFALL SINGLE OPTION */}
+                {releaseType === 'Single' && (
+                    <div className="bg-zinc-800/80 p-4 rounded-xl border border-zinc-700/60 space-y-3">
+                        <div className="flex items-center justify-between gap-3">
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm font-bold text-white">Waterfall Release</span>
+                                    <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                                        Double Single
+                                    </span>
+                                </div>
+                                <p className="text-xs text-zinc-400 mt-0.5">
+                                    Pair this single alongside an already-released single. 5% of the older single&apos;s streams are added to the new song each week for 8 weeks.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const next = !isWaterfall;
+                                    setIsWaterfall(next);
+                                    if (!next) setWaterfallOldSongId('');
+                                }}
+                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                                    isWaterfall ? 'bg-cyan-500' : 'bg-zinc-700'
+                                }`}
+                            >
+                                <span
+                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                        isWaterfall ? 'translate-x-6' : 'translate-x-1'
+                                    }`}
+                                />
+                            </button>
+                        </div>
+
+                        {isWaterfall && (
+                            <div className="space-y-3 pt-3 border-t border-zinc-700/50">
+                                {eligibleWaterfallSingles.length === 0 ? (
+                                    <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-lg">
+                                        You don&apos;t have any already-released singles yet. Release a single first to use waterfall pairing.
+                                    </p>
+                                ) : (
+                                    <>
+                                        <div>
+                                            <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+                                                Select Older Released Single (Track 2):
+                                            </label>
+                                            <select
+                                                value={waterfallOldSongId}
+                                                onChange={(e) => setWaterfallOldSongId(e.target.value)}
+                                                className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+                                            >
+                                                <option value="">-- Choose an already released single --</option>
+                                                {eligibleWaterfallSingles.map((s) => (
+                                                    <option key={s.id} value={s.id}>
+                                                        {s.title} ({s.streams.toLocaleString()} streams)
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+
+                                        {waterfallOldSongId && (() => {
+                                            const primaryNewSong = songs.find(s => s.id === Array.from(selectedSongIds)[0]);
+                                            const oldSong = songs.find(s => s.id === waterfallOldSongId);
+                                            if (!oldSong) return null;
+                                            return (
+                                                <div className="bg-zinc-900/70 rounded-lg p-3 border border-zinc-700/60 space-y-2">
+                                                    <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Double Single Tracklist Preview</p>
+                                                    <div className="space-y-1.5 text-sm">
+                                                        <div className="flex items-center justify-between gap-2 bg-zinc-800/80 px-2.5 py-1.5 rounded">
+                                                            <div className="flex items-center gap-2 min-w-0">
+                                                                <span className="text-xs font-bold text-zinc-400 w-4">1.</span>
+                                                                <span className="font-semibold text-white truncate">{primaryNewSong?.title || 'Select new single above'}</span>
+                                                            </div>
+                                                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">NEW</span>
+                                                        </div>
+                                                        <div className="flex items-center justify-between gap-2 bg-zinc-800/40 px-2.5 py-1.5 rounded">
+                                                            <div className="flex items-center gap-2 min-w-0">
+                                                                <span className="text-xs font-bold text-zinc-400 w-4">2.</span>
+                                                                <span className="font-medium text-zinc-300 truncate">{oldSong.title}</span>
+                                                            </div>
+                                                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-700 text-zinc-300 shrink-0">OLDER SINGLE</span>
+                                                        </div>
+                                                    </div>
+                                                    <p className="text-[11px] text-zinc-400">
+                                                        +5% of <strong className="text-zinc-200">{oldSong.title}</strong>&apos;s weekly streams will be added to <strong className="text-zinc-200">{primaryNewSong?.title || 'the new track'}</strong> every week for 8 weeks.
+                                                    </p>
+                                                </div>
+                                            );
+                                        })()}
+                                    </>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {/* PLATFORM EXCLUSIVITY OPTION */}
                 <div className="bg-zinc-800/80 p-4 rounded-xl border border-zinc-700/60 space-y-3">

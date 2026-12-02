@@ -58,9 +58,24 @@ const LabelReleasePlanView: React.FC = () => {
         date: GameDate;
         singleType: 'lead' | 'standalone' | 'interlude';
         eraImages: string[];
+        waterfallOldSongId?: string;
     }
     const [selectedSingles, setSelectedSingles] = useState<Map<string, SinglePlanData>>(new Map());
     const [activeCalendarForSingle, setActiveCalendarForSingle] = useState<string | null>(null);
+
+    const eligibleWaterfallSingles = useMemo(() => {
+        const subSongIds = new Set(submission?.release.songIds || []);
+        return songs.filter(s => {
+            if (!s.isReleased || s.isTakenDown || s.isFeatureToNpc || s.remixOfSongId) return false;
+            if (subSongIds.has(s.id)) return false;
+            return Boolean(
+                s.singleType ||
+                s.isPreReleaseSingle ||
+                s.isLeadSingle ||
+                (activeArtistData?.releases || []).some(r => r.type === 'Single' && !r.isTakenDown && r.songIds[0] === s.id)
+            );
+        });
+    }, [songs, activeArtistData?.releases, submission]);
 
     const isFriday = (d: GameDate) => {
         const dateObj = getDateFromGameWeek(d.year, d.week, d.day || 1);
@@ -82,7 +97,16 @@ const LabelReleasePlanView: React.FC = () => {
     const [projectDate, setProjectDate] = useState<GameDate>(() => isSigned ? getDefaultFridayDate(8) : { week: Math.min(52, nextWeek.week + 8), year: nextWeek.year, day: 1 });
     const [projectSingleType, setProjectSingleType] = useState<'lead' | 'standalone' | 'interlude'>('standalone');
     const [projectEraImages, setProjectEraImages] = useState<string[]>([]);
+    const [projectWaterfallOldSongId, setProjectWaterfallOldSongId] = useState<string>('');
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (submission?.release.type === 'Single' && submission.release.isWaterfall && submission.release.waterfallOldSongId) {
+            setProjectWaterfallOldSongId(submission.release.waterfallOldSongId);
+        } else {
+            setProjectWaterfallOldSongId('');
+        }
+    }, [submission?.id]);
 
     useEffect(() => {
         if (isForcedByContract && recommendedSingles.length > 0 && selectedSingles.size === 0) {
@@ -174,10 +198,11 @@ const LabelReleasePlanView: React.FC = () => {
             type: 'PLAN_LABEL_RELEASE',
             payload: {
                 submissionId: submission.id,
-                singles: Array.from(selectedSingles.entries()).map(([songId, data]) => ({ songId, releaseDate: data.date, singleType: data.singleType, eraImages: data.eraImages })),
+                singles: Array.from(selectedSingles.entries()).map(([songId, data]) => ({ songId, releaseDate: data.date, singleType: data.singleType, eraImages: data.eraImages, waterfallOldSongId: data.waterfallOldSongId || undefined })),
                 projectReleaseDate: projectDate,
                 projectSingleType: submission.release.type === 'Single' ? projectSingleType : undefined,
                 projectEraImages: submission.release.type === 'Single' ? projectEraImages : undefined,
+                projectWaterfallOldSongId: submission.release.type === 'Single' ? (projectWaterfallOldSongId || undefined) : undefined,
             }
         });
     };
@@ -389,6 +414,55 @@ const LabelReleasePlanView: React.FC = () => {
                                                 <option value="standalone">Standalone Single</option>
                                                 <option value="interlude">Interlude (-50% streams permanently)</option>
                                             </select>
+                                            <div className="bg-zinc-900/60 border border-zinc-700/60 rounded-lg p-2.5 space-y-2">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <div>
+                                                        <span className="text-xs font-bold text-white">Waterfall Release (Double Single)</span>
+                                                        <p className="text-[11px] text-zinc-400">Pair with an older single (+5% old single streams/wk for 8 weeks)</p>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const newSelection = new Map(selectedSingles);
+                                                            const current = newSelection.get(songId);
+                                                            if (current) {
+                                                                if (current.waterfallOldSongId) {
+                                                                    newSelection.set(songId, { ...current, waterfallOldSongId: undefined });
+                                                                } else if (eligibleWaterfallSingles.length > 0) {
+                                                                    newSelection.set(songId, { ...current, waterfallOldSongId: eligibleWaterfallSingles[0].id });
+                                                                }
+                                                                setSelectedSingles(newSelection);
+                                                            }
+                                                        }}
+                                                        disabled={eligibleWaterfallSingles.length === 0}
+                                                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                                                            data.waterfallOldSongId ? 'bg-cyan-500' : 'bg-zinc-700'
+                                                        } ${eligibleWaterfallSingles.length === 0 ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+                                                    >
+                                                        <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${data.waterfallOldSongId ? 'translate-x-4.5' : 'translate-x-1'}`} />
+                                                    </button>
+                                                </div>
+                                                {data.waterfallOldSongId && (
+                                                    <select
+                                                        value={data.waterfallOldSongId}
+                                                        onChange={(e) => {
+                                                            const newSelection = new Map(selectedSingles);
+                                                            const current = newSelection.get(songId);
+                                                            if (current) {
+                                                                newSelection.set(songId, { ...current, waterfallOldSongId: e.target.value || undefined });
+                                                                setSelectedSingles(newSelection);
+                                                            }
+                                                        }}
+                                                        className="w-full bg-zinc-800 text-white p-1.5 rounded text-xs border border-zinc-700"
+                                                    >
+                                                        {eligibleWaterfallSingles.map(os => (
+                                                            <option key={os.id} value={os.id}>
+                                                                1. {song?.title} • 2. {os.title} ({os.streams.toLocaleString()} streams)
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                )}
+                                            </div>
                                             <div className="flex flex-col gap-1">
                                                 <label className="text-xs text-zinc-400">Era Images (Optional)</label>
                                                 <div className="flex gap-2">
@@ -468,6 +542,43 @@ const LabelReleasePlanView: React.FC = () => {
                                 <option value="standalone">Standalone Single</option>
                                 <option value="interlude">Interlude (-50% streams permanently)</option>
                             </select>
+                            <div className="bg-zinc-800/80 border border-zinc-700/60 rounded-lg p-3 space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div>
+                                        <span className="text-xs font-bold text-white">Waterfall Release (Double Single)</span>
+                                        <p className="text-[11px] text-zinc-400">Pair alongside an already-released single (+5% old single streams/wk for 8 weeks)</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (projectWaterfallOldSongId) {
+                                                setProjectWaterfallOldSongId('');
+                                            } else if (eligibleWaterfallSingles.length > 0) {
+                                                setProjectWaterfallOldSongId(eligibleWaterfallSingles[0].id);
+                                            }
+                                        }}
+                                        disabled={eligibleWaterfallSingles.length === 0}
+                                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                                            projectWaterfallOldSongId ? 'bg-cyan-500' : 'bg-zinc-700'
+                                        } ${eligibleWaterfallSingles.length === 0 ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+                                    >
+                                        <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${projectWaterfallOldSongId ? 'translate-x-4.5' : 'translate-x-1'}`} />
+                                    </button>
+                                </div>
+                                {projectWaterfallOldSongId && eligibleWaterfallSingles.length > 0 && (
+                                    <select
+                                        value={projectWaterfallOldSongId}
+                                        onChange={(e) => setProjectWaterfallOldSongId(e.target.value)}
+                                        className="w-full bg-zinc-900 text-white p-2 rounded text-xs border border-zinc-700"
+                                    >
+                                        {eligibleWaterfallSingles.map(os => (
+                                            <option key={os.id} value={os.id}>
+                                                1. {projectSongs[0]?.title} • 2. {os.title} ({os.streams.toLocaleString()} streams)
+                                            </option>
+                                        ))}
+                                    </select>
+                                )}
+                            </div>
                             <div className="flex flex-col gap-1">
                                 <label className="text-sm text-zinc-400">Era Images (Optional)</label>
                                 <div className="flex gap-2">

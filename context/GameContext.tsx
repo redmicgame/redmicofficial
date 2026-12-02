@@ -3702,10 +3702,28 @@ The Red Mic Team`,
 
           artistData.releases = artistData.releases.map((release) => {
             if (!release.isReleased && isDateToday(release.releaseDate)) {
-              // Also mark songs in this release as released
-              artistData.songs = artistData.songs.map((s) =>
-                release.songIds.includes(s.id) ? { ...s, isReleased: true } : s,
-              );
+              const oldWfSong = release.isWaterfall && release.waterfallOldSongId
+                ? artistData.songs.find((os) => os.id === release.waterfallOldSongId)
+                : undefined;
+              // Also mark songs in this release as released (preserve older waterfall single)
+              artistData.songs = artistData.songs.map((s) => {
+                if (!release.songIds.includes(s.id)) return s;
+                if (release.isWaterfall && release.waterfallOldSongId && s.id === release.waterfallOldSongId && s.id !== release.songIds[0]) {
+                  return s;
+                }
+                return {
+                  ...s,
+                  isReleased: true,
+                  waterfallSource: (release.isWaterfall && release.waterfallOldSongId && s.id === release.songIds[0])
+                    ? {
+                        oldSongId: release.waterfallOldSongId,
+                        oldSongTitle: oldWfSong?.title,
+                        weeksRemaining: 8,
+                        percent: 0.05,
+                      }
+                    : s.waterfallSource,
+                };
+              });
               return { ...release, isReleased: true };
             }
             return release;
@@ -3722,9 +3740,13 @@ The Red Mic Team`,
                     const isSubItunesExcl = (sub.release?.isExclusive && sub.release.exclusiveTo === 'iTunes') ||
                                             (sub.release?.exclusivePlatforms?.includes('iTunes') && !sub.release?.exclusivePlatforms?.includes('Spotify'));
                     const isSubOtherExcl = sub.release?.isExclusive && sub.release?.exclusiveTo && sub.release?.exclusiveTo !== 'Spotify';
+                    const wfOldSong = single.waterfallOldSongId
+                      ? artistData.songs.find((os) => os.id === single.waterfallOldSongId)
+                      : undefined;
+                    const isSingleWaterfall = Boolean(wfOldSong && wfOldSong.id !== song.id);
 
                     let targetReleaseId = "";
-                    const existingRelease = artistData.releases.find((r) => r.songIds.includes(single.songId));
+                    const existingRelease = artistData.releases.find((r) => r.songIds[0] === single.songId && r.type === "Single");
                     if (!existingRelease) {
                       targetReleaseId = crypto.randomUUID();
                       artistData.releases.push({
@@ -3732,12 +3754,14 @@ The Red Mic Team`,
                         title: song.title,
                         type: "Single",
                         coverArt: sub.release?.coverArt,
-                        songIds: [song.id],
+                        songIds: isSingleWaterfall ? [song.id, wfOldSong!.id] : [song.id],
                         releaseDate: newDate,
                         artistId: song.artistId,
                         isExclusive: sub.release?.isExclusive,
                         exclusiveTo: sub.release?.exclusiveTo,
                         exclusivePlatforms: sub.release?.exclusivePlatforms,
+                        isWaterfall: isSingleWaterfall ? true : undefined,
+                        waterfallOldSongId: isSingleWaterfall ? wfOldSong!.id : undefined,
                       });
                     } else {
                       targetReleaseId = existingRelease.id;
@@ -3761,6 +3785,14 @@ The Red Mic Team`,
                             lastWeekStreams: isSubItunesExcl ? 0 : s.lastWeekStreams,
                             actualLastWeekStreams: isSubItunesExcl ? 0 : s.actualLastWeekStreams,
                             lastDayStreams: isSubItunesExcl ? 0 : s.lastDayStreams,
+                            waterfallSource: isSingleWaterfall
+                              ? {
+                                  oldSongId: wfOldSong!.id,
+                                  oldSongTitle: wfOldSong!.title,
+                                  weeksRemaining: 8,
+                                  percent: 0.05,
+                                }
+                              : s.waterfallSource,
                           }
                         : s,
                     );
@@ -3779,9 +3811,15 @@ The Red Mic Team`,
                   const isSubItunesExcl = (sub.release.isExclusive && sub.release.exclusiveTo === 'iTunes') ||
                                           (sub.release.exclusivePlatforms?.includes('iTunes') && !sub.release.exclusivePlatforms?.includes('Spotify'));
                   const isSubOtherExcl = sub.release.isExclusive && sub.release.exclusiveTo && sub.release.exclusiveTo !== 'Spotify';
+                  const wfOldSong = sub.release.isWaterfall && sub.release.waterfallOldSongId
+                    ? artistData.songs.find((os) => os.id === sub.release.waterfallOldSongId)
+                    : undefined;
 
                   artistData.songs = artistData.songs.map((s) => {
                     if (!sub.release.songIds.includes(s.id)) return s;
+                    if (sub.release.isWaterfall && sub.release.waterfallOldSongId && s.id === sub.release.waterfallOldSongId && s.id !== sub.release.songIds[0]) {
+                      return s;
+                    }
                     const isNewDeluxeTrack = sub.release.standardEditionId
                       ? !baseAlbumSongs.includes(s.id)
                       : true;
@@ -3804,6 +3842,14 @@ The Red Mic Team`,
                       lastWeekStreams: isTrackItunesExcl ? 0 : s.lastWeekStreams,
                       actualLastWeekStreams: isTrackItunesExcl ? 0 : s.actualLastWeekStreams,
                       lastDayStreams: isTrackItunesExcl ? 0 : s.lastDayStreams,
+                      waterfallSource: (wfOldSong && s.id === sub.release.songIds[0])
+                        ? {
+                            oldSongId: wfOldSong.id,
+                            oldSongTitle: wfOldSong.title,
+                            weeksRemaining: 8,
+                            percent: 0.05,
+                          }
+                        : s.waterfallSource,
                     };
                   });
                   const existingAlbum = artistData.releases.find((r) => r.id === sub.release.id);
@@ -4093,6 +4139,69 @@ The Red Mic Team`,
             return effectivelyReleased !== song.isReleased
               ? { ...song, isReleased: effectivelyReleased }
               : song;
+          });
+
+          // Apply 5% Waterfall Single Daily Stream Boost (Days 2-7; weeksRemaining decrements on weekly update)
+          const dailySongsById = new Map<string, Song>(artistData.songs.map((s) => [s.id, s]));
+          artistData.songs = artistData.songs.map((song) => {
+            if (
+              !song.isReleased ||
+              song.isTakenDown ||
+              song.isAvailableOnStreaming === false ||
+              !song.waterfallSource ||
+              song.waterfallSource.weeksRemaining <= 0
+            ) {
+              return song;
+            }
+            const oldSong = dailySongsById.get(song.waterfallSource.oldSongId);
+            if (!oldSong || !oldSong.isReleased || oldSong.isTakenDown || oldSong.isAvailableOnStreaming === false) {
+              return song;
+            }
+            const wfBonus = Math.floor((oldSong.lastDayStreams || 0) * (song.waterfallSource.percent || 0.05));
+            if (wfBonus <= 0) return song;
+
+            const amBonus = Math.floor(wfBonus * getAppleMusicStreamRatio(song.id));
+            const updatedDailyArr = [...(song.dailyStreams || [])];
+            if (updatedDailyArr.length > 0) {
+              updatedDailyArr[updatedDailyArr.length - 1] += wfBonus;
+            } else {
+              updatedDailyArr.push(wfBonus);
+            }
+            const wfGross = Math.floor(wfBonus / 150) * STREAM_INCOME_MULTIPLIER;
+            let wfNet = wfGross * playerCut;
+            if (song.rightsSoldPercent && song.rightsSoldPercent > 0) {
+              wfNet -= wfGross * (song.rightsSoldPercent / 100);
+            }
+            if (song.contributorCutsTotal && song.contributorCutsTotal > 0) {
+              wfNet = wfNet * Math.max(0, 1 - song.contributorCutsTotal / 100);
+            }
+            wfNet = Math.floor(Math.max(0, wfNet));
+            artistData.money += wfNet;
+
+            const reg = { ...(song.regionalStreams || { US: 0, Canada: 0, UK: 0, "Latin America": 0, Asia: 0, Africa: 0 }) };
+            const regKeys = ["US", "Canada", "UK", "Latin America", "Asia", "Africa"] as const;
+            const totalExistingReg = regKeys.reduce((acc, k) => acc + (reg[k] || 0), 0);
+            if (totalExistingReg > 0) {
+              let alloc = 0;
+              regKeys.forEach((k, idx) => {
+                const part = idx === regKeys.length - 1 ? wfBonus - alloc : Math.floor(wfBonus * ((reg[k] || 0) / totalExistingReg));
+                alloc += part;
+                reg[k] = (reg[k] || 0) + part;
+              });
+            } else if (newDate.year >= 2008) {
+              reg.US = (reg.US || 0) + wfBonus;
+            }
+
+            return {
+              ...song,
+              streams: (song.streams || 0) + wfBonus,
+              appleMusicStreams: (song.appleMusicStreams || 0) + amBonus,
+              lastDayStreams: (song.lastDayStreams || 0) + wfBonus,
+              dailyStreams: updatedDailyArr,
+              regionalStreams: reg,
+              revenue: (song.revenue || 0) + wfGross,
+              netRevenue: (song.netRevenue || 0) + wfNet,
+            };
           });
 
           // Daily Monthly Listeners Recalculation (Rolling 28-Day Window)
@@ -6740,7 +6849,7 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
 
         let totalWeeklyStreams = 0;
         let artistStreamIncome = 0;
-        const updatedSongs = artistData.songs.map((song) => {
+        let updatedSongs = artistData.songs.map((song) => {
           let effectivelyReleased = song.isReleased;
           if (!effectivelyReleased && song.releaseDate && ((newDate.year > song.releaseDate.year) || (newDate.year === song.releaseDate.year && newDate.week >= song.releaseDate.week))) {
             effectivelyReleased = true;
@@ -7497,6 +7606,130 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
           return effectivelyReleased !== song.isReleased ? { ...song, isReleased: effectivelyReleased } : song;
         });
 
+        // Apply 5% Weekly Waterfall Boost for 8 weeks (adds 5% of old single's streams to new single)
+        const weeklySongsById = new Map<string, Song>(updatedSongs.map((s) => [s.id, s]));
+        updatedSongs = updatedSongs.map((song) => {
+          if (!song.isReleased || song.isTakenDown || !song.waterfallSource || song.waterfallSource.weeksRemaining <= 0) {
+            return song;
+          }
+          const newRemaining = Math.max(0, song.waterfallSource.weeksRemaining - 1);
+          const nextWaterfallSource = { ...song.waterfallSource, weeksRemaining: newRemaining };
+
+          if (song.isAvailableOnStreaming === false) {
+            return { ...song, waterfallSource: nextWaterfallSource };
+          }
+          const oldSong = weeklySongsById.get(song.waterfallSource.oldSongId);
+          if (!oldSong || !oldSong.isReleased || oldSong.isTakenDown || oldSong.isAvailableOnStreaming === false) {
+            return { ...song, waterfallSource: nextWaterfallSource };
+          }
+
+          const sourceStreams = isDailyMode
+            ? (oldSong.dailyStreams && oldSong.dailyStreams.length > 0 ? oldSong.dailyStreams[oldSong.dailyStreams.length - 1] : 0)
+            : (oldSong.actualLastWeekStreams || 0);
+          const wfBonus = Math.floor(sourceStreams * (song.waterfallSource.percent || 0.05));
+
+          if (wfBonus <= 0) {
+            return { ...song, waterfallSource: nextWaterfallSource };
+          }
+
+          const amBonus = Math.floor(wfBonus * getAppleMusicStreamRatio(song.id));
+          totalWeeklyStreams += wfBonus;
+
+          const updatedDaily = [...(song.dailyStreams || [])];
+          if (isDailyMode) {
+            if (updatedDaily.length > 0) {
+              updatedDaily[updatedDaily.length - 1] += wfBonus;
+            } else {
+              updatedDaily.push(wfBonus);
+            }
+          } else {
+            if (updatedDaily.length >= 7) {
+              const perDay = Math.floor(wfBonus / 7);
+              const rem = wfBonus - perDay * 7;
+              for (let i = updatedDaily.length - 7; i < updatedDaily.length; i++) {
+                updatedDaily[i] += perDay + (i === updatedDaily.length - 1 ? rem : 0);
+              }
+            } else if (updatedDaily.length > 0) {
+              updatedDaily[updatedDaily.length - 1] += wfBonus;
+            }
+          }
+
+          const newLastWeekStreams = isDailyMode
+            ? updatedDaily.slice(-7).reduce((a, b) => a + b, 0)
+            : (song.lastWeekStreams || 0) + wfBonus;
+          const newActualLastWeekStreams = isDailyMode
+            ? newLastWeekStreams
+            : (song.actualLastWeekStreams || 0) + wfBonus;
+
+          const regKeys = ["US", "Canada", "UK", "Latin America", "Asia", "Africa"] as const;
+          const baseReg = song.lastWeekRegionalStreams || { US: 0, Canada: 0, UK: 0, "Latin America": 0, Asia: 0, Africa: 0 };
+          const totalBaseReg = regKeys.reduce((acc, k) => acc + (baseReg[k] || 0), 0);
+          const wfRegAdd: NonNullable<Song["regionalStreams"]> = { US: 0, Canada: 0, UK: 0, "Latin America": 0, Asia: 0, Africa: 0 };
+          if (totalBaseReg > 0) {
+            let alloc = 0;
+            regKeys.forEach((k, idx) => {
+              const part = idx === regKeys.length - 1 ? wfBonus - alloc : Math.floor(wfBonus * ((baseReg[k] || 0) / totalBaseReg));
+              alloc += part;
+              wfRegAdd[k] = part;
+            });
+          } else {
+            wfRegAdd.US = wfBonus;
+          }
+
+          const updatedReg = {
+            "US": (song.regionalStreams?.["US"] || 0) + wfRegAdd["US"],
+            "Canada": (song.regionalStreams?.["Canada"] || 0) + wfRegAdd["Canada"],
+            "UK": (song.regionalStreams?.["UK"] || 0) + wfRegAdd["UK"],
+            "Latin America": (song.regionalStreams?.["Latin America"] || 0) + wfRegAdd["Latin America"],
+            "Asia": (song.regionalStreams?.["Asia"] || 0) + wfRegAdd["Asia"],
+            "Africa": (song.regionalStreams?.["Africa"] || 0) + wfRegAdd["Africa"],
+          };
+          const updatedLastWeekReg = {
+            "US": (baseReg["US"] || 0) + wfRegAdd["US"],
+            "Canada": (baseReg["Canada"] || 0) + wfRegAdd["Canada"],
+            "UK": (baseReg["UK"] || 0) + wfRegAdd["UK"],
+            "Latin America": (baseReg["Latin America"] || 0) + wfRegAdd["Latin America"],
+            "Asia": (baseReg["Asia"] || 0) + wfRegAdd["Asia"],
+            "Africa": (baseReg["Africa"] || 0) + wfRegAdd["Africa"],
+          };
+
+          const wfGross = wfBonus * STREAM_INCOME_MULTIPLIER;
+          let wfMyGross = song.isFeatureToNpc ? 0 : wfGross;
+          if (song.rightsSoldPercent && song.rightsSoldPercent > 0) {
+            wfMyGross -= wfGross * (song.rightsSoldPercent / 100);
+          }
+          let wfNet = wfMyGross * playerCut;
+          if (song.contributorCutsTotal && song.contributorCutsTotal > 0) {
+            wfNet = wfNet * Math.max(0, 1 - song.contributorCutsTotal / 100);
+          }
+          wfNet = Math.max(0, wfNet);
+          artistStreamIncome += wfNet;
+          weeklyIncomeSources.streamingRoyalties += Math.floor(wfNet);
+
+          const songRelForFirstWeek = artistData.releases.find((r) => r.id === song.releaseId);
+          const isFirstWeekNow = Boolean(
+            songRelForFirstWeek &&
+            songRelForFirstWeek.releaseDate &&
+            newDate.year * 52 + newDate.week - (songRelForFirstWeek.releaseDate.year * 52 + songRelForFirstWeek.releaseDate.week) === 1
+          );
+
+          return {
+            ...song,
+            streams: (song.streams || 0) + wfBonus,
+            appleMusicStreams: (song.appleMusicStreams || 0) + amBonus,
+            lastWeekStreams: newLastWeekStreams,
+            actualLastWeekStreams: newActualLastWeekStreams,
+            appleMusicLastWeekStreams: (song.appleMusicLastWeekStreams || 0) + amBonus,
+            dailyStreams: updatedDaily,
+            regionalStreams: updatedReg,
+            lastWeekRegionalStreams: updatedLastWeekReg,
+            firstWeekStreams: isFirstWeekNow ? newActualLastWeekStreams : song.firstWeekStreams,
+            revenue: (song.revenue || 0) + wfGross,
+            netRevenue: (song.netRevenue || 0) + wfNet,
+            waterfallSource: nextWaterfallSource,
+          };
+        });
+
         artistData.songs = updatedSongs;
 
         artistData.releases = artistData.releases.map((release) => {
@@ -7513,7 +7746,10 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
             !release.isFeatureToNpc && releaseAgeWeeks === 1;
 
           if (shouldRecordFeatureDebut || shouldRecordStandardDebut) {
-            const firstWeekProjectStreams = release.songIds.reduce(
+            const countSongIds = release.isWaterfall && release.waterfallOldSongId
+              ? [release.songIds[0]]
+              : release.songIds;
+            const firstWeekProjectStreams = countSongIds.reduce(
               (sum, songId) => {
                 const song = updatedSongs.find((s) => s.id === songId);
                 return sum + (newDate.year >= 2008 ? (song?.actualLastWeekStreams || 0) : 0);
@@ -8882,13 +9118,17 @@ After careful consideration, we've decided to pass on releasing "${sub.release.t
                   const isSubItunesExcl = (sub.release.isExclusive && sub.release.exclusiveTo === 'iTunes') ||
                                           (sub.release.exclusivePlatforms?.includes('iTunes') && !sub.release.exclusivePlatforms?.includes('Spotify'));
                   const isSubOtherExcl = sub.release.isExclusive && sub.release.exclusiveTo && sub.release.exclusiveTo !== 'Spotify';
+                  const wfOldSong = single.waterfallOldSongId
+                    ? artistData.songs.find((os) => os.id === single.waterfallOldSongId)
+                    : undefined;
+                  const isSingleWaterfall = Boolean(wfOldSong && wfOldSong.id !== songToRelease.id);
 
                   const singleRelease: Release = {
                     id: crypto.randomUUID(),
                     title: songToRelease.title,
                     type: "Single",
                     coverArt: sub.release.coverArt, // Use album cover for pre-release single
-                    songIds: [songToRelease.id],
+                    songIds: isSingleWaterfall ? [songToRelease.id, wfOldSong!.id] : [songToRelease.id],
                     releaseDate: newDate,
                     artistId: songToRelease.artistId,
                     releasingLabel: releasingLabelInfo,
@@ -8898,6 +9138,8 @@ After careful consideration, we've decided to pass on releasing "${sub.release.t
                     isExclusive: sub.release.isExclusive,
                     exclusiveTo: sub.release.exclusiveTo,
                     exclusivePlatforms: sub.release.exclusivePlatforms,
+                    isWaterfall: isSingleWaterfall ? true : undefined,
+                    waterfallOldSongId: isSingleWaterfall ? wfOldSong!.id : undefined,
                   };
                   artistData.releases.push(singleRelease);
                   artistData.songs = artistData.songs.map((s) =>
@@ -8922,6 +9164,14 @@ After careful consideration, we've decided to pass on releasing "${sub.release.t
                               ? rightsSoldPercent
                               : undefined,
                           rightsOwnerLabelId: rightsOwnerLabelId,
+                          waterfallSource: isSingleWaterfall
+                            ? {
+                                oldSongId: wfOldSong!.id,
+                                oldSongTitle: wfOldSong!.title,
+                                weeksRemaining: 8,
+                                percent: 0.05,
+                              }
+                            : s.waterfallSource,
                         }
                       : s,
                   );
@@ -9043,9 +9293,15 @@ The Genius Team`,
               const isRelItunesExcl = (release.isExclusive && release.exclusiveTo === 'iTunes') ||
                                       (release.exclusivePlatforms?.includes('iTunes') && !release.exclusivePlatforms?.includes('Spotify'));
               const isRelOtherExcl = release.isExclusive && release.exclusiveTo && release.exclusiveTo !== 'Spotify';
+              const wfOldSongRel = release.isWaterfall && release.waterfallOldSongId
+                ? artistData.songs.find((os) => os.id === release.waterfallOldSongId)
+                : undefined;
 
               artistData.songs = artistData.songs.map((s) => {
                 if (release.songIds.includes(s.id)) {
+                  if (release.isWaterfall && release.waterfallOldSongId && s.id === release.waterfallOldSongId && s.id !== release.songIds[0]) {
+                    return s;
+                  }
                   return {
                     ...s,
                     isReleased: true,
@@ -9067,6 +9323,14 @@ The Genius Team`,
                     rightsSoldPercent:
                       rightsSoldPercent > 0 ? rightsSoldPercent : undefined,
                     rightsOwnerLabelId: rightsOwnerLabelId,
+                    waterfallSource: (wfOldSongRel && s.id === release.songIds[0])
+                      ? {
+                          oldSongId: wfOldSongRel.id,
+                          oldSongTitle: wfOldSongRel.title,
+                          weeksRemaining: 8,
+                          percent: 0.05,
+                        }
+                      : s.waterfallSource,
                   };
                 }
                 return s;
@@ -20596,8 +20860,11 @@ Congratulations on your chart success!
 
       if (activeData.contract) return state;
 
-      const preReleaseStreams = action.payload.release.songIds.reduce((sum: number, sid: string) => sum + (activeData.songs.find((s: any) => s.id === sid)?.streams || 0), 0);
-      const preReleaseSales = action.payload.release.songIds.reduce((sum: number, sid: string) => sum + (activeData.songs.find((s: any) => s.id === sid)?.sales || 0), 0);
+      const countSongIdsForPreStats = (action.payload.release.isWaterfall && action.payload.release.waterfallOldSongId)
+        ? [action.payload.release.songIds[0]]
+        : action.payload.release.songIds;
+      const preReleaseStreams = countSongIdsForPreStats.reduce((sum: number, sid: string) => sum + (activeData.songs.find((s: any) => s.id === sid)?.streams || 0), 0);
+      const preReleaseSales = countSongIdsForPreStats.reduce((sum: number, sid: string) => sum + (activeData.songs.find((s: any) => s.id === sid)?.sales || 0), 0);
 
       const releaseWithLabel: Release = {
         ...action.payload.release,
@@ -20891,8 +21158,14 @@ The Tonight Show Team`;
       const isItunesExcl = (releaseWithLabel.isExclusive && releaseWithLabel.exclusiveTo === 'iTunes') ||
                            (releaseWithLabel.exclusivePlatforms?.includes('iTunes') && !releaseWithLabel.exclusivePlatforms?.includes('Spotify'));
       const isOtherExcl = releaseWithLabel.isExclusive && releaseWithLabel.exclusiveTo && releaseWithLabel.exclusiveTo !== 'Spotify';
+      const wfOldSongIndep = releaseWithLabel.isWaterfall && releaseWithLabel.waterfallOldSongId
+        ? activeData.songs.find((os) => os.id === releaseWithLabel.waterfallOldSongId)
+        : undefined;
       const newSongs = activeData.songs.map((song) => {
         if (!releaseWithLabel.songIds.includes(song.id)) return song;
+        if (releaseWithLabel.isWaterfall && releaseWithLabel.waterfallOldSongId && song.id === releaseWithLabel.waterfallOldSongId && song.id !== releaseWithLabel.songIds[0]) {
+          return song;
+        }
         const isNewDeluxeTrack = releaseWithLabel.standardEditionId
           ? !baseAlbumSongs.includes(song.id)
           : true;
@@ -20918,6 +21191,14 @@ The Tonight Show Team`;
           lastWeekStreams: isTrackItunesExcl ? 0 : song.lastWeekStreams,
           actualLastWeekStreams: isTrackItunesExcl ? 0 : song.actualLastWeekStreams,
           lastDayStreams: isTrackItunesExcl ? 0 : song.lastDayStreams,
+          waterfallSource: (wfOldSongIndep && song.id === releaseWithLabel.songIds[0])
+            ? {
+                oldSongId: wfOldSongIndep.id,
+                oldSongTitle: wfOldSongIndep.title,
+                weeksRemaining: 8,
+                percent: 0.05,
+              }
+            : song.waterfallSource,
         };
       });
 
@@ -22548,8 +22829,20 @@ We wish you the best in your future endeavors.
       const updatedSubmissions = activeData.labelSubmissions.map(
         (sub): LabelSubmission => {
           if (sub.id === submissionId) {
+            let updatedRelease = sub.release;
+            if (sub.release.type === 'Single') {
+              const primarySongId = sub.release.songIds[0];
+              const wfOldId = action.payload.projectWaterfallOldSongId;
+              updatedRelease = {
+                ...sub.release,
+                songIds: wfOldId && wfOldId !== primarySongId ? [primarySongId, wfOldId] : [primarySongId],
+                isWaterfall: Boolean(wfOldId && wfOldId !== primarySongId) || undefined,
+                waterfallOldSongId: wfOldId && wfOldId !== primarySongId ? wfOldId : undefined,
+              };
+            }
             return {
               ...sub,
+              release: updatedRelease,
               status: "scheduled",
               singlesToRelease: singles,
               projectReleaseDate: projectReleaseDate,

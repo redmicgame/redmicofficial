@@ -84,7 +84,7 @@ const AppleMusicReleaseDetailView: React.FC<{ releaseId: string; onBack: () => v
     const totalDuration = Math.round(releaseSongs.reduce((sum, s) => sum + s.duration, 0) / 60);
 
     const isSingle = release.type === 'Single';
-    const singleSong = isSingle ? releaseSongs[0] : null;
+    const singleSong = isSingle && !release.isWaterfall && releaseSongs.length === 1 ? releaseSongs[0] : null;
 
     const artistDisplay = (isSingle && singleSong && (singleSong.collaboration || (singleSong.features && singleSong.features.length > 0)))
         ? [activeArtist.name, ...(singleSong.features || []), ...(singleSong.collaboration ? [singleSong.collaboration.artistName] : [])].join(" & ")
@@ -262,10 +262,16 @@ const AppleMusicReleaseDetailView: React.FC<{ releaseId: string; onBack: () => v
 
                             <h2 className="text-2xl font-bold mt-4">{releaseTitle}</h2>
                             <p className="text-xl text-rose-400 font-semibold">{artistDisplay}</p>
-                            <p className="text-sm text-zinc-400 uppercase mt-1 flex items-center justify-center gap-2">
+                            <p className="text-sm text-zinc-400 uppercase mt-1 flex items-center justify-center gap-2 flex-wrap">
                                 <span>{releaseSongs[0]?.genre || 'Pop'}</span>
                                 <span>•</span>
                                 <span>{release.releaseDate.year}</span>
+                                {release.isWaterfall && (
+                                    <>
+                                        <span>•</span>
+                                        <span className="text-cyan-300 font-semibold">Double Single</span>
+                                    </>
+                                )}
                                 <span>•</span>
                                 <span className="flex items-center gap-1">
                                     <LosslessIcon className="w-5 h-5" /> Lossless

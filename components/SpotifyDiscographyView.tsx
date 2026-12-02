@@ -61,7 +61,9 @@ const ReleaseItem: React.FC<{ release: Release, large?: boolean, onClick: () => 
 
     const subText = isFeature 
         ? `${release.type.replace(" (Deluxe)", "")} • ${featureArtistName}`
-        : `${release.releaseDate.year} • ${labelName}`;
+        : release.isWaterfall
+            ? `${release.releaseDate.year} • Double Single • ${labelName}`
+            : `${release.releaseDate.year} • ${labelName}`;
 
     return (
         <button onClick={onClick} className="w-full text-left flex items-center gap-4 group cursor-pointer">

@@ -290,6 +290,12 @@ export interface Song {
     "Asia": number;
     "Africa": number;
   };
+  waterfallSource?: {
+    oldSongId: string;
+    oldSongTitle?: string;
+    weeksRemaining: number;
+    percent: number;
+  };
 }
 
 export type ReleaseType =
@@ -373,6 +379,8 @@ export interface Release {
   exclusiveTo?: 'iTunes' | 'Apple Music' | 'Spotify' | 'YouTube Music';
   exclusivePlatforms?: ('iTunes' | 'Apple Music' | 'Spotify' | 'YouTube Music')[];
   isAvailableOnStreaming?: boolean;
+  isWaterfall?: boolean;
+  waterfallOldSongId?: string;
 }
 
 export interface Video {
@@ -1266,6 +1274,7 @@ export interface LabelSubmission {
     isAnnounced?: boolean;
     singleType?: 'lead' | 'standalone' | 'interlude';
     eraImages?: string[];
+    waterfallOldSongId?: string;
   }[];
   promoBudget?: number;
   promoBudgetSpent?: number;
@@ -3289,10 +3298,11 @@ export type GameAction =
       type: "PLAN_LABEL_RELEASE";
       payload: {
         submissionId: string;
-        singles: { songId: string; releaseDate: GameDate; singleType?: 'lead' | 'standalone' | 'interlude'; eraImages?: string[]; }[];
+        singles: { songId: string; releaseDate: GameDate; singleType?: 'lead' | 'standalone' | 'interlude'; eraImages?: string[]; waterfallOldSongId?: string; }[];
         projectReleaseDate: GameDate;
         projectSingleType?: 'lead' | 'standalone' | 'interlude';
         projectEraImages?: string[];
+        projectWaterfallOldSongId?: string;
       };
     }
   | {

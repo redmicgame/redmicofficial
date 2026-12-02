@@ -84,7 +84,7 @@ const SpotifyReleaseDetailView: React.FC<{ releaseId: string; onBack: () => void
     const release = useMemo(() => releases.find(r => r.id === releaseId), [releases, releaseId]);
     const releaseSongs = useMemo(() => {
         if (!release) return [];
-        return release.songIds.map(id => songs.find(s => s.id === id)).filter((s): s is Song => !!s && s.isAvailableOnStreaming === true);
+        return release.songIds.map(id => songs.find(s => s.id === id)).filter((s): s is Song => !!s && s.isAvailableOnStreaming !== false);
     }, [release, songs]);
 
     useEffect(() => {
@@ -238,7 +238,14 @@ const SpotifyReleaseDetailView: React.FC<{ releaseId: string; onBack: () => void
                                 <img src={activeArtist.image} alt={activeArtist.name} className="w-6 h-6 rounded-full object-cover" />
                                 <span className="font-semibold">{activeArtist.name}</span>
                             </div>
-                            <p className="text-sm text-zinc-400 mt-1">{release.type.replace(" (Deluxe)", "")} • {release.releaseDate.year}</p>
+                            <p className="text-sm text-zinc-400 mt-1">{release.isWaterfall ? 'Double Single' : release.type.replace(" (Deluxe)", "")} • {release.releaseDate.year}</p>
+                            {release.isWaterfall && (
+                                <div className="mt-2">
+                                    <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                                        Waterfall Double Single
+                                    </span>
+                                </div>
+                            )}
                             {release.isExclusive && (release.exclusiveTo === 'Spotify' || release.exclusivePlatforms?.includes('Spotify')) && (
                                 <div className="mt-2">
                                     <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-500/20 text-green-400 border border-green-500/40">
@@ -299,7 +306,7 @@ const SpotifyReleaseDetailView: React.FC<{ releaseId: string; onBack: () => void
                         </div>
                     )}
 
-                    {release.type === 'Single' && releaseSongs.length === 1 && (
+                    {release.type === 'Single' && (releaseSongs.length === 1 || release.isWaterfall) && releaseSongs.length > 0 && (
                         <>
                         <div className="mt-6 rounded-xl p-4 shadow-2xl pb-4 relative overflow-hidden" style={{ background: 'linear-gradient(145deg, #442a20 0%, #281711 100%)' }}>
                             <div className="flex items-center gap-1.5 mb-4 relative z-10">

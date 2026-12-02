@@ -77,7 +77,7 @@ const YouTubeMusicView: React.FC = () => {
                                 <img src={activeArtist.image} className="w-4 h-4 rounded-full object-cover" />
                                 <span className="font-bold text-sm">{activeArtist.name}</span>
                             </div>
-                            <span className="text-xs text-zinc-400">{release.type} • {release.releaseDate.year}</span>
+                            <span className="text-xs text-zinc-400">{release.isWaterfall ? 'Double Single' : release.type} • {release.releaseDate.year}</span>
                         </div>
                         <button className="p-1">
                             <TrianglePlayIcon className="w-6 h-6 text-white" />

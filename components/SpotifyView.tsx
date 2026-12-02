@@ -106,7 +106,7 @@ const PopularReleaseItem: React.FC<{ release: Release; isLatest: boolean; onClic
                     )}
                 </div>
                 <p className="text-sm text-zinc-400">
-                    {isLatest ? 'Latest release' : release.releaseDate.year} • {release.type.replace(" (Deluxe)", "")}
+                    {isLatest ? 'Latest release' : release.releaseDate.year} • {release.isWaterfall ? 'Double Single' : release.type.replace(" (Deluxe)", "")}
                 </p>
             </div>
         </button>
