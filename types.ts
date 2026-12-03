@@ -833,6 +833,25 @@ export interface CoachellaLiveAlbumOffer {
   albumId?: string;
 }
 
+export interface SupportPaymentOffer {
+  type: "supportPayment";
+  obligationId: string;
+  partnerName: string;
+  amount: number;
+  alimonyAmount: number;
+  childSupportAmount: number;
+  isPaid?: boolean;
+}
+
+export interface LawsuitNoticeOffer {
+  type: "lawsuitNotice";
+  lawsuitId: string;
+  plaintiff: string;
+  amount: number;
+  reason: string;
+  isPaid?: boolean;
+}
+
 export interface Email {
   // Offer types
 
@@ -875,7 +894,10 @@ export interface Email {
     | "trophy"
     | "magazine"
     | "tv"
-    | "event";
+    | "event"
+    | "legal"
+    | "tmz"
+    | "cvmnews";
   subject: string;
   body?: string;
   content?: string;
@@ -930,7 +952,9 @@ export interface Email {
     | InterviewOffer
     | ActingTrailerUploadOffer
     | ActingCoverUploadOffer
-    | ActingPremiereOffer;
+    | ActingPremiereOffer
+    | SupportPaymentOffer
+    | LawsuitNoticeOffer;
 }
 
 export interface GameDate {
@@ -1470,6 +1494,12 @@ export interface XPost {
   videoDuration?: string;
   videoViews?: number;
   isSponsoredAd?: boolean;
+  newsGraphic?: {
+    outlet: "tmz" | "cvmnews";
+    imageUrl: string;
+    headline: string;
+    badgeText?: string;
+  };
   adCampaign?: {
     budget: number;
     targetImpressions: number;
@@ -2523,6 +2553,7 @@ export interface ArtistData {
     autoSubmitCoachella?: boolean;
     autoMakeOfficialAudio?: boolean;
     autoDistributeFreeSongsToAscap?: boolean;
+    autoPaySupport?: boolean;
     autoGigRegion?: "Random" | "US" | "Canada" | "UK" | "Latin America" | "Asia" | "Africa";
   } | null;
   requestedPromoInterview?: boolean;
@@ -2639,6 +2670,52 @@ export interface ArtistData {
   fycBanners?: FycBannerData[];
   businesses?: BusinessBrand[];
   launchParties?: ProductLaunchParty[];
+  supportObligations?: SupportObligation[];
+  lawsuits?: LawsuitRecord[];
+  pendingLawsuits?: PendingLawsuitTrigger[];
+}
+
+export type LawsuitEventType =
+  | "dynamic_pricing"
+  | "unpaid_support"
+  | "low_quality_product"
+  | "coachella_noshow"
+  | "contract_breach";
+
+export interface PendingLawsuitTrigger {
+  id: string;
+  eventType: LawsuitEventType;
+  plaintiff: string;
+  amount: number;
+  reason: string;
+  shortReason: string;
+  eventDate: GameDate;
+  triggerAbsWeek: number;
+  dedupeKey?: string;
+}
+
+export interface LawsuitRecord {
+  id: string;
+  eventType: LawsuitEventType;
+  plaintiff: string;
+  amount: number;
+  reason: string;
+  filedDate: GameDate;
+  filedAbsWeek: number;
+  status: "pending" | "paid";
+  paidDate?: GameDate;
+}
+
+export interface SupportObligation {
+  id: string;
+  partnerName: string;
+  alimonyAmount: number;
+  childSupportAmount: number;
+  totalMonthlyAmount: number;
+  unpaidAmount: number;
+  unpaidMonths: number;
+  lastBilledAbsWeek?: number;
+  firstUnpaidAbsWeek?: number;
 }
 
 export type BusinessCategory =
@@ -3765,7 +3842,8 @@ export type GameAction =
           | "autoSubmitAwards"
           | "autoSubmitCoachella"
           | "autoMakeOfficialAudio"
-          | "autoDistributeFreeSongsToAscap";
+          | "autoDistributeFreeSongsToAscap"
+          | "autoPaySupport";
       };
     }
   | {
@@ -4051,7 +4129,9 @@ export type GameAction =
   | { type: "UPDATE_EPISODE_YOUTUBE_THUMBNAIL"; payload: { projectId: string; episodeNumber: number; thumbnailUrl: string } }
   | { type: "SIGN_YOUTUBE_DEAL"; payload: { projectId: string } }
   | { type: "DELETE_TV_FILM_PROJECT"; payload: { projectId: string } }
-  | { type: "SEND_NPC_FEATURE_REQUEST"; payload: { npcArtistName: string } };
+  | { type: "SEND_NPC_FEATURE_REQUEST"; payload: { npcArtistName: string } }
+  | { type: "PAY_SUPPORT_EMAIL"; payload: { emailId: string; obligationId: string; amount: number } }
+  | { type: "PAY_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } };
 export interface PodcastEpisode {
   id: string;
   title: string;

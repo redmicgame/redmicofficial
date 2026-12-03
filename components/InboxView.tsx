@@ -145,6 +145,27 @@ const SenderAvatar: React.FC<{ email: Email }> = ({ email }) => {
             </div>
         )
     }
+    if (senderIcon === 'legal') {
+        return (
+            <div className="w-10 h-10 rounded-full bg-amber-600 flex items-center justify-center">
+                <span className="text-lg">⚖️</span>
+            </div>
+        )
+    }
+    if (senderIcon === 'tmz') {
+        return (
+            <div className="w-10 h-10 rounded-full bg-[#dc1a1a] flex items-center justify-center font-black italic text-white text-xs">
+                TMZ
+            </div>
+        )
+    }
+    if (senderIcon === 'cvmnews') {
+        return (
+            <div className="w-10 h-10 rounded-full bg-[#104496] flex items-center justify-center font-black text-white text-xs">
+                CVM
+            </div>
+        )
+    }
 
 
     const safeSender = sender || 'Unknown';
@@ -182,7 +203,7 @@ const EmailItem: React.FC<{ email: Email; onClick: () => void }> = ({ email, onC
 };
 
 const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email, onBack }) => {
-    const { dispatch } = useGame();
+    const { dispatch, activeArtistData } = useGame();
     const [reply, setReply] = useState('');
     const [showSoundtrackConfirm, setShowSoundtrackConfirm] = useState(false);
     const [billionsClubPreviewUrl, setBillionsClubPreviewUrl] = useState<string | null>(null);
@@ -505,6 +526,78 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                     ) : (<div className="text-center font-semibold p-3 bg-zinc-700/50 rounded-lg">Scandal Handled</div>)}
                 </div>
             )
+        }
+
+        if (email.offer.type === 'supportPayment') {
+            const offer = email.offer;
+            const canAfford = (activeArtistData?.money || 0) >= offer.amount;
+            return (
+                <div className="mt-6 pt-4 border-t border-zinc-700 space-y-3">
+                    <div className="bg-zinc-800/80 border border-zinc-700 rounded-lg p-3 text-sm space-y-1">
+                        {offer.alimonyAmount > 0 && (
+                            <div className="flex justify-between">
+                                <span className="text-zinc-400">Monthly Alimony ({offer.partnerName}):</span>
+                                <span className="font-bold text-white">${offer.alimonyAmount.toLocaleString()}</span>
+                            </div>
+                        )}
+                        {offer.childSupportAmount > 0 && (
+                            <div className="flex justify-between">
+                                <span className="text-zinc-400">Monthly Child Support ({offer.partnerName}):</span>
+                                <span className="font-bold text-white">${offer.childSupportAmount.toLocaleString()}</span>
+                            </div>
+                        )}
+                        <div className="flex justify-between pt-1.5 border-t border-zinc-700 font-bold">
+                            <span className="text-zinc-300">Total Due:</span>
+                            <span className="text-emerald-400">${offer.amount.toLocaleString()}</span>
+                        </div>
+                    </div>
+                    {!offer.isPaid ? (
+                        <button
+                            onClick={() => dispatch({ type: 'PAY_SUPPORT_EMAIL', payload: { emailId: email.id, obligationId: offer.obligationId, amount: offer.amount } })}
+                            disabled={!canAfford}
+                            className="w-full h-12 font-bold py-2 px-4 rounded-lg transition-colors shadow-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-zinc-700 disabled:text-zinc-400 text-white"
+                        >
+                            {canAfford ? `Pay $${offer.amount.toLocaleString()}` : `Insufficient Funds ($${offer.amount.toLocaleString()} Required)`}
+                        </button>
+                    ) : (
+                        <div className="text-center font-semibold p-3 bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 rounded-lg">
+                            Monthly Support Paid
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        if (email.offer.type === 'lawsuitNotice') {
+            const offer = email.offer;
+            const canAfford = (activeArtistData?.money || 0) >= offer.amount;
+            return (
+                <div className="mt-6 pt-4 border-t border-zinc-700 space-y-3">
+                    <div className="bg-red-950/30 border border-red-800/60 rounded-lg p-3 text-sm space-y-1">
+                        <div className="flex justify-between">
+                            <span className="text-zinc-400">Plaintiff:</span>
+                            <span className="font-bold text-white">{offer.plaintiff}</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span className="text-zinc-400">Lawsuit Claim:</span>
+                            <span className="font-bold text-red-400">${offer.amount.toLocaleString()}</span>
+                        </div>
+                    </div>
+                    {!offer.isPaid ? (
+                        <button
+                            onClick={() => dispatch({ type: 'PAY_LAWSUIT', payload: { emailId: email.id, lawsuitId: offer.lawsuitId } })}
+                            disabled={!canAfford}
+                            className="w-full h-12 font-bold py-2 px-4 rounded-lg transition-colors shadow-lg bg-red-600 hover:bg-red-500 disabled:bg-zinc-700 disabled:text-zinc-400 text-white"
+                        >
+                            {canAfford ? `Pay Lawsuit Settlement ($${offer.amount.toLocaleString()})` : `Insufficient Funds ($${offer.amount.toLocaleString()} Required)`}
+                        </button>
+                    ) : (
+                        <div className="text-center font-semibold p-3 bg-zinc-700/50 text-zinc-300 rounded-lg">
+                            Lawsuit Settled & Paid
+                        </div>
+                    )}
+                </div>
+            );
         }
 
         if (email.offer.type === 'featureRelease') return null;

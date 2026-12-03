@@ -89,6 +89,19 @@ const resolveUser = (id: string, xUsersList: XUser[] = [], gameState?: any, acti
       bio: "Official updates on US Mediabase and Billboard radio charts.",
     };
   }
+  if (id === "cvmnews") {
+    return {
+      id: "cvmnews",
+      name: "CVM News",
+      username: "CVMNews",
+      avatar:
+        "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzA3MTQyZSIvPjxyZWN0IHg9IjYiIHk9IjIwIiB3aWR0aD0iNTIiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjMTA0NDk2Ii8+PHRleHQgeD0iMzIiIHk9IjM3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMTUiPkNWTTwvdGV4dD48L3N2Zz4=",
+      isVerified: true,
+      bio: "Breaking entertainment, music industry & legal headlines worldwide.",
+      followersCount: 4800000,
+      followingCount: 42,
+    };
+  }
 
   if (gameState?.artistsData) {
     for (const aData of Object.values(gameState.artistsData) as any[]) {
@@ -874,7 +887,7 @@ export const Post: React.FC<{
   const isTmzPost = author?.id === "tmz";
 
   const partnerOrChildDualImage = useMemo(() => {
-    if (isTmzPost) return null;
+    if (isTmzPost || post.newsGraphic) return null;
     if (post.image3 || (post.images && post.images.length > 2)) return null;
     if (post.image && post.image2) {
       return { img1: post.image, img2: post.image2 };
@@ -945,7 +958,7 @@ export const Post: React.FC<{
     }
 
     return null;
-  }, [post.content, post.image, post.image2, isTmzPost, activeArtistData, activeArtist]);
+  }, [post.content, post.image, post.image2, post.newsGraphic, isTmzPost, activeArtistData, activeArtist]);
 
   if (!author) return null;
 
@@ -1211,6 +1224,64 @@ export const Post: React.FC<{
           </div>
         ) : isGrammyWinnerPost ? (
           <GrammyWinnerCard dataString={post.image!} />
+        ) : post.newsGraphic?.outlet === "cvmnews" ? (
+          <div className="mt-2 rounded-xl border border-zinc-800 overflow-hidden bg-[#07102a] shadow-lg select-none">
+            <div className="relative w-full aspect-[4/3.6] bg-zinc-900 overflow-hidden">
+              <img
+                src={post.newsGraphic.imageUrl || author.avatar}
+                alt="CVM News"
+                className="w-full h-full object-cover object-top"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+            <div className="relative bg-gradient-to-b from-[#081333] via-[#07102a] to-[#040a1c] px-4 pt-6 pb-5 border-t border-blue-900/50">
+              <div
+                className="absolute -top-4 left-0 bg-[#104496] px-4 py-1 shadow-md"
+                style={{ clipPath: "polygon(0 0, 100% 0, 92% 100%, 0% 100%)" }}
+              >
+                <span className="text-white font-black uppercase tracking-wide text-xs sm:text-sm pr-1.5">
+                  CVM NEWS
+                </span>
+              </div>
+              <p className="text-white font-black uppercase text-center text-base sm:text-xl leading-tight tracking-tight">
+                {post.newsGraphic.headline}
+              </p>
+            </div>
+          </div>
+        ) : post.newsGraphic?.outlet === "tmz" ? (
+          <div
+            onClick={() =>
+              dispatch({ type: "SET_ACTIVE_TMZ_POST", payload: post })
+            }
+            className="mt-2 rounded-xl border border-zinc-800 overflow-hidden cursor-pointer hover:border-zinc-600 transition-colors bg-black shadow-lg select-none"
+          >
+            <div className="relative w-full aspect-[4/4.2] bg-zinc-950 overflow-hidden">
+              <img
+                src={post.newsGraphic.imageUrl || author.avatar}
+                alt="TMZ Exclusive"
+                className="w-full h-full object-cover object-top"
+                referrerPolicy="no-referrer"
+              />
+              <div
+                className="absolute top-3 right-3 text-[#dc1a1a] font-black italic text-3xl tracking-tighter leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]"
+                style={{ fontFamily: 'Impact, "Arial Black", sans-serif' }}
+              >
+                TMZ
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent pointer-events-none" />
+              <div className="absolute inset-x-0 bottom-0 flex flex-col items-center text-center px-4 pb-4 pt-16">
+                <div className="bg-[#dc1a1a] px-4 py-1 mb-2.5 shadow-md">
+                  <span className="text-white font-black italic uppercase tracking-wider text-xs sm:text-sm">
+                    {post.newsGraphic.badgeText || "EXCLUSIVE"}
+                  </span>
+                </div>
+                <p className="text-white font-black uppercase text-lg sm:text-2xl leading-[1.06] tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                  {post.newsGraphic.headline}
+                </p>
+              </div>
+            </div>
+            <div className="h-2.5 w-full bg-[#dc1a1a]" />
+          </div>
         ) : isTmzPost ? (
           <div
             onClick={() =>
@@ -1726,6 +1797,17 @@ const FeedView: React.FC<{
       followersCount: 850000,
       followingCount: 0,
     },
+    cvmnews: {
+      id: "cvmnews",
+      name: "CVM News",
+      username: "CVMNews",
+      avatar:
+        "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzA3MTQyZSIvPjxyZWN0IHg9IjYiIHk9IjIwIiB3aWR0aD0iNTIiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjMTA0NDk2Ii8+PHRleHQgeD0iMzIiIHk9IjM3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMTUiPkNWTTwvdGV4dD48L3N2Zz4=",
+      isVerified: true,
+      bio: "Breaking entertainment, music industry & legal headlines worldwide.",
+      followersCount: 4800000,
+      followingCount: 42,
+    },
   };
 
   const findUser = (id: string) =>
@@ -1861,7 +1943,7 @@ const ExploreView: React.FC<{
   // Find latest posts from PopBase/TMZ/chartdata for news
   const newsPosts = [...xPosts]
     .filter((p) =>
-      ["popbase", "tmz", "chartdata", "spotifysnapshot", "talkofthecharts", "golden_globes", "grammys"].includes(p.authorId),
+      ["popbase", "tmz", "cvmnews", "chartdata", "spotifysnapshot", "talkofthecharts", "golden_globes", "grammys"].includes(p.authorId),
     )
     .sort((a, b) => {
       const dateA = ((a.date?.year || 0) * 52 + (a.date?.week || 0)) * 10 + (a.date?.day || 1);

@@ -23,6 +23,8 @@ const TmzArticleView: React.FC = () => {
         dispatch({ type: 'SET_ACTIVE_TMZ_POST', payload: null });
     };
 
+    const articleImage = image || post.newsGraphic?.imageUrl;
+
     return (
         <div className="bg-white text-black h-full overflow-y-auto">
             <header className="flex items-center justify-between p-4 border-b border-gray-200">
@@ -45,9 +47,9 @@ const TmzArticleView: React.FC = () => {
                     </div>
                 </div>
 
-                {image && !post.billionsClubSongTitle && (
+                {articleImage && !post.billionsClubSongTitle && (
                     <div className="w-full aspect-video bg-gray-100 rounded-lg overflow-hidden">
-                        <img src={image} alt="TMZ Article" className="w-full h-full object-cover" />
+                        <img src={articleImage} alt="TMZ Article" className="w-full h-full object-cover object-top" />
                     </div>
                 )}
 

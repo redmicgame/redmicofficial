@@ -163,6 +163,14 @@ import {
   formatTalkOfTheChartsTweet,
   type Hot100PredictionEntry,
 } from "../utils/hot100Predictions";
+import {
+  cvmNewsXUser,
+  queuePendingLawsuit,
+  computeLowQualityProductSuitAmount,
+  computeContractBreachSuit,
+  upsertSupportObligation,
+  fireLawsuit,
+} from "../utils/lawsuitUtils";
 
 function createGovernmentDivorceEmail(
   artistName: string,
@@ -2561,6 +2569,7 @@ The Red Mic Team`,
         theGrammyGuruUser,
         grammysXUser,
         tmzUser,
+        cvmNewsXUser,
         addictionUser,
         chartsFanUser,
         statsFanUser,
@@ -2853,6 +2862,7 @@ The Red Mic Team`,
         theGrammyGuruUser,
         grammysXUser,
         tmzUser,
+        cvmNewsXUser,
         addictionUser,
         chartsFanUser,
         statsFanUser,
@@ -4283,6 +4293,22 @@ The Red Mic Team`,
                   if (tour.useDynamicPricing) {
                     actualTicketPrice = venue.ticketPrice * (Math.random() * 2 + 2);
                     artistData.publicImage = Math.max(0, (artistData.publicImage || 80) - 1);
+                    const isArenaOrStadium =
+                      tour.venueCategory === "Arenas" ||
+                      tour.venueCategory === "Stadiums" ||
+                      venue.capacity >= 12000;
+                    const suitAmount = isArenaOrStadium
+                      ? 3_000_000 + Math.floor(Math.random() * 47_000_001)
+                      : 50_000 + Math.floor(Math.random() * 450_001);
+                    queuePendingLawsuit(artistData, newDate.year * 52 + newDate.week, {
+                      eventType: "dynamic_pricing",
+                      plaintiff: "Ticketmaster",
+                      amount: suitAmount,
+                      reason: `Ticketmaster filed a civil lawsuit over Ticketmaster dynamic pricing practices on the "${tour.name}" tour (${tour.venueCategory || (isArenaOrStadium ? "Arenas/Stadiums" : "Halls")}).`,
+                      shortReason: "over Ticketmaster dynamic pricing",
+                      eventDate: newDate,
+                      dedupeKey: `dynamic_pricing_${tour.id}`,
+                    });
                   }
 
                   let revenue = newTicketsSold * actualTicketPrice;
@@ -4941,7 +4967,64 @@ The Red Mic Team`,
           deductions: 0,
         };
         
-        // Deduct recurring expenses
+        const currentAbsWeek = newDate.year * 52 + newDate.week;
+        const activeArtistProfileForSupport = allPlayerArtistsAndGroups.find((a) => a.id === artistId);
+
+        // Migrate any legacy alimony/child support recurring expenses & sync finalized divorces to supportObligations
+        if (!artistData.supportObligations) artistData.supportObligations = [];
+        for (const rel of artistData.relationships || []) {
+          const settled = rel.divorceCase?.isFinalized ? rel.divorceCase.agreedSettlement : null;
+          if (settled) {
+            const alim = settled.alimonyPayor === "player" ? settled.alimonyAmount || 0 : 0;
+            const child = settled.childSupportPayor === "player" ? settled.childSupportAmount || 0 : 0;
+            if (alim + child > 0) {
+              upsertSupportObligation(artistData, {
+                id: rel.id,
+                partnerName: rel.partnerName,
+                alimonyAmount: alim,
+                childSupportAmount: child,
+              });
+            }
+          }
+        }
+        if (artistData.recurringExpenses && artistData.recurringExpenses.length > 0) {
+          const remainingExpenses: typeof artistData.recurringExpenses = [];
+          for (const exp of artistData.recurringExpenses) {
+            if (exp.id.startsWith("alimony_")) {
+              const relId = exp.id.replace("alimony_", "");
+              const existing = artistData.supportObligations.find((o) => o.id === relId);
+              const partnerMatch = exp.name.match(/\((.*?)\)/);
+              upsertSupportObligation(artistData, {
+                id: relId,
+                partnerName: existing?.partnerName || partnerMatch?.[1] || "Ex-Partner",
+                alimonyAmount: existing?.alimonyAmount || exp.cost,
+                childSupportAmount: existing?.childSupportAmount || 0,
+              });
+            } else if (exp.id.startsWith("child_support_")) {
+              const relId = exp.id.replace("child_support_", "");
+              const existing = artistData.supportObligations.find((o) => o.id === relId);
+              const partnerMatch = exp.name.match(/\((.*?)\)/);
+              upsertSupportObligation(artistData, {
+                id: relId,
+                partnerName: existing?.partnerName || partnerMatch?.[1] || "Ex-Partner",
+                alimonyAmount: existing?.alimonyAmount || 0,
+                childSupportAmount: existing?.childSupportAmount || exp.cost,
+              });
+            } else if (exp.name === "Child Support") {
+              upsertSupportObligation(artistData, {
+                id: exp.id,
+                partnerName: "Former Partner",
+                alimonyAmount: 0,
+                childSupportAmount: exp.cost,
+              });
+            } else {
+              remainingExpenses.push(exp);
+            }
+          }
+          artistData.recurringExpenses = remainingExpenses;
+        }
+
+        // Deduct non-support recurring expenses
         if (artistData.recurringExpenses) {
             let totalDeducted = 0;
             artistData.recurringExpenses.forEach(exp => {
@@ -4955,7 +5038,101 @@ The Red Mic Team`,
             startingMoneyForWeek = artistData.money;
             weeklyIncomeSources.deductions += totalDeducted;
         }
-        const currentAbsWeek = newDate.year * 52 + newDate.week;
+
+        // Monthly Alimony & Child Support Emails + Manager Autopay
+        for (const ob of artistData.supportObligations) {
+          if (ob.totalMonthlyAmount <= 0) continue;
+
+          if (newDate.week % 4 === 0 && ob.lastBilledAbsWeek !== currentAbsWeek) {
+            // If previously unpaid balance remains when next month arrives, ensure lawsuit is queued
+            if (ob.unpaidAmount > 0) {
+              const penaltyAmount = Math.round(
+                ob.unpaidAmount * (1 + Math.max(0, ob.unpaidMonths - 1) * 0.25)
+              );
+              queuePendingLawsuit(artistData, currentAbsWeek, {
+                eventType: "unpaid_support",
+                plaintiff: ob.partnerName,
+                amount: Math.max(ob.totalMonthlyAmount, penaltyAmount),
+                reason: `${ob.partnerName} filed a lawsuit for $${Math.max(ob.totalMonthlyAmount, penaltyAmount).toLocaleString()} after failing to receive ${ob.unpaidMonths} month(s) of court-ordered alimony/child support.`,
+                shortReason: "over unpaid alimony & child support",
+                eventDate: newDate,
+                dedupeKey: `unpaid_support_${ob.id}_${ob.firstUnpaidAbsWeek || currentAbsWeek}`,
+              });
+            }
+
+            if (artistData.manager?.autoPaySupport && artistData.money >= ob.totalMonthlyAmount) {
+              artistData.money -= ob.totalMonthlyAmount;
+              startingMoneyForWeek = artistData.money;
+              weeklyIncomeSources.deductions += ob.totalMonthlyAmount;
+              ob.lastBilledAbsWeek = currentAbsWeek;
+
+              if (!artistData.inbox) artistData.inbox = [];
+              artistData.inbox.unshift({
+                id: crypto.randomUUID(),
+                sender: "Personal Management",
+                senderIcon: "manager",
+                subject: `Auto-Paid Monthly Support: ${ob.partnerName} ($${ob.totalMonthlyAmount.toLocaleString()})`,
+                body: `Hi ${activeArtistProfileForSupport?.name || "Artist"},\n\nYour manager automatically paid this month's court-ordered support obligation to ${ob.partnerName} ($${ob.totalMonthlyAmount.toLocaleString()}).`,
+                date: newDate,
+                isRead: false,
+                offer: {
+                  type: "supportPayment",
+                  obligationId: ob.id,
+                  partnerName: ob.partnerName,
+                  amount: ob.totalMonthlyAmount,
+                  alimonyAmount: ob.alimonyAmount,
+                  childSupportAmount: ob.childSupportAmount,
+                  isPaid: true,
+                },
+              });
+            } else {
+              ob.unpaidAmount += ob.totalMonthlyAmount;
+              ob.unpaidMonths += 1;
+              ob.lastBilledAbsWeek = currentAbsWeek;
+              if (!ob.firstUnpaidAbsWeek) ob.firstUnpaidAbsWeek = currentAbsWeek;
+
+              if (!artistData.inbox) artistData.inbox = [];
+              artistData.inbox.unshift({
+                id: crypto.randomUUID(),
+                sender: "Family Court Support Services",
+                senderIcon: "legal",
+                subject: `Monthly Payment Due: Alimony / Child Support ($${ob.totalMonthlyAmount.toLocaleString()})`,
+                body: `Dear ${activeArtistProfileForSupport?.name || "Artist"},\n\nYour monthly court-ordered support payment to ${ob.partnerName} is now due:\n• Alimony: $${ob.alimonyAmount.toLocaleString()}\n• Child Support: $${ob.childSupportAmount.toLocaleString()}\n• Total Due: $${ob.totalMonthlyAmount.toLocaleString()}\n\nPlease submit payment promptly using the button below to avoid a lawsuit from ${ob.partnerName}. (You can enable Autopay under Management if you have a manager.)`,
+                date: newDate,
+                isRead: false,
+                offer: {
+                  type: "supportPayment",
+                  obligationId: ob.id,
+                  partnerName: ob.partnerName,
+                  amount: ob.totalMonthlyAmount,
+                  alimonyAmount: ob.alimonyAmount,
+                  childSupportAmount: ob.childSupportAmount,
+                  isPaid: false,
+                },
+              });
+            }
+          }
+
+          // If player leaves support unpaid for 2+ weeks, partner can sue within 1-8 weeks
+          if (
+            ob.unpaidAmount > 0 &&
+            ob.firstUnpaidAbsWeek !== undefined &&
+            currentAbsWeek - ob.firstUnpaidAbsWeek >= 2
+          ) {
+            const owedWithTime = Math.round(
+              ob.unpaidAmount * (1 + Math.max(0, ob.unpaidMonths - 1) * 0.25)
+            );
+            queuePendingLawsuit(artistData, currentAbsWeek, {
+              eventType: "unpaid_support",
+              plaintiff: ob.partnerName,
+              amount: Math.max(ob.unpaidAmount, owedWithTime),
+              reason: `${ob.partnerName} filed a lawsuit for $${Math.max(ob.unpaidAmount, owedWithTime).toLocaleString()} due to ${ob.unpaidMonths} month(s) of unpaid alimony / child support terms.`,
+              shortReason: "over unpaid alimony & child support",
+              eventDate: newDate,
+              dedupeKey: `unpaid_support_${ob.id}_${ob.firstUnpaidAbsWeek}`,
+            });
+          }
+        }
         
         // Hiatus & fans asking for comeback logic
         const releases = artistData.releases || [];
@@ -5602,6 +5779,23 @@ Live Nation`,
                     0,
                     artistData.publicImage - 1
                   );
+
+                  const isArenaOrStadium =
+                    tour.venueCategory === "Arenas" ||
+                    tour.venueCategory === "Stadiums" ||
+                    venue.capacity >= 12000;
+                  const suitAmount = isArenaOrStadium
+                    ? 3_000_000 + Math.floor(Math.random() * 47_000_001)
+                    : 50_000 + Math.floor(Math.random() * 450_001);
+                  queuePendingLawsuit(artistData, currentAbsWeek, {
+                    eventType: "dynamic_pricing",
+                    plaintiff: "Ticketmaster",
+                    amount: suitAmount,
+                    reason: `Ticketmaster filed a civil lawsuit over Ticketmaster dynamic pricing practices on the "${tour.name}" tour (${tour.venueCategory || (isArenaOrStadium ? "Arenas/Stadiums" : "Halls")}).`,
+                    shortReason: "over Ticketmaster dynamic pricing",
+                    eventDate: newDate,
+                    dedupeKey: `dynamic_pricing_${tour.id}`,
+                  });
 
                   if (Math.random() < 0.05 && !tourDynamicPricingEncounter) {
                     tourDynamicPricingEncounter = {
@@ -8881,6 +9075,21 @@ Keep creating!
                 artistId: artistId,
               };
             } else {
+              const breachInfo = computeContractBreachSuit(artistData, contract, [
+                ...LABELS,
+                ...allCustomLabels,
+              ]);
+              if (breachInfo) {
+                queuePendingLawsuit(artistData, currentAbsWeek, {
+                  eventType: "contract_breach",
+                  plaintiff: breachInfo.labelName,
+                  amount: breachInfo.amount,
+                  reason: `${breachInfo.labelName} filed a breach-of-contract lawsuit for $${breachInfo.amount.toLocaleString()} (revenue generated under their label plus 10%) after your deal ended without completing contract terms.`,
+                  shortReason: "over unfulfilled record deal terms",
+                  eventDate: newDate,
+                  dedupeKey: `contract_breach_${contract.labelId}_${contract.startDate.year}_${contract.startDate.week}`,
+                });
+              }
               artistData.contractHistory.push(contract);
               artistData.contract = null;
               if (label && artistProfile) {
@@ -9358,6 +9567,7 @@ The Genius Team`,
                 (release.type === "Album" || release.type === "EP")
               ) {
                 artistData.contract.albumsReleased += 1;
+                artistData.contract.albumsDelivered = (artistData.contract.albumsDelivered || 0) + 1;
               }
 
               if (!sub.isProjectAnnounced) {
@@ -17439,12 +17649,39 @@ Please select your setlist below. Selected setlist songs will receive a 10% boos
             (a) => a.id === artistId,
           );
 
-          const didPerformAtCoachella =
+          const isSelectedForCoachella =
             artistData.coachella &&
             artistData.coachella.year === newDate.year &&
             ["headliner", "mid", "small", "opener"].includes(
               artistData.coachella.status
             );
+          const hasCoachellaSetlist = !!(
+            artistData.coachella?.setlist && artistData.coachella.setlist.length > 0
+          );
+          const didPerformAtCoachella = Boolean(isSelectedForCoachella && hasCoachellaSetlist);
+
+          if (isSelectedForCoachella && !hasCoachellaSetlist && artistData.coachella) {
+            const slotStatus = artistData.coachella.status;
+            const coachellaPlaintiff =
+              slotStatus === "opener"
+                ? artistData.coachella.openingFor || "Headlining Artist"
+                : "Coachella";
+            const coachellaSuitAmount =
+              slotStatus === "headliner"
+                ? 5_000_000 + Math.floor(Math.random() * 15_000_001)
+                : slotStatus === "opener"
+                ? 10_000 + Math.floor(Math.random() * 40_001)
+                : 30_000 + Math.floor(Math.random() * 170_001);
+            queuePendingLawsuit(artistData, newDate.year * 52 + newDate.week, {
+              eventType: "coachella_noshow",
+              plaintiff: coachellaPlaintiff,
+              amount: coachellaSuitAmount,
+              reason: `${coachellaPlaintiff} filed a $${coachellaSuitAmount.toLocaleString()} lawsuit after you failed to submit a setlist and did not perform your scheduled ${slotStatus} slot at Coachella ${newDate.year}.`,
+              shortReason: "over Coachella no-show",
+              eventDate: newDate,
+              dedupeKey: `coachella_noshow_${newDate.year}`,
+            });
+          }
 
           // Only offer Live Coachella Album email in Week 15 if the artist performed at Coachella
           if (didPerformAtCoachella) {
@@ -19529,6 +19766,44 @@ Congratulations on your chart success!
         if (generatedRedditPosts.length > 0) {
           aData.redditPosts = [...generatedRedditPosts, ...aData.redditPosts].slice(0, 50);
         }
+
+        // --- PROCESS PENDING LAWSUITS (WITHIN 8 WEEKS) & AUTO-ENFORCE OVERDUE LAWSUITS ---
+        const curAbsWeek = newDate.year * 52 + newDate.week;
+        if (aData.pendingLawsuits && aData.pendingLawsuits.length > 0) {
+          const remainingTriggers: typeof aData.pendingLawsuits = [];
+          for (const trigger of aData.pendingLawsuits) {
+            if (curAbsWeek >= trigger.triggerAbsWeek) {
+              // For unpaid_support, double check if they already paid it off before the lawsuit triggered
+              if (trigger.eventType === "unpaid_support") {
+                const stillOwes = (aData.supportObligations || []).some(
+                  (o) => o.partnerName === trigger.plaintiff && o.unpaidAmount > 0
+                );
+                if (!stillOwes) continue;
+              }
+              fireLawsuit(aData, aProfile, trigger, newDate, curAbsWeek);
+            } else {
+              remainingTriggers.push(trigger);
+            }
+          }
+          aData.pendingLawsuits = remainingTriggers;
+        }
+
+        if (aData.lawsuits && aData.lawsuits.length > 0) {
+          for (const lawsuit of aData.lawsuits) {
+            if (lawsuit.status === "pending" && curAbsWeek - lawsuit.filedAbsWeek >= 8) {
+              lawsuit.status = "paid";
+              lawsuit.paidDate = { ...newDate };
+              aData.money = Math.max(0, aData.money - lawsuit.amount);
+              if (aData.inbox) {
+                aData.inbox = aData.inbox.map((e) =>
+                  e.offer?.type === "lawsuitNotice" && e.offer.lawsuitId === lawsuit.id
+                    ? { ...e, offer: { ...e.offer, isPaid: true } }
+                    : e
+                );
+              }
+            }
+          }
+        }
       }
 
       // --- PERFORMANCE & SAVE COMPACTION ---
@@ -19830,22 +20105,15 @@ Congratulations on your chart success!
                     )
                   );
 
-                  if (prop.alimonyPayor === "player" && prop.alimonyAmount > 0) {
-                    if (!aData.recurringExpenses) aData.recurringExpenses = [];
-                    aData.recurringExpenses.push({
-                      id: `alimony_${rel.id}`,
-                      name: `Alimony (${rel.partnerName})`,
-                      cost: prop.alimonyAmount,
-                      type: "monthly",
-                    });
-                  }
-                  if (prop.childSupportPayor === "player" && prop.childSupportAmount > 0) {
-                    if (!aData.recurringExpenses) aData.recurringExpenses = [];
-                    aData.recurringExpenses.push({
-                      id: `child_support_${rel.id}`,
-                      name: `Child Support (${rel.partnerName})`,
-                      cost: prop.childSupportAmount,
-                      type: "monthly",
+                  if (
+                    (prop.alimonyPayor === "player" && prop.alimonyAmount > 0) ||
+                    (prop.childSupportPayor === "player" && prop.childSupportAmount > 0)
+                  ) {
+                    upsertSupportObligation(aData, {
+                      id: rel.id,
+                      partnerName: rel.partnerName,
+                      alimonyAmount: prop.alimonyPayor === "player" ? prop.alimonyAmount : 0,
+                      childSupportAmount: prop.childSupportPayor === "player" ? prop.childSupportAmount : 0,
                     });
                   }
 
@@ -19927,21 +20195,12 @@ Congratulations on your chart success!
                   )
                 );
 
-                if (!aData.recurringExpenses) aData.recurringExpenses = [];
-                aData.recurringExpenses.push({
-                  id: `alimony_${rel.id}`,
-                  name: `Alimony (${rel.partnerName})`,
-                  cost: 5000,
-                  type: "monthly",
+                upsertSupportObligation(aData, {
+                  id: rel.id,
+                  partnerName: rel.partnerName,
+                  alimonyAmount: 5000,
+                  childSupportAmount: forcedSettlement.childSupportAmount || 0,
                 });
-                if (forcedSettlement.childSupportAmount > 0) {
-                  aData.recurringExpenses.push({
-                    id: `child_support_${rel.id}`,
-                    name: `Child Support (${rel.partnerName})`,
-                    cost: forcedSettlement.childSupportAmount,
-                    type: "monthly",
-                  });
-                }
 
                 aData.xPosts.unshift({
                   id: crypto.randomUUID(),
@@ -22403,6 +22662,25 @@ We wish you the best in your future endeavors.
             isRead: false,
           });
         }
+      }
+
+      const allCustomLabelsEnd = Object.values(state.artistsData).flatMap(
+        (d) => d.customLabels || []
+      );
+      const breachEndInfo = computeContractBreachSuit(activeData, activeData.contract!, [
+        ...LABELS,
+        ...allCustomLabelsEnd,
+      ]);
+      if (breachEndInfo) {
+        queuePendingLawsuit(activeData, state.date.year * 52 + state.date.week, {
+          eventType: "contract_breach",
+          plaintiff: breachEndInfo.labelName,
+          amount: breachEndInfo.amount,
+          reason: `${breachEndInfo.labelName} filed a breach-of-contract lawsuit for $${breachEndInfo.amount.toLocaleString()} (revenue generated under their label plus 10%) after leaving the label without completing contract terms.`,
+          shortReason: "over unfulfilled record deal terms",
+          eventDate: state.date,
+          dedupeKey: `contract_breach_${activeData.contract!.labelId}_${activeData.contract!.startDate.year}_${activeData.contract!.startDate.week}`,
+        });
       }
 
       const updatedData = {
@@ -29019,10 +29297,33 @@ ${npcArtistName}`,
       const artistData = state.artistsData[artistId];
       if (!artistData || !artistData.contract) return state;
 
-      const updatedData = {
+      const updatedArtistCopy: ArtistData = {
         ...artistData,
+        pendingLawsuits: [...(artistData.pendingLawsuits || [])],
+      };
+      const allCustomLabelsGoInd = Object.values(state.artistsData).flatMap(
+        (d) => d.customLabels || []
+      );
+      const breachIndInfo = computeContractBreachSuit(updatedArtistCopy, artistData.contract, [
+        ...LABELS,
+        ...allCustomLabelsGoInd,
+      ]);
+      if (breachIndInfo) {
+        queuePendingLawsuit(updatedArtistCopy, state.date.year * 52 + state.date.week, {
+          eventType: "contract_breach",
+          plaintiff: breachIndInfo.labelName,
+          amount: breachIndInfo.amount,
+          reason: `${breachIndInfo.labelName} filed a breach-of-contract lawsuit for $${breachIndInfo.amount.toLocaleString()} (revenue generated under their label plus 10%) after your contract ended without completing contract terms.`,
+          shortReason: "over unfulfilled record deal terms",
+          eventDate: state.date,
+          dedupeKey: `contract_breach_${artistData.contract.labelId}_${artistData.contract.startDate.year}_${artistData.contract.startDate.week}`,
+        });
+      }
+
+      const updatedData = {
+        ...updatedArtistCopy,
         contractHistory: [
-          ...(artistData.contractHistory || []),
+          ...(updatedArtistCopy.contractHistory || []),
           artistData.contract,
         ],
         contract: null,
@@ -31521,22 +31822,21 @@ ${npcArtistName}`,
           },
         };
 
-        // If player pays alimony or child support, add to recurringExpenses
-        if (prop.alimonyPayor === "player" && prop.alimonyAmount > 0) {
-          updatedExpenses.push({
-            id: `alimony_${targetRel.id}`,
-            name: `Alimony (${targetRel.partnerName})`,
-            cost: prop.alimonyAmount,
-            type: "monthly",
+        if (
+          (prop.alimonyPayor === "player" && prop.alimonyAmount > 0) ||
+          (prop.childSupportPayor === "player" && prop.childSupportAmount > 0)
+        ) {
+          const tempCopy = {
+            ...activeData,
+            supportObligations: [...(activeData.supportObligations || [])],
+          };
+          upsertSupportObligation(tempCopy, {
+            id: targetRel.id,
+            partnerName: targetRel.partnerName,
+            alimonyAmount: prop.alimonyPayor === "player" ? prop.alimonyAmount : 0,
+            childSupportAmount: prop.childSupportPayor === "player" ? prop.childSupportAmount : 0,
           });
-        }
-        if (prop.childSupportPayor === "player" && prop.childSupportAmount > 0) {
-          updatedExpenses.push({
-            id: `child_support_${targetRel.id}`,
-            name: `Child Support (${targetRel.partnerName})`,
-            cost: prop.childSupportAmount,
-            type: "monthly",
-          });
+          activeData.supportObligations = tempCopy.supportObligations;
         }
 
         const finalTmzContent = `⚖️ OFFICIAL: ${activeArtist.name} is officially divorced from ${targetRel.partnerName}.`;
@@ -31575,6 +31875,7 @@ ${npcArtistName}`,
                 r.id === targetRel.id ? updatedRel : r,
               ),
               recurringExpenses: updatedExpenses,
+              supportObligations: activeData.supportObligations,
               xPosts: newPosts,
               inbox: updatedInbox,
             },
@@ -32942,10 +33243,22 @@ ${npcArtistName}`,
               if (choice.label.includes("Annulment")) {
                 exps = [...exps, { id: Date.now().toString(), name: "Annulment", cost: 50000, type: "monthly" }];
               }
-              if (choice.label.includes("Child Support") || choice.label.includes("Agree to pay")) {
-                exps = [...exps, { id: Date.now().toString(), name: "Child Support", cost: 25000, type: "monthly" }];
-              }
               return exps;
+            })(),
+            supportObligations: (() => {
+              let obs = [...(activeData.supportObligations || [])];
+              if (choice.label.includes("Child Support") || choice.label.includes("Agree to pay")) {
+                obs.push({
+                  id: `encounter_cs_${Date.now()}`,
+                  partnerName: "Former Partner",
+                  alimonyAmount: 0,
+                  childSupportAmount: 25000,
+                  totalMonthlyAmount: 25000,
+                  unpaidAmount: 0,
+                  unpaidMonths: 0,
+                });
+              }
+              return obs;
             })(),
             relationships: (() => {
               let rels = activeData.relationships || [];
@@ -33816,17 +34129,34 @@ Statement Given: "${reason.toUpperCase()}"`,
         date: { ...state.date },
       };
 
+      const updatedArtistForBrand: ArtistData = {
+        ...activeData,
+        money: newMoney,
+        hype: Math.min(100, (activeData.hype || 50) + 15),
+        businesses: updatedBusinesses,
+        xPosts: [launchPost, ...activeData.xPosts],
+        pendingLawsuits: [...(activeData.pendingLawsuits || [])],
+      };
+
+      const lowQualityBrandProd = initialProducts.find((p) => p.qualityTier === "standard");
+      if (lowQualityBrandProd) {
+        const productSuitAmount = computeLowQualityProductSuitAmount(updatedBusiness.totalRevenue || 0);
+        queuePendingLawsuit(updatedArtistForBrand, state.date.year * 52 + state.date.week, {
+          eventType: "low_quality_product",
+          plaintiff: "Consumers",
+          amount: productSuitAmount,
+          reason: `A consumer class-action lawsuit was filed against ${targetBusiness.name} over low-quality "${lowQualityBrandProd.name}" products.`,
+          shortReason: `over low-quality ${targetBusiness.name} products`,
+          eventDate: state.date,
+          dedupeKey: `low_quality_product_${targetBusiness.id}_${state.date.year}_${state.date.week}`,
+        });
+      }
+
       return {
         ...state,
         artistsData: {
           ...state.artistsData,
-          [state.activeArtistId]: {
-            ...activeData,
-            money: newMoney,
-            hype: Math.min(100, (activeData.hype || 50) + 15),
-            businesses: updatedBusinesses,
-            xPosts: [launchPost, ...activeData.xPosts],
-          },
+          [state.activeArtistId]: updatedArtistForBrand,
         },
       };
     }
@@ -33933,15 +34263,31 @@ Statement Given: "${reason.toUpperCase()}"`,
       const updatedBusinesses = [...activeData.businesses];
       updatedBusinesses[bIndex] = updatedBusiness;
 
+      const updatedArtistForProd: ArtistData = {
+        ...activeData,
+        money: newMoney,
+        businesses: updatedBusinesses,
+        pendingLawsuits: [...(activeData.pendingLawsuits || [])],
+      };
+
+      if (newProd.qualityTier === "standard") {
+        const productSuitAmount = computeLowQualityProductSuitAmount(business.totalRevenue || 0);
+        queuePendingLawsuit(updatedArtistForProd, state.date.year * 52 + state.date.week, {
+          eventType: "low_quality_product",
+          plaintiff: "Consumers",
+          amount: productSuitAmount,
+          reason: `A consumer class-action lawsuit was filed against ${business.name} over launching the low-quality product "${newProd.name}".`,
+          shortReason: `over low-quality "${newProd.name}" product`,
+          eventDate: state.date,
+          dedupeKey: `low_quality_product_${business.id}_${newProd.id}`,
+        });
+      }
+
       return {
         ...state,
         artistsData: {
           ...state.artistsData,
-          [state.activeArtistId]: {
-            ...activeData,
-            money: newMoney,
-            businesses: updatedBusinesses,
-          },
+          [state.activeArtistId]: updatedArtistForProd,
         },
       };
     }
@@ -34848,6 +35194,89 @@ Statement Given: "${reason.toUpperCase()}"`,
         }
       };
     }
+    case "PAY_SUPPORT_EMAIL": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData) return state;
+      const { emailId, obligationId, amount } = action.payload;
+      if (activeData.money < amount) return state;
+
+      const updatedInbox = (activeData.inbox || []).map((email) =>
+        email.id === emailId && email.offer?.type === "supportPayment"
+          ? { ...email, offer: { ...email.offer, isPaid: true } }
+          : email
+      );
+
+      let clearedObligation = false;
+      const updatedObligations = (activeData.supportObligations || []).map((ob) => {
+        if (ob.id !== obligationId) return ob;
+        const newUnpaid = Math.max(0, ob.unpaidAmount - amount);
+        const newMonths = newUnpaid === 0 ? 0 : Math.max(0, ob.unpaidMonths - 1);
+        if (newUnpaid === 0) clearedObligation = true;
+        return {
+          ...ob,
+          unpaidAmount: newUnpaid,
+          unpaidMonths: newMonths,
+          firstUnpaidAbsWeek: newUnpaid === 0 ? undefined : ob.firstUnpaidAbsWeek,
+        };
+      });
+
+      const updatedPendingLawsuits = clearedObligation
+        ? (activeData.pendingLawsuits || []).filter(
+            (p) => !(p.eventType === "unpaid_support" && p.dedupeKey?.includes(obligationId))
+          )
+        : activeData.pendingLawsuits;
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            money: activeData.money - amount,
+            inbox: updatedInbox,
+            supportObligations: updatedObligations,
+            pendingLawsuits: updatedPendingLawsuits,
+          },
+        },
+      };
+    }
+    case "PAY_LAWSUIT": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData) return state;
+      const { emailId, lawsuitId } = action.payload;
+      const targetLawsuit = (activeData.lawsuits || []).find((l) => l.id === lawsuitId);
+      if (!targetLawsuit || targetLawsuit.status === "paid") return state;
+      if (activeData.money < targetLawsuit.amount) return state;
+
+      const updatedLawsuits = (activeData.lawsuits || []).map((l) =>
+        l.id === lawsuitId
+          ? { ...l, status: "paid" as const, paidDate: { ...state.date } }
+          : l
+      );
+
+      const updatedInbox = (activeData.inbox || []).map((email) =>
+        (emailId ? email.id === emailId : true) &&
+        email.offer?.type === "lawsuitNotice" &&
+        email.offer.lawsuitId === lawsuitId
+          ? { ...email, offer: { ...email.offer, isPaid: true } }
+          : email
+      );
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            money: activeData.money - targetLawsuit.amount,
+            lawsuits: updatedLawsuits,
+            inbox: updatedInbox,
+          },
+        },
+      };
+    }
     default:
       return state;
   }
@@ -35185,6 +35614,9 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
               const aData = fullyLoadedState.artistsData[aId];
               if (aData && aData.xUsers && !aData.xUsers.some((u: any) => u.id === "grammys")) {
                 aData.xUsers.push(grammysXUser);
+              }
+              if (aData && aData.xUsers && !aData.xUsers.some((u: any) => u.id === "cvmnews")) {
+                aData.xUsers.push(cvmNewsXUser);
               }
               if (aData && aData.xPosts && aData.xPosts.length > 120) {
                 const playerHandle = aData.artistName ? aData.artistName.replace(/\s/g, "").toLowerCase() : "";
