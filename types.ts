@@ -848,8 +848,12 @@ export interface LawsuitNoticeOffer {
   lawsuitId: string;
   plaintiff: string;
   amount: number;
+  baseAmount?: number;
+  fineAmount?: number;
   reason: string;
   isPaid?: boolean;
+  status?: "pending" | "final_warning" | "paid" | "won" | "lost" | "counter_won";
+  outcomeText?: string;
 }
 
 export interface Email {
@@ -2692,6 +2696,8 @@ export interface PendingLawsuitTrigger {
   eventDate: GameDate;
   triggerAbsWeek: number;
   dedupeKey?: string;
+  unpaidMonths?: number;
+  obligationId?: string;
 }
 
 export interface LawsuitRecord {
@@ -2699,10 +2705,17 @@ export interface LawsuitRecord {
   eventType: LawsuitEventType;
   plaintiff: string;
   amount: number;
+  baseAmount?: number;
+  fineAmount?: number;
   reason: string;
   filedDate: GameDate;
   filedAbsWeek: number;
-  status: "pending" | "paid";
+  warningAbsWeek?: number;
+  finalDeadlineAbsWeek?: number;
+  unpaidMonths?: number;
+  obligationId?: string;
+  status: "pending" | "final_warning" | "paid" | "won" | "lost" | "counter_won";
+  outcomeSummary?: string;
   paidDate?: GameDate;
 }
 
@@ -4131,7 +4144,10 @@ export type GameAction =
   | { type: "DELETE_TV_FILM_PROJECT"; payload: { projectId: string } }
   | { type: "SEND_NPC_FEATURE_REQUEST"; payload: { npcArtistName: string } }
   | { type: "PAY_SUPPORT_EMAIL"; payload: { emailId: string; obligationId: string; amount: number } }
-  | { type: "PAY_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } };
+  | { type: "PAY_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } }
+  | { type: "IGNORE_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } }
+  | { type: "FIGHT_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } }
+  | { type: "COUNTERSUE_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } };
 export interface PodcastEpisode {
   id: string;
   title: string;

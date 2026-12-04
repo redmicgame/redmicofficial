@@ -7,7 +7,6 @@ import {
   Label,
   LawsuitRecord,
   PendingLawsuitTrigger,
-  SupportObligation,
   XPost,
   XUser,
 } from "../types";
@@ -24,12 +23,121 @@ export const cvmNewsXUser: XUser = {
   followingCount: 42,
 };
 
+const isPlaceholderPartnerName = (name?: string | null): boolean => {
+  if (!name) return true;
+  const trimmed = name.trim().toLowerCase();
+  return (
+    trimmed === "" ||
+    trimmed === "former partner" ||
+    trimmed === "ex-partner" ||
+    trimmed === "ex partner" ||
+    trimmed === "ex"
+  );
+};
+
+export const resolveSupportPartnerName = (
+  artistData: ArtistData,
+  preferredRelIdOrName?: string
+): string | null => {
+  if (preferredRelIdOrName) {
+    const byId = (artistData.relationships || []).find(
+      (r) => r.id === preferredRelIdOrName && !isPlaceholderPartnerName(r.partnerName)
+    );
+    if (byId) return byId.partnerName;
+    if (!isPlaceholderPartnerName(preferredRelIdOrName)) {
+      return preferredRelIdOrName;
+    }
+  }
+
+  const kidParentNames = new Set(
+    (artistData.kids || [])
+      .map((k) => k.parentName)
+      .filter((n): n is string => Boolean(n && !isPlaceholderPartnerName(n)))
+  );
+
+  // Prefer ex or divorced relationship sharing a child
+  const exWithKid = (artistData.relationships || [])
+    .slice()
+    .reverse()
+    .find(
+      (r) =>
+        (r.status === "ex" || r.divorceCase?.isFinalized || r.status === "divorcing") &&
+        !isPlaceholderPartnerName(r.partnerName) &&
+        kidParentNames.has(r.partnerName)
+    );
+  if (exWithKid) return exWithKid.partnerName;
+
+  // Next prefer any ex or divorced/divorcing partner
+  const exRel = (artistData.relationships || [])
+    .slice()
+    .reverse()
+    .find(
+      (r) =>
+        (r.status === "ex" || r.divorceCase?.isFinalized || r.status === "divorcing") &&
+        !isPlaceholderPartnerName(r.partnerName)
+    );
+  if (exRel) return exRel.partnerName;
+
+  // Next check kids' parentName
+  const anyKidParent = Array.from(kidParentNames)[0];
+  if (anyKidParent) return anyKidParent;
+
+  // Next check existing named support obligations
+  const namedObligation = (artistData.supportObligations || []).find(
+    (o) => !isPlaceholderPartnerName(o.partnerName)
+  );
+  if (namedObligation) return namedObligation.partnerName;
+
+  // Finally check any named relationship
+  const anyRel = (artistData.relationships || [])
+    .slice()
+    .reverse()
+    .find((r) => !isPlaceholderPartnerName(r.partnerName));
+  if (anyRel) return anyRel.partnerName;
+
+  return null;
+};
+
+export const formatUnpaidSupportDuration = (
+  months: number
+): { lower: string; upper: string } => {
+  const safeMonths = Math.max(1, Math.round(months || 1));
+  if (safeMonths >= 12) {
+    const years = Math.floor(safeMonths / 12);
+    const remMonths = safeMonths % 12;
+    if (remMonths === 0) {
+      const lower = `${years} ${years === 1 ? "year" : "years"}`;
+      return { lower, upper: lower.toUpperCase() };
+    }
+    const lower = `${years} ${years === 1 ? "year" : "years"} and ${remMonths} ${
+      remMonths === 1 ? "month" : "months"
+    }`;
+    return { lower, upper: lower.toUpperCase() };
+  }
+  const lower = `${safeMonths} ${safeMonths === 1 ? "month" : "months"}`;
+  return { lower, upper: lower.toUpperCase() };
+};
+
+export const buildUnpaidSupportTypeLabel = (
+  alimonyAmount: number,
+  childSupportAmount: number
+): string => {
+  if (alimonyAmount > 0 && childSupportAmount > 0) {
+    return "alimony & child support";
+  }
+  if (alimonyAmount > 0) {
+    return "alimony";
+  }
+  return "child support";
+};
+
 export const formatLawsuitDollarPhrase = (amount: number): string => {
   if (amount >= 1_000_000) {
     const millions = amount / 1_000_000;
-    const formatted = millions >= 10 || Number.isInteger(millions)
-      ? Math.round(millions).toString()
-      : millions.toFixed(1).replace(/\.0$/, "");
+    const formatted =
+      millions >= 10 || Number.isInteger(millions)
+        ? Math.round(millions).toString()
+        : millions.toFixed(1).replace(/\.0$/, "");
     return `$${formatted} MILLION`;
   }
   if (amount >= 1_000) {
@@ -190,6 +298,11 @@ export const upsertSupportObligation = (
   );
   if (totalMonthlyAmount <= 0) return;
 
+  const resolvedName =
+    resolveSupportPartnerName(artistData, data.partnerName) ||
+    resolveSupportPartnerName(artistData, data.id) ||
+    data.partnerName;
+
   const existingIdx = artistData.supportObligations.findIndex(
     (o) => o.id === data.id
   );
@@ -197,7 +310,7 @@ export const upsertSupportObligation = (
     const existing = artistData.supportObligations[existingIdx];
     artistData.supportObligations[existingIdx] = {
       ...existing,
-      partnerName: data.partnerName,
+      partnerName: isPlaceholderPartnerName(resolvedName) ? existing.partnerName : resolvedName,
       alimonyAmount: data.alimonyAmount,
       childSupportAmount: data.childSupportAmount,
       totalMonthlyAmount,
@@ -205,7 +318,7 @@ export const upsertSupportObligation = (
   } else {
     artistData.supportObligations.push({
       id: data.id,
-      partnerName: data.partnerName,
+      partnerName: resolvedName,
       alimonyAmount: data.alimonyAmount,
       childSupportAmount: data.childSupportAmount,
       totalMonthlyAmount,
@@ -213,6 +326,60 @@ export const upsertSupportObligation = (
       unpaidMonths: 0,
     });
   }
+};
+
+export const clearSettledSupportObligation = (
+  artistData: ArtistData,
+  lawsuit: LawsuitRecord
+): void => {
+  if (lawsuit.eventType !== "unpaid_support" || !artistData.supportObligations) return;
+  for (const ob of artistData.supportObligations) {
+    const matchesObligation =
+      (lawsuit.obligationId && ob.id === lawsuit.obligationId) ||
+      ob.partnerName === lawsuit.plaintiff;
+    if (matchesObligation && ob.unpaidAmount > 0) {
+      ob.unpaidAmount = 0;
+      ob.unpaidMonths = 0;
+      ob.firstUnpaidAbsWeek = undefined;
+    }
+  }
+  if (artistData.pendingLawsuits) {
+    artistData.pendingLawsuits = artistData.pendingLawsuits.filter(
+      (p) =>
+        !(
+          p.eventType === "unpaid_support" &&
+          (p.plaintiff === lawsuit.plaintiff ||
+            (lawsuit.obligationId && p.obligationId === lawsuit.obligationId))
+        )
+    );
+  }
+};
+
+const getSupportDurationClause = (
+  artistData: ArtistData,
+  lawsuit: LawsuitRecord
+): { lower: string; upper: string; supportType: string } | null => {
+  if (lawsuit.eventType !== "unpaid_support") return null;
+  const matchedOb = (artistData.supportObligations || []).find(
+    (o) =>
+      (lawsuit.obligationId && o.id === lawsuit.obligationId) ||
+      o.partnerName === lawsuit.plaintiff
+  );
+  const months = Math.max(
+    1,
+    lawsuit.unpaidMonths || matchedOb?.unpaidMonths || 1
+  );
+  const dur = formatUnpaidSupportDuration(months);
+  const supportType = matchedOb
+    ? buildUnpaidSupportTypeLabel(matchedOb.alimonyAmount, matchedOb.childSupportAmount)
+    : lawsuit.reason.toLowerCase().includes("alimony") &&
+      !lawsuit.reason.toLowerCase().includes("child support")
+    ? "alimony"
+    : !lawsuit.reason.toLowerCase().includes("alimony") &&
+      lawsuit.reason.toLowerCase().includes("child support")
+    ? "child support"
+    : "alimony & child support";
+  return { ...dur, supportType };
 };
 
 export const fireLawsuit = (
@@ -231,21 +398,59 @@ export const fireLawsuit = (
     artistData.xUsers.push(cvmNewsXUser);
   }
 
+  // Ensure unpaid_support always displays real partner name & duration in months/years only
+  let plaintiff = trigger.plaintiff;
+  let unpaidMonths = trigger.unpaidMonths;
+  let obligationId = trigger.obligationId;
+  let shortReason = trigger.shortReason;
+  let reason = trigger.reason;
+
+  if (trigger.eventType === "unpaid_support") {
+    const matchedOb = (artistData.supportObligations || []).find(
+      (o) =>
+        (obligationId && o.id === obligationId) ||
+        o.partnerName === plaintiff ||
+        isPlaceholderPartnerName(plaintiff)
+    );
+    if (matchedOb && !obligationId) obligationId = matchedOb.id;
+    const resolvedPartner = resolveSupportPartnerName(
+      artistData,
+      isPlaceholderPartnerName(plaintiff) ? obligationId : plaintiff
+    );
+    if (resolvedPartner) {
+      plaintiff = resolvedPartner;
+      if (matchedOb && isPlaceholderPartnerName(matchedOb.partnerName)) {
+        matchedOb.partnerName = resolvedPartner;
+      }
+    }
+    const monthsCount = Math.max(1, unpaidMonths || matchedOb?.unpaidMonths || 1);
+    unpaidMonths = monthsCount;
+    const dur = formatUnpaidSupportDuration(monthsCount);
+    const supportLabel = matchedOb
+      ? buildUnpaidSupportTypeLabel(matchedOb.alimonyAmount, matchedOb.childSupportAmount)
+      : "alimony & child support";
+    shortReason = `for ${dur.lower} of unpaid ${supportLabel}`;
+    reason = `${plaintiff} filed a lawsuit for $${trigger.amount.toLocaleString()} after failing to receive ${dur.lower} of court-ordered ${supportLabel}.`;
+  }
+
   const artistName = artistProfile?.name || "Artist";
   const upperArtist = artistName.toUpperCase();
-  const upperPlaintiff = trigger.plaintiff.toUpperCase();
+  const upperPlaintiff = plaintiff.toUpperCase();
   const dollarPhrase = formatLawsuitDollarPhrase(trigger.amount);
-  const shortReasonUpper = trigger.shortReason.toUpperCase();
+  const shortReasonUpper = shortReason.toUpperCase();
   const photoUrl = pickLawsuitPhoto(artistData, artistProfile);
 
   const lawsuit: LawsuitRecord = {
     id: crypto.randomUUID(),
     eventType: trigger.eventType,
-    plaintiff: trigger.plaintiff,
+    plaintiff,
     amount: trigger.amount,
-    reason: trigger.reason,
+    baseAmount: trigger.amount,
+    reason,
     filedDate: { ...currentDate },
     filedAbsWeek: currentAbsWeek,
+    unpaidMonths,
+    obligationId,
     status: "pending",
   };
   artistData.lawsuits.unshift(lawsuit);
@@ -257,7 +462,7 @@ export const fireLawsuit = (
   const cvmPost: XPost = {
     id: crypto.randomUUID(),
     authorId: "cvmnews",
-    content: `JUST IN: ${artistName} is officially being sued by ${trigger.plaintiff} for $${trigger.amount.toLocaleString()} ${trigger.shortReason}.`,
+    content: `JUST IN: ${artistName} is officially being sued by ${plaintiff} for $${trigger.amount.toLocaleString()} ${shortReason}.`,
     newsGraphic: {
       outlet: "cvmnews",
       imageUrl: photoUrl,
@@ -273,7 +478,7 @@ export const fireLawsuit = (
   const tmzPost: XPost = {
     id: crypto.randomUUID(),
     authorId: "tmz",
-    content: `${artistName} hit with a $${trigger.amount.toLocaleString()} lawsuit filed by ${trigger.plaintiff} ${trigger.shortReason}.`,
+    content: `${artistName} hit with a $${trigger.amount.toLocaleString()} lawsuit filed by ${plaintiff} ${shortReason}.`,
     newsGraphic: {
       outlet: "tmz",
       imageUrl: photoUrl,
@@ -291,30 +496,417 @@ export const fireLawsuit = (
   // Inbox Legal Notice
   const legalEmail: Email = {
     id: crypto.randomUUID(),
-    sender: `${trigger.plaintiff} Legal Counsel`,
+    sender: `${plaintiff} Legal Counsel`,
     senderIcon: "legal",
-    subject: `LEGAL SUMMONS: ${trigger.plaintiff} v. ${artistName} ($${trigger.amount.toLocaleString()})`,
+    subject: `LEGAL SUMMONS: ${plaintiff} v. ${artistName} ($${trigger.amount.toLocaleString()})`,
     body: `NOTICE OF CIVIL LAWSUIT
 
-Plaintiff: ${trigger.plaintiff}
+Plaintiff: ${plaintiff}
 Defendant: ${artistName}
 Claimed Damages: $${trigger.amount.toLocaleString()}
 
 Summary of Claim:
-${trigger.reason}
+${reason}
 
-Failure to settle or pay this judgment within 8 weeks will result in automatic court-ordered asset garnishment.`,
+You have 4 weeks to respond by settling, fighting the claim in court, or filing a countersuit. If you ignore this summons beyond 4 weeks, a Final 2-Week Warning will be issued with an added 5% court fine, after which you will automatically lose by default judgment.`,
     date: { ...currentDate },
     isRead: false,
     offer: {
       type: "lawsuitNotice",
       lawsuitId: lawsuit.id,
-      plaintiff: trigger.plaintiff,
+      plaintiff,
       amount: trigger.amount,
-      reason: trigger.reason,
+      baseAmount: trigger.amount,
+      reason,
       isPaid: false,
+      status: "pending",
     },
   };
 
   artistData.inbox.unshift(legalEmail);
+};
+
+export const escalateLawsuitToFinalWarning = (
+  artistData: ArtistData,
+  artistProfile: { id: string; name: string; image?: string; imageUrl?: string } | null | undefined,
+  lawsuit: LawsuitRecord,
+  currentDate: GameDate,
+  currentAbsWeek: number,
+  triggeredByIgnoreButton = false
+): void => {
+  if (lawsuit.status !== "pending") return;
+
+  const baseAmount = lawsuit.baseAmount ?? lawsuit.amount;
+  const fineAmount = Math.round(baseAmount * 0.05);
+  const totalWithFine = baseAmount + fineAmount;
+
+  lawsuit.baseAmount = baseAmount;
+  lawsuit.fineAmount = fineAmount;
+  lawsuit.amount = totalWithFine;
+  lawsuit.status = "final_warning";
+  lawsuit.warningAbsWeek = currentAbsWeek;
+  lawsuit.finalDeadlineAbsWeek = currentAbsWeek + 2;
+
+  const artistName = artistProfile?.name || "Artist";
+  const upperArtist = artistName.toUpperCase();
+  const upperPlaintiff = lawsuit.plaintiff.toUpperCase();
+  const dollarPhrase = formatLawsuitDollarPhrase(totalWithFine);
+  const photoUrl = pickLawsuitPhoto(artistData, artistProfile);
+
+  const durationClause = getSupportDurationClause(artistData, lawsuit);
+  const unpaidDetailText = durationClause
+    ? ` (${durationClause.lower} of unpaid ${durationClause.supportType})`
+    : "";
+  const unpaidHeadlineSuffix = durationClause
+    ? ` OVER ${durationClause.upper} OF UNPAID ${durationClause.supportType.toUpperCase()}`
+    : "";
+
+  const warningOutcomeText = triggeredByIgnoreButton
+    ? `Ignored initial summons — Final 2-Week Warning issued (+5% fine: +$${fineAmount.toLocaleString()})`
+    : `4-week response window expired — Final 2-Week Warning issued (+5% fine: +$${fineAmount.toLocaleString()})`;
+
+  if (!artistData.inbox) artistData.inbox = [];
+  artistData.inbox = artistData.inbox.map((e) =>
+    e.offer?.type === "lawsuitNotice" && e.offer.lawsuitId === lawsuit.id
+      ? {
+          ...e,
+          offer: {
+            ...e.offer,
+            amount: totalWithFine,
+            baseAmount,
+            fineAmount,
+            status: "final_warning",
+            outcomeText: warningOutcomeText,
+          },
+        }
+      : e
+  );
+
+  // Send Final 2-Week Warning email
+  const warningEmail: Email = {
+    id: crypto.randomUUID(),
+    sender: `Civil Court Clerk — ${lawsuit.plaintiff} v. ${artistName}`,
+    senderIcon: "legal",
+    subject: `FINAL 2-WEEK WARNING: ${lawsuit.plaintiff} v. ${artistName} ($${totalWithFine.toLocaleString()})`,
+    body: `FINAL COURT WARNING — DEFAULT JUDGMENT PENDING
+
+Plaintiff: ${lawsuit.plaintiff}
+Defendant: ${artistName}
+Original Claim: $${baseAmount.toLocaleString()}
+5% Court Penalty Fee: +$${fineAmount.toLocaleString()}
+New Total Due: $${totalWithFine.toLocaleString()}
+
+Because you ignored the initial 4-week summons${unpaidDetailText}, the court has added a 5% fine and issued a FINAL 2-WEEK WARNING.
+
+If you fail to settle, fight, or countersue within the next 2 weeks, you will AUTOMATICALLY LOSE the lawsuit and be ordered to pay $${totalWithFine.toLocaleString()}.`,
+    date: { ...currentDate },
+    isRead: false,
+    offer: {
+      type: "lawsuitNotice",
+      lawsuitId: lawsuit.id,
+      plaintiff: lawsuit.plaintiff,
+      amount: totalWithFine,
+      baseAmount,
+      fineAmount,
+      reason: lawsuit.reason,
+      isPaid: false,
+      status: "final_warning",
+    },
+  };
+  artistData.inbox.unshift(warningEmail);
+
+  // TMZ covers ignored initial 4-week notice + 5% fine + 2-week warning
+  if (!artistData.xPosts) artistData.xPosts = [];
+  const tmzWarningPost: XPost = {
+    id: crypto.randomUUID(),
+    authorId: "tmz",
+    content: `${artistName} IGNORED the initial 4-week deadline in ${lawsuit.plaintiff}'s lawsuit${unpaidDetailText} — now hit with a 5% fine ($${fineAmount.toLocaleString()}) and a final 2-week warning to pay ${dollarPhrase}!`,
+    newsGraphic: {
+      outlet: "tmz",
+      imageUrl: photoUrl,
+      badgeText: "TMZ EXCLUSIVE",
+      headline: `${upperArtist} HIT WITH 5% FINE & 2-WEEK FINAL WARNING AFTER IGNORING ${upperPlaintiff} LAWSUIT${unpaidHeadlineSuffix}`,
+    },
+    likes: Math.floor(Math.random() * 190000) + 48000,
+    retweets: Math.floor(Math.random() * 44000) + 12000,
+    views: Math.floor(Math.random() * 4800000) + 1300000,
+    date: { ...currentDate },
+  };
+  artistData.xPosts.unshift(tmzWarningPost);
+};
+
+export const enforceDefaultJudgmentLawsuit = (
+  artistData: ArtistData,
+  artistProfile: { id: string; name: string; image?: string; imageUrl?: string } | null | undefined,
+  lawsuit: LawsuitRecord,
+  currentDate: GameDate
+): void => {
+  const totalAmount = lawsuit.amount;
+  lawsuit.status = "lost";
+  lawsuit.paidDate = { ...currentDate };
+  lawsuit.outcomeSummary = `Automatically lost by default judgment after ignoring the 2-week final warning. Paid $${totalAmount.toLocaleString()}.`;
+
+  artistData.money = Math.max(0, artistData.money - totalAmount);
+  artistData.publicImage = Math.max(0, (artistData.publicImage ?? 80) - 5);
+
+  clearSettledSupportObligation(artistData, lawsuit);
+
+  const artistName = artistProfile?.name || "Artist";
+  const upperArtist = artistName.toUpperCase();
+  const upperPlaintiff = lawsuit.plaintiff.toUpperCase();
+  const dollarPhrase = formatLawsuitDollarPhrase(totalAmount);
+  const photoUrl = pickLawsuitPhoto(artistData, artistProfile);
+
+  const durationClause = getSupportDurationClause(artistData, lawsuit);
+  const unpaidDetailText = durationClause
+    ? ` over ${durationClause.lower} of unpaid ${durationClause.supportType}`
+    : "";
+  const unpaidHeadlineSuffix = durationClause
+    ? ` FOR ${durationClause.upper} OF UNPAID ${durationClause.supportType.toUpperCase()}`
+    : "";
+
+  if (!artistData.inbox) artistData.inbox = [];
+  artistData.inbox = artistData.inbox.map((e) =>
+    e.offer?.type === "lawsuitNotice" && e.offer.lawsuitId === lawsuit.id
+      ? {
+          ...e,
+          offer: {
+            ...e.offer,
+            amount: totalAmount,
+            isPaid: true,
+            status: "lost",
+            outcomeText: lawsuit.outcomeSummary,
+          },
+        }
+      : e
+  );
+
+  artistData.inbox.unshift({
+    id: crypto.randomUUID(),
+    sender: `Civil Court Clerk — ${lawsuit.plaintiff} v. ${artistName}`,
+    senderIcon: "legal",
+    subject: `DEFAULT JUDGMENT ENTERED: Lost ${lawsuit.plaintiff} Lawsuit (-$${totalAmount.toLocaleString()})`,
+    body: `NOTICE OF DEFAULT JUDGMENT
+
+Because you continued to ignore the final 2-week court warning, you have automatically LOST the lawsuit filed by ${lawsuit.plaintiff}${unpaidDetailText}.
+
+Total Paid (Including 5% Penalty): $${totalAmount.toLocaleString()}`,
+    date: { ...currentDate },
+    isRead: false,
+  });
+
+  if (!artistData.xPosts) artistData.xPosts = [];
+  artistData.xPosts.unshift({
+    id: crypto.randomUUID(),
+    authorId: "tmz",
+    content: `${artistName} AUTOMATICALLY LOSES $${totalAmount.toLocaleString()} lawsuit to ${lawsuit.plaintiff}${unpaidDetailText} after ignoring the court's final 2-week warning!`,
+    newsGraphic: {
+      outlet: "tmz",
+      imageUrl: photoUrl,
+      badgeText: "BREAKING",
+      headline: `${upperArtist} AUTO-LOSES ${dollarPhrase} LAWSUIT TO ${upperPlaintiff}${unpaidHeadlineSuffix} AFTER IGNORING WARNING`,
+    },
+    likes: Math.floor(Math.random() * 240000) + 65000,
+    retweets: Math.floor(Math.random() * 58000) + 16000,
+    views: Math.floor(Math.random() * 6000000) + 1800000,
+    date: { ...currentDate },
+  });
+};
+
+export const resolveCourtChallengeLawsuit = (
+  artistData: ArtistData,
+  artistProfile: { id: string; name: string; image?: string; imageUrl?: string } | null | undefined,
+  lawsuit: LawsuitRecord,
+  mode: "fight" | "countersue",
+  currentDate: GameDate
+): void => {
+  if (lawsuit.status !== "pending" && lawsuit.status !== "final_warning") return;
+
+  const artistName = artistProfile?.name || "Artist";
+  const upperArtist = artistName.toUpperCase();
+  const upperPlaintiff = lawsuit.plaintiff.toUpperCase();
+  const photoUrl = pickLawsuitPhoto(artistData, artistProfile);
+  const pubImg = artistData.publicImage ?? 50;
+  const hasManagerBonus = artistData.manager ? 0.07 : 0;
+
+  let didWin = false;
+  if (lawsuit.eventType === "unpaid_support") {
+    // Agreed court-ordered alimony/child support cannot be beaten by fighting or countersuing
+    didWin = false;
+  } else if (lawsuit.eventType === "coachella_noshow") {
+    const winProb = mode === "fight" ? 0.15 + hasManagerBonus : 0.05;
+    didWin = Math.random() < winProb;
+  } else if (lawsuit.eventType === "contract_breach") {
+    const baseProb = mode === "fight" ? 0.35 : 0.25;
+    const repBonus = pubImg >= 70 ? 0.1 : 0;
+    didWin = Math.random() < baseProb + repBonus + hasManagerBonus;
+  } else if (lawsuit.eventType === "dynamic_pricing") {
+    const baseProb = mode === "fight" ? 0.45 : 0.3;
+    didWin = Math.random() < baseProb + hasManagerBonus;
+  } else if (lawsuit.eventType === "low_quality_product") {
+    const baseProb = mode === "fight" ? 0.3 : 0.15;
+    const repBonus = pubImg >= 75 ? 0.08 : 0;
+    didWin = Math.random() < baseProb + repBonus + hasManagerBonus;
+  }
+
+  const durationClause = getSupportDurationClause(artistData, lawsuit);
+  const unpaidDetailText = durationClause
+    ? ` over ${durationClause.lower} of unpaid ${durationClause.supportType}`
+    : "";
+  const unpaidHeadlineSuffix = durationClause
+    ? ` FOR ${durationClause.upper} OF UNPAID ${durationClause.supportType.toUpperCase()}`
+    : "";
+
+  let finalMoneyDelta = 0;
+  let outcomeText = "";
+  let emailSubject = "";
+  let emailBody = "";
+  let tmzHeadline = "";
+  let tmzPostText = "";
+  let cvmHeadline = "";
+  let cvmPostText = "";
+
+  if (didWin && mode === "countersue") {
+    const counterDamages = Math.max(
+      25_000,
+      Math.round(Math.min(12_000_000, lawsuit.amount * 0.25))
+    );
+    lawsuit.status = "counter_won";
+    lawsuit.paidDate = { ...currentDate };
+    outcomeText = `Countersuit WON! ${lawsuit.plaintiff}'s claim was dismissed and you won +$${counterDamages.toLocaleString()} in damages.`;
+    lawsuit.outcomeSummary = outcomeText;
+    finalMoneyDelta = counterDamages;
+    artistData.publicImage = Math.min(100, (artistData.publicImage ?? 60) + 5);
+
+    const dmgPhrase = formatLawsuitDollarPhrase(counterDamages);
+    emailSubject = `COURT VICTORY: Countersuit Won vs. ${lawsuit.plaintiff} (+$${counterDamages.toLocaleString()})`;
+    emailBody = `IN THE SUPERIOR COURT — COUNTERSUIT JUDGMENT\n\nThe judge ruled IN FAVOR of ${artistName} against ${lawsuit.plaintiff}.\n• Original $${lawsuit.amount.toLocaleString()} lawsuit: DISMISSED\n• Counter-Damages Awarded to ${artistName}: +$${counterDamages.toLocaleString()}`;
+    tmzPostText = `${artistName} WINS countersuit against ${lawsuit.plaintiff}! Original lawsuit thrown out & ${lawsuit.plaintiff} ordered to pay $${counterDamages.toLocaleString()}!`;
+    tmzHeadline = `${upperArtist} WINS COUNTERSUIT AGAINST ${upperPlaintiff} — COLLECTS ${dmgPhrase}`;
+    cvmPostText = `COURT RULING: ${artistName} defeats ${lawsuit.plaintiff} in countersuit, winning $${counterDamages.toLocaleString()} in damages.`;
+    cvmHeadline = `${upperArtist} DEFEATS ${upperPlaintiff} IN COUNTERSUIT, AWARDED US${dmgPhrase}`;
+  } else if (didWin && mode === "fight") {
+    lawsuit.status = "won";
+    lawsuit.paidDate = { ...currentDate };
+    outcomeText = `Court Victory! You fought ${lawsuit.plaintiff}'s lawsuit and got the $${lawsuit.amount.toLocaleString()} claim dismissed.`;
+    lawsuit.outcomeSummary = outcomeText;
+    finalMoneyDelta = 0;
+    artistData.publicImage = Math.min(100, (artistData.publicImage ?? 60) + 3);
+
+    emailSubject = `COURT VICTORY: ${lawsuit.plaintiff} Lawsuit Dismissed`;
+    emailBody = `IN THE SUPERIOR COURT — CASE DISMISSED\n\nYour legal defense prevailed against ${lawsuit.plaintiff}. The $${lawsuit.amount.toLocaleString()} claim has been dismissed with $0 owed.`;
+    tmzPostText = `${artistName} BEATS ${lawsuit.plaintiff}'s $${lawsuit.amount.toLocaleString()} lawsuit in court! Judge throws out the entire case!`;
+    tmzHeadline = `${upperArtist} BEATS ${upperPlaintiff} IN COURT — ${formatLawsuitDollarPhrase(lawsuit.amount)} LAWSUIT DISMISSED`;
+    cvmPostText = `BREAKING: A judge has dismissed ${lawsuit.plaintiff}'s $${lawsuit.amount.toLocaleString()} lawsuit against ${artistName}.`;
+    cvmHeadline = `JUDGE DISMISSES ${upperPlaintiff} LAWSUIT AGAINST ${upperArtist}`;
+  } else {
+    // Lost fight or countersuit
+    const feeRate = mode === "countersue" ? 0.15 : 0.1;
+    const legalFees = Math.round(lawsuit.amount * feeRate);
+    const totalJudgment = lawsuit.amount + legalFees;
+    lawsuit.status = "lost";
+    lawsuit.paidDate = { ...currentDate };
+    lawsuit.amount = totalJudgment;
+
+    const actionWord = mode === "countersue" ? "countersuit" : "court defense";
+    if (lawsuit.eventType === "unpaid_support") {
+      outcomeText = `Court LOST! You cannot overturn agreed court-ordered support. Ordered to pay $${totalJudgment.toLocaleString()} (includes $${legalFees.toLocaleString()} court & legal fees).`;
+    } else {
+      outcomeText = `Court LOST! Your ${actionWord} against ${lawsuit.plaintiff} failed. Ordered to pay $${totalJudgment.toLocaleString()} (includes $${legalFees.toLocaleString()} legal fees).`;
+    }
+    lawsuit.outcomeSummary = outcomeText;
+    finalMoneyDelta = -totalJudgment;
+    artistData.publicImage = Math.max(
+      0,
+      (artistData.publicImage ?? 70) - (lawsuit.eventType === "unpaid_support" ? 7 : 4)
+    );
+
+    clearSettledSupportObligation(artistData, lawsuit);
+
+    const totalPhrase = formatLawsuitDollarPhrase(totalJudgment);
+    emailSubject = `COURT RULING: Lost ${mode === "countersue" ? "Countersuit" : "Lawsuit"} vs. ${lawsuit.plaintiff} (-$${totalJudgment.toLocaleString()})`;
+    emailBody = `IN THE SUPERIOR COURT — JUDGMENT ENTERED\n\nThe court rejected ${artistName}'s ${actionWord} against ${lawsuit.plaintiff}${unpaidDetailText}.\n• Judgment Principal: $${(totalJudgment - legalFees).toLocaleString()}\n• Legal & Court Fees: $${legalFees.toLocaleString()}\n• Total Deducted: $${totalJudgment.toLocaleString()}`;
+
+    if (lawsuit.eventType === "unpaid_support") {
+      const attemptLabel =
+        mode === "countersue"
+          ? "counter-sue their ex over"
+          : "fight paying";
+      tmzPostText = `${artistName} LOSES in court after trying to ${attemptLabel}${unpaidDetailText} owed to ${lawsuit.plaintiff} — judge orders $${totalJudgment.toLocaleString()} payout!`;
+      tmzHeadline = `${upperArtist} LOSES IN COURT TRYING TO ${mode === "countersue" ? "COUNTERSUIT" : "FIGHT"} ${upperPlaintiff}${unpaidHeadlineSuffix} — MUST PAY ${totalPhrase}`;
+      cvmPostText = `COURT LOSS: A judge rejected ${artistName}'s attempt to ${attemptLabel}${unpaidDetailText} to ${lawsuit.plaintiff}, ordering a $${totalJudgment.toLocaleString()} judgment.`;
+      cvmHeadline = `JUDGE REJECTS ${upperArtist}'S ${mode === "countersue" ? "COUNTERSUIT" : "APPEAL"} OVER ${upperPlaintiff} SUPPORT${unpaidHeadlineSuffix} (${totalPhrase})`;
+    } else {
+      tmzPostText = `${artistName} LOSES ${actionWord} against ${lawsuit.plaintiff}! Judge orders ${artistName} to pay $${totalJudgment.toLocaleString()}!`;
+      tmzHeadline = `${upperArtist} LOSES ${mode === "countersue" ? "COUNTERSUIT" : "COURT BATTLE"} AGAINST ${upperPlaintiff} — ORDERED TO PAY ${totalPhrase}`;
+      cvmPostText = `COURT RULING: ${artistName} loses ${actionWord} against ${lawsuit.plaintiff} and is ordered to pay $${totalJudgment.toLocaleString()}.`;
+      cvmHeadline = `${upperArtist} LOSES ${mode === "countersue" ? "COUNTERSUIT" : "LAWSUIT"} TO ${upperPlaintiff}, ORDERED TO PAY US${totalPhrase}`;
+    }
+  }
+
+  artistData.money = Math.max(0, artistData.money + finalMoneyDelta);
+
+  if (!artistData.inbox) artistData.inbox = [];
+  artistData.inbox = artistData.inbox.map((e) =>
+    e.offer?.type === "lawsuitNotice" && e.offer.lawsuitId === lawsuit.id
+      ? {
+          ...e,
+          offer: {
+            ...e.offer,
+            amount: lawsuit.amount,
+            isPaid: true,
+            status: lawsuit.status,
+            outcomeText,
+          },
+        }
+      : e
+  );
+
+  artistData.inbox.unshift({
+    id: crypto.randomUUID(),
+    sender: `Superior Court — ${lawsuit.plaintiff} v. ${artistName}`,
+    senderIcon: "legal",
+    subject: emailSubject,
+    body: emailBody,
+    date: { ...currentDate },
+    isRead: false,
+  });
+
+  if (!artistData.xUsers) artistData.xUsers = [];
+  if (!artistData.xUsers.some((u) => u.id === "cvmnews")) {
+    artistData.xUsers.push(cvmNewsXUser);
+  }
+  if (!artistData.xPosts) artistData.xPosts = [];
+
+  artistData.xPosts.unshift(
+    {
+      id: crypto.randomUUID(),
+      authorId: "cvmnews",
+      content: cvmPostText,
+      newsGraphic: {
+        outlet: "cvmnews",
+        imageUrl: photoUrl,
+        headline: cvmHeadline,
+      },
+      likes: Math.floor(Math.random() * 170000) + 40000,
+      retweets: Math.floor(Math.random() * 40000) + 10000,
+      views: Math.floor(Math.random() * 4200000) + 1100000,
+      date: { ...currentDate },
+    },
+    {
+      id: crypto.randomUUID(),
+      authorId: "tmz",
+      content: tmzPostText,
+      newsGraphic: {
+        outlet: "tmz",
+        imageUrl: photoUrl,
+        badgeText: "COURT UPDATE",
+        headline: tmzHeadline,
+      },
+      likes: Math.floor(Math.random() * 200000) + 50000,
+      retweets: Math.floor(Math.random() * 48000) + 14000,
+      views: Math.floor(Math.random() * 5000000) + 1400000,
+      date: { ...currentDate },
+    }
+  );
 };

@@ -203,7 +203,7 @@ const EmailItem: React.FC<{ email: Email; onClick: () => void }> = ({ email, onC
 };
 
 const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email, onBack }) => {
-    const { dispatch, activeArtistData } = useGame();
+    const { gameState, dispatch, activeArtistData } = useGame();
     const [reply, setReply] = useState('');
     const [showSoundtrackConfirm, setShowSoundtrackConfirm] = useState(false);
     const [billionsClubPreviewUrl, setBillionsClubPreviewUrl] = useState<string | null>(null);
@@ -530,19 +530,24 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
 
         if (email.offer.type === 'supportPayment') {
             const offer = email.offer;
+            const liveOb = (activeArtistData?.supportObligations || []).find((o) => o.id === offer.obligationId);
+            const partnerDisplayName =
+                offer.partnerName && offer.partnerName !== 'Former Partner' && offer.partnerName !== 'Ex-Partner'
+                    ? offer.partnerName
+                    : liveOb?.partnerName || offer.partnerName;
             const canAfford = (activeArtistData?.money || 0) >= offer.amount;
             return (
                 <div className="mt-6 pt-4 border-t border-zinc-700 space-y-3">
                     <div className="bg-zinc-800/80 border border-zinc-700 rounded-lg p-3 text-sm space-y-1">
                         {offer.alimonyAmount > 0 && (
                             <div className="flex justify-between">
-                                <span className="text-zinc-400">Monthly Alimony ({offer.partnerName}):</span>
+                                <span className="text-zinc-400">Monthly Alimony ({partnerDisplayName}):</span>
                                 <span className="font-bold text-white">${offer.alimonyAmount.toLocaleString()}</span>
                             </div>
                         )}
                         {offer.childSupportAmount > 0 && (
                             <div className="flex justify-between">
-                                <span className="text-zinc-400">Monthly Child Support ({offer.partnerName}):</span>
+                                <span className="text-zinc-400">Monthly Child Support ({partnerDisplayName}):</span>
                                 <span className="font-bold text-white">${offer.childSupportAmount.toLocaleString()}</span>
                             </div>
                         )}
@@ -570,30 +575,112 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
 
         if (email.offer.type === 'lawsuitNotice') {
             const offer = email.offer;
-            const canAfford = (activeArtistData?.money || 0) >= offer.amount;
+            const liveLawsuit = (activeArtistData?.lawsuits || []).find((l) => l.id === offer.lawsuitId);
+            const effectiveStatus = liveLawsuit?.status ?? offer.status ?? (offer.isPaid ? 'paid' : 'pending');
+            const effectiveAmount = liveLawsuit?.amount ?? offer.amount;
+            const effectivePlaintiff = liveLawsuit?.plaintiff ?? offer.plaintiff;
+            const effectiveFine = liveLawsuit?.fineAmount ?? offer.fineAmount;
+            const isResolved =
+                effectiveStatus === 'paid' ||
+                effectiveStatus === 'won' ||
+                effectiveStatus === 'lost' ||
+                effectiveStatus === 'counter_won' ||
+                Boolean(offer.isPaid);
+            const canAfford = (activeArtistData?.money || 0) >= effectiveAmount;
+            const curAbsWeek = (gameState?.date?.year || 0) * 52 + (gameState?.date?.week || 1);
+            const initialWeeksLeft = Math.max(
+                0,
+                (liveLawsuit?.filedAbsWeek ?? curAbsWeek) + 4 - curAbsWeek
+            );
+            const finalWeeksLeft = Math.max(
+                0,
+                (liveLawsuit?.finalDeadlineAbsWeek ?? curAbsWeek + 2) - curAbsWeek
+            );
+            const outcomeBanner =
+                liveLawsuit?.outcomeSummary || offer.outcomeText || 'Lawsuit Settled & Paid';
+
             return (
                 <div className="mt-6 pt-4 border-t border-zinc-700 space-y-3">
-                    <div className="bg-red-950/30 border border-red-800/60 rounded-lg p-3 text-sm space-y-1">
+                    <div className="bg-red-950/30 border border-red-800/60 rounded-lg p-3 text-sm space-y-1.5">
                         <div className="flex justify-between">
                             <span className="text-zinc-400">Plaintiff:</span>
-                            <span className="font-bold text-white">{offer.plaintiff}</span>
+                            <span className="font-bold text-white">{effectivePlaintiff}</span>
                         </div>
+                        {effectiveFine && effectiveFine > 0 ? (
+                            <div className="flex justify-between">
+                                <span className="text-zinc-400">5% Late / Ignore Fine:</span>
+                                <span className="font-bold text-amber-400">+${effectiveFine.toLocaleString()}</span>
+                            </div>
+                        ) : null}
                         <div className="flex justify-between">
-                            <span className="text-zinc-400">Lawsuit Claim:</span>
-                            <span className="font-bold text-red-400">${offer.amount.toLocaleString()}</span>
+                            <span className="text-zinc-400">Total Lawsuit Claim:</span>
+                            <span className="font-bold text-red-400">${effectiveAmount.toLocaleString()}</span>
                         </div>
+                        {!isResolved && effectiveStatus === 'pending' && (
+                            <div className="flex justify-between pt-1 border-t border-red-900/40 text-xs">
+                                <span className="text-zinc-400">Response Deadline:</span>
+                                <span className="font-semibold text-amber-300">
+                                    {initialWeeksLeft} week{initialWeeksLeft === 1 ? '' : 's'} left (5% fine if ignored)
+                                </span>
+                            </div>
+                        )}
+                        {!isResolved && effectiveStatus === 'final_warning' && (
+                            <div className="flex justify-between pt-1 border-t border-red-900/40 text-xs">
+                                <span className="text-amber-300 font-semibold">FINAL 2-WEEK WARNING:</span>
+                                <span className="font-bold text-red-300">
+                                    {finalWeeksLeft} week{finalWeeksLeft === 1 ? '' : 's'} until auto-loss
+                                </span>
+                            </div>
+                        )}
                     </div>
-                    {!offer.isPaid ? (
-                        <button
-                            onClick={() => dispatch({ type: 'PAY_LAWSUIT', payload: { emailId: email.id, lawsuitId: offer.lawsuitId } })}
-                            disabled={!canAfford}
-                            className="w-full h-12 font-bold py-2 px-4 rounded-lg transition-colors shadow-lg bg-red-600 hover:bg-red-500 disabled:bg-zinc-700 disabled:text-zinc-400 text-white"
-                        >
-                            {canAfford ? `Pay Lawsuit Settlement ($${offer.amount.toLocaleString()})` : `Insufficient Funds ($${offer.amount.toLocaleString()} Required)`}
-                        </button>
+
+                    {offer.outcomeText && !isResolved && (
+                        <div className="text-xs font-medium p-2.5 bg-amber-950/50 border border-amber-500/40 text-amber-300 rounded-lg text-center">
+                            {offer.outcomeText}
+                        </div>
+                    )}
+
+                    {!isResolved ? (
+                        <div className="space-y-2.5">
+                            <button
+                                onClick={() => dispatch({ type: 'PAY_LAWSUIT', payload: { emailId: email.id, lawsuitId: offer.lawsuitId } })}
+                                disabled={!canAfford}
+                                className="w-full h-12 font-bold py-2 px-4 rounded-lg transition-colors shadow-lg bg-red-600 hover:bg-red-500 disabled:bg-zinc-700 disabled:text-zinc-400 text-white"
+                            >
+                                {canAfford ? `Pay Lawsuit Settlement ($${effectiveAmount.toLocaleString()})` : `Insufficient Funds ($${effectiveAmount.toLocaleString()} Required)`}
+                            </button>
+                            <div className="grid grid-cols-2 gap-2.5">
+                                <button
+                                    onClick={() => dispatch({ type: 'FIGHT_LAWSUIT', payload: { emailId: email.id, lawsuitId: offer.lawsuitId } })}
+                                    className="h-11 font-bold py-2 px-3 rounded-lg transition-colors bg-amber-600 hover:bg-amber-500 text-white text-sm"
+                                >
+                                    Fight in Court
+                                </button>
+                                <button
+                                    onClick={() => dispatch({ type: 'COUNTERSUE_LAWSUIT', payload: { emailId: email.id, lawsuitId: offer.lawsuitId } })}
+                                    className="h-11 font-bold py-2 px-3 rounded-lg transition-colors bg-indigo-600 hover:bg-indigo-500 text-white text-sm"
+                                >
+                                    Countersue
+                                </button>
+                            </div>
+                            <button
+                                onClick={() => dispatch({ type: 'IGNORE_LAWSUIT', payload: { emailId: email.id, lawsuitId: offer.lawsuitId } })}
+                                className="w-full h-10 font-semibold py-2 px-4 rounded-lg transition-colors bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-300 text-sm"
+                            >
+                                {effectiveStatus === 'final_warning' ? 'Continue Ignoring (Auto-Loss After 2 Weeks)' : 'Ignore Lawsuit'}
+                            </button>
+                        </div>
                     ) : (
-                        <div className="text-center font-semibold p-3 bg-zinc-700/50 text-zinc-300 rounded-lg">
-                            Lawsuit Settled & Paid
+                        <div
+                            className={`text-center font-semibold p-3 rounded-lg border ${
+                                effectiveStatus === 'won' || effectiveStatus === 'counter_won'
+                                    ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
+                                    : effectiveStatus === 'lost'
+                                    ? 'bg-red-950/50 border-red-500/40 text-red-300'
+                                    : 'bg-zinc-700/50 border-zinc-600 text-zinc-200'
+                            }`}
+                        >
+                            {outcomeBanner}
                         </div>
                     )}
                 </div>
