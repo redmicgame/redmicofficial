@@ -55,6 +55,8 @@ const DatingView: React.FC = () => {
     const [coParentingModalRel, setCoParentingModalRel] = useState<Relationship | null>(null);
     const [showPartnerActionsModal, setShowPartnerActionsModal] = useState(false);
     const [selectedKidForActions, setSelectedKidForActions] = useState<Kid | null>(null);
+    const [childSupportModalRelId, setChildSupportModalRelId] = useState<string | null>(null);
+    const [requestedChildCustody, setRequestedChildCustody] = useState<'player_primary' | 'joint_50_50' | 'partner_primary'>('joint_50_50');
 
     if (!activeArtistData) return null;
 
@@ -562,12 +564,28 @@ const DatingView: React.FC = () => {
 
                                             <div className="flex flex-wrap gap-2 items-center">
                                                 {durations.sharedKids.length > 0 && (
-                                                    <button
-                                                        onClick={() => setCoParentingModalRel(rel)}
-                                                        className="bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-600/50 text-emerald-300 px-3 py-1.5 rounded-full text-xs font-bold transition-colors flex items-center gap-1"
-                                                    >
-                                                        <span>🤝</span> Co-Parenting ({rel.coParentingStatus || 'cordial'})
-                                                    </button>
+                                                    <>
+                                                        <button
+                                                            onClick={() => setCoParentingModalRel(rel)}
+                                                            className="bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-600/50 text-emerald-300 px-3 py-1.5 rounded-full text-xs font-bold transition-colors flex items-center gap-1"
+                                                        >
+                                                            <span>🤝</span> Co-Parenting ({rel.coParentingStatus || 'cordial'})
+                                                        </button>
+                                                        <button
+                                                            onClick={() => {
+                                                                setChildSupportModalRelId(rel.id);
+                                                                setRequestedChildCustody(rel.childSupportCase?.requestedCustody || 'joint_50_50');
+                                                            }}
+                                                            className="bg-amber-950/70 hover:bg-amber-900 border border-amber-500/50 text-amber-300 px-3 py-1.5 rounded-full text-xs font-bold transition-colors flex items-center gap-1"
+                                                        >
+                                                            <span>⚖️</span>
+                                                            {rel.childSupportCase?.status === 'decided'
+                                                                ? 'Child Support Order'
+                                                                : rel.childSupportCase?.status === 'financial_review'
+                                                                ? 'Child Support Hearing'
+                                                                : 'Request Child Support'}
+                                                        </button>
+                                                    </>
                                                 )}
                                                 {!activeRelationship && (
                                                     <button 
@@ -579,6 +597,30 @@ const DatingView: React.FC = () => {
                                                 )}
                                             </div>
                                         </div>
+
+                                        {rel.childSupportCase?.status === 'decided' && durations.sharedKids.length > 0 && (
+                                            <div className="bg-zinc-900/80 border border-amber-500/30 rounded-xl p-2.5 px-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-amber-400 font-bold">⚖️ Family Court Order:</span>
+                                                    <span className="text-zinc-300">
+                                                        Custody <span className="font-bold text-white">{rel.childSupportCase.playerCustodyPercent}%</span> You / <span className="font-bold text-white">{rel.childSupportCase.partnerCustodyPercent}%</span> {rel.partnerName}
+                                                    </span>
+                                                </div>
+                                                <span className={`font-bold ${
+                                                    rel.childSupportCase.payor === 'partner'
+                                                        ? 'text-emerald-400'
+                                                        : rel.childSupportCase.payor === 'player'
+                                                        ? 'text-red-400'
+                                                        : 'text-zinc-400'
+                                                }`}>
+                                                    {rel.childSupportCase.payor === 'partner'
+                                                        ? `${rel.partnerName} pays $${(rel.childSupportCase.finalMonthlyAmount || 0).toLocaleString()}/mo`
+                                                        : rel.childSupportCase.payor === 'player'
+                                                        ? `You pay $${(rel.childSupportCase.finalMonthlyAmount || 0).toLocaleString()}/mo`
+                                                        : '$0/mo support'}
+                                                </span>
+                                            </div>
+                                        )}
 
                                         {/* Comprehensive Relationship History Metrics */}
                                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-zinc-700/50 text-xs">
@@ -2537,6 +2579,260 @@ const DatingView: React.FC = () => {
                     </div>
                 </div>
             )}
+
+            {/* Ex-Partner Child Support & Custody Court Modal */}
+            {childSupportModalRelId && (() => {
+                const csRel = relationships.find(r => r.id === childSupportModalRelId);
+                if (!csRel) return null;
+                const sharedKids = (activeArtistData.kids || []).filter(k => k.parentName === csRel.partnerName);
+                const csCase = csRel.childSupportCase;
+
+                return (
+                    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setChildSupportModalRelId(null)}>
+                        <div className="bg-zinc-900 border border-amber-500/60 rounded-3xl w-full max-w-lg p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+                            <div className="flex justify-between items-start border-b border-zinc-800 pb-3">
+                                <div>
+                                    <h2 className="text-xl font-black text-white flex items-center gap-2">
+                                        <span>⚖️</span> Family Court — Child Support
+                                    </h2>
+                                    <p className="text-xs text-zinc-400 mt-0.5">
+                                        Case with <span className="text-white font-semibold">{csRel.partnerName}</span> ({sharedKids.length} shared {sharedKids.length === 1 ? 'child' : 'children'})
+                                    </p>
+                                </div>
+                                <button
+                                    onClick={() => setChildSupportModalRelId(null)}
+                                    className="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center font-bold text-sm"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+
+                            {/* Step 1: Initial Application */}
+                            {!csCase && (
+                                <div className="space-y-4">
+                                    <div className="bg-zinc-800/70 border border-zinc-700 rounded-2xl p-4 space-y-2">
+                                        <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">How State Child Support Works</h3>
+                                        <ul className="text-xs text-zinc-300 space-y-1.5 list-disc pl-4">
+                                            <li>You apply for state child support review for your shared {sharedKids.length === 1 ? 'child' : 'children'}.</li>
+                                            <li>Both parents&apos; monthly income and financial information are reviewed by the state.</li>
+                                            <li>Support is calculated per child using their <span className="text-white font-semibold">trust fund</span>, <span className="text-white font-semibold">monthly allowance</span>, and <span className="text-white font-semibold">schooling</span> (multiple children add up).</li>
+                                            <li>Family Court decides final <span className="text-white font-semibold">custody %</span> and who pays monthly child support.</li>
+                                        </ul>
+                                        <p className="text-[11px] text-red-400 pt-1 font-medium">
+                                            ⚠️ Warning: Filing opens financial discovery — TMZ might obtain court documents leaking your monthly income.
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                                            Shared Children ({sharedKids.length})
+                                        </h3>
+                                        <div className="space-y-2">
+                                            {sharedKids.map(kid => (
+                                                <div key={kid.id} className="bg-zinc-800/60 border border-zinc-700/70 rounded-xl p-3 text-xs space-y-1">
+                                                    <div className="font-bold text-pink-300 text-sm">{kid.name}</div>
+                                                    <div className="grid grid-cols-3 gap-2 text-[11px] text-zinc-400 pt-1">
+                                                        <div>
+                                                            <span className="block text-zinc-500">Trust Fund</span>
+                                                            <span className="font-bold text-emerald-400">${(kid.trustFundAmount || 0).toLocaleString()}</span>
+                                                        </div>
+                                                        <div>
+                                                            <span className="block text-zinc-500">Allowance</span>
+                                                            <span className="font-bold text-white">${(kid.monthlyAllowance || 0).toLocaleString()}/mo</span>
+                                                        </div>
+                                                        <div>
+                                                            <span className="block text-zinc-500">Schooling</span>
+                                                            <span className="font-bold text-cyan-300 capitalize">{(kid.schooling || 'public').replace('_', ' ')}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        onClick={() => dispatch({ type: 'APPLY_FOR_CHILD_SUPPORT', payload: { relationshipId: csRel.id } })}
+                                        className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl text-sm shadow-lg transition-colors"
+                                    >
+                                        Apply for Child Support & Financial Review
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Step 2: Financial Review & State Calculation -> Go to Court */}
+                            {csCase && csCase.status === 'financial_review' && (
+                                <div className="space-y-4">
+                                    {csCase.incomeLeakedByTmz && (
+                                        <div className="p-3 bg-red-950/70 border border-red-500/60 rounded-xl text-xs text-red-200 font-semibold">
+                                            🚨 TMZ OBTAINED COURT FILINGS: Your monthly income (${csCase.playerMonthlyIncome.toLocaleString()}/mo) just leaked on Y!
+                                        </div>
+                                    )}
+
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                                            1. Parents&apos; Financial Information Reviewed
+                                        </h3>
+                                        <div className="grid grid-cols-2 gap-2.5 text-xs">
+                                            <div className="bg-zinc-800/80 border border-zinc-700 rounded-xl p-3 space-y-1">
+                                                <span className="text-[10px] uppercase font-bold text-zinc-400">{artistName} (You)</span>
+                                                <div className="text-sm font-black text-white">${csCase.playerMonthlyIncome.toLocaleString()}/mo</div>
+                                                <div className="text-[11px] text-zinc-400">Cash: ${csCase.playerCashBalance.toLocaleString()}</div>
+                                            </div>
+                                            <div className="bg-zinc-800/80 border border-zinc-700 rounded-xl p-3 space-y-1">
+                                                <span className="text-[10px] uppercase font-bold text-zinc-400">{csRel.partnerName}</span>
+                                                <div className="text-sm font-black text-white">${csCase.partnerMonthlyIncome.toLocaleString()}/mo</div>
+                                                <div className="text-[11px] text-zinc-400">Est. Net Worth: ${csCase.partnerNetWorthEstimate.toLocaleString()}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                                            2. State Support Calculation ({csCase.kidBreakdown.length} {csCase.kidBreakdown.length === 1 ? 'Child' : 'Children'})
+                                        </h3>
+                                        <div className="space-y-2">
+                                            {csCase.kidBreakdown.map(item => (
+                                                <div key={item.kidId} className="bg-zinc-800/60 border border-zinc-700 rounded-xl p-3 text-xs space-y-1">
+                                                    <div className="flex justify-between font-bold">
+                                                        <span className="text-pink-300">{item.kidName}</span>
+                                                        <span className="text-amber-300">${item.subtotalMonthly.toLocaleString()}/mo</span>
+                                                    </div>
+                                                    <div className="text-[11px] text-zinc-400 space-y-0.5">
+                                                        <div className="flex justify-between">
+                                                            <span>Base Guideline Need:</span>
+                                                            <span>+${item.baseNeed.toLocaleString()}</span>
+                                                        </div>
+                                                        <div className="flex justify-between">
+                                                            <span>Schooling ({item.schooling.replace('_', ' ')}):</span>
+                                                            <span>+${item.schoolingCost.toLocaleString()}</span>
+                                                        </div>
+                                                        <div className="flex justify-between">
+                                                            <span>Monthly Allowance:</span>
+                                                            <span>+${item.allowanceCost.toLocaleString()}</span>
+                                                        </div>
+                                                        {item.trustFundOffset > 0 && (
+                                                            <div className="flex justify-between text-emerald-400">
+                                                                <span>Trust Fund Offset (${item.trustFundAmount.toLocaleString()}):</span>
+                                                                <span>-${item.trustFundOffset.toLocaleString()}</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            <div className="bg-amber-950/40 border border-amber-500/40 rounded-xl p-3 flex justify-between items-center text-sm font-black">
+                                                <span className="text-amber-200">Total State Support Pool:</span>
+                                                <span className="text-amber-400">${csCase.stateCalculatedTotalMonthly.toLocaleString()}/mo</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                                            3. Court Hearing — Your Custody Request
+                                        </h3>
+                                        <div className="grid grid-cols-3 gap-2">
+                                            {[
+                                                { id: 'player_primary', label: 'Primary (You)' },
+                                                { id: 'joint_50_50', label: 'Joint (50/50)' },
+                                                { id: 'partner_primary', label: `Primary (${csRel.partnerName})` },
+                                            ].map(opt => (
+                                                <button
+                                                    key={opt.id}
+                                                    type="button"
+                                                    onClick={() => setRequestedChildCustody(opt.id as any)}
+                                                    className={`py-2 px-2 rounded-lg font-bold text-xs border transition-all ${
+                                                        requestedChildCustody === opt.id
+                                                            ? 'bg-amber-600 border-amber-400 text-white'
+                                                            : 'bg-zinc-800 border-zinc-700 text-zinc-400'
+                                                    }`}
+                                                >
+                                                    {opt.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <button
+                                            onClick={() => dispatch({
+                                                type: 'RESOLVE_CHILD_SUPPORT_COURT',
+                                                payload: { relationshipId: csRel.id, requestedCustody: requestedChildCustody }
+                                            })}
+                                            className="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl text-sm shadow-lg transition-colors mt-2"
+                                        >
+                                            Go to Court for Custody % & Support Ruling
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Step 3: Decided Court Order */}
+                            {csCase && csCase.status === 'decided' && (
+                                <div className="space-y-4">
+                                    {csCase.incomeLeakedByTmz && (
+                                        <div className="p-3 bg-red-950/70 border border-red-500/60 rounded-xl text-xs text-red-200 font-semibold">
+                                            🚨 TMZ LEAKED DOCS: Your monthly income (${csCase.playerMonthlyIncome.toLocaleString()}/mo) leaked during these court proceedings.
+                                        </div>
+                                    )}
+
+                                    <div className="bg-zinc-800/80 border border-zinc-700 rounded-2xl p-4 space-y-3">
+                                        <div className="flex justify-between items-center text-xs font-bold uppercase text-zinc-400">
+                                            <span>Court Custody Split</span>
+                                            <span>{csCase.playerCustodyPercent}% You / {csCase.partnerCustodyPercent}% {csRel.partnerName}</span>
+                                        </div>
+                                        <div className="h-3 w-full bg-zinc-700 rounded-full overflow-hidden flex">
+                                            <div
+                                                className="h-full bg-emerald-500"
+                                                style={{ width: `${csCase.playerCustodyPercent || 50}%` }}
+                                            />
+                                            <div
+                                                className="h-full bg-indigo-500"
+                                                style={{ width: `${csCase.partnerCustodyPercent || 50}%` }}
+                                            />
+                                        </div>
+
+                                        <div className={`p-3 rounded-xl border text-sm font-bold text-center ${
+                                            csCase.payor === 'partner'
+                                                ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
+                                                : csCase.payor === 'player'
+                                                ? 'bg-red-950/50 border-red-500/40 text-red-300'
+                                                : 'bg-zinc-900 border-zinc-700 text-zinc-300'
+                                        }`}>
+                                            {csCase.payor === 'partner'
+                                                ? `${csRel.partnerName} pays you $${(csCase.finalMonthlyAmount || 0).toLocaleString()}/month`
+                                                : csCase.payor === 'player'
+                                                ? `You must pay ${csRel.partnerName} $${(csCase.finalMonthlyAmount || 0).toLocaleString()}/month`
+                                                : '$0/month — Neither parent owes child support'}
+                                        </div>
+
+                                        {csCase.courtSummary && (
+                                            <p className="text-xs text-zinc-300 leading-relaxed">{csCase.courtSummary}</p>
+                                        )}
+                                    </div>
+
+                                    <div className="bg-zinc-800/50 border border-zinc-700/70 rounded-xl p-3 text-xs space-y-1.5">
+                                        <div className="font-bold text-zinc-400 uppercase text-[10px]">State Calculation Breakdown</div>
+                                        {csCase.kidBreakdown.map(item => (
+                                            <div key={item.kidId} className="flex justify-between text-zinc-300">
+                                                <span>{item.kidName} ({item.schooling.replace('_', ' ')}):</span>
+                                                <span className="font-bold">${item.subtotalMonthly.toLocaleString()}/mo</span>
+                                            </div>
+                                        ))}
+                                        <div className="flex justify-between pt-1.5 border-t border-zinc-700 font-bold text-amber-300">
+                                            <span>Reviewed Monthly Incomes:</span>
+                                            <span>${csCase.playerMonthlyIncome.toLocaleString()} vs ${csCase.partnerMonthlyIncome.toLocaleString()}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            <button
+                                onClick={() => setChildSupportModalRelId(null)}
+                                className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                );
+            })()}
         </div>
     );
 };

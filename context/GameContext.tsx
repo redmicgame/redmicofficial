@@ -177,6 +177,8 @@ import {
   escalateLawsuitToFinalWarning,
   enforceDefaultJudgmentLawsuit,
   resolveCourtChallengeLawsuit,
+  createChildSupportApplicationCase,
+  resolveChildSupportCourtCase,
 } from "../utils/lawsuitUtils";
 
 function createGovernmentDivorceEmail(
@@ -5179,6 +5181,37 @@ The Red Mic Team`,
               unpaidMonths: unpaidMonthsCount,
               obligationId: ob.id,
             });
+          }
+        }
+
+        // Monthly Court-Ordered Child Support Paid TO Player by Ex-Partners
+        if (newDate.week % 4 === 0 && artistData.relationships) {
+          for (const rel of artistData.relationships) {
+            const cs = rel.childSupportCase;
+            if (
+              rel.status === "ex" &&
+              cs &&
+              cs.status === "decided" &&
+              cs.payor === "partner" &&
+              (cs.finalMonthlyAmount || 0) > 0 &&
+              cs.lastPaidToPlayerAbsWeek !== currentAbsWeek
+            ) {
+              const payout = cs.finalMonthlyAmount || 0;
+              artistData.money += payout;
+              weeklyIncomeSources.other += payout;
+              cs.lastPaidToPlayerAbsWeek = currentAbsWeek;
+
+              if (!artistData.inbox) artistData.inbox = [];
+              artistData.inbox.unshift({
+                id: crypto.randomUUID(),
+                sender: "Family Court Support Services",
+                senderIcon: "legal",
+                subject: `Child Support Received from ${rel.partnerName} (+$${payout.toLocaleString()})`,
+                body: `Dear ${activeArtistProfileForSupport?.name || "Artist"},\n\nYour monthly court-ordered child support payment of $${payout.toLocaleString()} from ${rel.partnerName} (${cs.kidBreakdown.length} shared ${cs.kidBreakdown.length === 1 ? "child" : "children"}) has been deposited into your account.`,
+                date: newDate,
+                isRead: false,
+              });
+            }
           }
         }
         
@@ -11934,6 +11967,27 @@ The Government`,
                artistData.yearlyIncome = 0;
             }
         }
+
+        // Track recent 4 weeks of gross earnings for monthly income reporting (e.g. family court review)
+        const preManagerCalculatedGross =
+          weeklyIncomeSources.streamingRoyalties +
+          weeklyIncomeSources.digitalSales +
+          weeklyIncomeSources.physicalAndMerch +
+          weeklyIncomeSources.videoAndViews +
+          weeklyIncomeSources.liveGigs +
+          weeklyIncomeSources.touring +
+          weeklyIncomeSources.brandDeals +
+          weeklyIncomeSources.acting +
+          weeklyIncomeSources.onlyFans +
+          weeklyIncomeSources.labelProfits +
+          weeklyIncomeSources.creatorMonetization;
+        const preManagerActualDelta = artistData.money - startingMoneyForWeek;
+        const preManagerActualGross = Math.max(0, preManagerActualDelta + weeklyIncomeSources.deductions);
+        const trackedTotalWeeklyGross = Math.max(preManagerCalculatedGross, preManagerActualGross);
+        artistData.recentWeeklyGrossIncomes = [
+          ...(artistData.recentWeeklyGrossIncomes || []),
+          trackedTotalWeeklyGross,
+        ].slice(-4);
 
         // --- WEEKLY FINANCIAL STATEMENT FROM MANAGER ---
         // Crucial requirement: The email is strictly from your manager; otherwise you don't get this email.
@@ -35448,6 +35502,98 @@ Statement Given: "${reason.toUpperCase()}"`,
         targetLawsuit,
         mode,
         state.date
+      );
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: clonedData,
+        },
+      };
+    }
+    case "APPLY_FOR_CHILD_SUPPORT": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData) return state;
+      const { relationshipId } = action.payload;
+      const targetRel = (activeData.relationships || []).find((r) => r.id === relationshipId);
+      if (!targetRel || targetRel.endYear === null) return state;
+
+      const sharedKids = (activeData.kids || []).filter(
+        (k) => k.parentName === targetRel.partnerName
+      );
+      if (sharedKids.length === 0) return state;
+
+      const activeArtistProfile =
+        state.careerMode === "solo"
+          ? state.soloArtist
+          : state.group?.id === state.activeArtistId
+            ? state.group
+            : state.group?.members.find((m) => m.id === state.activeArtistId) ||
+              state.extraPlayableArtists?.find((a) => a.id === state.activeArtistId);
+
+      const clonedData: ArtistData = {
+        ...activeData,
+        xPosts: [...(activeData.xPosts || [])],
+        inbox: [...(activeData.inbox || [])],
+      };
+
+      const csCase = createChildSupportApplicationCase(
+        clonedData,
+        activeArtistProfile,
+        targetRel,
+        sharedKids,
+        state.npcs || [],
+        state.date
+      );
+
+      clonedData.relationships = (activeData.relationships || []).map((r) =>
+        r.id === relationshipId ? { ...r, childSupportCase: csCase } : r
+      );
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: clonedData,
+        },
+      };
+    }
+    case "RESOLVE_CHILD_SUPPORT_COURT": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData) return state;
+      const { relationshipId, requestedCustody } = action.payload;
+      const targetRel = (activeData.relationships || []).find((r) => r.id === relationshipId);
+      if (!targetRel || !targetRel.childSupportCase) return state;
+
+      const activeArtistProfile =
+        state.careerMode === "solo"
+          ? state.soloArtist
+          : state.group?.id === state.activeArtistId
+            ? state.group
+            : state.group?.members.find((m) => m.id === state.activeArtistId) ||
+              state.extraPlayableArtists?.find((a) => a.id === state.activeArtistId);
+
+      const clonedData: ArtistData = {
+        ...activeData,
+        xPosts: [...(activeData.xPosts || [])],
+        inbox: [...(activeData.inbox || [])],
+        supportObligations: (activeData.supportObligations || []).map((o) => ({ ...o })),
+      };
+
+      const decidedCase = resolveChildSupportCourtCase(
+        clonedData,
+        activeArtistProfile,
+        targetRel,
+        { ...targetRel.childSupportCase },
+        requestedCustody,
+        state.date
+      );
+
+      clonedData.relationships = (activeData.relationships || []).map((r) =>
+        r.id === relationshipId ? { ...r, childSupportCase: decidedCase } : r
       );
 
       return {

@@ -2178,6 +2178,42 @@ export interface RelationshipDrama {
   date: GameDate;
 }
 
+export interface ChildSupportKidCalculation {
+  kidId: string;
+  kidName: string;
+  schooling: string;
+  trustFundAmount: number;
+  monthlyAllowance: number;
+  baseNeed: number;
+  schoolingCost: number;
+  allowanceCost: number;
+  trustFundOffset: number;
+  subtotalMonthly: number;
+}
+
+export interface ChildSupportCase {
+  id: string;
+  relationshipId: string;
+  partnerName: string;
+  status: "financial_review" | "decided";
+  appliedDate: GameDate;
+  decidedDate?: GameDate;
+  playerMonthlyIncome: number;
+  playerCashBalance: number;
+  partnerMonthlyIncome: number;
+  partnerNetWorthEstimate: number;
+  kidBreakdown: ChildSupportKidCalculation[];
+  stateCalculatedTotalMonthly: number;
+  requestedCustody?: "player_primary" | "joint_50_50" | "partner_primary";
+  playerCustodyPercent?: number;
+  partnerCustodyPercent?: number;
+  payor?: "player" | "partner" | "none";
+  finalMonthlyAmount?: number;
+  courtSummary?: string;
+  incomeLeakedByTmz?: boolean;
+  lastPaidToPlayerAbsWeek?: number;
+}
+
 export interface Relationship {
   id: string;
   partnerName: string;
@@ -2194,6 +2230,7 @@ export interface Relationship {
   isPublic: boolean;
   image?: string;
   divorceCase?: DivorceCase;
+  childSupportCase?: ChildSupportCase;
   prenup?: PrenupAgreement;
   // Tracking historical periods across multiple breakups & get backs
   periods?: RelationshipPeriod[];
@@ -2677,6 +2714,7 @@ export interface ArtistData {
   supportObligations?: SupportObligation[];
   lawsuits?: LawsuitRecord[];
   pendingLawsuits?: PendingLawsuitTrigger[];
+  recentWeeklyGrossIncomes?: number[];
 }
 
 export type LawsuitEventType =
@@ -4147,7 +4185,15 @@ export type GameAction =
   | { type: "PAY_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } }
   | { type: "IGNORE_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } }
   | { type: "FIGHT_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } }
-  | { type: "COUNTERSUE_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } };
+  | { type: "COUNTERSUE_LAWSUIT"; payload: { emailId?: string; lawsuitId: string } }
+  | { type: "APPLY_FOR_CHILD_SUPPORT"; payload: { relationshipId: string } }
+  | {
+      type: "RESOLVE_CHILD_SUPPORT_COURT";
+      payload: {
+        relationshipId: string;
+        requestedCustody: "player_primary" | "joint_50_50" | "partner_primary";
+      };
+    };
 export interface PodcastEpisode {
   id: string;
   title: string;

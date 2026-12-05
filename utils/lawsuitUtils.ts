@@ -1,12 +1,17 @@
 import {
   ArtistData,
+  ChildSupportCase,
+  ChildSupportKidCalculation,
   Contract,
   CustomLabel,
   Email,
   GameDate,
+  Kid,
   Label,
   LawsuitRecord,
+  NpcSong,
   PendingLawsuitTrigger,
+  Relationship,
   XPost,
   XUser,
 } from "../types";
@@ -903,10 +908,360 @@ export const resolveCourtChallengeLawsuit = (
         badgeText: "COURT UPDATE",
         headline: tmzHeadline,
       },
-      likes: Math.floor(Math.random() * 200000) + 50000,
+    likes: Math.floor(Math.random() * 200000) + 50000,
       retweets: Math.floor(Math.random() * 48000) + 14000,
       views: Math.floor(Math.random() * 5000000) + 1400000,
       date: { ...currentDate },
     }
   );
 };
+
+// --- EX-PARTNER CHILD SUPPORT & CUSTODY COURT SYSTEM ---
+
+export const computePlayerMonthlyIncome = (
+  artistData: ArtistData,
+  currentDate: GameDate
+): number => {
+  const recent = artistData.recentWeeklyGrossIncomes;
+  if (recent && recent.length > 0) {
+    const avgWeekly = recent.reduce((acc, val) => acc + Math.max(0, val), 0) / recent.length;
+    return Math.max(1500, Math.round(avgWeekly * 4));
+  }
+  if ((artistData.yearlyIncome || 0) > 0) {
+    const avgWeekly = (artistData.yearlyIncome || 0) / Math.max(1, currentDate.week || 1);
+    return Math.max(1500, Math.round(avgWeekly * 4));
+  }
+  const followerEst = (artistData.followers || 0) * 0.04;
+  const assetEst = Math.max(0, artistData.money || 0) * 0.015;
+  return Math.max(2000, Math.round(followerEst + assetEst));
+};
+
+export const estimateExPartnerFinances = (
+  rel: Relationship,
+  npcs: NpcSong[]
+): { partnerMonthlyIncome: number; partnerNetWorthEstimate: number } => {
+  let hash = 0;
+  const seedStr = `${rel.id}_${rel.partnerName}`;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash = (hash * 31 + seedStr.charCodeAt(i)) % 1000000007;
+  }
+
+  if (rel.partnerType === "npc") {
+    const matchingSongs = (npcs || []).filter(
+      (n) => n.artist.toLowerCase() === rel.partnerName.toLowerCase()
+    );
+    const avgPop =
+      matchingSongs.length > 0
+        ? matchingSongs.reduce((acc, s) => acc + (s.basePopularity || 55), 0) / matchingSongs.length
+        : 58;
+    const songCountBoost = Math.min(12, matchingSongs.length);
+    const partnerMonthlyIncome = Math.round(
+      25000 + Math.pow(avgPop / 10, 2.3) * 2800 + songCountBoost * 10000 + (hash % 22000)
+    );
+    const partnerNetWorthEstimate = Math.round(partnerMonthlyIncome * (18 + (hash % 22)));
+    return { partnerMonthlyIncome, partnerNetWorthEstimate };
+  }
+
+  const partnerMonthlyIncome = Math.round(6500 + (hash % 36000));
+  const partnerNetWorthEstimate = Math.round(partnerMonthlyIncome * (12 + (hash % 18)));
+  return { partnerMonthlyIncome, partnerNetWorthEstimate };
+};
+
+export const calculateStateChildSupportBreakdown = (
+  sharedKids: Kid[],
+  playerMonthlyIncome: number,
+  partnerMonthlyIncome: number
+): { kidBreakdown: ChildSupportKidCalculation[]; stateCalculatedTotalMonthly: number } => {
+  const combinedIncome = Math.max(1000, playerMonthlyIncome + partnerMonthlyIncome);
+  const baseNeed = Math.min(12000, Math.max(1200, Math.round(combinedIncome * 0.012)));
+
+  const schoolingCostMap: Record<string, number> = {
+    swiss_boarding: 8000,
+    elite_private: 4000,
+    performing_arts: 2500,
+    homeschool: 1200,
+    public: 500,
+  };
+
+  const kidBreakdown: ChildSupportKidCalculation[] = sharedKids.map((kid) => {
+    const schooling = kid.schooling || "public";
+    const schoolingCost = schoolingCostMap[schooling] ?? 500;
+    const allowanceCost = Math.max(0, Math.round(kid.monthlyAllowance || 0));
+    const trustFundAmount = Math.max(0, Math.round(kid.trustFundAmount || 0));
+    const trustFundOffset = Math.min(
+      Math.round((baseNeed + schoolingCost) * 0.45),
+      Math.round(trustFundAmount * 0.0025)
+    );
+    const subtotalMonthly = Math.max(
+      400,
+      baseNeed + schoolingCost + allowanceCost - trustFundOffset
+    );
+
+    return {
+      kidId: kid.id,
+      kidName: kid.name,
+      schooling,
+      trustFundAmount,
+      monthlyAllowance: allowanceCost,
+      baseNeed,
+      schoolingCost,
+      allowanceCost,
+      trustFundOffset,
+      subtotalMonthly,
+    };
+  });
+
+  const stateCalculatedTotalMonthly = kidBreakdown.reduce(
+    (sum, item) => sum + item.subtotalMonthly,
+    0
+  );
+
+  return { kidBreakdown, stateCalculatedTotalMonthly };
+};
+
+export const maybeLeakMonthlyIncomeToTmz = (
+  artistData: ArtistData,
+  artistProfile: { id: string; name: string; image?: string; imageUrl?: string } | null | undefined,
+  rel: Relationship,
+  csCase: ChildSupportCase,
+  currentDate: GameDate,
+  chance = 0.5
+): boolean => {
+  if (csCase.incomeLeakedByTmz) return false;
+  if (Math.random() >= chance) return false;
+
+  const artistName = artistProfile?.name || "Artist";
+  const upperArtist = artistName.toUpperCase();
+  const upperPartner = rel.partnerName.toUpperCase();
+  const incomePhrase = formatLawsuitDollarPhrase(csCase.playerMonthlyIncome);
+  const photoUrl = pickLawsuitPhoto(artistData, artistProfile);
+
+  if (!artistData.xPosts) artistData.xPosts = [];
+  artistData.xPosts.unshift({
+    id: crypto.randomUUID(),
+    authorId: "tmz",
+    content: `🚨 LEAKED COURT DOCUMENTS: TMZ has obtained financial filings from ${artistName}'s child support case with ${rel.partnerName} — revealing ${artistName} brings in $${csCase.playerMonthlyIncome.toLocaleString()}/month!`,
+    newsGraphic: {
+      outlet: "tmz",
+      imageUrl: photoUrl,
+      badgeText: "LEAKED DOCS",
+      headline: `${upperArtist}'S ${incomePhrase}/MO INCOME LEAKED IN ${upperPartner} CHILD SUPPORT FILING`,
+    },
+    likes: Math.floor(Math.random() * 230000) + 60000,
+    retweets: Math.floor(Math.random() * 55000) + 15000,
+    views: Math.floor(Math.random() * 5800000) + 1600000,
+    date: { ...currentDate },
+  });
+
+  csCase.incomeLeakedByTmz = true;
+  artistData.hype = Math.min(100, (artistData.hype || 0) + 8);
+  return true;
+};
+
+export const createChildSupportApplicationCase = (
+  artistData: ArtistData,
+  artistProfile: { id: string; name: string; image?: string; imageUrl?: string } | null | undefined,
+  rel: Relationship,
+  sharedKids: Kid[],
+  npcs: NpcSong[],
+  currentDate: GameDate
+): ChildSupportCase => {
+  const playerMonthlyIncome = computePlayerMonthlyIncome(artistData, currentDate);
+  const playerCashBalance = Math.max(0, Math.round(artistData.money || 0));
+  const { partnerMonthlyIncome, partnerNetWorthEstimate } = estimateExPartnerFinances(rel, npcs);
+  const { kidBreakdown, stateCalculatedTotalMonthly } = calculateStateChildSupportBreakdown(
+    sharedKids,
+    playerMonthlyIncome,
+    partnerMonthlyIncome
+  );
+
+  const csCase: ChildSupportCase = {
+    id: crypto.randomUUID(),
+    relationshipId: rel.id,
+    partnerName: rel.partnerName,
+    status: "financial_review",
+    appliedDate: { ...currentDate },
+    playerMonthlyIncome,
+    playerCashBalance,
+    partnerMonthlyIncome,
+    partnerNetWorthEstimate,
+    kidBreakdown,
+    stateCalculatedTotalMonthly,
+    incomeLeakedByTmz: false,
+  };
+
+  // ~45% chance TMZ leaks monthly income court filings right during financial discovery
+  maybeLeakMonthlyIncomeToTmz(artistData, artistProfile, rel, csCase, currentDate, 0.45);
+
+  return csCase;
+};
+
+export const resolveChildSupportCourtCase = (
+  artistData: ArtistData,
+  artistProfile: { id: string; name: string; image?: string; imageUrl?: string } | null | undefined,
+  rel: Relationship,
+  csCase: ChildSupportCase,
+  requestedCustody: "player_primary" | "joint_50_50" | "partner_primary",
+  currentDate: GameDate
+): ChildSupportCase => {
+  const artistName = artistProfile?.name || "Artist";
+  const pubImg = artistData.publicImage ?? 75;
+  const coStatus = rel.coParentingStatus || "cordial";
+  const statusBonus = coStatus === "supportive" ? 5 : coStatus === "tense" ? -5 : 0;
+  const repBonus = pubImg >= 75 ? 5 : pubImg < 40 ? -10 : 0;
+
+  let playerCustodyPercent = 50;
+  if (requestedCustody === "player_primary") {
+    const roll = 62 + Math.floor(Math.random() * 19) + statusBonus + repBonus; // ~62-80 base
+    playerCustodyPercent = Math.max(40, Math.min(85, roll));
+  } else if (requestedCustody === "joint_50_50") {
+    const options = [45, 50, 50, 50, 55];
+    playerCustodyPercent = options[Math.floor(Math.random() * options.length)];
+  } else {
+    const roll = 20 + Math.floor(Math.random() * 16); // ~20-35
+    playerCustodyPercent = Math.max(15, Math.min(40, roll));
+  }
+  const partnerCustodyPercent = 100 - playerCustodyPercent;
+
+  const combinedIncome = Math.max(1, csCase.playerMonthlyIncome + csCase.partnerMonthlyIncome);
+  const playerIncomeShare = csCase.playerMonthlyIncome / combinedIncome;
+  const partnerIncomeShare = csCase.partnerMonthlyIncome / combinedIncome;
+
+  const playerResponsibility =
+    playerIncomeShare * 0.58 + (1 - playerCustodyPercent / 100) * 0.42;
+  const partnerResponsibility =
+    partnerIncomeShare * 0.58 + (1 - partnerCustodyPercent / 100) * 0.42;
+  const diff = partnerResponsibility - playerResponsibility;
+
+  let payor: "player" | "partner" | "none" = "none";
+  let finalMonthlyAmount = 0;
+
+  if (Math.abs(diff) >= 0.04) {
+    payor = diff > 0 ? "partner" : "player";
+    const multiplier = Math.min(1.0, Math.max(0.4, Math.abs(diff) * 1.8));
+    finalMonthlyAmount = Math.max(
+      400 * Math.max(1, csCase.kidBreakdown.length),
+      Math.round((csCase.stateCalculatedTotalMonthly * multiplier) / 50) * 50
+    );
+  }
+
+  const updatedCase: ChildSupportCase = {
+    ...csCase,
+    status: "decided",
+    decidedDate: { ...currentDate },
+    requestedCustody,
+    playerCustodyPercent,
+    partnerCustodyPercent,
+    payor,
+    finalMonthlyAmount,
+    courtSummary:
+      payor === "none"
+        ? `Court ordered ${playerCustodyPercent}% / ${partnerCustodyPercent}% custody with $0/mo child support due to balanced income & custody.`
+        : payor === "partner"
+        ? `Court awarded you ${playerCustodyPercent}% custody (${partnerCustodyPercent}% to ${rel.partnerName}) and ordered ${rel.partnerName} to pay you $${finalMonthlyAmount.toLocaleString()}/month.`
+        : `Court set custody at ${playerCustodyPercent}% / ${partnerCustodyPercent}% and ordered you to pay ${rel.partnerName} $${finalMonthlyAmount.toLocaleString()}/month based on income & custody guidelines.`,
+  };
+
+  // Second chance for TMZ to leak monthly income documents if not already leaked
+  maybeLeakMonthlyIncomeToTmz(artistData, artistProfile, rel, updatedCase, currentDate, 0.5);
+
+  // Sync supportObligations cleanly
+  if (!artistData.supportObligations) artistData.supportObligations = [];
+  const existingOb = artistData.supportObligations.find((o) => o.id === rel.id);
+  if (payor === "player" && finalMonthlyAmount > 0) {
+    upsertSupportObligation(artistData, {
+      id: rel.id,
+      partnerName: rel.partnerName,
+      alimonyAmount: existingOb?.alimonyAmount || 0,
+      childSupportAmount: finalMonthlyAmount,
+    });
+  } else if (existingOb) {
+    if ((existingOb.alimonyAmount || 0) > 0) {
+      upsertSupportObligation(artistData, {
+        id: rel.id,
+        partnerName: rel.partnerName,
+        alimonyAmount: existingOb.alimonyAmount,
+        childSupportAmount: 0,
+      });
+    } else {
+      artistData.supportObligations = artistData.supportObligations.filter((o) => o.id !== rel.id);
+    }
+  }
+
+  // Send Family Court Decree email
+  if (!artistData.inbox) artistData.inbox = [];
+  const childLines = updatedCase.kidBreakdown
+    .map(
+      (k) =>
+        `• ${k.kidName} (${k.schooling.replace("_", " ")}, Trust Fund: $${k.trustFundAmount.toLocaleString()}, Allowance: $${k.monthlyAllowance.toLocaleString()}/mo): $${k.subtotalMonthly.toLocaleString()}/mo`
+    )
+    .join("\n");
+
+  artistData.inbox.unshift({
+    id: crypto.randomUUID(),
+    sender: "State Family Court Clerk",
+    senderIcon: "legal",
+    subject: `FAMILY COURT ORDER: Custody & Child Support (${rel.partnerName})`,
+    body: `STATE FAMILY COURT — FINAL CHILD SUPPORT & CUSTODY DECREE
+
+Case: ${artistName} & ${rel.partnerName}
+
+1. PARENTAL INCOME REVIEWED:
+• ${artistName} Monthly Income: $${updatedCase.playerMonthlyIncome.toLocaleString()}/month
+• ${rel.partnerName} Monthly Income: $${updatedCase.partnerMonthlyIncome.toLocaleString()}/month
+
+2. STATE CHILD SUPPORT CALCULATION (${updatedCase.kidBreakdown.length} ${updatedCase.kidBreakdown.length === 1 ? "Child" : "Children"}):
+${childLines}
+• Combined State Calculation: $${updatedCase.stateCalculatedTotalMonthly.toLocaleString()}/month
+
+3. CUSTODY SPLIT & PAYMENT ORDER:
+• ${artistName} Custody: ${playerCustodyPercent}%
+• ${rel.partnerName} Custody: ${partnerCustodyPercent}%
+• Monthly Order: ${
+      payor === "none"
+        ? "$0/month (Neither parent owes child support)"
+        : payor === "partner"
+        ? `${rel.partnerName} MUST PAY ${artistName} $${finalMonthlyAmount.toLocaleString()}/month`
+        : `${artistName} MUST PAY ${rel.partnerName} $${finalMonthlyAmount.toLocaleString()}/month`
+    }`,
+    date: { ...currentDate },
+    isRead: false,
+  });
+
+  // TMZ covers the custody & child support ruling
+  if (!artistData.xPosts) artistData.xPosts = [];
+  const photoUrl = pickLawsuitPhoto(artistData, artistProfile);
+  const upperArtist = artistName.toUpperCase();
+  const upperPartner = rel.partnerName.toUpperCase();
+  const supportHeadline =
+    payor === "none"
+      ? `${upperArtist} & ${upperPartner} SPLIT CUSTODY ${playerCustodyPercent}/${partnerCustodyPercent} — NO CHILD SUPPORT ORDERED`
+      : payor === "partner"
+      ? `${upperPartner} ORDERED TO PAY ${upperArtist} ${formatLawsuitDollarPhrase(finalMonthlyAmount)}/MO CHILD SUPPORT (${playerCustodyPercent}% CUSTODY)`
+      : `${upperArtist} ORDERED TO PAY ${upperPartner} ${formatLawsuitDollarPhrase(finalMonthlyAmount)}/MO CHILD SUPPORT`;
+
+  artistData.xPosts.unshift({
+    id: crypto.randomUUID(),
+    authorId: "tmz",
+    content: `⚖️ COURT RULING: A family judge has ruled in ${artistName} & ${rel.partnerName}'s child support case — Custody: ${playerCustodyPercent}% (${artistName}) / ${partnerCustodyPercent}% (${rel.partnerName}). ${
+      payor === "none"
+        ? "No monthly support ordered."
+        : payor === "partner"
+        ? `${rel.partnerName} must pay $${finalMonthlyAmount.toLocaleString()}/month!`
+        : `${artistName} ordered to pay $${finalMonthlyAmount.toLocaleString()}/month!`
+    }`,
+    newsGraphic: {
+      outlet: "tmz",
+      imageUrl: photoUrl,
+      badgeText: "FAMILY COURT",
+      headline: supportHeadline,
+    },
+    likes: Math.floor(Math.random() * 180000) + 40000,
+    retweets: Math.floor(Math.random() * 42000) + 10000,
+    views: Math.floor(Math.random() * 4400000) + 1200000,
+    date: { ...currentDate },
+  });
+
+  return updatedCase;
+};
+
