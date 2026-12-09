@@ -70,11 +70,18 @@ export const PWAInstallButton: React.FC = () => {
     return (
       <button
         onClick={install}
-        className="w-full bg-zinc-800 p-4 rounded-lg text-left hover:bg-zinc-700 transition-colors flex justify-between items-center"
+        className="w-full bg-zinc-800 p-4 rounded-lg text-left hover:bg-zinc-700 transition-colors flex justify-between items-center gap-3"
       >
-        <div>
-          <h3 className="font-bold text-lg text-red-400">Install Red Mic App</h3>
-          <p className="text-sm text-zinc-400">Add to your home screen for fullscreen & offline play</p>
+        <div className="flex items-center gap-3 min-w-0">
+          <img
+            src="/assets/aistudio/IMG_2387_81f6ae9f.jpeg"
+            alt="Red Mic App Logo"
+            className="w-11 h-11 rounded-xl object-cover shrink-0 border border-zinc-700"
+          />
+          <div>
+            <h3 className="font-bold text-lg text-red-400">Install Red Mic App</h3>
+            <p className="text-sm text-zinc-400">Add to your home screen for fullscreen & offline play</p>
+          </div>
         </div>
         <svg className="w-6 h-6 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -88,11 +95,18 @@ export const PWAInstallButton: React.FC = () => {
       <>
         <button
           onClick={() => setShowIOSGuide(true)}
-          className="w-full bg-zinc-800 p-4 rounded-lg text-left hover:bg-zinc-700 transition-colors flex justify-between items-center"
+          className="w-full bg-zinc-800 p-4 rounded-lg text-left hover:bg-zinc-700 transition-colors flex justify-between items-center gap-3"
         >
-          <div>
-            <h3 className="font-bold text-lg text-red-400">Install Red Mic App</h3>
-            <p className="text-sm text-zinc-400">Add to your iPhone / iPad home screen</p>
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src="/assets/aistudio/IMG_2387_81f6ae9f.jpeg"
+              alt="Red Mic App Logo"
+              className="w-11 h-11 rounded-xl object-cover shrink-0 border border-zinc-700"
+            />
+            <div>
+              <h3 className="font-bold text-lg text-red-400">Install Red Mic App</h3>
+              <p className="text-sm text-zinc-400">Add to your iPhone / iPad home screen</p>
+            </div>
           </div>
           <svg className="w-6 h-6 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -102,8 +116,15 @@ export const PWAInstallButton: React.FC = () => {
         {showIOSGuide && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" onClick={() => setShowIOSGuide(false)}>
             <div className="w-full max-w-sm rounded-2xl bg-zinc-900 border border-zinc-700 p-6 shadow-2xl text-white" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-lg font-bold text-white">Install on iPhone / iPad</h3>
-              <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/assets/aistudio/IMG_2387_81f6ae9f.jpeg"
+                  alt="Red Mic App Logo"
+                  className="w-10 h-10 rounded-xl object-cover shrink-0 border border-zinc-700"
+                />
+                <h3 className="text-lg font-bold text-white">Install on iPhone / iPad</h3>
+              </div>
+              <p className="mt-3 text-sm text-zinc-300 leading-relaxed">
                 1. Tap the <strong>Share</strong> button in your Safari toolbar.<br />
                 2. Scroll down and tap <strong>Add to Home Screen</strong>.
               </p>

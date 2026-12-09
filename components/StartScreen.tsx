@@ -158,6 +158,13 @@ const StartScreen: React.FC = () => {
                     <button type="button" onClick={() => setMode('group')} className={`flex-1 py-4 font-bold text-sm transition-colors ${mode === 'group' ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-700 hover:text-white'}`}>GROUP / BAND</button>
                 </div>
                 <div className="p-8">
+                    <div className="flex justify-center mb-3">
+                        <img
+                            src="/assets/aistudio/IMG_2387_81f6ae9f.jpeg"
+                            alt="Red Mic Logo"
+                            className="w-20 h-20 rounded-2xl object-cover shadow-lg border border-zinc-800"
+                        />
+                    </div>
                     <h1 className="text-4xl font-black text-center text-red-500 mb-2 tracking-tighter">RED MIC</h1>
                     <p className="text-center text-zinc-400 mb-8 font-medium">Create your artist and start your career</p>
 

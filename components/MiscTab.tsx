@@ -760,7 +760,14 @@ const MiscTab: React.FC = () => {
                     </button>
                     <p className="text-xs text-zinc-500 mt-2">Permanently delete your saved game and start over. You will be returned to the main menu.</p>
                 </div>
-                <p className="text-center text-zinc-500 text-sm mt-8">Red Mic v1.0.0</p>
+                <div className="flex flex-col items-center justify-center gap-2 mt-8">
+                    <img
+                        src="/assets/aistudio/IMG_2387_81f6ae9f.jpeg"
+                        alt="Red Mic Logo"
+                        className="w-10 h-10 rounded-xl object-cover border border-zinc-800"
+                    />
+                    <p className="text-center text-zinc-500 text-sm">Red Mic v1.0.0</p>
+                </div>
             </div>
 
             <RedMicProCodeModal 

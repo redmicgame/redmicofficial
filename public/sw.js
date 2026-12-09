@@ -1,8 +1,8 @@
-const CACHE_NAME = 'red-mic-cache-v2';
+const CACHE_NAME = 'red-mic-cache-v3';
 
 const CORE_ASSETS = [
   '/manifest.json',
-  '/icon.svg',
+  '/assets/aistudio/IMG_2387_81f6ae9f.jpeg',
   '/icon-192x192.png',
   '/icon-512x512.png',
   '/apple-touch-icon.png',
