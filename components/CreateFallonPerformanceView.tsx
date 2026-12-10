@@ -63,19 +63,19 @@ const CreateFallonPerformanceView: React.FC = () => {
             setError('Please upload a thumbnail for the video.'); return;
         }
 
-        const description = `Watch ${activeArtist.name} perform their hit song "${selectedSong.title}" live on The Tonight Show Starring Jimmy Fallon.`;
+        const description = `Watch ${activeArtist.name} perform their hit song "${selectedSong.title}" live on The Tonight Show Starring Jimmee Falon.`;
 
         const newVideo: Video = {
             id: crypto.randomUUID(),
             songId: songId,
-            title: `${activeArtist.name}: ${selectedSong.title} | The Tonight Show Starring Jimmy Fallon`,
+            title: `${activeArtist.name}: ${selectedSong.title} | The Tonight Show Starring Jimmee Falon`,
             type: 'Live Performance',
             views: 0,
             thumbnail,
             releaseDate: date,
             artistId: activeArtist.id,
             description,
-            mentionedNpcs: ['Jimmy Fallon'],
+            mentionedNpcs: ['Jimmee Falon'],
         };
 
         dispatch({ type: 'CREATE_FALLON_VIDEO', payload: { video: newVideo, songId } });
@@ -91,12 +91,12 @@ const CreateFallonPerformanceView: React.FC = () => {
                 <button onClick={handleCancel} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-xl font-bold">Fallon: Performance</h1>
+                <h1 className="text-xl font-bold">Falon: Performance</h1>
             </header>
             <div className="flex-grow p-4 space-y-6 overflow-y-auto">
                 <div className="bg-black text-white p-4 rounded-lg border border-blue-500/50">
                     <div className="text-xs font-bold tracking-widest text-zinc-400">
-                        THE TONIGHT SHOW STARRING JIMMY FALLON
+                        THE TONIGHT SHOW STARRING JIMMEE FALON
                     </div>
                     <div className="mt-4 mb-4">
                         <label htmlFor="thumbnail-upload" className="cursor-pointer w-full block">

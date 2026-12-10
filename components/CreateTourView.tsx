@@ -397,7 +397,7 @@ const CreateTourView: React.FC = () => {
                                 <label className="flex items-center gap-2 cursor-pointer">
                                     <input type="checkbox" checked={useDynamicPricing} onChange={() => setUseDynamicPricing(!useDynamicPricing)} className="form-checkbox text-red-500 rounded bg-zinc-700 border-zinc-600 focus:ring-red-500"/>
                                     <div>
-                                        <span className="font-bold text-sm block">Ticketmaster Dynamic Pricing</span>
+                                        <span className="font-bold text-sm block">Tour Dynamic Pricing</span>
                                         <span className="text-xs text-zinc-400">Extracts 2-4x more cash per ticket depending on demand, but risks a massive PR disaster and federal investigation.</span>
                                     </div>
                                 </label>

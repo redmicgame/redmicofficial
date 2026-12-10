@@ -2,6 +2,8 @@
 import React from 'react';
 import { useGame } from '../context/GameContext';
 import ChevronRightIcon from './icons/ChevronRightIcon';
+import BritAwardIcon from './icons/BritAwardIcon';
+import VmaAwardIcon from './icons/VmaAwardIcon';
 
 const AwardsTab: React.FC = () => {
     const { dispatch } = useGame();
@@ -58,7 +60,9 @@ const AwardsTab: React.FC = () => {
                     className="w-full bg-gradient-to-r from-blue-950/60 via-zinc-800 to-red-950/60 border border-red-600/30 p-4 rounded-xl text-left hover:border-red-500 transition-all flex justify-between items-center group shadow-md"
                 >
                     <div className="flex items-center gap-3">
-                        <span className="text-2xl p-2 bg-red-500/10 rounded-lg">🇬🇧</span>
+                        <span className="p-2 bg-red-500/15 border border-red-500/30 rounded-lg flex items-center justify-center">
+                            <BritAwardIcon className="w-7 h-7 text-red-400" />
+                        </span>
                         <div>
                             <h3 className="font-bold text-lg text-red-200 group-hover:text-red-400 transition-colors">The BRIT Awards</h3>
                             <p className="text-xs text-zinc-400">British music industry honors, Rising Star & genre acts.</p>
@@ -86,9 +90,11 @@ const AwardsTab: React.FC = () => {
                     className="w-full bg-zinc-800/80 border border-zinc-700/60 p-4 rounded-xl text-left hover:bg-zinc-800 transition-all flex justify-between items-center group"
                 >
                     <div className="flex items-center gap-3">
-                        <span className="text-2xl p-2 bg-zinc-700/40 rounded-lg">🚀</span>
+                        <span className="p-2 bg-zinc-700/50 border border-zinc-600/40 rounded-lg flex items-center justify-center">
+                            <VmaAwardIcon className="w-7 h-7" />
+                        </span>
                         <div>
-                            <h3 className="font-bold text-lg text-zinc-100 group-hover:text-white transition-colors">MTV Video Music Awards (VMAs)</h3>
+                            <h3 className="font-bold text-lg text-zinc-100 group-hover:text-white transition-colors">TV Video Music Awards (VMAs)</h3>
                             <p className="text-xs text-zinc-400">Best music videos, visuals & Moon Person trophies.</p>
                         </div>
                     </div>

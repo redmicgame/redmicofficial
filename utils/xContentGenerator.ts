@@ -238,7 +238,7 @@ export const generateWeeklyXContent = (
           return `${possessive} "${contender.name}"`;
         };
 
-        const content = `Rolling Stone predicts ${formatContender(predictedWinner)} will win '${catName}' at this year's #GRAMAYS.\n\nThe publication states ${formatContender(shouldWin)} "should" win.`;
+        const content = `Falling Rocks predicts ${formatContender(predictedWinner)} will win '${catName}' at this year's #GRAMAYS.\n\nThe publication states ${formatContender(shouldWin)} "should" win.`;
 
         const image =
           shouldWin.coverArt ||
@@ -640,7 +640,7 @@ export const generateWeeklyXContent = (
 
     // If unfollowed due to shady tweets (beef), option for GQ / Variety interview article quote
     if (isBeef) {
-      const outlet = pickRandom(["GQ", "Variety"]);
+      const outlet = pickRandom(["GQ", "Varietee"]);
       const feudingQuotes = [
         "I don't know them, we have no connection to each other. There's no backstory... I don't know where it came from.",
         "I wish them the best, honestly. Social media brings out weird energy in people sometimes, but I'm focused on my music.",
@@ -883,7 +883,7 @@ export const generateWeeklyXContent = (
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "chartdata",
-        content: `${artistName}'s '${sub.release.title}' aiming for #${expectedPos} debut on the Heat 200 with ${unitsText} units first week (via @HITSDD).${biggestText}`,
+        content: `${artistName}'s '${sub.release.title}' aiming for #${expectedPos} debut on the Heat 200 with ${unitsText} units first week (via Album Predictions).${biggestText}`,
         image: sub.release.coverArt,
         image2:
           (artistProfile as any)?.image || (artistProfile as any)?.imageUrl ||
@@ -2076,7 +2076,7 @@ export const generateWeeklyXContent = (
     },
     {
       category: "Music · Trending",
-      title: "Billboard",
+      title: "Heat Charts",
       postCount: Math.floor(Math.random() * 50000) + 10000,
     },
   ];
@@ -2124,7 +2124,7 @@ export const generateWeeklyXContent = (
   const generalPlaceholders = [
     {
       category: "Entertainment · Trending",
-      title: "Netflix",
+      title: "Netfliks",
       postCount: Math.floor(Math.random() * 300000) + 50000,
     },
     {

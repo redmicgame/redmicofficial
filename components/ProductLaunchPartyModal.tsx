@@ -172,7 +172,7 @@ export const ProductLaunchPartyModal: React.FC<ProductLaunchPartyModalProps> = (
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-black text-white">Product Launch Party</h2>
                 <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-500/20 text-blue-400 border border-blue-500/40">
-                  Ticketmaster Exclusive
+                  Tour Exclusive
                 </span>
               </div>
               <p className="text-xs text-zinc-400">
@@ -262,7 +262,7 @@ export const ProductLaunchPartyModal: React.FC<ProductLaunchPartyModalProps> = (
                 <ShoppingBagIcon className="w-10 h-10 text-zinc-600 mx-auto" />
                 <h3 className="font-bold text-sm text-white">No Products Available</h3>
                 <p className="text-xs text-zinc-400 max-w-sm mx-auto">
-                  You must have an approved business and launch at least one product before you can host a Ticketmaster launch party!
+                  You must have an approved business and launch at least one product before you can host a Tour launch party!
                 </p>
                 <button
                   onClick={onClose}

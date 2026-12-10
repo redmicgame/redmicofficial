@@ -143,28 +143,28 @@ const SpotifyReleaseDetailView: React.FC<{ releaseId: string; onBack: () => void
         let divisionString = '';
         
         const parentMapping: Record<string, string> = {
-            'Republic Records': 'UMG Recordings, Inc.',
-            'Interscope Records': 'UMG Recordings, Inc.',
-            'Island Records': 'UMG Recordings, Inc.',
-            'Def Jam Recordings': 'UMG Recordings, Inc.',
-            'Quality Control': 'UMG Recordings, Inc.',
-            'Epic Records': 'Sony Music Entertainment',
-            'Columbia Records': 'Sony Music Entertainment',
-            'RCA Records': 'Sony Music Entertainment',
-            'Atlantic Records': 'Warner Music Group',
-            'Warner Records': 'Warner Music Group',
-            'Roc Nation': 'UMG Recordings, Inc.'
+            'Rep Records': 'YouMG Recordings, Inc.',
+            'Inturscope Records': 'YouMG Recordings, Inc.',
+            'Iland Records': 'YouMG Recordings, Inc.',
+            'Deff Jamm Recordings': 'YouMG Recordings, Inc.',
+            'Kwality Kontrol Music': 'YouMG Recordings, Inc.',
+            'Epik Records': 'Soney Music Entertainment',
+            'Kolumbia Records': 'Soney Music Entertainment',
+            'Arcay Records': 'Soney Music Entertainment',
+            'Atlantik Records': 'Warnur Music Group',
+            'Warnur Records': 'Warnur Music Group',
+            'Rock Out Nation': 'YouMG Recordings, Inc.'
         };
         
         if (release.releasingLabel.dealWithMajor) {
             const majorName = release.releasingLabel.dealWithMajor;
-            const isUmgOrWarner = majorName === 'UMG' || majorName === 'Warner Music Group';
+            const isUmgOrWarner = majorName === 'YouMG' || majorName === 'Warnur Music Group';
             const parent = parentMapping[majorName];
             
             if (parent) {
                 divisionString = `, a division of ${parent}`;
             } else if (isUmgOrWarner) {
-                divisionString = `, a division of ${majorName}${majorName === 'UMG' ? ' Recordings, Inc.' : ''}`;
+                divisionString = `, a division of ${majorName}${majorName === 'YouMG' ? ' Recordings, Inc.' : ''}`;
             } else {
                 divisionString = `, distributed by ${majorName}`;
             }
@@ -181,10 +181,10 @@ const SpotifyReleaseDetailView: React.FC<{ releaseId: string; onBack: () => void
             const parent = parentMapping[exclusiveName];
             if (parent) {
                 divisionText = `, a division of ${parent}`;
-            } else if (exclusiveName === 'UMG') {
-                divisionText = `, a division of UMG Recordings, Inc.`;
-            } else if (exclusiveName === 'Warner Music Group') {
-                divisionText = `, a division of Warner Music Group`;
+            } else if (exclusiveName === 'YouMG') {
+                divisionText = `, a division of YouMG Recordings, Inc.`;
+            } else if (exclusiveName === 'Warnur Music Group') {
+                divisionText = `, a division of Warnur Music Group`;
             } else {
                 divisionText = ``; // No division text if it's independent or no parent
             }

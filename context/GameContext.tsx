@@ -277,7 +277,7 @@ export const getPossibleEncounters = (
         {
           label: "Fight in court (50% chance to lose $5M)",
           tweetTemplate: "{artist} refuses to settle and goes to trial over copyright claim!",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: 3,
           hypeEffect: 5,
@@ -303,7 +303,7 @@ export const getPossibleEncounters = (
         {
           label: "Countersue for defamation ($1M)",
           tweetTemplate: "{artist} is COUNTERSUING the fan who sued them! This is getting messy 😭",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -8,
           hypeEffect: 10,
@@ -329,7 +329,7 @@ export const getPossibleEncounters = (
           label: "Ignore them",
           tweetTemplate:
             "{artist} completely ignored a fan asking about new music... 💀",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -5,
           hypeEffect: 2,
@@ -338,7 +338,7 @@ export const getPossibleEncounters = (
           label: "Yell at them",
           tweetTemplate:
             "{artist} yells at a fan asking for new music!! Disgusting behavior.",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -15,
           hypeEffect: 10,
@@ -381,7 +381,7 @@ export const getPossibleEncounters = (
           label: "Ignore",
           tweetTemplate:
             "{artist} walks right past a fan offering a collab... rude much?",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -5,
           hypeEffect: 2,
@@ -389,7 +389,7 @@ export const getPossibleEncounters = (
         {
           label: "Yell at them",
           tweetTemplate: "{artist} goes off on a fan offering a collab. YIKES.",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -15,
           hypeEffect: 10,
@@ -423,7 +423,7 @@ export const getPossibleEncounters = (
           label: "Ignore",
           tweetTemplate:
             "{artist} completely ignores a fan complimenting their outfit 🙄",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -3,
           hypeEffect: 1,
@@ -451,7 +451,7 @@ export const getPossibleEncounters = (
         {
           label: "Refuse",
           tweetTemplate: "Sources say {artist} and their partner got into a huge fight over money.",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -3,
           hypeEffect: 5,
@@ -471,7 +471,7 @@ export const getPossibleEncounters = (
           {
             label: "Sign the papers ($5M)",
             tweetTemplate: `#{artist} has filed for divorce from #${activePartner?.partnerName?.replace(/\s/g, '') || 'spouse'}. The settlement was MASSIVE 💔`,
-            authorName: "TMZ",
+            authorName: "TMI",
             isTMZ: true,
             publicImageEffect: -5,
             hypeEffect: 15,
@@ -481,7 +481,7 @@ export const getPossibleEncounters = (
           {
             label: "Fight for assets ($2M legal fees)",
             tweetTemplate: "{artist} is fighting their ex in court! The divorce is getting UGLY.",
-            authorName: "TMZ",
+            authorName: "TMI",
             isTMZ: true,
             publicImageEffect: -10,
             hypeEffect: 20,
@@ -506,7 +506,7 @@ export const getPossibleEncounters = (
           {
             label: "Deny and drag it out ($1M)",
             tweetTemplate: "{artist} denies annulment request, forcing a messy public trial!",
-            authorName: "TMZ",
+            authorName: "TMI",
             isTMZ: true,
             publicImageEffect: -8,
             hypeEffect: 12,
@@ -539,7 +539,7 @@ export const getPossibleEncounters = (
           {
             label: "Fight the claim ($500k)",
             tweetTemplate: `{artist} is fighting ${exForChildSupport.partnerName} over child support... not a good look 😬`,
-            authorName: "TMZ",
+            authorName: "TMI",
             isTMZ: true,
             publicImageEffect: -15,
             hypeEffect: 5,
@@ -569,7 +569,7 @@ export const getPossibleEncounters = (
           label: '"We hate each other"',
           tweetTemplate:
             "{artist} ADMITS they hate their group members! The drama! 😱",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -10,
           hypeEffect: 20,
@@ -577,7 +577,7 @@ export const getPossibleEncounters = (
         {
           label: "Ignore",
           tweetTemplate: "{artist} stays silent on group drama rumors...",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -2,
           hypeEffect: 2,
@@ -586,7 +586,7 @@ export const getPossibleEncounters = (
           label: 'Yell "Leave us alone!"',
           tweetTemplate:
             "{artist} SNAPS at paparazzi asking about group members.",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -5,
           hypeEffect: 8,
@@ -614,7 +614,7 @@ export const getPossibleEncounters = (
           label: "Ignore",
           tweetTemplate:
             "{artist} ignores questions about their marriage... trouble in paradise?",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -5,
           hypeEffect: 5,
@@ -623,7 +623,7 @@ export const getPossibleEncounters = (
           label: "Yell at them",
           tweetTemplate:
             "{artist} yells at paparazzi for asking about their marriage.",
-          authorName: "TMZ",
+          authorName: "TMI",
           isTMZ: true,
           publicImageEffect: -10,
           hypeEffect: 8,
@@ -2404,10 +2404,13 @@ const gameReducerInternal = (
   const getActiveArtistName = (explicitArtistId?: string): string => getArtistNameFromState(state, explicitArtistId);
   const tmzUser: XUser = {
     id: "tmz",
-    name: "TMZ",
-    username: "TMZ",
+    name: "TMI",
+    username: "TMI",
     avatar:
-      "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iNCIgZmlsbD0iI0QzMjYyNiIvPjxwYXRoIGQ9Ik0xNiAyMHYyNGg2VjMybDQtNGg0djIwbC0xMi0xMi0xMiAxMnoiIGZpbGw9IiNGRkYiLz48cGF0aCBkPSJNMzYgMjB2MjRoNlYzMmw0LTRoNHYyMGwtMTItMTItMTIgMTJ6IiBmaWxsPSIjRkZGIi8+PC9zdmc+",
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#09090b"/><rect x="4" y="4" width="56" height="56" rx="10" fill="#dc1a1a"/><rect x="4" y="44" width="56" height="16" fill="#09090b"/><text x="32" y="38" fill="#ffffff" font-family="Impact,Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="24" text-anchor="middle" letter-spacing="1">TMI</text><text x="32" y="55" fill="#fca5a5" font-family="Arial,sans-serif" font-weight="900" font-size="7.5" text-anchor="middle" letter-spacing="1.4">EXCLUSIVE</text></svg>'
+      ),
     isVerified: true,
     bio: "breaking news & celebrity gossip",
     followersCount: 19500000,
@@ -2484,7 +2487,11 @@ The Red Mic Team`,
         id: "golden_globes",
         name: "Globe Actor Awards",
         username: "globeactorawards",
-        avatar: "https://upload.wikimedia.org/wikipedia/en/thumb/e/ef/Golden_Globe_Awards_logo.svg/1200px-Golden_Globe_Awards_logo.svg.png",
+        avatar:
+          "data:image/svg+xml;utf8," +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#18181b"/><circle cx="32" cy="24" r="13" fill="none" stroke="#f59e0b" stroke-width="2.5"/><ellipse cx="32" cy="24" rx="6" ry="13" fill="none" stroke="#fbbf24" stroke-width="1.8"/><line x1="19" y1="24" x2="45" y2="24" stroke="#fbbf24" stroke-width="1.8"/><path d="M26 37h12l2 10H24z" fill="#d97706"/><rect x="21" y="47" width="22" height="5" rx="2" fill="#fbbf24"/></svg>'
+          ),
         isVerified: true,
         bio: "#GlobeActorAwards — LIVE Sunday, January 10, 2027 on @CBS and @paramountplus hosted by @NikkiGlaser! 📍 Hollywood, California 🔗 globeactorawards.com",
         followersCount: 1900000,
@@ -2779,7 +2786,11 @@ The Red Mic Team`,
         id: "golden_globes",
         name: "Globe Actor Awards",
         username: "globeactorawards",
-        avatar: "https://upload.wikimedia.org/wikipedia/en/thumb/e/ef/Golden_Globe_Awards_logo.svg/1200px-Golden_Globe_Awards_logo.svg.png",
+        avatar:
+          "data:image/svg+xml;utf8," +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#18181b"/><circle cx="32" cy="24" r="13" fill="none" stroke="#f59e0b" stroke-width="2.5"/><ellipse cx="32" cy="24" rx="6" ry="13" fill="none" stroke="#fbbf24" stroke-width="1.8"/><line x1="19" y1="24" x2="45" y2="24" stroke="#fbbf24" stroke-width="1.8"/><path d="M26 37h12l2 10H24z" fill="#d97706"/><rect x="21" y="47" width="22" height="5" rx="2" fill="#fbbf24"/></svg>'
+          ),
         isVerified: true,
         bio: "#GlobeActorAwards — LIVE Sunday, January 10, 2027 on @CBS and @paramountplus hosted by @NikkiGlaser! 📍 Hollywood, California 🔗 globeactorawards.com",
         followersCount: 1900000,
@@ -4316,10 +4327,10 @@ The Red Mic Team`,
                       : 50_000 + Math.floor(Math.random() * 450_001);
                     queuePendingLawsuit(artistData, newDate.year * 52 + newDate.week, {
                       eventType: "dynamic_pricing",
-                      plaintiff: "Ticketmaster",
+                      plaintiff: "Tour",
                       amount: suitAmount,
-                      reason: `Ticketmaster filed a civil lawsuit over Ticketmaster dynamic pricing practices on the "${tour.name}" tour (${tour.venueCategory || (isArenaOrStadium ? "Arenas/Stadiums" : "Halls")}).`,
-                      shortReason: "over Ticketmaster dynamic pricing",
+                      reason: `Tour filed a civil lawsuit over Tour dynamic pricing practices on the "${tour.name}" tour (${tour.venueCategory || (isArenaOrStadium ? "Arenas/Stadiums" : "Halls")}).`,
+                      shortReason: "over Tour dynamic pricing",
                       eventDate: newDate,
                       dedupeKey: `dynamic_pricing_${tour.id}`,
                     });
@@ -5797,14 +5808,14 @@ Promotions will automatically renew next week. You can cancel them at any time i
               if (artistProfileForEmail) {
                 newEmails.push({
                   id: crypto.randomUUID(),
-                  sender: "Ticketmaster/Live Nation",
+                  sender: "Tour / Lyve Nation",
                   subject: `Presale Funds Disbursed ($${formatNumber(newlyCollected)})`,
                   body: `Hi ${artistProfileForEmail.name},
 
 Your presale funds for ${tour.name} of $${formatNumber(newlyCollected)} have finished processing and were deposited into your account.
 
 Thanks,
-Live Nation`,
+Lyve Nation`,
                   date: newDate,
                   isRead: false,
                   senderIcon: "default",
@@ -5873,10 +5884,10 @@ Live Nation`,
                     : 50_000 + Math.floor(Math.random() * 450_001);
                   queuePendingLawsuit(artistData, currentAbsWeek, {
                     eventType: "dynamic_pricing",
-                    plaintiff: "Ticketmaster",
+                    plaintiff: "Tour",
                     amount: suitAmount,
-                    reason: `Ticketmaster filed a civil lawsuit over Ticketmaster dynamic pricing practices on the "${tour.name}" tour (${tour.venueCategory || (isArenaOrStadium ? "Arenas/Stadiums" : "Halls")}).`,
-                    shortReason: "over Ticketmaster dynamic pricing",
+                    reason: `Tour filed a civil lawsuit over Tour dynamic pricing practices on the "${tour.name}" tour (${tour.venueCategory || (isArenaOrStadium ? "Arenas/Stadiums" : "Halls")}).`,
+                    shortReason: "over Tour dynamic pricing",
                     eventDate: newDate,
                     dedupeKey: `dynamic_pricing_${tour.id}`,
                   });
@@ -5905,14 +5916,14 @@ Live Nation`,
                         },
                         {
                           label:
-                            "Blame Ticketmaster and move on. (PR hit, keep the cash)",
+                            "Blame Tour and move on. (PR hit, keep the cash)",
                           publicImageEffect: -20,
                           hypeEffect: -5,
                           popularityEffect: -5,
                           moneyEffect: 0,
                           tweetTemplate:
-                            "Fans furious as {artist} blames Ticketmaster for the ridiculous dynamic pricing...",
-                          authorName: "TMZ",
+                            "Fans furious as {artist} blames Tour for the ridiculous dynamic pricing...",
+                          authorName: "TMI",
                           isTMZ: true,
                         },
                       ],
@@ -5932,7 +5943,7 @@ Live Nation`,
                     );
                     tourArrestEncounter = {
                       id: `arrest-${tour.id}-${newDate.year}-${newDate.week}`,
-                      text: `BREAKING: You were arrested in ${venue.city} (${venue.region}) for allegedly breaking strict conduct/dress code policies! You are detained, and TMZ has already dropped the article. You can pay a heavy bond to get released or cancel the tour leg.`,
+                      text: `BREAKING: You were arrested in ${venue.city} (${venue.region}) for allegedly breaking strict conduct/dress code policies! You are detained, and TMI has already dropped the article. You can pay a heavy bond to get released or cancel the tour leg.`,
                       requiresImage: false,
                       choices: [
                         {
@@ -5941,8 +5952,8 @@ Live Nation`,
                           hypeEffect: 20,
                           popularityEffect: 0,
                           moneyEffect: -bailAmount,
-                          tweetTemplate: `TMZ EXCLUSIVE: {artist} ARRESTED in ${venue.city}! Bail set at $${formatNumber(bailAmount)}... #Free{artist}`,
-                          authorName: "TMZ",
+                          tweetTemplate: `TMI EXCLUSIVE: {artist} ARRESTED in ${venue.city}! Bail set at $${formatNumber(bailAmount)}... #Free{artist}`,
+                          authorName: "TMI",
                           isTMZ: true,
                         },
                         {
@@ -5953,8 +5964,8 @@ Live Nation`,
                           popularityEffect: -10,
                           moneyEffect: 0,
                           tourAction: { action: "CANCEL", tourId: tour.id },
-                          tweetTemplate: `TMZ EXCLUSIVE: {artist} stays in jail in ${venue.city} and cancels the remaining tour dates. Fans are furious.`,
-                          authorName: "TMZ",
+                          tweetTemplate: `TMI EXCLUSIVE: {artist} stays in jail in ${venue.city} and cancels the remaining tour dates. Fans are furious.`,
+                          authorName: "TMI",
                           isTMZ: true,
                         },
                       ],
@@ -6313,7 +6324,7 @@ The Editors`,
             const emailId = crypto.randomUUID();
             newEmails.push({
               id: emailId,
-              sender: "Anna Wintour",
+              sender: "Ana Wintore",
               senderIcon: "event",
               subject: `Invitation: The Met Gala ${newDate.year}`,
               body: `Dear ${artistProfileForEmail.name},
@@ -6323,7 +6334,7 @@ We cordially invite you to attend The ${newDate.year} Met Gala.
 Please RSVP by responding to this invitation.
 
 Yours sincerely,
-Anna Wintour`,
+Ana Wintore`,
               date: newDate,
               isRead: false,
               offer: {
@@ -6951,7 +6962,7 @@ Y Support`,
               subject: "URGENT: Cheating Allegations",
               body: `Hi ${artistProfileForEmail.name},
 
-TMZ just published an article alleging that ${activeRelationship.partnerName} was seen getting close with someone else. Social media is blowing up.
+TMI just published an article alleging that ${activeRelationship.partnerName} was seen getting close with someone else. Social media is blowing up.
 
 How do you want to handle this scandal?`,
               date: newDate,
@@ -6982,7 +6993,7 @@ How do you want to handle this scandal?`,
               "Call Her Daddy",
               "Apple Music",
               "Snack Wars",
-              "Rolling Stone",
+              "Falling Rocks",
               "Etalk",
               "Therapuss",
               "KISS FM",
@@ -9518,16 +9529,16 @@ After careful consideration, we've decided to pass on releasing "${sub.release.t
                     const emailId = crypto.randomUUID();
                     newEmails.push({
                       id: emailId,
-                      sender: "Genius",
+                      sender: "Jeenius",
                       subject: `Verified Interview for "${songToRelease.title}"?`,
                       body: `Hey ${artistProfile.name},
 
-We're big fans of your new single "${songToRelease.title}" over at Genius. We'd love to have you for our 'Verified' series to break down the lyrics and meaning behind the track.
+We're big fans of your new single "${songToRelease.title}" over at Jeenius. We'd love to have you for our 'Verified' series to break down the lyrics and meaning behind the track.
 
 Let us know if you're interested.
 
 Best,
-The Genius Team`,
+The Jeenius Team`,
                       date: newDate,
                       isRead: false,
                       senderIcon: "genius",
@@ -9708,7 +9719,7 @@ The Genius Team`,
                 let body = "";
                 switch (selectedOfferType) {
                   case "performance":
-                    subject = `Performance on The Tonight Show Starring Jimmy Fallon?`;
+                    subject = `Performance on The Tonight Show Starring Jimmee Falon?`;
                     body = `Hey ${artistProfile.name},
 
 Huge fans of the new ${release.type.toLowerCase()} "${release.title}"! We'd be thrilled to have you on the show to perform a song from it.
@@ -9719,10 +9730,10 @@ Best,
 The Tonight Show Team`;
                     break;
                   case "interview":
-                    subject = `Interview on The Tonight Show Starring Jimmy Fallon?`;
+                    subject = `Interview on The Tonight Show Starring Jimmee Falon?`;
                     body = `Hey ${artistProfile.name},
 
-The new ${release.type.toLowerCase()} "${release.title}" is all anyone's talking about! Jimmy would love to have you on the show for an interview to discuss the project.
+The new ${release.type.toLowerCase()} "${release.title}" is all anyone's talking about! Jimmee would love to have you on the show for an interview to discuss the project.
 
 Let us know if you're interested.
 
@@ -9730,10 +9741,10 @@ Best,
 The Tonight Show Team`;
                     break;
                   case "both":
-                    subject = `Appearance on The Tonight Show Starring Jimmy Fallon?`;
+                    subject = `Appearance on The Tonight Show Starring Jimmee Falon?`;
                     body = `Hey ${artistProfile.name},
 
-Congratulations on the new ${release.type.toLowerCase()} "${release.title}"! The whole office has it on repeat. Jimmy would love to have you on the show for an interview AND a performance.
+Congratulations on the new ${release.type.toLowerCase()} "${release.title}"! The whole office has it on repeat. Jimmee would love to have you on the show for an interview AND a performance.
 
 Let us know if you're interested.
 
@@ -11557,7 +11568,7 @@ We would like to invite you to perform at a special Greenify Billions Club conce
                   pay: renewedPay,
                   durationWeeks: 8,
                   status: 'Pending',
-                  studio: (gig as any).studio || 'HBO',
+                  studio: (gig as any).studio || 'HBOh',
                   genre: (gig as any).genre || 'Drama'
                 };
 
@@ -15503,7 +15514,7 @@ It is now available on your Greenify profile.
             priorityGlobalChartDataPosts.push({
               id: crypto.randomUUID(),
               authorId: "chartdata",
-              content: `${possessive} '${worstWinner.title}' has been ranked the #1 worst album of ${newDate.year} by Rolling Stone.`,
+              content: `${possessive} '${worstWinner.title}' has been ranked the #1 worst album of ${newDate.year} by Falling Rocks.`,
               image: worstWinner.coverArt,
               likes: Math.floor(Math.random() * 75000) + 25000,
               retweets: Math.floor(Math.random() * 20000) + 5000,
@@ -20085,19 +20096,19 @@ Congratulations on your chart success!
                
                if (ev === "coachella_kids") {
                    const kid = kids[Math.floor(Math.random() * kids.length)];
-                   tmzContent = `${kid.name} Turns Coachella Into Their Own Meet and Greet. tmz.me/${crypto.randomUUID().substring(0,6)}`;
+                   tmzContent = `${kid.name} Turns Coachella Into Their Own Meet and Greet. tmi.me/${crypto.randomUUID().substring(0,6)}`;
                } else if (ev === "ex_thinking") {
                    const ex = exRels[Math.floor(Math.random() * exRels.length)];
-                   tmzContent = `😬 EXCLUSIVE: ${aProfile.name}'s ex ${ex.partnerName} thought they were still in a relationship. tmz.com/${newDate.year}/${newDate.week}/ex`;
+                   tmzContent = `😬 EXCLUSIVE: ${aProfile.name}'s ex ${ex.partnerName} thought they were still in a relationship. tmi.com/${newDate.year}/${newDate.week}/ex`;
                } else if (ev === "reignite_ex") {
                    const ex = exRels[Math.floor(Math.random() * exRels.length)];
-                   tmzContent = `🩷 ${aProfile.name} reignites romance with ex ${ex.partnerName}! tmz.com/${newDate.year}/${newDate.week}/${aProfile.name.toLowerCase().replace(/\s/g, "")}`;
+                   tmzContent = `🩷 ${aProfile.name} reignites romance with ex ${ex.partnerName}! tmi.com/${newDate.year}/${newDate.week}/${aProfile.name.toLowerCase().replace(/\s/g, "")}`;
                } else if (ev === "cheated") {
                    const rel = activeRels[Math.floor(Math.random() * activeRels.length)];
-                   tmzContent = `${aProfile.name} was brazenly cheating on ${rel.partnerName} with not one but two people. #TMZ`;
+                   tmzContent = `${aProfile.name} was brazenly cheating on ${rel.partnerName} with not one but two people. #TMI`;
                } else if (ev === "cheated_pregnant") {
                    const rel = activeRels[Math.floor(Math.random() * activeRels.length)];
-                   tmzContent = `${rel.partnerName} was brazenly cheating on a pregnant ${aProfile.name} with not one but two women. #TMZ`;
+                   tmzContent = `${rel.partnerName} was brazenly cheating on a pregnant ${aProfile.name} with not one but two women. #TMI`;
                } else if (ev === "expecting_baby") {
                    const rel = activeRels[Math.floor(Math.random() * activeRels.length)];
                    const sharedKids = kids.filter(k => k.parentName === rel.partnerName).length;
@@ -20449,7 +20460,7 @@ Congratulations on your chart success!
             } else {
                 const options = [
                     `${aProfile.name} breaks the internet once again!`,
-                    `TMZ: ${aProfile.name} buys a new $20 Million mansion in Beverly Hills.`,
+                    `TMI: ${aProfile.name} buys a new $20 Million mansion in Beverly Hills.`,
                     `${aProfile.name} is a global icon at this point.`,
                     `You can't go anywhere without hearing ${aProfile.name}!`,
                     `Is ${aProfile.name} the biggest artist in the world right now?`,
@@ -20460,8 +20471,8 @@ Congratulations on your chart success!
                 ];
                 tweetContent = options[Math.floor(Math.random() * options.length)];
                 
-                if (tweetContent.startsWith("TMZ")) {
-                    tweetContent = tweetContent.replace("TMZ: ", "");
+                if (tweetContent.startsWith("TMI")) {
+                    tweetContent = tweetContent.replace("TMI: ", "");
                     authorId = "tmz";
                 }
                 else if (tweetContent.startsWith("ChartData")) {
@@ -21371,16 +21382,16 @@ Congratulations on your chart success!
             const emailIdGenius = crypto.randomUUID();
             newEmails.push({
               id: emailIdGenius,
-              sender: "Genius",
+              sender: "Jeenius",
               subject: `Verified Interview for "${song.title}"?`,
               body: `Hey ${artistName},
 
-We're big fans of your new single "${song.title}" over at Genius. We'd love to have you for our 'Verified' series to break down the lyrics and meaning behind the track.
+We're big fans of your new single "${song.title}" over at Jeenius. We'd love to have you for our 'Verified' series to break down the lyrics and meaning behind the track.
 
 Let us know if you're interested.
 
 Best,
-The Genius Team`,
+The Jeenius Team`,
               date: releaseWithLabel.releaseDate,
               isRead: false,
               senderIcon: "genius",
@@ -21466,7 +21477,7 @@ Hit us back if you're down.
         let body = "";
         switch (selectedOfferType) {
           case "performance":
-            subject = `Performance on The Tonight Show Starring Jimmy Fallon?`;
+            subject = `Performance on The Tonight Show Starring Jimmee Falon?`;
             body = `Hey ${artistName},
 
 Huge fans of the new ${releaseWithLabel.type.toLowerCase()} "${releaseWithLabel.title}"! We'd be thrilled to have you on the show to perform a song from it.
@@ -21477,10 +21488,10 @@ Best,
 The Tonight Show Team`;
             break;
           case "interview":
-            subject = `Interview on The Tonight Show Starring Jimmy Fallon?`;
+            subject = `Interview on The Tonight Show Starring Jimmee Falon?`;
             body = `Hey ${artistName},
 
-The new ${releaseWithLabel.type.toLowerCase()} "${releaseWithLabel.title}" is all anyone's talking about! Jimmy would love to have you on the show for an interview to discuss the project.
+The new ${releaseWithLabel.type.toLowerCase()} "${releaseWithLabel.title}" is all anyone's talking about! Jimmee would love to have you on the show for an interview to discuss the project.
 
 Let us know if you're interested.
 
@@ -21488,10 +21499,10 @@ Best,
 The Tonight Show Team`;
             break;
           case "both":
-            subject = `Appearance on The Tonight Show Starring Jimmy Fallon?`;
+            subject = `Appearance on The Tonight Show Starring Jimmee Falon?`;
             body = `Hey ${artistName},
 
-Congratulations on the new ${releaseWithLabel.type.toLowerCase()} "${releaseWithLabel.title}"! The whole office has it on repeat. Jimmy would love to have you on the show for an interview AND a performance.
+Congratulations on the new ${releaseWithLabel.type.toLowerCase()} "${releaseWithLabel.title}"! The whole office has it on repeat. Jimmee would love to have you on the show for an interview AND a performance.
 
 Let us know if you're interested.
 
@@ -24270,7 +24281,7 @@ Keep breaking records.
       if (video.type === "Live Performance" && songId) {
         const song = activeData.songs.find((s) => s.id === songId);
         if (song) {
-          postContent = `${artistProfile.name} delivers an incredible performance of '${song.title}' on Jimmy Fallon.
+          postContent = `${artistProfile.name} delivers an incredible performance of '${song.title}' on Jimmee Falon.
 
 Watch: youtu.be/sIdlL8V83Cc`;
         }
@@ -24291,9 +24302,9 @@ Watch: youtu.be/sIdlL8V83Cc`;
               ? "her"
               : "their";
         const interviewTropes = [
-          `reveals on Jimmy Fallon that ${pronounNominative} want${artistProfile.pronouns === "they/them" ? "" : "s"} to do more acting: "I'm very scared to freak my fans out... but I really do love acting. I'd love for that."`,
-          `teases a new sound for ${pronounPossessive} next project on Jimmy Fallon: "I'm experimenting a lot right now, it's very different."`,
-          `talks about the meaning behind ${pronounPossessive} new album '${release?.title || ""}' on Jimmy Fallon: "It's my most personal work yet, I poured everything into it."`,
+          `reveals on Jimmee Falon that ${pronounNominative} want${artistProfile.pronouns === "they/them" ? "" : "s"} to do more acting: "I'm very scared to freak my fans out... but I really do love acting. I'd love for that."`,
+          `teases a new sound for ${pronounPossessive} next project on Jimmee Falon: "I'm experimenting a lot right now, it's very different."`,
+          `talks about the meaning behind ${pronounPossessive} new album '${release?.title || ""}' on Jimmee Falon: "It's my most personal work yet, I poured everything into it."`,
         ];
         postContent = `${artistProfile.name} ${interviewTropes[Math.floor(Math.random() * interviewTropes.length)]}`;
       }
@@ -26737,7 +26748,7 @@ Let us know if you accept.`,
             type: "interviewOffer",
             releaseId: submission.release.id,
             interviewType: "magazine",
-            outletName: "Rolling Stone",
+            outletName: "Falling Rocks",
             emailId: emailId,
           }
       };
@@ -26772,7 +26783,7 @@ Let us know if you accept.`,
       else if (year < 1990) outletName = "Late Night with David Letterman";
       else if (year < 2000) outletName = "The Tonight Show with Jay Leno";
       else if (year < 2010) outletName = "Total Request Live";
-      else if (year < 2020) outletName = "The Tonight Show Starring Jimmy Fallon";
+      else if (year < 2020) outletName = "The Tonight Show Starring Jimmee Falon";
       else outletName = "Hot Ones";
       
       const newEmail: Email = {
@@ -31544,7 +31555,7 @@ ${npcArtistName}`,
       const postContext =
         action.payload.outlet === "popbase"
           ? `Pop Base has exclusively learned that ${activeArtist.name} is dating ${rel?.partnerName}.`
-          : `Sources tell TMZ that ${activeArtist.name} and ${rel?.partnerName} are officially an item.`;
+          : `Sources tell TMI that ${activeArtist.name} and ${rel?.partnerName} are officially an item.`;
 
       const partnerImg = rel?.image || getArtistImage(rel?.partnerName || "") || getArtistColorAvatar(rel?.partnerName || "Partner");
       const playerImg = activeArtist.image || activeData.artistImages?.[0] || "";
@@ -31768,7 +31779,7 @@ ${npcArtistName}`,
 
       let newPosts = activeData.xPosts ? [...activeData.xPosts] : [];
 
-      const tmzPostContent = `💔 TMZ EXCLUSIVE: ${activeArtist.name} has filed for divorce from ${targetRel.partnerName} after ${durationStr} of marriage.`;
+      const tmzPostContent = `💔 TMI EXCLUSIVE: ${activeArtist.name} has filed for divorce from ${targetRel.partnerName} after ${durationStr} of marriage.`;
       const tmzPost: XPost = {
         id: crypto.randomUUID(),
         authorId: "tmz",
@@ -32669,7 +32680,7 @@ ${npcArtistName}`,
       const post: XPost = {
         id: crypto.randomUUID(),
         authorId: "tmz",
-        content: `🚨 TMZ EXCLUSIVE: ${chosenHeadline}`,
+        content: `🚨 TMI EXCLUSIVE: ${chosenHeadline}`,
         likes: Math.floor(Math.random() * 400000) + 100000,
         retweets: Math.floor(Math.random() * 90000) + 20000,
         views: Math.floor(Math.random() * 6000000) + 1500000,
@@ -33870,12 +33881,12 @@ ${npcArtistName}`,
       let hypeChange = 0;
 
       if (reason === "conflicting schedules") {
-        tmzText = `🚨 BREAKING TMZ: ${artistName} has officially QUIT filming "${gig.title}" citing intense conflicting schedules! ${gig.studio || 'The studio'} reclaimed the $${(totalPay/1000000).toFixed(2)}M pay plus a 10% contract penalty ($${(penaltyFee/1000000).toFixed(2)}M).`;
+        tmzText = `🚨 BREAKING TMI: ${artistName} has officially QUIT filming "${gig.title}" citing intense conflicting schedules! ${gig.studio || 'The studio'} reclaimed the $${(totalPay/1000000).toFixed(2)}M pay plus a 10% contract penalty ($${(penaltyFee/1000000).toFixed(2)}M).`;
       } else if (reason === "political beliefs") {
-        tmzText = `🚨 BREAKING TMZ: ${artistName} walked off the set of "${gig.title}" citing fundamental political differences with studio brass! Studio ${gig.studio || 'Warner Bros'} enforced a full salary clawback + 10% breach fee.`;
+        tmzText = `🚨 BREAKING TMI: ${artistName} walked off the set of "${gig.title}" citing fundamental political differences with studio brass! Studio ${gig.studio || 'Warner Bros'} enforced a full salary clawback + 10% breach fee.`;
         popChange = -2;
       } else if (reason === "personal reasons") {
-        tmzText = `🚨 BREAKING TMZ: ${artistName} has abruptly departed production on "${gig.title}" effective immediately for personal reasons. Studio confirmed contract cancellation and refund.`;
+        tmzText = `🚨 BREAKING TMI: ${artistName} has abruptly departed production on "${gig.title}" effective immediately for personal reasons. Studio confirmed contract cancellation and refund.`;
       } else {
         // no comment
         tmzText = `🚨 BACKLASH: ${artistName} WALKED OFF the set of "${gig.title}" and issued "NO COMMENT" when cornered by paparazzi! Industry insiders and fans are furious over the sudden production halt!`;
@@ -35774,6 +35785,7 @@ const gameReducer = (state: GameState, action: GameAction): GameState => {
               p.content.includes("Bubbling Under Heat 100") ||
               p.content.includes("Bubbling Under Hot 100") ||
               p.content.includes("Fork n’ Pitch") ||
+              p.content.includes("Falling Rocks") ||
               p.content.includes("Rolling Stone"));
           const priorityNewPosts = finalNewPosts.filter(isChartDataPriority);
           const otherNewPosts = finalNewPosts.filter((p) => !isChartDataPriority(p));

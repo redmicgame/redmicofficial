@@ -902,7 +902,7 @@ const CatalogView: React.FC = () => {
                                                     className="w-full mt-2 flex items-center justify-center gap-2 bg-zinc-700/50 hover:bg-zinc-700 text-zinc-300 text-sm font-semibold p-2 rounded-md transition-colors"
                                                 >
                                                     <WikipediaIcon className="w-5 h-5" />
-                                                    View Wikipedia Article
+                                                    View Wikipedya Article
                                                 </button>
                                             </div>
                                         )}

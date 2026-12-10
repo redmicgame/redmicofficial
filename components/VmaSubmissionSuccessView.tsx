@@ -11,7 +11,7 @@ const VmaSubmissionSuccessView: React.FC = () => {
             <VmaAwardIcon className="w-24 h-24 text-zinc-300 mb-6" />
             <h1 className="text-3xl font-bold">Submissions Sent!</h1>
             <p className="text-zinc-400 mt-2 max-w-sm">
-                Your submissions for the MTV Video Music Awards have been received. Nominations will be announced in a few weeks. Good luck!
+                Your submissions for the TV Video Music Awards have been received. Nominations will be announced in a few weeks. Good luck!
             </p>
             <button
                 onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}

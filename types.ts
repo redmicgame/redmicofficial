@@ -741,6 +741,7 @@ export type PromoInterviewSource =
   | "Apple Music"
   | "Snack Wars"
   | "Rolling Stone"
+  | "Falling Rocks"
   | "Etalk"
   | "Therapuss"
   | "KISS FM";
@@ -3320,7 +3321,7 @@ export type GameAction =
   | { type: "ATTEND_ACTING_CLASS"; payload: { tier: 'basic' | 'masterclass' } }
   | { type: "AUDITION_FOR_ROLE"; payload: { auditionId: string; choice: 'comedy' | 'drama' | 'action' | 'method' } }
   | { type: "START_FILMING_WEEK_EVENT"; payload: { roleId: string; choice: string } }
-  | { type: "HOST_PRESS_JUNKET"; payload: { roleId: string; outlet: 'GQ' | 'Variety' | 'Hollywood Reporter'; answerChoice: string } }
+  | { type: "HOST_PRESS_JUNKET"; payload: { roleId: string; outlet: 'GQ' | 'Varietee' | 'Hollywood Reporter'; answerChoice: string } }
   | { type: "RECORD_MOVIE_SOUNDTRACK"; payload: { roleId: string; songId: string; soundtrackCover?: string } }
   | { type: "REFRESH_ACTING_AUDITIONS" }
   | {
@@ -4231,7 +4232,7 @@ export interface PodcastPitchOffer {
   date: { year: number; week: number };
 }
 
-export type StreamLocation = 'Disneyworld' | 'Normal Stream' | 'LA Pop Up' | 'Petting Zoo';
+export type StreamLocation = 'Disneeworld' | 'Normal Stream' | 'LA Pop Up' | 'Petting Zoo';
 
 export interface TwitchStreamSchedule {
     id: string;

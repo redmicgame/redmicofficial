@@ -482,7 +482,7 @@ const BillboardView: React.FC = () => {
                         BACK
                     </button>
                     <h1 className="text-4xl font-extrabold tracking-tighter absolute left-1/2 -translate-x-1/2" style={{ fontFamily: 'Impact, sans-serif' }}>
-                        billboard
+                        CHARTS
                     </h1>
                     <button className="text-black p-1 hover:bg-zinc-100 rounded">
                         <SearchIcon />

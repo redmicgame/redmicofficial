@@ -14,7 +14,7 @@ export const BRANDS: Brand[] = [
   },
   {
     id: 'nike',
-    name: 'Nike',
+    name: 'Nyke',
     category: 'Sportswear & Culture',
     minPopularity: 30,
     oneOffPayout: 50000,
@@ -36,7 +36,7 @@ export const BRANDS: Brand[] = [
   },
   {
     id: 'coca_cola',
-    name: 'Coca-Cola',
+    name: 'Koka-Kola',
     category: 'Global Beverage',
     minPopularity: 25,
     oneOffPayout: 35000,
@@ -58,7 +58,7 @@ export const BRANDS: Brand[] = [
   },
   {
     id: 'pandora',
-    name: 'Pandora',
+    name: 'Pandorah',
     category: 'Fine Jewelry & Charms',
     minPopularity: 20,
     oneOffPayout: 25000,
@@ -102,7 +102,7 @@ export const BRANDS: Brand[] = [
   },
   {
     id: 'louis_vuitton',
-    name: 'Louis Vuitton',
+    name: 'Louie Vuton',
     category: 'Haute Couture & Leather Goods',
     minPopularity: 75,
     oneOffPayout: 210000,
@@ -113,7 +113,7 @@ export const BRANDS: Brand[] = [
   },
   {
     id: 'gucci',
-    name: 'Gucci',
+    name: 'Guchii',
     category: 'Italian High Fashion',
     minPopularity: 70,
     oneOffPayout: 190000,
@@ -124,7 +124,7 @@ export const BRANDS: Brand[] = [
   },
   {
     id: 'chanel',
-    name: 'Chanel',
+    name: 'Chanell',
     category: 'French Haute Couture',
     minPopularity: 80,
     oneOffPayout: 250000,

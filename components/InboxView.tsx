@@ -24,6 +24,7 @@ import TrshdIcon from './icons/TrshdIcon';
 import OscarAwardIcon from './icons/OscarAwardIcon';
 import AmaAwardIcon from './icons/AmaAwardIcon';
 import BritAwardIcon from './icons/BritAwardIcon';
+import VmaAwardIcon from './icons/VmaAwardIcon';
 import CheckCircleIcon from './icons/CheckCircleIcon';
 import TrashIcon from './icons/TrashIcon';
 
@@ -154,8 +155,8 @@ const SenderAvatar: React.FC<{ email: Email }> = ({ email }) => {
     }
     if (senderIcon === 'tmz') {
         return (
-            <div className="w-10 h-10 rounded-full bg-[#dc1a1a] flex items-center justify-center font-black italic text-white text-xs">
-                TMZ
+            <div className="w-10 h-10 rounded-full bg-[#dc1a1a] border border-zinc-900 flex items-center justify-center font-black italic text-white text-xs tracking-tight shadow-md">
+                TMI
             </div>
         )
     }
@@ -163,6 +164,45 @@ const SenderAvatar: React.FC<{ email: Email }> = ({ email }) => {
         return (
             <div className="w-10 h-10 rounded-full bg-[#104496] flex items-center justify-center font-black text-white text-xs">
                 CVM
+            </div>
+        )
+    }
+    if (senderIcon === 'twitch') {
+        return (
+            <div className="w-10 h-10 rounded-full bg-[#9146FF] flex items-center justify-center p-2 shadow-md">
+                <svg viewBox="0 0 24 24" className="w-full h-full text-white" fill="currentColor">
+                    <path d="M4 3L2 7v13h5v2.5L9.5 20H14l6-6V3H4zm14 10l-3 3h-4l-2.5 2.5V16H5V5h13v8z" />
+                    <rect x="10" y="7.5" width="2" height="5" rx="0.5" />
+                    <rect x="14" y="7.5" width="2" height="5" rx="0.5" />
+                </svg>
+            </div>
+        )
+    }
+    if (senderIcon === 'coachella' || email.offer?.type === 'coachellaOffer' || email.offer?.type === 'coachellaSelection' || email.offer?.type === 'coachellaLiveAlbumOffer') {
+        return (
+            <div className="w-10 h-10 rounded-full bg-gradient-to-b from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center p-1.5 shadow-md border border-amber-300/40">
+                <svg viewBox="0 0 24 24" className="w-full h-full text-zinc-950" fill="none">
+                    <circle cx="12" cy="9" r="4" fill="#FEF08A" />
+                    <path d="M2 18.5C5.5 14 8.5 14 12 18.5C15 15 18 15 22 18.5V21H2V18.5Z" fill="currentColor" />
+                    <path d="M16.5 15.5V9.5M16.5 9.5C14.8 8.7 13.8 9.2 13 10.2M16.5 9.5C18.2 8.7 19.2 9.2 20 10.2M16.5 9.5C15.5 7.7 16 6.8 17 6" stroke="#18181B" strokeWidth="1.35" strokeLinecap="round" />
+                </svg>
+            </div>
+        )
+    }
+    if (senderIcon === 'event' && (email.subject?.toLowerCase().includes('met gala') || (email.offer?.type === 'eventInvitation' && email.offer.eventType === 'metGala'))) {
+        return (
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-zinc-950 via-zinc-900 to-amber-950 border border-amber-400/60 flex items-center justify-center p-2 shadow-md">
+                <svg viewBox="0 0 24 24" className="w-full h-full text-amber-300" fill="none">
+                    <path d="M6 4H18L21 9.5L12 20.5L3 9.5L6 4Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" fill="currentColor" fillOpacity="0.18" />
+                    <path d="M3 9.5H21M8.5 4L12 20.5L15.5 4" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+                </svg>
+            </div>
+        )
+    }
+    if (senderIcon === 'trophy' || sender?.toLowerCase().includes('vma')) {
+        return (
+            <div className="w-10 h-10 rounded-full bg-zinc-900 border border-zinc-600 flex items-center justify-center p-1.5 shadow-md">
+                <VmaAwardIcon className="w-full h-full" />
             </div>
         )
     }
@@ -699,7 +739,7 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
             case 'geniusInterview':
                 buttonText = "Accept & Create 'Verified' Video";
                 buttonClass = "bg-yellow-400 hover:bg-yellow-500 text-black shadow-yellow-400/20";
-                acceptedText = "Genius Offer Accepted";
+                acceptedText = "Jeenius Offer Accepted";
                 isAccepted = email.offer.isAccepted;
                 break;
             case 'onTheRadarOffer':
@@ -823,7 +863,7 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                 isAccepted = email.offer.isSubmitted;
                 break;
             case 'kaiStreamSetup':
-                buttonText = "Setup Twitch Stream";
+                buttonText = "Setup Twich Stream";
                 buttonClass = "bg-[#9146FF] hover:bg-[#7d5bbe] text-white shadow-[#9146FF]/20";
                 acceptedText = "Stream Setup Completed";
                 isAccepted = email.offer.isSubmitted;

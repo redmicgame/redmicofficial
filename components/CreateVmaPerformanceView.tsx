@@ -53,7 +53,7 @@ const CreateVmaPerformanceView: React.FC = () => {
         const songTitles = Array.from(selectedSongIds).map(id => songs.find(s=>s.id === id)?.title).filter(Boolean).join(' / ');
         const videoTitle = `${activeArtist.name} - ${songTitles} (Live From The VMAs)`;
         
-        const description = `Watch ${activeArtist.name}'s stunning live performance of "${songTitles}" from the ${date.year} MTV Video Music Awards.`;
+        const description = `Watch ${activeArtist.name}'s stunning live performance of "${songTitles}" from the ${date.year} TV Video Music Awards.`;
 
         const newVideo: Video = {
             id: crypto.randomUUID(),

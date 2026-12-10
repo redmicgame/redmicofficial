@@ -219,7 +219,7 @@ const MySpaceView: React.FC = () => {
                         &larr; Back
                     </button>
                     <div className="flex items-baseline gap-1.5">
-                        <h1 className="font-extrabold tracking-tight text-xl text-white">MySpace.com</h1>
+                        <h1 className="font-extrabold tracking-tight text-xl text-white">OurSpace.com</h1>
                         <span className="text-[10px] text-blue-200 hidden sm:inline">a place for friends & pure sales</span>
                     </div>
                 </div>
@@ -330,14 +330,14 @@ const MySpaceView: React.FC = () => {
                                     </span>
                                 </div>
                                 <div className="text-[10px] text-gray-500 pt-1 leading-relaxed bg-amber-50 border border-amber-200 p-2 rounded">
-                                    💡 <strong>SoundScan Era Fact:</strong> In the 2000s, Heat 200 is driven by pure physical CD sales at Best Buy & Target, plus uTunes digital downloads!
+                                    💡 <strong>SoundScan Era Fact:</strong> In the 2000s, Heat 200 is driven by pure physical CD sales at Best Bi & Targit, plus uTunes digital downloads!
                                 </div>
                             </div>
                         </div>
 
                         {/* Retro Era Links */}
                         <div className="bg-white border border-[#6699cc] p-3 text-xs space-y-1.5 shadow-sm">
-                            <h4 className="font-bold text-[#003399] border-b pb-1">MySpace Era Hub</h4>
+                            <h4 className="font-bold text-[#003399] border-b pb-1">OurSpace Era Hub</h4>
                             <p className="text-gray-700 flex items-center justify-between">
                                 <span>Total Friends:</span>
                                 <span className="font-bold text-red-600">{Math.floor((activeData?.popularity || 10) * 1250).toLocaleString()}</span>
@@ -450,7 +450,7 @@ const MySpaceView: React.FC = () => {
                                         : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
                                 }`}
                             >
-                                📺 TRL, TMZ & Best Buy
+                                📺 TRL, TMI & Best Bi
                             </button>
                             <button
                                 onClick={() => setFeedFilter('fan')}
@@ -590,7 +590,7 @@ const MySpaceView: React.FC = () => {
                                                 </div>
 
                                                 <span className="text-[11px] text-gray-500 font-mono hidden sm:inline">
-                                                    MySpace Stream
+                                                    OurSpace Stream
                                                 </span>
                                             </div>
 
@@ -733,7 +733,7 @@ const MySpaceView: React.FC = () => {
                                 <div className="flex-1 space-y-4">
                                     <div>
                                         <label className="text-xs font-bold text-gray-700">Push to uTunes</label>
-                                        <p className="text-[10px] text-zinc-500 mb-1">Direct your MySpace friends to buy your song on uTunes. (Can only push once per week)</p>
+                                        <p className="text-[10px] text-zinc-500 mb-1">Direct your OurSpace friends to buy your song on uTunes. (Can only push once per week)</p>
                                         <div className="flex gap-2">
                                             <select value={selectedSongId} onChange={e => setSelectedSongId(e.target.value)} className="text-sm p-1 border border-gray-400 flex-1">
                                                 <option value="">Select a released song...</option>
@@ -761,7 +761,7 @@ const MySpaceView: React.FC = () => {
                         )}
 
                         <div className="bg-white border border-[#003399]">
-                            <h3 className="bg-[#ffcc99] text-[#cc6600] p-1 text-sm font-bold mb-2">MySpace Blog</h3>
+                            <h3 className="bg-[#ffcc99] text-[#cc6600] p-1 text-sm font-bold mb-2">OurSpace Blog</h3>
                             <div className="p-4 space-y-4">
                                 {mySpaceData?.blogPosts && mySpaceData.blogPosts.length > 0 ? (
                                     mySpaceData.blogPosts.map((post, idx) => (

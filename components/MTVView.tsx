@@ -46,7 +46,7 @@ const DIRECTORS: DirectorOption[] = [
         style: 'Artistic Concept & Kinetic Storytelling',
         cost: 75000,
         hypeBonus: 35,
-        description: 'Ingenious conceptual premises, unforgettable choreography, and viral MTV culture moments.',
+        description: 'Ingenious conceptual premises, unforgettable choreography, and viral TV culture moments.',
         budgetTier: 'Premium Creative'
     },
     {
@@ -60,7 +60,7 @@ const DIRECTORS: DirectorOption[] = [
     },
     {
         id: 'mtv_guerrilla',
-        name: 'MTV Guerrilla Crew',
+        name: 'TV Guerrilla Crew',
         style: 'Raw 90s Handheld & Rooftop Gig',
         cost: 15000,
         hypeBonus: 18,
@@ -314,7 +314,7 @@ const MTVView: React.FC = () => {
 
         const targetSong = activeArtistData.songs.find(s => s.id === selectedSongId);
         if (!targetSong) {
-            alert("Please select a song for your MTV music video.");
+            alert("Please select a song for your TV music video.");
             return;
         }
 
@@ -352,7 +352,7 @@ const MTVView: React.FC = () => {
             artistId: activeArtist.id,
             channelId: 'mtv',
             isMtv: true,
-            description: `Official MTV Music Video premiere for "${targetSong.title}" directed by ${selectedDirector.name}. Broadcast premiere on Total Request Live.`
+            description: `Official TV Music Video premiere for "${targetSong.title}" directed by ${selectedDirector.name}. Broadcast premiere on Total Request Live.`
         };
 
         dispatch({
@@ -393,14 +393,14 @@ const MTVView: React.FC = () => {
                                 <ArrowLeftIcon className="w-6 h-6" />
                             </button>
                             
-                            {/* MTV Logo */}
+                            {/* TV Logo */}
                             <div className="flex items-center gap-2">
                                 <div className="bg-yellow-400 text-black font-black px-2 py-0.5 text-2xl tracking-tighter italic border-2 border-black rotate-[-4deg] shadow-md">
-                                    M<span className="text-red-600">T</span>V
+                                    <span className="text-red-600">T</span>V
                                 </div>
                                 <div>
                                     <h1 className="text-xl font-black italic tracking-tight leading-none text-white flex items-center gap-2">
-                                        MUSIC TELEVISION
+                                        TV
                                         <span className="text-[10px] font-mono not-italic bg-red-600/30 text-red-400 border border-red-500/40 px-1.5 py-0.5 rounded font-bold uppercase">
                                             TRL Studios NYC
                                         </span>
@@ -414,7 +414,7 @@ const MTVView: React.FC = () => {
                         <div className="text-right hidden sm:block">
                             <div className="text-xs font-bold text-yellow-400 flex items-center justify-end gap-1.5">
                                 <Tv className="w-3.5 h-3.5" />
-                                {isYouTubeEra ? 'MTV Digital YouView Network (2008+)' : 'Exclusive MTV Cable Broadcast'}
+                                {isYouTubeEra ? 'TV Digital YouView Network (2008+)' : 'Exclusive TV Cable Broadcast'}
                             </div>
                             <div className="text-[11px] text-zinc-500 font-mono">
                                 Year {date.year} • Week {date.week}
@@ -445,7 +445,7 @@ const MTVView: React.FC = () => {
                             }`}
                         >
                             <Film className="w-4 h-4 text-red-600" />
-                            Submit Video to MTV
+                            Submit Video to TV
                         </button>
 
                         <button 
@@ -469,7 +469,7 @@ const MTVView: React.FC = () => {
                             }`}
                         >
                             <Award className="w-4 h-4 text-yellow-400" />
-                            My MTV Premieres ({myMtvVideos.length})
+                            My TV Premieres ({myMtvVideos.length})
                         </button>
                     </div>
                 </div>
@@ -494,11 +494,11 @@ const MTVView: React.FC = () => {
                             </div>
                             <div>
                                 <h3 className="font-black text-lg text-white flex items-center gap-2">
-                                    MTV Official YouView Channel Era Active!
+                                    TV Official YouView Channel Era Active!
                                     <span className="text-xs bg-yellow-400 text-black font-bold px-2 py-0.5 rounded">2008–2009 Integration</span>
                                 </h3>
                                 <p className="text-zinc-300 text-xs md:text-sm">
-                                    MTV now uploads all music video premieres and classic TV catalog directly to MTV's official YouView Channel (<span className="text-yellow-400 font-semibold">@MTV</span>), earning digital views and global streaming revenue!
+                                    TV now uploads all music video premieres and classic catalog directly to TV's official YouView Channel (<span className="text-yellow-400 font-semibold">@TV</span>), earning digital views and global streaming revenue!
                                 </p>
                             </div>
                         </div>
@@ -509,7 +509,7 @@ const MTVView: React.FC = () => {
                             }}
                             className="bg-white hover:bg-zinc-200 text-black font-black px-4 py-2.5 rounded-xl text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 whitespace-nowrap transition-all shadow-md"
                         >
-                            View MTV YouView Channel
+                            View TV YouView Channel
                             <ExternalLink className="w-4 h-4" />
                         </button>
                     </div>
@@ -540,7 +540,7 @@ const MTVView: React.FC = () => {
                                         <Tv className="w-4 h-4" /> Daily Live Show • 3:30 PM EST
                                     </span>
                                     <span className="flex items-center gap-1.5 text-zinc-300">
-                                        <Flame className="w-4 h-4 text-red-500" /> Host: Carson Daly
+                                        <Flame className="w-4 h-4 text-red-500" /> Host: Karson Dailey
                                     </span>
                                 </div>
                             </div>
@@ -559,7 +559,7 @@ const MTVView: React.FC = () => {
                                 <div className="p-12 text-center bg-zinc-900/60 border border-zinc-800 rounded-2xl">
                                     <Tv className="w-12 h-12 text-zinc-600 mx-auto mb-3" />
                                     <p className="text-zinc-400 font-bold text-base">No music videos on rotation this week.</p>
-                                    <p className="text-zinc-500 text-xs mt-1">Submit your music video to MTV to debut on the countdown!</p>
+                                    <p className="text-zinc-500 text-xs mt-1">Submit your music video to TV to debut on the countdown!</p>
                                 </div>
                             ) : (
                                 <div className="space-y-3">
@@ -670,13 +670,13 @@ const MTVView: React.FC = () => {
                         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl">
                             <div>
                                 <span className="bg-yellow-400 text-black font-black text-xs uppercase px-2.5 py-1 rounded tracking-wider inline-block mb-2">
-                                    MTV Programming & Production Studio
+                                    TV Programming & Production Studio
                                 </span>
                                 <h2 className="text-2xl md:text-3xl font-black italic text-white">
-                                    SHOOT & SUBMIT MUSIC VIDEO TO MTV
+                                    SHOOT & SUBMIT MUSIC VIDEO TO TV
                                 </h2>
                                 <p className="text-zinc-400 text-sm mt-1">
-                                    Commission high-end directors, choose your MTV broadcast rotation package, and submit directly to the MTV programming team for a nationwide TV broadcast premiere.
+                                    Commission high-end directors, choose your TV broadcast rotation package, and submit directly to the TV programming team for a nationwide TV broadcast premiere.
                                 </p>
                             </div>
 
@@ -758,7 +758,7 @@ const MTVView: React.FC = () => {
                                 {/* 3. MTV Rotation Package */}
                                 <div className="space-y-3">
                                     <label className="block text-xs font-black uppercase tracking-wider text-zinc-300">
-                                        3. MTV On-Air Rotation Package <span className="text-red-500">*</span>
+                                        3. TV On-Air Rotation Package <span className="text-red-500">*</span>
                                     </label>
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                         {/* Heavy */}
@@ -811,7 +811,7 @@ const MTVView: React.FC = () => {
                                                 <span className="text-xs font-mono font-bold text-zinc-400">Free</span>
                                             </div>
                                             <p className={`text-[11px] ${selectedRotation === 'medium' ? 'text-zinc-200' : 'text-zinc-400'}`}>
-                                                Regular daytime and late-night MTV rotations.
+                                                Regular daytime and late-night TV rotations.
                                             </p>
                                         </div>
                                     </div>
@@ -821,7 +821,7 @@ const MTVView: React.FC = () => {
                                 <div className="space-y-4 pt-2">
                                     <div className="space-y-2">
                                         <label className="block text-xs font-black uppercase tracking-wider text-zinc-300">
-                                            4. MTV Video Broadcast Title
+                                            4. TV Video Broadcast Title
                                         </label>
                                         <input 
                                             type="text" 
@@ -887,7 +887,7 @@ const MTVView: React.FC = () => {
                                         }`}
                                     >
                                         <Film className="w-4 h-4" />
-                                        Premiere Video on MTV
+                                        Premiere Video on TV
                                     </button>
                                 </div>
                             </form>
@@ -902,7 +902,7 @@ const MTVView: React.FC = () => {
                             <div>
                                 <h3 className="text-xl font-black italic uppercase tracking-wider text-white flex items-center gap-2">
                                     <Radio className="w-5 h-5 text-red-500" />
-                                    MTV Programming & Broadcast Rotation
+                                    TV Programming & Broadcast Rotation
                                 </h3>
                                 <p className="text-xs text-zinc-400">Current television broadcast line-up and power rotations across cable networks.</p>
                             </div>
@@ -970,7 +970,7 @@ const MTVView: React.FC = () => {
                                 <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                                     <div className="flex items-center gap-2">
                                         <Clock className="w-4 h-4 text-zinc-400" />
-                                        <h4 className="font-black text-base text-zinc-300 uppercase italic">MTV2 / Late Night</h4>
+                                        <h4 className="font-black text-base text-zinc-300 uppercase italic">TV2 / Late Night</h4>
                                     </div>
                                     <span className="text-xs font-mono bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded font-bold">4+ Plays/Day</span>
                                 </div>
@@ -1003,7 +1003,7 @@ const MTVView: React.FC = () => {
                             <div>
                                 <h3 className="text-xl font-black italic uppercase tracking-wider text-white flex items-center gap-2">
                                     <Award className="w-5 h-5 text-yellow-400" />
-                                    My MTV Music Video Premieres
+                                    My TV Music Video Premieres
                                 </h3>
                                 <p className="text-xs text-zinc-400">
                                     Track cable television broadcast viewership, TRL countdown history, and YouView migration status.
@@ -1022,16 +1022,16 @@ const MTVView: React.FC = () => {
                             <div className="p-16 text-center bg-zinc-900/60 border border-zinc-800 rounded-2xl space-y-4">
                                 <Tv className="w-16 h-16 text-zinc-700 mx-auto" />
                                 <div className="space-y-1">
-                                    <h4 className="font-black text-lg text-white">No MTV Music Videos Yet</h4>
+                                    <h4 className="font-black text-lg text-white">No TV Music Videos Yet</h4>
                                     <p className="text-zinc-400 text-xs max-w-sm mx-auto">
-                                        You haven't submitted any videos to MTV. Shoot a music video to premiere on Total Request Live and air nationwide!
+                                        You haven't submitted any videos to TV. Shoot a music video to premiere on Total Request Live and air nationwide!
                                     </p>
                                 </div>
                                 <button
                                     onClick={() => setActiveTab('submit')}
                                     className="bg-yellow-400 hover:bg-yellow-300 text-black font-black px-6 py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg transition-all"
                                 >
-                                    Submit First Video to MTV
+                                    Submit First Video to TV
                                 </button>
                             </div>
                         ) : (
@@ -1048,7 +1048,7 @@ const MTVView: React.FC = () => {
                                                     <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover" />
                                                     <div className="absolute top-3 left-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10 flex items-center gap-1.5 text-xs font-black">
                                                         <span className="w-2 h-2 rounded-full bg-red-500"></span>
-                                                        MTV PREMIERE
+                                                        TV PREMIERE
                                                     </div>
                                                     <div className="absolute bottom-3 right-3 bg-black/90 px-2.5 py-1 rounded-lg text-xs font-mono font-bold text-yellow-400 border border-yellow-400/20">
                                                         TRL Peak #{video.trlPeak || 1} • {video.trlWeeks || 1} wks
@@ -1060,7 +1060,7 @@ const MTVView: React.FC = () => {
                                                     <div>
                                                         <h4 className="font-black text-lg text-white leading-tight">{video.title}</h4>
                                                         <p className="text-xs text-zinc-400 mt-1">
-                                                            Directed by <span className="text-zinc-200 font-bold">{video.director || 'MTV Visionary'}</span> • {video.budgetTier || 'Music Video'}
+                                                            Directed by <span className="text-zinc-200 font-bold">{video.director || 'TV Visionary'}</span> • {video.budgetTier || 'Music Video'}
                                                         </p>
                                                     </div>
 
@@ -1088,7 +1088,7 @@ const MTVView: React.FC = () => {
                                                     <div className="flex items-center justify-between w-full">
                                                         <div className="flex items-center gap-1.5 text-green-400 font-bold">
                                                             <CheckCircle2 className="w-4 h-4" />
-                                                            Uploaded to MTV YouView Channel
+                                                            Uploaded to TV YouView Channel
                                                         </div>
                                                         <span className="font-mono text-zinc-300 font-bold">
                                                             {formatNumber(video.views || 0)} Views
@@ -1097,7 +1097,7 @@ const MTVView: React.FC = () => {
                                                 ) : (
                                                     <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
                                                         <Tv className="w-3.5 h-3.5 text-red-500" />
-                                                        Airing Exclusively on MTV Cable (Migrates to YouView in 2008)
+                                                        Airing Exclusively on TV Cable (Migrates to YouView in 2008)
                                                     </div>
                                                 )}
                                             </div>
@@ -1120,13 +1120,13 @@ const MTVView: React.FC = () => {
                         
                         <div className="space-y-2">
                             <span className="text-xs bg-red-600 text-white font-black px-2.5 py-0.5 rounded uppercase tracking-widest">
-                                Official MTV Premiere Scheduled
+                                Official TV Premiere Scheduled
                             </span>
                             <h3 className="text-2xl font-black italic text-white">
-                                YOUR VIDEO IS AIRING ON MTV!
+                                YOUR VIDEO IS AIRING ON TV!
                             </h3>
                             <p className="text-zinc-300 text-xs md:text-sm leading-relaxed">
-                                MTV's programming department has approved your music video. It has officially debuted on television rotation and the Total Request Live (TRL) countdown!
+                                TV's programming department has approved your music video. It has officially debuted on television rotation and the Total Request Live (TRL) countdown!
                             </p>
                         </div>
 
@@ -1137,12 +1137,12 @@ const MTVView: React.FC = () => {
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-zinc-400">Broadcast Network:</span>
-                                <span className="text-white">MTV & MTV2 Cable</span>
+                                <span className="text-white">TV & TV2 Cable</span>
                             </div>
                             {isYouTubeEra && (
                                 <div className="flex justify-between text-red-400 font-bold">
                                     <span>YouView Channel:</span>
-                                    <span>Uploaded to @MTV</span>
+                                    <span>Uploaded to @TV</span>
                                 </div>
                             )}
                         </div>

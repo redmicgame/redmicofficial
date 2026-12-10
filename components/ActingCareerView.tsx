@@ -11,8 +11,8 @@ const ACTING_TITLES = {
     { title: 'Oppenheimer II: Manhattan Project', studio: 'Universal', genre: 'Drama' as const, snippet: 'A silent room where physics equations dictate the fate of humanity...' },
     { title: 'Spider-Man 4', studio: 'Marvel / Sony', genre: 'Action' as const, snippet: 'Swinging through Manhattan skyline while facing a classic nemesis...' },
     { title: 'Joker: Folie à Deux Sequel', studio: 'Warner Bros', genre: 'Drama' as const, snippet: 'A tragic laugh echoes in the soundproof courtroom interrogation room...' },
-    { title: 'Knives Out 3: Wake Up Dead Man', studio: 'Netflix', genre: 'Thriller' as const, snippet: 'Benoit Blanc questions suspects in a grand New England manor...' },
-    { title: 'Avatar 3: Fire and Ash', studio: '20th Century', genre: 'Sci-Fi' as const, snippet: 'Riding an ash-drake through volcanic rift valleys of Pandora...' },
+    { title: 'Knives Out 3: Wake Up Dead Man', studio: 'Netfliks', genre: 'Thriller' as const, snippet: 'Benoit Blanc questions suspects in a grand New England manor...' },
+    { title: 'Avatar 3: Fire and Ash', studio: '20th Century', genre: 'Sci-Fi' as const, snippet: 'Riding an ash-drake through volcanic rift valleys of Pandorah...' },
     { title: 'Wicked: Part Two', studio: 'Universal', genre: 'Romance' as const, snippet: 'Defying gravity atop Emerald City in a soaring musical duet...' },
     { title: 'Deadpool & Wolverine 2', studio: 'Marvel', genre: 'Action' as const, snippet: 'Breaking the fourth wall while unsheathing twin katana blades...' },
     { title: 'Gladiator III', studio: 'Paramount', genre: 'Action' as const, snippet: 'The roar of the Colosseum echoes through the dusty Roman arena...' },
@@ -20,28 +20,28 @@ const ACTING_TITLES = {
     { title: 'Avengers: Secret Wars', studio: 'Marvel', genre: 'Action' as const, snippet: 'As Battleworld fractures, variants meet face to face for the final clash...' },
     { title: 'Fast X: Part 2', studio: 'Universal', genre: 'Action' as const, snippet: 'Revving a supercharged V8 engine before a high-stakes highway jump...' },
     { title: 'A24 Psychological Thriller', studio: 'A24', genre: 'Horror' as const, snippet: 'Unspoken grief suffocates a desolate Scandinavian farmhouse...' },
-    { title: 'Euphoria Movie (Recast Lead)', studio: 'HBO / A24', genre: 'Drama' as const, snippet: 'Emergency recast for lead protagonist in a high-stakes drama feature...', roleType: 'Recast' },
+    { title: 'Euphoria Movie (Recast Lead)', studio: 'HBOh / A24', genre: 'Drama' as const, snippet: 'Emergency recast for lead protagonist in a high-stakes drama feature...', roleType: 'Recast' },
     { title: 'Marvel Franchise (Recast Lead)', studio: 'Marvel', genre: 'Action' as const, snippet: 'Emergency replacement taking over the Superhero mantle...', roleType: 'Recast' }
   ],
   'TV Show': [
-    { title: 'The White Lotus: Season 4', studio: 'HBO', genre: 'Comedy' as const, snippet: 'Sipping champagne at a luxury resort while secretly judging everyone...' },
-    { title: 'Euphoria: Season 3', studio: 'HBO', genre: 'Drama' as const, snippet: 'Neon lights reflecting in teary eyes at a late night suburban house party...' },
-    { title: 'Stranger Things: Season 5', studio: 'Netflix', genre: 'Sci-Fi' as const, snippet: 'Static buzzes on the walkie-talkie as red lightning strikes Hawkins...' },
+    { title: 'The White Lotus: Season 4', studio: 'HBOh', genre: 'Comedy' as const, snippet: 'Sipping champagne at a luxury resort while secretly judging everyone...' },
+    { title: 'Euphoria: Season 3', studio: 'HBOh', genre: 'Drama' as const, snippet: 'Neon lights reflecting in teary eyes at a late night suburban house party...' },
+    { title: 'Stranger Things: Season 5', studio: 'Netfliks', genre: 'Sci-Fi' as const, snippet: 'Static buzzes on the walkie-talkie as red lightning strikes Hawkins...' },
     { title: 'The Bear: Season 4', studio: 'FX / Hulu', genre: 'Drama' as const, snippet: 'Yes chef! Screaming order tickets across a chaotic Michelin kitchen line...' },
     { title: 'Severance: Season 2', studio: 'Apple TV+', genre: 'Thriller' as const, snippet: 'Swiping keycard into the sterile, endless white subterranean corridors...' },
-    { title: 'The Last of Us: Season 2', studio: 'HBO', genre: 'Drama' as const, snippet: 'Clutching an acoustic guitar in an overgrown abandoned music shop...' },
-    { title: 'House of the Dragon: Season 3', studio: 'HBO', genre: 'Drama' as const, snippet: 'Commanding dragonfire atop the Great Hall throne room of Dragonstone...' },
-    { title: 'Succession: Legacy Spin-Off', studio: 'HBO', genre: 'Drama' as const, snippet: 'Negotiating a multi-billion dollar media buyout inside a private jet...' },
-    { title: 'Wednesday: Season 2', studio: 'Netflix', genre: 'Comedy' as const, snippet: 'Delivering deadpan morbid jokes while playing cello in Nevermore Academy...' },
+    { title: 'The Last of Us: Season 2', studio: 'HBOh', genre: 'Drama' as const, snippet: 'Clutching an acoustic guitar in an overgrown abandoned music shop...' },
+    { title: 'House of the Dragon: Season 3', studio: 'HBOh', genre: 'Drama' as const, snippet: 'Commanding dragonfire atop the Great Hall throne room of Dragonstone...' },
+    { title: 'Succession: Legacy Spin-Off', studio: 'HBOh', genre: 'Drama' as const, snippet: 'Negotiating a multi-billion dollar media buyout inside a private jet...' },
+    { title: 'Wednesday: Season 2', studio: 'Netfliks', genre: 'Comedy' as const, snippet: 'Delivering deadpan morbid jokes while playing cello in Nevermore Academy...' },
     { title: 'Yellowstone (Recast Season 6)', studio: 'Paramount+', genre: 'Drama' as const, snippet: 'Replacing previous lead cowboy role on the Dutton Ranch...', roleType: 'Recast' }
   ],
   'Voice Acting': [
     { title: 'Grand Theft Auto VI', studio: 'Rockstar Games', genre: 'Action' as const, snippet: 'Voice recording for high-octane Vice City getaway car banter...' },
     { title: 'Spider-Man: Beyond the Spider-Verse', studio: 'Sony Animation', genre: 'Sci-Fi' as const, snippet: 'Voicing a futuristic multidimensional Spider-Hero in animated combat...' },
-    { title: 'Inside Out 3', studio: 'Pixar / Disney', genre: 'Comedy' as const, snippet: 'Voicing a chaotic brand new emotion inside a teenager mind...' },
+    { title: 'Inside Out 3', studio: 'Pixar / Disnee', genre: 'Comedy' as const, snippet: 'Voicing a chaotic brand new emotion inside a teenager mind...' },
     { title: 'Cyberpunk 2077 Sequel', studio: 'CD Projekt Red', genre: 'Sci-Fi' as const, snippet: 'Voicing a rogue mercenary netrunner AI in Night City...' },
     { title: 'Shrek 5', studio: 'DreamWorks', genre: 'Comedy' as const, snippet: 'Voicing a sassy fairytale creature in Far Far Away...' },
-    { title: 'Arcane: Season 2 (Recast Voice)', studio: 'Riot Games / Netflix', genre: 'Action' as const, snippet: 'Voicing Hextech inventor after previous voice actor recast...', roleType: 'Recast' }
+    { title: 'Arcane: Season 2 (Recast Voice)', studio: 'Riot Games / Netfliks', genre: 'Action' as const, snippet: 'Voicing Hextech inventor after previous voice actor recast...', roleType: 'Recast' }
   ]
 };
 
@@ -144,7 +144,7 @@ const ActingCareerView: React.FC = () => {
 
   // Press junket modal state
   const [selectedPrRole, setSelectedPrRole] = useState<ActingRole | null>(null);
-  const [prOutlet, setPrOutlet] = useState<'GQ' | 'Variety' | 'Hollywood Reporter'>('GQ');
+  const [prOutlet, setPrOutlet] = useState<'GQ' | 'Varietee' | 'Hollywood Reporter'>('GQ');
   const [prAnswer, setPrAnswer] = useState<string>('');
 
   // Soundtrack modal state
@@ -1035,7 +1035,7 @@ const ActingCareerView: React.FC = () => {
               <label className="text-xs font-bold text-zinc-300">Select Media Outlet:</label>
               <div className="flex gap-2 text-xs font-bold">
                 <button onClick={() => setPrOutlet('GQ')} className={`flex-1 py-1.5 rounded border ${prOutlet === 'GQ' ? 'bg-yellow-500/20 border-yellow-400 text-yellow-300' : 'bg-zinc-800 border-zinc-700'}`}>GQ Cover</button>
-                <button onClick={() => setPrOutlet('Variety')} className={`flex-1 py-1.5 rounded border ${prOutlet === 'Variety' ? 'bg-yellow-500/20 border-yellow-400 text-yellow-300' : 'bg-zinc-800 border-zinc-700'}`}>Variety</button>
+                <button onClick={() => setPrOutlet('Varietee')} className={`flex-1 py-1.5 rounded border ${prOutlet === 'Varietee' ? 'bg-yellow-500/20 border-yellow-400 text-yellow-300' : 'bg-zinc-800 border-zinc-700'}`}>Varietee</button>
                 <button onClick={() => setPrOutlet('Hollywood Reporter')} className={`flex-1 py-1.5 rounded border ${prOutlet === 'Hollywood Reporter' ? 'bg-yellow-500/20 border-yellow-400 text-yellow-300' : 'bg-zinc-800 border-zinc-700'}`}>Hollywood Rep.</button>
               </div>
             </div>
@@ -1162,7 +1162,7 @@ const ActingCareerView: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-zinc-300">Select Public Reason for TMZ & Press Statement:</label>
+              <label className="text-xs font-bold text-zinc-300">Select Public Reason for TMI & Press Statement:</label>
               <div className="space-y-1.5 text-xs font-medium">
                 <button
                   type="button"

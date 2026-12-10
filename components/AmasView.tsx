@@ -5,6 +5,7 @@ import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import ChevronRightIcon from './icons/ChevronRightIcon';
 import AmaAwardIcon from './icons/AmaAwardIcon';
 import XIcon from './icons/XIcon';
+import InstagramIcon from './icons/InstagramIcon';
 
 const AmasView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
@@ -68,7 +69,7 @@ const AmasView: React.FC = () => {
                     </div>
                      <div className="flex items-center gap-4 text-zinc-300">
                         <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><XIcon className="w-5 h-5" /></a>
-                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" className="w-5 h-5"/></a>
+                        <a href="#" className="p-2 rounded-full hover:bg-zinc-800"><InstagramIcon className="w-5 h-5"/></a>
                     </div>
                 </div>
 

@@ -201,12 +201,12 @@ const YouTubeHome: React.FC = () => {
                 map.set(label.id, { name: label.youtubeChannel.name, avatar: label.logo, isVerified: true });
             }
         });
-        map.set('mtv', { name: 'MTV', avatar: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/MTV_Logo.svg/1200px-MTV_Logo.svg.png', isVerified: true });
+        map.set('mtv', { name: 'TV', avatar: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="#000"/><text x="32" y="42" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-style="italic" font-size="28" fill="#FACC15">TV</text></svg>'), isVerified: true });
         return map;
     }, [allPlayerArtists, artistsData]);
 
     const filters = useMemo(() => {
-        const baseFilters = ['All', 'Music Videos', 'Live', 'Interviews', 'Genius', 'GRAMAYS'];
+        const baseFilters = ['All', 'Music Videos', 'Live', 'Interviews', 'Jeenius', 'GRAMAYS'];
         if (careerMode === 'group' && group) {
             const memberFilters = [group.name, ...group.members.map(m => m.name)];
             return [...baseFilters, ...memberFilters];
@@ -236,7 +236,7 @@ const YouTubeHome: React.FC = () => {
         if (activeFilter === 'Interviews') {
             return sortedByDate.filter(v => v.type === 'Interview' || v.type === 'Genius Verified');
         }
-        if (activeFilter === 'Genius') {
+        if (activeFilter === 'Jeenius') {
             return sortedByDate.filter(v => v.type === 'Genius Verified');
         }
         if (activeFilter === 'GRAMAYS') {
@@ -319,14 +319,14 @@ const YouTubeChannelView: React.FC = () => {
     const channelData = useMemo(() => {
         if (activeYoutubeChannel === 'mtv' || viewingPastLabelId === 'mtv') {
             return {
-                name: 'MTV',
-                handle: '@MTV',
-                avatar: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/MTV_Logo.svg/1200px-MTV_Logo.svg.png',
+                name: 'TV',
+                handle: '@TV',
+                avatar: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="#000"/><text x="32" y="42" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-style="italic" font-size="28" fill="#FACC15">TV</text></svg>'),
                 banner: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&q=80',
                 subscribers: 15800000,
                 isVerified: true,
                 isPersonal: false,
-                bio: 'The official YouView channel for MTV. Music Television premieres, TRL classics, and music culture.',
+                bio: 'The official YouView channel for TV. Music Television premieres, TRL classics, and music culture.',
             };
         }
 
@@ -493,7 +493,7 @@ const YouTubeChannelView: React.FC = () => {
                             <button onClick={() => dispatch({type: 'SWITCH_YOUTUBE_CHANNEL', payload: 'label'})} className={`flex-1 py-1.5 rounded-full text-xs md:text-sm font-semibold transition-colors ${activeYoutubeChannel === 'label' ? 'bg-zinc-600 text-white' : 'text-zinc-400 hover:bg-zinc-700 hover:text-white'}`}>Label</button>
                         )}
                         {date.year >= 2008 && videos.some(v => v.isMtv || v.channelId === 'mtv') && (
-                            <button onClick={() => dispatch({type: 'SWITCH_YOUTUBE_CHANNEL', payload: 'mtv'})} className={`flex-1 py-1.5 rounded-full text-xs md:text-sm font-semibold transition-colors ${activeYoutubeChannel === 'mtv' ? 'bg-red-600 text-white font-bold' : 'text-zinc-400 hover:bg-zinc-700 hover:text-white'}`}>MTV</button>
+                            <button onClick={() => dispatch({type: 'SWITCH_YOUTUBE_CHANNEL', payload: 'mtv'})} className={`flex-1 py-1.5 rounded-full text-xs md:text-sm font-semibold transition-colors ${activeYoutubeChannel === 'mtv' ? 'bg-red-600 text-white font-bold' : 'text-zinc-400 hover:bg-zinc-700 hover:text-white'}`}>TV</button>
                         )}
                     </div>
                 )}

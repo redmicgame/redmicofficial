@@ -490,7 +490,7 @@ const AppleMusicView: React.FC = () => {
             concertsList.push(
                 { city: 'London, United Kingdom', venueName: 'The O2', day: '15', month: 'AUG', time: 'Sat • 7:00 PM' },
                 { city: 'Paris, France', venueName: 'Accor Arena', day: '18', month: 'AUG', time: 'Tue • 8:00 PM' },
-                { city: 'New York, NY', venueName: 'Madison Square Garden', day: '24', month: 'AUG', time: 'Mon • 7:30 PM' }
+                { city: 'New York, NY', venueName: 'Madisun Square Gardin', day: '24', month: 'AUG', time: 'Mon • 7:30 PM' }
             );
         }
         return concertsList;

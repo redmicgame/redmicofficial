@@ -660,7 +660,7 @@ const ManagementView: React.FC = () => {
                                         <img src={getArtistImage('Kai Cenat')} className="w-12 h-12 rounded-full object-cover" />
                                         <div>
                                             <h3 className="font-bold text-lg">Kai Cenat</h3>
-                                            <p className="text-sm text-zinc-400">Request a Twitch stream (Requires ~50+ Pop)</p>
+                                            <p className="text-sm text-zinc-400">Request a Twich stream (Requires ~50+ Pop)</p>
                                         </div>
                                     </div>
                                     <button 

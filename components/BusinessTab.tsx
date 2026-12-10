@@ -370,7 +370,7 @@ export const BusinessTab: React.FC = () => {
               &bull; <strong className="text-white">Initial Capital:</strong> Minimum $1.5M, Maximum $10M.
             </p>
             <p>
-              &bull; <strong className="text-white">LLC Process:</strong> 2-week statutory review during which corporate trademark info might leak to Pop Base & TMZ.
+              &bull; <strong className="text-white">LLC Process:</strong> 2-week statutory review during which corporate trademark info might leak to Pop Base & TMI.
             </p>
             <p>
               &bull; <strong className="text-white">Launch:</strong> Upload official logo, pick industry, and launch the first 1-3 products with detailed pricing, stock, and live estimated demand.

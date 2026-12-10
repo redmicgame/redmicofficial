@@ -45,7 +45,7 @@ const CreateGeniusInterviewView: React.FC = () => {
             return;
         }
 
-        const description = `Watch ${activeArtist.name} break down the lyrics of "${song.title}" on Genius' series 'Verified'.`;
+        const description = `Watch ${activeArtist.name} break down the lyrics of "${song.title}" on Jeenius' series 'Verified'.`;
 
         const newVideo: Video = {
             id: crypto.randomUUID(),
@@ -73,13 +73,13 @@ const CreateGeniusInterviewView: React.FC = () => {
                 <button onClick={handleCancel} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-2xl font-bold">Create Genius Interview</h1>
+                <h1 className="text-2xl font-bold">Create Jeenius Interview</h1>
             </header>
             <div className="flex-grow p-4 space-y-6 overflow-y-auto">
                 <div className="bg-yellow-300 text-black p-4 rounded-lg">
                     <div className="flex justify-between items-center text-xs font-bold tracking-widest">
                         <span>VERIFIED</span>
-                        <span>GENIUS</span>
+                        <span>JEENIUS</span>
                     </div>
                     <div className="mt-4 mb-4">
                         <label htmlFor="thumbnail-upload" className="cursor-pointer w-full block">
@@ -99,7 +99,7 @@ const CreateGeniusInterviewView: React.FC = () => {
                         </div>
                         <div>
                             <h2 className="font-bold text-lg leading-tight">{videoTitle}</h2>
-                            <p className="text-xs text-black/80">Genius • 0 views • Just now</p>
+                            <p className="text-xs text-black/80">Jeenius • 0 views • Just now</p>
                         </div>
                     </div>
                 </div>

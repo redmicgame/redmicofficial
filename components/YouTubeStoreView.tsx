@@ -437,7 +437,7 @@ const CD_EDITION_PRESETS = [
     "Collector's Edition",
     'Special Edition',
     'Signed CD Edition',
-    'Target Exclusive',
+    'Targit Exclusive',
     'Tour Edition',
     'Alternate Cover',
 ];

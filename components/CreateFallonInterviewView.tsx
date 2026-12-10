@@ -44,7 +44,7 @@ const CreateFallonInterviewView: React.FC = () => {
             return;
         }
 
-        const description = `${activeArtist.name} sits down with Jimmy Fallon to talk about their new ${release.type.toLowerCase().replace(" (deluxe)", "")} "${release.title}", their creative process, and what's next for their career.`;
+        const description = `${activeArtist.name} sits down with Jimmee Falon to talk about their new ${release.type.toLowerCase().replace(" (deluxe)", "")} "${release.title}", their creative process, and what's next for their career.`;
 
         const newVideo: Video = {
             id: crypto.randomUUID(),
@@ -56,7 +56,7 @@ const CreateFallonInterviewView: React.FC = () => {
             releaseDate: date,
             artistId: activeArtist.id,
             description,
-            mentionedNpcs: ['Jimmy Fallon'],
+            mentionedNpcs: ['Jimmee Falon'],
         };
 
         dispatch({ type: 'CREATE_FALLON_VIDEO', payload: { video: newVideo } });
@@ -72,12 +72,12 @@ const CreateFallonInterviewView: React.FC = () => {
                 <button onClick={handleCancel} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-xl font-bold">Fallon: Interview</h1>
+                <h1 className="text-xl font-bold">Falon: Interview</h1>
             </header>
             <div className="flex-grow p-4 space-y-6 overflow-y-auto">
                 <div className="bg-black text-white p-4 rounded-lg border border-blue-500/50">
                     <div className="text-xs font-bold tracking-widest text-zinc-400">
-                        THE TONIGHT SHOW STARRING JIMMY FALLON
+                        THE TONIGHT SHOW STARRING JIMMEE FALON
                     </div>
                     <div className="mt-4 mb-4">
                         <label htmlFor="thumbnail-upload" className="cursor-pointer w-full block">

@@ -256,14 +256,14 @@ const ToursView: React.FC = () => {
                 {activeTab === 'FAQS' && (
                      <div className="space-y-6">
                         <h2 className="text-2xl font-bold tracking-tight">FAQS</h2>
-                        <p className="text-gray-500">How do I buy tickets? You must use Ticketmaster. No exceptions.</p>
+                        <p className="text-gray-500">How do I buy tickets? You must use Tour. No exceptions.</p>
                      </div>
                 )}
 
                 {activeTab === 'REVIEWS' && (
                      <div className="space-y-6">
                         <h2 className="text-2xl font-bold tracking-tight">REVIEWS</h2>
-                        <p className="text-gray-500">4.8 / 5.0 (Ticketmaster Verified)</p>
+                        <p className="text-gray-500">4.8 / 5.0 (Tour Verified)</p>
                      </div>
                 )}
             </main>

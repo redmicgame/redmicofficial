@@ -630,7 +630,7 @@ If you fail to settle, fight, or countersue within the next 2 weeks, you will AU
     newsGraphic: {
       outlet: "tmz",
       imageUrl: photoUrl,
-      badgeText: "TMZ EXCLUSIVE",
+      badgeText: "TMI EXCLUSIVE",
       headline: `${upperArtist} HIT WITH 5% FINE & 2-WEEK FINAL WARNING AFTER IGNORING ${upperPlaintiff} LAWSUIT${unpaidHeadlineSuffix}`,
     },
     likes: Math.floor(Math.random() * 190000) + 48000,
@@ -1041,7 +1041,7 @@ export const maybeLeakMonthlyIncomeToTmz = (
   artistData.xPosts.unshift({
     id: crypto.randomUUID(),
     authorId: "tmz",
-    content: `🚨 LEAKED COURT DOCUMENTS: TMZ has obtained financial filings from ${artistName}'s child support case with ${rel.partnerName} — revealing ${artistName} brings in $${csCase.playerMonthlyIncome.toLocaleString()}/month!`,
+    content: `🚨 LEAKED COURT DOCUMENTS: TMI has obtained financial filings from ${artistName}'s child support case with ${rel.partnerName} — revealing ${artistName} brings in $${csCase.playerMonthlyIncome.toLocaleString()}/month!`,
     newsGraphic: {
       outlet: "tmz",
       imageUrl: photoUrl,

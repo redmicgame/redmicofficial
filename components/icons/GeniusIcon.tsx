@@ -1,9 +1,18 @@
 import React from 'react';
 
 const GeniusIcon: React.FC<{ className?: string }> = ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path fillRule="evenodd" d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zM8.5 9.5a1 1 0 100 2 1 1 0 000-2zm7 0a1 1 0 100 2 1 1 0 000-2zm-8.736 5.49a.75.75 0 011.066.008l.714.714a4.5 4.5 0 006.364 0l.714-.714a.75.75 0 111.074 1.05l-.714.714a6 6 0 01-8.486 0l-.714-.714a.75.75 0 01.008-1.066z" clipRule="evenodd" />
-    </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none">
+    {/* Stylized Jeenius lyric spark & quote crest */}
+    <rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor" fillOpacity="0.16" />
+    <path
+      d="M14.5 5.5V14.2C14.5 16.57 12.71 18.4 10.25 18.4C8.42 18.4 7 17.35 6.5 15.85L8.65 14.95C8.92 15.65 9.48 16.1 10.22 16.1C11.35 16.1 12.1 15.32 12.1 14.08V7.7H9.1V5.5H14.5Z"
+      fill="currentColor"
+    />
+    <path
+      d="M17.4 5.2L18 6.8L19.6 7.4L18 8L17.4 9.6L16.8 8L15.2 7.4L16.8 6.8L17.4 5.2Z"
+      fill="currentColor"
+    />
+  </svg>
 );
 
 export default GeniusIcon;

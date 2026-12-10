@@ -123,7 +123,7 @@ const AlbumPromoView: React.FC = () => {
                         
                         if (isGenius) {
                             cost = 150000;
-                            title = "Genius 'Verified'";
+                            title = "Jeenius 'Verified'";
                             desc = "An official lyric breakdown video.";
                             requestedSongId = submission.geniusInterviewRequestedForSongId;
                             icon = <GeniusIcon className="w-10 h-10 text-yellow-300 flex-shrink-0" />;

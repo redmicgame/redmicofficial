@@ -58,7 +58,7 @@ const PromoInterviewView: React.FC = () => {
             <header className="p-4 flex flex-col gap-2 sticky top-0 bg-zinc-900 z-10 border-b border-zinc-700">
                 <div className="flex justify-between items-center">
                     <h1 className="text-xl font-bold flex items-center gap-2">
-                        Promo: {offer.source === 'Apple Music' ? 'Peache Music' : offer.source}
+                        Promo: {offer.source === 'Apple Music' ? 'Peache Music' : offer.source === 'Rolling Stone' ? 'Falling Rocks' : offer.source}
                     </h1>
                     <button 
                         onClick={() => dispatch({type: 'DECLINE_PROMO_INTERVIEW', payload: { emailId: offer.emailId }})}
@@ -71,7 +71,7 @@ const PromoInterviewView: React.FC = () => {
             
             <main className="p-4 space-y-6 max-w-lg mx-auto">
                 <p className="text-zinc-400 text-sm">
-                    You have secured an interview slot on <strong>{offer.source === 'Apple Music' ? 'Peache Music' : offer.source}</strong>! Configure your appearance below.
+                    You have secured an interview slot on <strong>{offer.source === 'Apple Music' ? 'Peache Music' : offer.source === 'Rolling Stone' ? 'Falling Rocks' : offer.source}</strong>! Configure your appearance below.
                 </p>
 
                 <div className="space-y-4 bg-zinc-800 p-4 rounded-lg border border-zinc-700">

@@ -80,8 +80,8 @@ const RecordLabelsGuideContent: React.FC = () => {
             <div className="bg-zinc-900/80 p-3 rounded-lg border border-zinc-700 space-y-2 text-xs">
                 <p className="font-bold text-white text-sm">💡 Key Approval & Contract Rules:</p>
                 <p>• <strong>Average Quality Calculation:</strong> All songs in a multi-track release are averaged together.</p>
-                <p>• <strong>Petty Labels (TDE, Roc Nation, QC):</strong> Enforce a strict minimum quality of <strong>70</strong>. If you ever leave a petty label, they seize all masters released during your contract!</p>
-                <p>• <strong>Distribution Only Deals (EMPIRE, Nice Life):</strong> Offer higher creative control (80-90%) with lower quality bars (25-30).</p>
+                <p>• <strong>Petty Labels (Topp Dog, Rock Out Nation, Kwality Kontrol):</strong> Enforce a strict minimum quality of <strong>70</strong>. If you ever leave a petty label, they seize all masters released during your contract!</p>
+                <p>• <strong>Distribution Only Deals (EMPYRE, Nyce Lyfe):</strong> Offer higher creative control (80-90%) with lower quality bars (25-30).</p>
                 <p>• <strong>Dismissing Rejected Submissions:</strong> If your release is rejected, you can dismiss it directly from your Home Screen or Labels tab to clean up your dashboard.</p>
             </div>
 
@@ -124,12 +124,8 @@ const RecordLabelsGuideContent: React.FC = () => {
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-10 h-10 rounded-md bg-white border border-zinc-200 p-1 flex items-center justify-center flex-shrink-0 shadow-sm">
-                                        <img
-                                            src={label.logo}
-                                            alt={label.name}
-                                            className="max-w-full max-h-full object-contain"
-                                        />
+                                    <div className="px-2.5 py-1.5 rounded-md bg-white border border-zinc-200 flex items-center justify-center flex-shrink-0 shadow-sm max-w-[120px]">
+                                        <span className="text-zinc-900 font-black text-[11px] leading-tight text-center">{label.name}</span>
                                     </div>
                                     <div className="min-w-0">
                                         <h4 className="font-bold text-white truncate text-base">{label.name}</h4>
@@ -392,7 +388,7 @@ const guideSections: GuideSection[] = [
         content: (
             <>
                 <h3 className="font-bold text-red-400">Relationships</h3>
-                <p>In the 'Dating' app, you can choose to date fellow artists (NPCs) or a custom partner. You can choose to keep the relationship private or go public (e.g., via Pop Base or TMZ) to generate immense hype.</p>
+                <p>In the 'Dating' app, you can choose to date fellow artists (NPCs) or a custom partner. You can choose to keep the relationship private or go public (e.g., via Pop Base or TMI) to generate immense hype.</p>
                 <h3 className="font-bold text-red-400 mt-4">Marriage & Breakups</h3>
                 <p>As relationships progress, you can Get Engaged and Get Married. If things go sour, you can Break Up (which may spawn breakup songs and fan wars!). You can also get back together with your exes.</p>
                 <h3 className="font-bold text-red-400 mt-4">Having Children</h3>
@@ -409,7 +405,7 @@ const guideSections: GuideSection[] = [
         content: (
             <>
                 <h3 className="font-bold text-red-400">Gigs & Tours</h3>
-                <p>Perform live shows in the 'Gigs' app to earn quick cash and hype. As your popularity grows, you'll unlock bigger venues. In the 'Ticketmaster' app, you can plan multi-city tours, which are a massive source of income.</p>
+                <p>Perform live shows in the 'Gigs' app to earn quick cash and hype. As your popularity grows, you'll unlock bigger venues. In the 'Tour' app, you can plan multi-city tours, which are a massive source of income.</p>
                 
                 <h3 className="font-bold text-red-400 mt-4">Record Labels & Custom Labels</h3>
                 <p>Use the 'Labels' app to seek a record deal. You'll need to meet their stream requirements. Once signed, they handle releases and provide a huge promotional multiplier. (Check out the <strong>Record Labels & Quality</strong> section below for all label thresholds!)</p>
@@ -434,12 +430,12 @@ const guideSections: GuideSection[] = [
         content: (
             <>
                 <h3 className="font-bold text-red-400">Social Media (Y)</h3>
-                <p>Use the 'Y' app to engage with your fanbase. You can make normal posts, start "fan wars" against rival artists for a hype boost, or "push" a song on uTunes during a fan war. The media (PopBase, TMZ) will also post about your activities, creating buzz and sometimes controversy.</p>
+                <p>Use the 'Y' app to engage with your fanbase. You can make normal posts, start "fan wars" against rival artists for a hype boost, or "push" a song on uTunes during a fan war. The media (PopBase, TMI) will also post about your activities, creating buzz and sometimes controversy.</p>
                 <h3 className="font-bold text-red-400 mt-4">Stage Name Changes</h3>
                 <p>As an independent artist, you are allowed to reinvent yourself by changing your stage name up to two times via the 'Profile' tab in Greenify for Artists.</p>
                 <p>However, when dealing with record labels, they may have an opinion on your brand: <br/>Micro, Small, and "Petty" labels have a 50% chance of demanding a name change when you try to sign. Petty labels will force you into picking from random names, while smaller labels will allow you to pick your own, or force you to pay a costly "Name Change Settlement Fee" if you want to keep your current name.</p>
                 <h3 className="font-bold text-red-400 mt-4">Media Features</h3>
-                <p>As you gain traction, you'll receive offers in your 'Inbox' for interviews and performances with platforms like Genius, The Tonight Show, and Vogh. Accepting these provides significant hype and popularity boosts.</p>
+                <p>As you gain traction, you'll receive offers in your 'Inbox' for interviews and performances with platforms like Jeenius, The Tonight Show, and Vogh. Accepting these provides significant hype and popularity boosts.</p>
                 <h3 className="font-bold text-red-400 mt-4">Exclusive Content (PrivatePays)</h3>
                 <p>Once you've built a dedicated fanbase, you can create a PrivatePays profile to monetize exclusive content and interact more directly with your top supporters, creating a new revenue stream.</p>
             </>
@@ -485,14 +481,14 @@ const guideSections: GuideSection[] = [
                 <h3 className="font-bold text-red-400 mt-4">Pre-2003: The Physical Golden Age</h3>
                 <p><strong>Physical Sales (90% market share):</strong> CDs, Cassettes, and Vinyl rule the world. <strong>Radio (100% impact):</strong> Radio play is the primary way your songs chart. You must dominate radio to succeed. No streaming or digital downloads exist.</p>
                 <h3 className="font-bold text-red-400 mt-4">2003 - 2007: The Digital Revolution Begins</h3>
-                <p><strong>uTunes & MySpace:</strong> In 2003, digital downloads (uTunes) become active, opening up the digital sales market. Additionally, MySpace becomes available from 2003-2011, allowing you to connect directly with fans, post blogs, and update your profile song for huge hype.</p>
+                <p><strong>uTunes & OurSpace:</strong> In 2003, digital downloads (uTunes) become active, opening up the digital sales market. Additionally, OurSpace becomes available from 2003-2011, allowing you to connect directly with fans, post blogs, and update your profile song for huge hype.</p>
                 <p><strong>YouView (2005):</strong> The ability to post Music Videos, Interviews, and Live Performances debuts. A very critical visual era begins.</p>
                 
                 <h3 className="font-bold text-red-400 mt-4">2008 - 2011: The Streaming Dawn</h3>
                 <p><strong>Greenify & Y:</strong> In 2008, streaming (Greenify) goes live, slowly eating into market share. 'Y' also goes mainstream, shifting organic hype towards micro-blogging and viral fan wars.</p>
                 <p><strong>Market Dynamics:</strong> Physical sales steadily decline (dropping to 60%). Digital downloads peak in relevance alongside radio.</p>
                 <h3 className="font-bold text-red-400 mt-4">2012 - 2017: The Social Media Boom</h3>
-                <p><strong>IG (2012):</strong> Visual dominance shifts to IG. MySpace dies and is no longer available.</p>
+                <p><strong>IG (2012):</strong> Visual dominance shifts to IG. OurSpace dies and is no longer available.</p>
                 <p><strong>PrivatePays (2016):</strong> A new way to monetize hardcore fans. Streaming slowly becomes the dominant force over digital and physical sales.</p>
                 
                 <h3 className="font-bold text-red-400 mt-4">2018+: The Streaming & Short-Form Era</h3>

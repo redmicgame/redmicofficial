@@ -445,8 +445,8 @@ export const processGrammyGuruWeeklyTweets = (args: {
       const npcChoice = pool[Math.floor(Math.random() * pool.length)];
 
       const subjectLine = includeNpc
-        ? `The Recording Academy's Screening Committee rejected ${artistName} and ${npcChoice}'s submissions for Best New Artist at the ${ceremonyYear} #GRAMAYS 🪩 , according to HITSDD.`
-        : `The Recording Academy's Screening Committee rejected ${artistName}'s submission for Best New Artist at the ${ceremonyYear} #GRAMAYS 🪩 , according to HITSDD.`;
+        ? `The Recording Academy's Screening Committee rejected ${artistName} and ${npcChoice}'s submissions for Best New Artist at the ${ceremonyYear} #GRAMAYS 🪩 , according to Album Predictions.`
+        : `The Recording Academy's Screening Committee rejected ${artistName}'s submission for Best New Artist at the ${ceremonyYear} #GRAMAYS 🪩 , according to Album Predictions.`;
 
       const content = `${subjectLine}\n\nThis continues Best New Artist's infamous history of subjective, ever-changing and inconsistent eligibility rules.`;
 

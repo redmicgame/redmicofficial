@@ -86,7 +86,7 @@ const resolveUser = (id: string, xUsersList: XUser[] = [], gameState?: any, acti
       username: "USRadioUpdater",
       avatar: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0iIzBFNzRFNyIvPjxwYXRoIGQ9Ik0zMiAyMHYyNG0tMTAgLTIwYTE0IDE0IDAgMCAxIDIwIDBtLTE2IDZhOCA4IDAgMCAxIDEyIDAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
       isVerified: true,
-      bio: "Official updates on US Mediabase and Billboard radio charts.",
+      bio: "Official updates on US Mediabase and Heat radio charts.",
     };
   }
   if (id === "cvmnews") {
@@ -1258,15 +1258,15 @@ export const Post: React.FC<{
             <div className="relative w-full aspect-[4/4.2] bg-zinc-950 overflow-hidden">
               <img
                 src={post.newsGraphic.imageUrl || author.avatar}
-                alt="TMZ Exclusive"
+                alt="TMI Exclusive"
                 className="w-full h-full object-cover object-top"
                 referrerPolicy="no-referrer"
               />
               <div
-                className="absolute top-3 right-3 text-[#dc1a1a] font-black italic text-3xl tracking-tighter leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]"
+                className="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-[#dc1a1a] border border-white/20 text-white font-black italic text-2xl tracking-tighter leading-none shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
                 style={{ fontFamily: 'Impact, "Arial Black", sans-serif' }}
               >
-                TMZ
+                TMI
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent pointer-events-none" />
               <div className="absolute inset-x-0 bottom-0 flex flex-col items-center text-center px-4 pb-4 pt-16">
@@ -1304,7 +1304,7 @@ export const Post: React.FC<{
               </div>
             </div>
             <div className="p-3 bg-zinc-800">
-              <span className="text-zinc-400 text-sm">From tmz.com</span>
+              <span className="text-zinc-400 text-sm">From tmi.com</span>
             </div>
           </div>
         ) : post.video ? (
@@ -1755,11 +1755,29 @@ const FeedView: React.FC<{
 
   const SYSTEM_USERS_FALLBACK: Record<string, XUser> = {
     grammys: grammysXUser,
+    tmz: {
+      id: "tmz",
+      name: "TMI",
+      username: "TMI",
+      avatar:
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#09090b"/><rect x="4" y="4" width="56" height="56" rx="10" fill="#dc1a1a"/><rect x="4" y="44" width="56" height="16" fill="#09090b"/><text x="32" y="38" fill="#ffffff" font-family="Impact,Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="24" text-anchor="middle" letter-spacing="1">TMI</text><text x="32" y="55" fill="#fca5a5" font-family="Arial,sans-serif" font-weight="900" font-size="7.5" text-anchor="middle" letter-spacing="1.4">EXCLUSIVE</text></svg>'
+        ),
+      isVerified: true,
+      bio: "Breaking celebrity gossip, exclusive court filings & entertainment news.",
+      followersCount: 6400000,
+      followingCount: 12,
+    },
     golden_globes: {
       id: "golden_globes",
       name: "Globe Actor Awards",
       username: "globeactorawards",
-      avatar: "https://upload.wikimedia.org/wikipedia/en/thumb/e/ef/Golden_Globe_Awards_logo.svg/1200px-Golden_Globe_Awards_logo.svg.png",
+      avatar:
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#18181b"/><circle cx="32" cy="24" r="13" fill="none" stroke="#f59e0b" stroke-width="2.5"/><ellipse cx="32" cy="24" rx="6" ry="13" fill="none" stroke="#fbbf24" stroke-width="1.8"/><line x1="19" y1="24" x2="45" y2="24" stroke="#fbbf24" stroke-width="1.8"/><path d="M26 37h12l2 10H24z" fill="#d97706"/><rect x="21" y="47" width="22" height="5" rx="2" fill="#fbbf24"/></svg>'
+        ),
       isVerified: true,
       bio: "#GlobeActorAwards — LIVE Sunday, January 10, 2027 on @CBS and @paramountplus hosted by @NikkiGlaser! 📍 Hollywood, California 🔗 globeactorawards.com",
       followersCount: 1900000,

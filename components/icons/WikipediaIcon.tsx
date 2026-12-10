@@ -1,10 +1,16 @@
-
 import React from 'react';
 
 const WikipediaIcon: React.FC<{ className?: string }> = ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M13.6 5.688l-.45 2.112 2.625 5.25h-2.1l-1.8-3.937-1.8 3.937h-2.1L10.85 7.8l-.45-2.112h6.2zM12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm6.375 14.25h-1.875l-1.95-4.275-1.95 4.275H7.5l-1.5-6.375h1.95l.825 3.6 1.875-4.125h1.65l1.875 4.125.825-3.6h1.95l-1.5 6.375z"/>
-    </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none">
+    {/* Stylized Wikipedya encyclopedia orb & W monogram */}
+    <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.75" />
+    <ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="currentColor" strokeWidth="1.15" strokeOpacity="0.45" />
+    <line x1="2.8" y1="12" x2="21.2" y2="12" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.35" />
+    <path
+      d="M6.4 8.2H8.4L9.9 14.1L11.4 8.6H12.7L14.2 14.1L15.7 8.2H17.6L15.1 16.4H13.4L12.05 11.4L10.7 16.4H8.95L6.4 8.2Z"
+      fill="currentColor"
+    />
+  </svg>
 );
 
 export default WikipediaIcon;

@@ -148,7 +148,7 @@ const AlbumPredictionsView: React.FC = () => {
                     <div className="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
                         <ChartBarIcon className="w-10 h-10 text-white" />
                     </div>
-                    <h1 className="text-3xl font-black mb-2 text-red-500">HITS Daily Double</h1>
+                    <h1 className="text-3xl font-black mb-2 text-red-500">Album Predictions</h1>
                     <p className="text-xl font-bold mb-4">Top 50 Album Predictions</p>
                     <p className="text-zinc-400 mb-8 leading-relaxed">
                         Get exclusive access to early album predictions based on pure sales (vinyl, CD, digital). Track upcoming releases before they even drop!
@@ -175,7 +175,7 @@ const AlbumPredictionsView: React.FC = () => {
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
                 <div className="text-center">
-                    <h1 className="text-2xl font-black tracking-tighter text-red-600 italic">HITS</h1>
+                    <h1 className="text-xl font-black tracking-tight text-zinc-900">Album Predictions</h1>
                     <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Top 50 Predictions (Pure Sales)</p>
                 </div>
                 <div className="w-10" />
@@ -202,10 +202,10 @@ const AlbumPredictionsView: React.FC = () => {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/100 via-black/40 to-transparent" />
                     
                     <div className="absolute top-4 left-4 z-10">
-                        <h1 className="text-4xl font-black tracking-tighter text-yellow-400 italic">HITS</h1>
+                        <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white uppercase">Album Predictions</h1>
                     </div>
                     <div className="absolute top-4 right-4 z-10 text-right">
-                        <p className="text-xs font-bold text-white uppercase tracking-widest">UMG 59% SME 23% WMG 19%</p>
+                        <p className="text-xs font-bold text-white uppercase tracking-widest">YouMG 59% Soney 23% Warnur 19%</p>
                     </div>
 
                     <div className="relative z-10 p-4 md:p-6 w-full text-left">

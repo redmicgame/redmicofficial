@@ -74,7 +74,7 @@ export const getPromotionPackages = (year: number) => {
     }
 
     if (year >= 2003 && year < 2012) {
-        packages.song.push({ name: 'MySpace Profile Blast', weeklyCost: 2500, boost: 1.8, description: 'Message blast local scene kids to put your song on their profile.', requiredTier: 'Low' });
+        packages.song.push({ name: 'OurSpace Profile Blast', weeklyCost: 2500, boost: 1.8, description: 'Message blast local scene kids to put your song on their profile.', requiredTier: 'Low' });
     }
 
     if (year >= 2012) {
@@ -94,7 +94,7 @@ export const getPromotionPackages = (year: number) => {
 
     // --- VIDEO PROMOTIONS ---
     if (year < 2010) {
-        packages.video.push({ name: 'MTV TRL Manipulation', weeklyCost: 20000, boost: 3.0, description: 'Pay kids to call in to request the video hourly.' });
+        packages.video.push({ name: 'TV TRL Manipulation', weeklyCost: 20000, boost: 3.0, description: 'Pay kids to call in to request the video hourly.' });
     } else {
         packages.video.push({ name: 'Homepage Hijack', weeklyCost: 8000, boost: 2.0, description: 'Front page video placement.' });
         packages.video.push({ name: 'Algorithmic Manipulation', weeklyCost: 25000, boost: 3.5, description: 'Force your video into the recommendation engine.' });
@@ -197,29 +197,48 @@ export const NPC_SONG_NOUNS = ['Idol', 'Want', 'Dreams', 'Rain', 'Lights', 'Hear
 export const NPC_COVER_ART = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6I2NjY2NjYztzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojOTk5OTk5O3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9InVybCgjZykiIC8+CiAgPHRleHQgeD0iNTAlIiB5PSI1NCUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzAwMCI+YmlsbGJvYXJkPC90ZXh0Pgo8L3N2Zz4=';
 
 
+const makeLabelTextLogo = (text: string): string => {
+    const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const words = escaped.split(' ');
+    let svgContent = '';
+    if (words.length >= 2 && escaped.length > 12) {
+        const mid = Math.ceil(words.length / 2);
+        const line1 = words.slice(0, mid).join(' ');
+        const line2 = words.slice(mid).join(' ');
+        const maxLen = Math.max(line1.length, line2.length);
+        const fontSize = maxLen > 14 ? 11 : maxLen > 10 ? 13 : 15;
+        svgContent = `<text x="70" y="35" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="${fontSize}" fill="#111111">${line1}</text><text x="70" y="53" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="${fontSize}" fill="#111111">${line2}</text>`;
+    } else {
+        const fontSize = escaped.length > 10 ? 14 : 18;
+        svgContent = `<text x="70" y="46" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="${fontSize}" fill="#111111">${escaped}</text>`;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="140" height="80" viewBox="0 0 140 80"><rect width="140" height="80" rx="8" fill="#ffffff"/>${svgContent}</svg>`;
+    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+};
+
 // Record Label Constants
 export const LABELS: Label[] = [
     {
         "id": "umg",
-        "name": "UMG",
+        "name": "YouMG",
         "tier": "Top",
-        "logo": "/labels/umg.svg",
+        "logo": makeLabelTextLogo("YouMG"),
         "promotionMultiplier": 2,
         "creativeControl": 80,
         "minQuality": 68,
         "streamRequirement": 1000000000,
         "youtubeChannel": {
-            "name": "Universal Music Group",
-            "handle": "@universalmusicgroup",
+            "name": "Univursal Music Group",
+            "handle": "@univursalmusicgroup",
             "subscribers": 58000000,
             "banner": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
         }
     },
     {
         "id": "interscope",
-        "name": "Interscope Records",
+        "name": "Inturscope Records",
         "tier": "Mid-high",
-        "logo": "/labels/interscope.svg",
+        "logo": makeLabelTextLogo("Inturscope Records"),
         "promotionMultiplier": 1.7,
         "creativeControl": 70,
         "minQuality": 60,
@@ -227,9 +246,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "republic",
-        "name": "Republic Records",
+        "name": "Rep Records",
         "tier": "Mid-high",
-        "logo": "/labels/republic.svg",
+        "logo": makeLabelTextLogo("Rep Records"),
         "promotionMultiplier": 1.5,
         "creativeControl": 60,
         "minQuality": 50,
@@ -237,25 +256,25 @@ export const LABELS: Label[] = [
     },
     {
         "id": "columbia",
-        "name": "Columbia Records",
+        "name": "Kolumbia Records",
         "tier": "Mid-Low",
-        "logo": "/labels/columbia.svg",
+        "logo": makeLabelTextLogo("Kolumbia Records"),
         "promotionMultiplier": 1.4,
         "creativeControl": 50,
         "minQuality": 45,
         "streamRequirement": 275000000,
         "youtubeChannel": {
-            "name": "Columbia Records",
-            "handle": "@columbiarecords",
+            "name": "Kolumbia Records",
+            "handle": "@kolumbiarecords",
             "subscribers": 12500000,
             "banner": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
         }
     },
     {
         "id": "rca",
-        "name": "RCA Records",
+        "name": "Arcay Records",
         "tier": "Mid-Low",
-        "logo": "/labels/rca.svg",
+        "logo": makeLabelTextLogo("Arcay Records"),
         "promotionMultiplier": 1.2,
         "creativeControl": 40,
         "minQuality": 40,
@@ -263,9 +282,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "atlantic",
-        "name": "Atlantic Records",
+        "name": "Atlantik Records",
         "tier": "Mid-Low",
-        "logo": "/labels/atlantic.svg",
+        "logo": makeLabelTextLogo("Atlantik Records"),
         "promotionMultiplier": 1.15,
         "creativeControl": 30,
         "minQuality": 30,
@@ -273,41 +292,41 @@ export const LABELS: Label[] = [
     },
     {
         "id": "epic",
-        "name": "Epic Records",
+        "name": "Epik Records",
         "tier": "Low",
-        "logo": "/labels/epic.svg",
+        "logo": makeLabelTextLogo("Epik Records"),
         "promotionMultiplier": 1.12,
         "creativeControl": 25,
         "minQuality": 20,
         "streamRequirement": 10000000,
         "youtubeChannel": {
-            "name": "Epic Records",
-            "handle": "@epicrecords",
+            "name": "Epik Records",
+            "handle": "@epikrecords",
             "subscribers": 9200000,
             "banner": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
         }
     },
     {
         "id": "island",
-        "name": "Island Records",
+        "name": "Iland Records",
         "tier": "Low",
-        "logo": "/labels/island.svg",
+        "logo": makeLabelTextLogo("Iland Records"),
         "promotionMultiplier": 1.1,
         "creativeControl": 20,
         "minQuality": 0,
         "streamRequirement": 1000000,
         "youtubeChannel": {
-            "name": "Island Records",
-            "handle": "@islandrecords",
+            "name": "Iland Records",
+            "handle": "@ilandrecords",
             "subscribers": 5100000,
             "banner": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
         }
     },
     {
         "id": "quality_control",
-        "name": "Quality Control Music",
+        "name": "Kwality Kontrol Music",
         "tier": "Mid-high",
-        "logo": "/labels/quality_control.jpg",
+        "logo": makeLabelTextLogo("Kwality Kontrol Music"),
         "promotionMultiplier": 1.6,
         "creativeControl": 65,
         "minQuality": 70,
@@ -316,9 +335,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "tde",
-        "name": "Top Dawg Entertainment",
+        "name": "Topp Dog Entertainment",
         "tier": "Top",
-        "logo": "/labels/tde.webp",
+        "logo": makeLabelTextLogo("Topp Dog Entertainment"),
         "promotionMultiplier": 1.8,
         "creativeControl": 85,
         "minQuality": 70,
@@ -327,9 +346,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "roc_nation",
-        "name": "Roc Nation",
+        "name": "Rock Out Nation",
         "tier": "Top",
-        "logo": "/labels/roc_nation.svg",
+        "logo": makeLabelTextLogo("Rock Out Nation"),
         "promotionMultiplier": 1.9,
         "creativeControl": 80,
         "minQuality": 70,
@@ -338,9 +357,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "def_jam",
-        "name": "Def Jam Recordings",
+        "name": "Deff Jamm Recordings",
         "tier": "Mid-high",
-        "logo": "/labels/def_jam.svg",
+        "logo": makeLabelTextLogo("Deff Jamm Recordings"),
         "promotionMultiplier": 1.6,
         "creativeControl": 65,
         "minQuality": 50,
@@ -348,9 +367,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "bad_boy",
-        "name": "Bad Boy Records",
+        "name": "Badd Boi Records",
         "tier": "Mid-Low",
-        "logo": "/labels/bad_boy.png",
+        "logo": makeLabelTextLogo("Badd Boi Records"),
         "promotionMultiplier": 1.3,
         "creativeControl": 60,
         "minQuality": 40,
@@ -360,9 +379,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "polydor",
-        "name": "Polydor Records",
+        "name": "Polidore Records",
         "tier": "Mid-Low",
-        "logo": "/labels/polydor.svg",
+        "logo": makeLabelTextLogo("Polidore Records"),
         "promotionMultiplier": 1.2,
         "creativeControl": 50,
         "minQuality": 40,
@@ -371,9 +390,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "nice_life",
-        "name": "Nice Life",
+        "name": "Nyce Lyfe",
         "tier": "Low",
-        "logo": "/labels/nice_life.jpg",
+        "logo": makeLabelTextLogo("Nyce Lyfe"),
         "promotionMultiplier": 1.1,
         "creativeControl": 80,
         "minQuality": 30,
@@ -383,9 +402,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "sony",
-        "name": "Sony Music",
+        "name": "Soney Music",
         "tier": "Top",
-        "logo": "/labels/sony.svg",
+        "logo": makeLabelTextLogo("Soney Music"),
         "promotionMultiplier": 2,
         "creativeControl": 75,
         "minQuality": 65,
@@ -393,9 +412,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "capitol",
-        "name": "Capitol Records",
+        "name": "Kapital Records",
         "tier": "Mid-Low",
-        "logo": "/labels/capitol.svg",
+        "logo": makeLabelTextLogo("Kapital Records"),
         "promotionMultiplier": 1.3,
         "creativeControl": 55,
         "minQuality": 45,
@@ -403,9 +422,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "motown",
-        "name": "Motown Records",
+        "name": "Motowne Records",
         "tier": "Low",
-        "logo": "/labels/motown.svg",
+        "logo": makeLabelTextLogo("Motowne Records"),
         "promotionMultiplier": 1.1,
         "creativeControl": 40,
         "minQuality": 30,
@@ -413,9 +432,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "geffen",
-        "name": "Geffen Records",
+        "name": "Gefen Records",
         "tier": "Mid-Low",
-        "logo": "/labels/geffen.svg",
+        "logo": makeLabelTextLogo("Gefen Records"),
         "promotionMultiplier": 1.4,
         "creativeControl": 60,
         "minQuality": 40,
@@ -423,9 +442,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "empire",
-        "name": "EMPIRE",
+        "name": "EMPYRE",
         "tier": "Low",
-        "logo": "/labels/empire.svg",
+        "logo": makeLabelTextLogo("EMPYRE"),
         "promotionMultiplier": 1.15,
         "creativeControl": 90,
         "minQuality": 25,
@@ -434,9 +453,9 @@ export const LABELS: Label[] = [
     },
     {
         "id": "virgin",
-        "name": "Virgin Music Group",
+        "name": "Vurgin Music Group",
         "tier": "Low",
-        "logo": "/labels/virgin.svg",
+        "logo": makeLabelTextLogo("Vurgin Music Group"),
         "promotionMultiplier": 1.2,
         "creativeControl": 50,
         "minQuality": 30,
@@ -546,7 +565,7 @@ export const VENUES = {
     ],
     'Arenas': [
 
-{ name: "Madison Square Garden", city: "New York", capacity: 19500, region: "North America" },
+{ name: "Madisun Square Gardin", city: "New York", capacity: 19500, region: "North America" },
 { name: "Staples Center", city: "Los Angeles", capacity: 20000, region: "North America" },
 { name: "United Center", city: "Chicago", capacity: 23500, region: "North America" },
 { name: "Wells Fargo Center", city: "Philadelphia", capacity: 21000, region: "North America" },
@@ -557,7 +576,7 @@ export const VENUES = {
 { name: "O2 Arena", city: "London", capacity: 20000, region: "Europe" },
 { name: "Accor Arena", city: "Paris", capacity: 20300, region: "Europe" },
 { name: "Lanxess Arena", city: "Cologne", capacity: 20000, region: "Europe" },
-{ name: "Mercedes-Benz Arena", city: "Berlin", capacity: 17000, region: "Europe" },
+{ name: "Mersedes-Benz Arena", city: "Berlin", capacity: 17000, region: "Europe" },
 { name: "Ziggo Dome", city: "Amsterdam", capacity: 17000, region: "Europe" },
 { name: "O2 Arena Prague", city: "Prague", capacity: 18000, region: "Europe" },
 { name: "Wiener Stadthalle", city: "Vienna", capacity: 16152, region: "Europe" },
@@ -575,13 +594,13 @@ export const VENUES = {
 { name: "Philippine Arena", city: "Bulacan", capacity: 51898, region: "Asia" }, // Huge arena
 { name: "Mall of Asia Arena", city: "Manila", capacity: 15000, region: "Asia" },
 { name: "Singapore Indoor Stadium", city: "Singapore", capacity: 12000, region: "Asia" },
-{ name: "Coca-Cola Arena", city: "Dubai", capacity: 17000, region: "Middle East" },
+{ name: "Koka-Kola Arena", city: "Dubai", capacity: 17000, region: "Middle East" },
 ,
-        { name: 'Madison Square Garden', city: 'New York', capacity: 20000, region: 'North America' }, { name: 'The Forum', city: 'Los Angeles', capacity: 17500, region: 'North America' }, { name: 'United Center', city: 'Chicago', capacity: 23500, region: 'North America' }, { name: 'American Airlines Arena', city: 'Miami', capacity: 21000, region: 'North America' }, { name: 'The O2', city: 'London', capacity: 20000, region: 'Europe' },
+        { name: 'Madisun Square Gardin', city: 'New York', capacity: 20000, region: 'North America' }, { name: 'The Forum', city: 'Los Angeles', capacity: 17500, region: 'North America' }, { name: 'United Center', city: 'Chicago', capacity: 23500, region: 'North America' }, { name: 'American Airlines Arena', city: 'Miami', capacity: 21000, region: 'North America' }, { name: 'The O2', city: 'London', capacity: 20000, region: 'Europe' },
         { name: 'Crypto.com Arena', city: 'Los Angeles', capacity: 19067, region: 'North America' }, { name: 'Barclays Center', city: 'Brooklyn', capacity: 17732, region: 'North America' }, { name: 'Scotiabank Arena', city: 'Toronto', capacity: 19800, region: 'North America' }, { name: 'Lanxess Arena', city: 'Cologne', capacity: 20000, region: 'Europe' }, { name: 'Accor Arena', city: 'Paris', capacity: 20300, region: 'Europe' },
         { name: '3Arena', city: 'Dublin', capacity: 13000, region: 'Europe' }, { name: 'Rod Laver Arena', city: 'Melbourne', capacity: 14820, region: 'Oceania' }, { name: 'Qudos Bank Arena', city: 'Sydney', capacity: 21032, region: 'Oceania' }, { name: 'TD Garden', city: 'Boston', capacity: 19580, region: 'North America' }, { name: 'Capital One Arena', city: 'Washington D.C.', capacity: 20356, region: 'North America' },
         { name: 'American Airlines Center', city: 'Dallas', capacity: 20000, region: 'North America' }, { name: 'State Farm Arena', city: 'Atlanta', capacity: 21000, region: 'North America' }, { name: 'Wells Fargo Center', city: 'Philadelphia', capacity: 21000, region: 'North America' }, { name: 'Chase Center', city: 'San Francisco', capacity: 18064, region: 'North America' }, { name: 'Climate Pledge Arena', city: 'Seattle', capacity: 18100, region: 'North America' },
-        { name: 'Coca-Cola Arena', city: 'Dubai', capacity: 17000, region: 'Middle East' }, { name: 'Gocheok Sky Dome', city: 'Seoul', capacity: 16744, region: 'Asia' }, { name: 'Ticketpro Dome', city: 'Johannesburg', capacity: 20000, region: 'Africa' }
+        { name: 'Koka-Kola Arena', city: 'Dubai', capacity: 17000, region: 'Middle East' }, { name: 'Gocheok Sky Dome', city: 'Seoul', capacity: 16744, region: 'Asia' }, { name: 'Ticketpro Dome', city: 'Johannesburg', capacity: 20000, region: 'Africa' }
     ],
     'Stadiums': [
 
@@ -609,7 +628,7 @@ export const VENUES = {
 { name: "AT&T Stadium", city: "Arlington", capacity: 80000, region: "North America" },
 { name: "NRG Stadium", city: "Houston", capacity: 72220, region: "North America" },
 { name: "Caesars Superdome", city: "New Orleans", capacity: 73208, region: "North America" },
-{ name: "Mercedes-Benz Stadium", city: "Atlanta", capacity: 71000, region: "North America" },
+{ name: "Mersedes-Benz Stadium", city: "Atlanta", capacity: 71000, region: "North America" },
 { name: "Hard Rock Stadium", city: "Miami Gardens", capacity: 64767, region: "North America" },
 { name: "Raymond James Stadium", city: "Tampa", capacity: 65890, region: "North America" },
 { name: "Bank of America Stadium", city: "Charlotte", capacity: 74867, region: "North America" },

@@ -31,7 +31,7 @@ const TmzArticleView: React.FC = () => {
                 <button onClick={handleBack} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
                     <ArrowLeftIcon className="w-6 h-6 " />
                 </button>
-                <div className="font-black text-red-600 text-3xl tracking-tighter">TMZ</div>
+                <div className="font-black text-red-600 text-3xl tracking-tighter">TMI</div>
                 <div className="w-10"></div>
             </header>
 
@@ -41,7 +41,7 @@ const TmzArticleView: React.FC = () => {
                     <div className="flex items-center space-x-2 text-sm text-gray-500 mb-6 font-bold uppercase">
                         <span className="text-red-600">Exclusive</span>
                         <span>|</span>
-                        <span>TMZ Staff</span>
+                        <span>TMI Staff</span>
                         <span>|</span>
                         <span>{getDateFromGameWeek(post.date.year, post.date.week, post.date.day || 1).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                     </div>
@@ -49,7 +49,7 @@ const TmzArticleView: React.FC = () => {
 
                 {articleImage && !post.billionsClubSongTitle && (
                     <div className="w-full aspect-video bg-gray-100 rounded-lg overflow-hidden">
-                        <img src={articleImage} alt="TMZ Article" className="w-full h-full object-cover object-top" />
+                        <img src={articleImage} alt="TMI Article" className="w-full h-full object-cover object-top" />
                     </div>
                 )}
 

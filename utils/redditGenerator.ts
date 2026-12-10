@@ -441,7 +441,7 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
       const comments = buildCommentThread(
         [
           {
-            text: `Praying Ticketmaster's dynamic pricing doesn't charge my rent for nosebleeds. Good luck in the presale queue everyone! 🕯️`,
+            text: `Praying Tour's dynamic pricing doesn't charge my rent for nosebleeds. Good luck in the presale queue everyone! 🕯️`,
             replies: [
               { text: `Already setting five alarms for the artist presale code tomorrow morning lol.` },
             ],

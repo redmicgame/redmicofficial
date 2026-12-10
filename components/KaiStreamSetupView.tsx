@@ -8,7 +8,7 @@ import ImageIcon from './icons/ImageIcon';
 const KaiStreamSetupView: React.FC = () => {
     const { gameState, dispatch, activeArtistData } = useGame();
     
-    const [location, setLocation] = useState<StreamLocation>('Disneyworld');
+    const [location, setLocation] = useState<StreamLocation>('Disneeworld');
     const [songId, setSongId] = useState<string>('');
     const [promoBanner, setPromoBanner] = useState<string>('');
     const [ytThumbnail, setYtThumbnail] = useState<string>('');
@@ -54,7 +54,7 @@ const KaiStreamSetupView: React.FC = () => {
             
             <main className="flex-grow overflow-y-auto p-4 space-y-6">
                 <div className="bg-[#9146FF]/10 border border-[#9146FF]/30 p-4 rounded-xl text-purple-100">
-                    <p className="font-bold text-[#9146FF] mb-1">Twitch Stream Details</p>
+                    <p className="font-bold text-[#9146FF] mb-1">Twich Stream Details</p>
                     <p className="text-sm">Kai Cenat will announce the stream next week and go live the week after. It provides a 30% stream boost to the selected song for 2 weeks.</p>
                 </div>
 
@@ -66,7 +66,7 @@ const KaiStreamSetupView: React.FC = () => {
                             value={location}
                             onChange={(e) => setLocation(e.target.value as StreamLocation)}
                         >
-                            <option value="Disneyworld">Disneyworld (US location)</option>
+                            <option value="Disneeworld">Disneeworld (US location)</option>
                             <option value="Normal Stream">Normal stream (at his house, US location)</option>
                             <option value="LA Pop Up">LA pop up stream (US location)</option>
                             <option value="Petting Zoo">Petting Zoo Stream (At Asia)</option>

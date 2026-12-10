@@ -36,7 +36,7 @@ export const GoogleView: React.FC = () => {
     const isMatchArtist = lowerQuery === artistProfile.name.toLowerCase();
     const isMatchTour = (lowerQuery.includes('tour') || lowerQuery.includes('tours')) && lowerQuery.includes(artistProfile.name.toLowerCase()) || lowerQuery === 'tour';
     const isMatchNetWorth = lowerQuery.includes('net worth') && lowerQuery.includes(artistProfile.name.toLowerCase());
-    const isTmzQuery = lowerQuery.includes('tmz') || lowerQuery.includes('paparazzi');
+    const isTmzQuery = lowerQuery.includes('tmi') || lowerQuery.includes('tmz') || lowerQuery.includes('paparazzi');
     const isMatchTmzArtist = isTmzQuery && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchTmzGeneral = isTmzQuery && !isMatchTmzArtist;
     const isMatchBeef = (lowerQuery.includes('beef') || lowerQuery.includes('drama') || lowerQuery.includes('twitter') || lowerQuery.includes('x') || lowerQuery.includes('y')) && lowerQuery.includes(artistProfile.name.toLowerCase());
@@ -61,8 +61,8 @@ export const GoogleView: React.FC = () => {
     const isMatchCurrency = lowerQuery.includes('usd') || lowerQuery.includes('eur') || lowerQuery.includes('gbp') || lowerQuery.includes('currency') || lowerQuery.includes('to cad');
     const isMatchRecipe = lowerQuery.includes('recipe') || lowerQuery.includes('how to make');
     
-    const isMatchBrandDeals = lowerQuery.includes('brand deal') || lowerQuery.includes('sponsor') || lowerQuery.includes('endorsement') || ['nike', 'gucci', 'calvin klein', 'pepsi', 'coca cola', 'apple', 'louis vuitton', 'mcdonalds'].some(b => lowerQuery.includes(b));
-    const isMatchVideoGames = lowerQuery.includes('video game') || lowerQuery.includes('soundtrack') || ['gta 6', 'fortnite', 'fifa', 'nba 2k', 'cyberpunk', 'madden', 'call of duty', 'valorant'].some(g => lowerQuery.includes(g));
+    const isMatchBrandDeals = lowerQuery.includes('brand deal') || lowerQuery.includes('sponsor') || lowerQuery.includes('endorsement') || ['nike', 'nyke', 'gucci', 'guchii', 'calvin klein', 'pepsi', 'pepsee', 'coca cola', 'koka-kola', 'koka kola', 'apple', 'louis vuitton', 'louie vuton', 'mcdonalds'].some(b => lowerQuery.includes(b));
+    const isMatchVideoGames = lowerQuery.includes('video game') || lowerQuery.includes('soundtrack') || ['gta 6', 'fortnite', 'fortnyte', 'fifa', 'nba 2k', 'cyberpunk', 'madden', 'call of duty', 'valorant'].some(g => lowerQuery.includes(g));
 
     const isMatchAnySpecial = isMatchArtist || isMatchTour || isMatchBrandDeals || isMatchVideoGames || isMatchNetWorth || isTmzQuery || isMatchBeef || isMatchDating || isMatchUpcoming || isMatchBillboard || isMatchOnlyFans || isMatchCatalog || isMatchAwards || isMatchCoachella || isMatchSpotifyCharts || isMatchPayola || isMatchWeather || isMatchCalc || isMatchStock || isMatchTime || isMatchStopwatch || isMatchDefine || isMatchTranslate || isMatchFlights || isMatchCurrency || isMatchRecipe;
 
@@ -108,7 +108,7 @@ export const GoogleView: React.FC = () => {
                             <ArrowLeftIcon className="w-5 h-5" />
                         </button>
                         <div className="font-serif text-xl tracking-tight relative pr-4">
-                            WIKIPEDIA<span className="text-xs absolute -right-0 top-0">®</span>
+                            WIKIPEDYA<span className="text-xs absolute -right-0 top-0">®</span>
                         </div>
                     </header>
                     <main className="max-w-4xl mx-auto p-4 flex flex-col md:flex-row-reverse gap-8 mt-4">
@@ -155,7 +155,7 @@ export const GoogleView: React.FC = () => {
                         <button onClick={() => setReadingArticle(null)} className="p-2 text-white hover:text-red-500 transition-colors">
                             <ArrowLeftIcon className="w-6 h-6" />
                         </button>
-                        <div className="font-black text-4xl tracking-tighter text-red-600 italic">TMZ</div>
+                        <div className="font-black text-4xl tracking-tighter text-red-600 italic">TMI</div>
                     </header>
                     <div className="max-w-2xl mx-auto p-4 sm:p-6 mt-4">
                         <div className="inline-block bg-red-600 text-white font-black px-3 py-1 text-sm uppercase tracking-widest mb-4 rotate-1">EXCLUSIVE</div>
@@ -164,7 +164,7 @@ export const GoogleView: React.FC = () => {
                             <div className="w-full h-64 md:h-96 relative border-4 border-red-600 rotate-[-1deg] mb-6">
                                 <img src={activeArtistData.artistImages[Math.floor(Math.random() * activeArtistData.artistImages.length)]} className="w-full h-full object-cover grayscale opacity-90 contrast-125" alt="Paparazzi shot" />
                                 <div className="absolute inset-0 bg-red-600 mix-blend-color-burn opacity-20 pointer-events-none"></div>
-                                <div className="absolute right-2 bottom-2 bg-black text-white font-black text-xs px-2 py-1 opacity-70">TMZ.COM</div>
+                                <div className="absolute right-2 bottom-2 bg-black text-white font-black text-xs px-2 py-1 opacity-70">TMI.COM</div>
                             </div>
                         )}
                         <div className="text-gray-200 whitespace-pre-wrap leading-relaxed text-xl font-medium tracking-wide">
@@ -187,7 +187,7 @@ export const GoogleView: React.FC = () => {
                             <ArrowLeftIcon className="w-6 h-6" />
                         </button>
                         <div className="font-serif font-black text-2xl md:text-3xl tracking-tighter text-red-600 uppercase mx-auto flex items-center flex-1 justify-center">
-                            Rolling Stone
+                            Falling Rocks
                         </div>
                         <div className="w-10"></div>
                     </header>
@@ -196,7 +196,7 @@ export const GoogleView: React.FC = () => {
                             <span>Music</span> <span>•</span> <span>News</span>
                         </div>
                         <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6">{readingArticle.title}</h1>
-                        <p className="font-bold text-gray-400 mb-6 uppercase tracking-wider text-sm border-b pb-4">By RS Staff</p>
+                        <p className="font-bold text-gray-400 mb-6 uppercase tracking-wider text-sm border-b pb-4">By Falling Rocks Staff</p>
                         
                         {activeArtistData.artistImages && activeArtistData.artistImages.length > 0 && (
                             <img src={activeArtistData.artistImages[0]} className="w-full aspect-[16/9] object-cover mb-8 shadow-sm" alt="Artist performance" />
@@ -405,7 +405,7 @@ export const GoogleView: React.FC = () => {
                                 <p className="text-xs text-gray-400 mb-1 tracking-wider uppercase">Top Story</p>
                                 <h3 className="text-xl font-medium text-[#8ab4f8] hover:underline text-[#8ab4f8] cursor-pointer mb-2" onClick={() => setReadingArticle({
                                     title: `${activeQuery} Breaks Internet With Latest Move`,
-                                    url: 'https://www.variety.com/music/news/top-story',
+                                    url: 'https://www.varietee.com/music/news/top-story',
                                     content: `The entire timeline is talking about ${activeQuery} right now.\n\nFollowing a series of highly analyzed moves, industry insiders suggest this might be part of a larger strategy. Millions of fans have flooded social media to share their thoughts.\n\n"We haven't seen anything like this in years," an expert reported.`,
                                     type: 'news'
                                 })}>
@@ -424,9 +424,9 @@ export const GoogleView: React.FC = () => {
                             {isTmzQuery && (
                                 <div className="border-l-4 border-red-600 rounded-lg overflow-hidden shadow-sm bg-gray-50 p-4 flex gap-4">
                                     <div className="flex-1">
-                                        <h3 className="text-lg font-black text-red-600 hover:underline text-[#8ab4f8] cursor-pointer mb-1" onClick={() => setReadingArticle({title: `EXCLUSIVE: The Truth About ${activeQuery}`, url: 'https://tmz.com/exclusive-truth', content: `TMZ has obtained exclusive footage that completely changes the narrative.\n\nThe drama is just beginning.`, type: 'tmz'})}>EXCLUSIVE: The Truth About {activeQuery}</h3>
-                                        <p className="text-sm text-gray-200 font-medium mb-2 line-clamp-2">TMZ got the latest scoop on what's REALLY happening behind closed doors.</p>
-                                        <div className="text-xs text-gray-400 font-bold uppercase tracking-wider">TMZ • 10 mins ago</div>
+                                        <h3 className="text-lg font-black text-red-600 hover:underline text-[#8ab4f8] cursor-pointer mb-1" onClick={() => setReadingArticle({title: `EXCLUSIVE: The Truth About ${activeQuery}`, url: 'https://tmi.com/exclusive-truth', content: `TMI has obtained exclusive footage that completely changes the narrative.\n\nThe drama is just beginning.`, type: 'tmz'})}>EXCLUSIVE: The Truth About {activeQuery}</h3>
+                                        <p className="text-sm text-gray-200 font-medium mb-2 line-clamp-2">TMI got the latest scoop on what's REALLY happening behind closed doors.</p>
+                                        <div className="text-xs text-gray-400 font-bold uppercase tracking-wider">TMI • 10 mins ago</div>
                                     </div>
                                 </div>
                             )}
@@ -443,7 +443,7 @@ export const GoogleView: React.FC = () => {
                             </h2>
                             <h3 className="text-lg font-bold text-red-900 hover:underline text-[#8ab4f8] cursor-pointer" onClick={() => setReadingArticle({
                                 title: `Is ${artistProfile.name} Officially Canceled?`,
-                                url: 'https://tmz.com/scandal',
+                                url: 'https://tmi.com/scandal',
                                 content: `The internet has turned against ${artistProfile.name} in what appears to be the biggest backlash of their career.\n\nFollowing a string of highly controversial moves, the public image of the star is currently in freefall. Fans are abandoning ship and the hate is dominating social platforms.\n\nWill they ever recover from this? PR experts are highly doubtful.`,
                                 type: 'tmz'
                             })}>
@@ -475,11 +475,11 @@ export const GoogleView: React.FC = () => {
                                 </p>
                                 <a href="#" onClick={(e) => { e.preventDefault(); setReadingArticle({
                                     title: artistProfile.name,
-                                    url: `https://en.wikipedia.org/wiki/${artistProfile.name.replace(/ /g, '_')}`,
+                                    url: `https://en.wikipedya.org/wiki/${artistProfile.name.replace(/ /g, '_')}`,
                                     content: `${artistProfile.name} (born ${(gameState.startYear || gameState.date.year) - (artistProfile.age || 25)}) is a widely recognized global recording artist. Known for a distinctive style and massive achievements on global charts.\n\nEarly Life and Career\nThe origins and early development of their career show a clear trajectory toward mainstream success. During the initial phases, ${artistProfile.name} established a core fanbase known as ${artistProfile.fandomName}.\n\nLegacy\nWith numerous albums under their belt, the cultural impact of ${artistProfile.name} is still being measured today, with numerous accolades and critical recognition across the music industry.`,
                                     type: 'wikipedia',
                                     extraData: { releasesLength: activeArtistData.releases?.length || 0 }
-                                }); }} className="text-sm text-[#8ab4f8] hover:underline text-[#8ab4f8]">Wikipedia</a>
+                                }); }} className="text-sm text-[#8ab4f8] hover:underline text-[#8ab4f8]">Wikipedya</a>
 
                                 <div className="mt-4 border-t border-gray-100 pt-4 space-y-2">
                                     <div className="flex text-sm">
@@ -517,14 +517,14 @@ export const GoogleView: React.FC = () => {
                             <h2 className="text-xl text-gray-200 font-medium">Gossip & News Results</h2>
                             {isMatchTmzArtist ? (
                                 <div className="border border-zinc-700 rounded-xl overflow-hidden shadow-sm bg-[#202124] p-4">
-                                    <h1 className="text-2xl font-bold text-red-600 mb-2">TMZ EXCLUSIVE</h1>
+                                    <h1 className="text-2xl font-bold text-red-600 mb-2">TMI EXCLUSIVE</h1>
                                     <p className="text-gray-200 text-lg italic mb-2">"{artistProfile.name} Caught on Camera!"</p>
                                     <p className="text-sm text-gray-300 font-medium max-w-prose">
                                         See the latest photos and rumors surrounding the global superstar. Inside sources say {artistProfile.name} was spotted leaving a private party early this morning.
                                     </p>
                                     <button className="mt-4 px-4 py-2 bg-red-600 text-white font-bold text-sm uppercase hover:bg-black transition-colors" onClick={() => setReadingArticle({
                                         title: `${artistProfile.name} CAUGHT IN LA!`,
-                                        url: 'https://www.tmz.com/exclusive',
+                                        url: 'https://www.tmi.com/exclusive',
                                         content: `We got ${artistProfile.name} out in Los Angeles and you won't believe what happened next.\n\nThe global superstar was seen leaving a highly exclusive afterparty surrounded by security. Fans were hounding the exit but our sources got the exclusive shots.\n\nIs ${artistProfile.name} preparing for a massive new release or just blowing off steam? We're hearing whispers of major label drama behind the scenes...`,
                                         type: 'tmz'
                                     })}>Read Full Article</button>
@@ -533,8 +533,8 @@ export const GoogleView: React.FC = () => {
                                 <div className="border border-zinc-700 rounded-lg shadow-sm bg-[#202124] p-4">
                                     <h3 className="text-xl text-red-600 font-black mb-1" onClick={() => setReadingArticle({
                                         title: `HOLLYWOOD MELTDOWN`,
-                                        url: 'https://www.tmz.com/latest',
-                                        content: `Multiple A-Listers are currently in talks to restructure their teams after massive leaks.\n\nThe industry is shaken right now. Keep it locked on TMZ for the latest.`,
+                                        url: 'https://www.tmi.com/latest',
+                                        content: `Multiple A-Listers are currently in talks to restructure their teams after massive leaks.\n\nThe industry is shaken right now. Keep it locked on TMI for the latest.`,
                                         type: 'tmz'
                                     })}>LATEST RED CARPET DISASTERS</h3>
                                     <p className="text-sm text-gray-400 line-clamp-2">The entertainment world is reeling from last night's events...</p>
@@ -627,7 +627,7 @@ export const GoogleView: React.FC = () => {
                                             <div>
                                                 <div className="font-semibold text-[#8ab4f8] hover:underline text-[#8ab4f8] cursor-pointer" onClick={() => setReadingArticle({
                                                     title: `${artistProfile.name} Teases Upcoming Release "${r.title}"`,
-                                                    url: 'https://www.billboard.com/music-news',
+                                                    url: 'https://www.heatcharts.com/music-news',
                                                     content: `The highly anticipated release of "${r.title}" is officially on the horizon.\n\nFans have been dissecting every cryptic social media post for clues. Industry insiders believe this drop could shatter streaming records.\n\nStay tuned for the official date.`,
                                                     type: 'news'
                                                 })}>{r.title}</div>
@@ -647,7 +647,7 @@ export const GoogleView: React.FC = () => {
                             <h1 className="text-2xl font-black uppercase tracking-widest text-[#8ab4f8] mb-2">Heat Charts</h1>
                             <h3 className="text-lg font-bold text-gray-100 hover:text-[#8ab4f8] cursor-pointer" onClick={() => setReadingArticle({
                                 title: `${artistProfile.name} Achieves Major Milestone on Heat Charts`,
-                                url: 'https://www.billboard.com/charts',
+                                url: 'https://www.heatcharts.com/charts',
                                 content: `Chart history has been made again.\n\n${artistProfile.name} continues their streak of incredible charting hits. With this latest entry, they cement their status as one of the defining artists of the decade.`,
                                 type: 'news'
                             })}>
@@ -658,7 +658,7 @@ export const GoogleView: React.FC = () => {
                             </p>
                             <button className="mt-3 text-sm font-bold text-[#8ab4f8]" onClick={() => setReadingArticle({
                                 title: `The Biggest Hits of ${artistProfile.name}'s Career`,
-                                url: 'https://www.billboard.com/lists',
+                                url: 'https://www.heatcharts.com/lists',
                                 content: `A ranking of their absolute biggest smashes on the Heat 100.\n\nFrom their debut entries to their multi-week number one hits, ${artistProfile.name} has proven they know how to stay on top.`,
                                 type: 'news'
                             })}>See Full Chart History</button>
@@ -683,7 +683,7 @@ export const GoogleView: React.FC = () => {
                                     <p className="text-sm text-gray-300 mt-1">Exclusive behind-the-scenes content directly from the artist. Monthly subscription available now.</p>
                                     <button className="mt-3 px-4 py-2 bg-[#00AFF0] text-white font-bold rounded hover:bg-blue-600 transition-colors" onClick={() => setReadingArticle({
                                         title: `${artistProfile.name}'s Subscriber Count Explodes`,
-                                        url: 'https://www.tmz.com/privatepays',
+                                        url: 'https://www.tmi.com/privatepays',
                                         content: `Sources tell us ${artistProfile.name} is making massive bank on the platform.\n\nTheir recent content drop caused the site to briefly crash for several users.`,
                                         type: 'tmz'
                                     })}>View Profile</button>
@@ -751,7 +751,7 @@ export const GoogleView: React.FC = () => {
                             <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-pink-500 mb-2">Coachella & Festivals</h2>
                             <h3 className="font-medium text-[#8ab4f8] hover:underline text-[#8ab4f8] cursor-pointer" onClick={() => setReadingArticle({
                                 title: `${artistProfile.name} Rumored to Headline Major Festival`,
-                                url: 'https://www.rollingstone.com/music-festivals',
+                                url: 'https://www.fallingrocks.com/music-festivals',
                                 content: `The rumors are getting stronger.\n\nMultiple sources report that ${artistProfile.name} is in final negotiations to headline one of the year's biggest music festivals.\n\nIf true, it will be their biggest live performance to date.`,
                                 type: 'rollingstone'
                             })}>
@@ -813,11 +813,11 @@ export const GoogleView: React.FC = () => {
                             <p className="text-sm text-gray-400 mb-4">You can negotiate and sign these brand deals if you meet the popularity and public image requirements.</p>
                             <div className="space-y-4">
                                 {[
-                                    { id: 'nike', name: 'Nike', cash: 20000000, reqPop: 80, reqImg: 60, desc: 'Global athletic footwear and apparel campaign.', hashtag: '#NikexArtist', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg' },
-                                    { id: 'gucci', name: 'Gucci', cash: 15000000, reqPop: 70, reqImg: 50, desc: 'High-fashion ambassador deal including runway appearances.', hashtag: '#GucciAmbassador', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Gucci_logo.svg' },
-                                    { id: 'pepsi', name: 'Pepsi', cash: 10000000, reqPop: 60, reqImg: 40, desc: 'Star in a major Super Bowl commercial.', hashtag: '#PepsiPartner', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/0/0f/Pepsi_logo_2014.svg' },
-                                    { id: 'calvinklein', name: 'Calvin Klein', cash: 5000000, reqPop: 40, reqImg: 30, desc: 'Underwear modeling campaign across billboards worldwide.', hashtag: '#MyCalvins', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/4/4b/Calvin_Klein_logo.svg' },
-                                    { id: 'loreal', name: 'L\'Oréal', cash: 8000000, reqPop: 55, reqImg: 50, desc: 'Global cosmetics and beauty ambassadorship.', hashtag: '#LorealPartner', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/9/9d/L%27Or%C3%A9al_logo.svg' },
+                                    { id: 'nike', name: 'Nyke', cash: 20000000, reqPop: 80, reqImg: 60, desc: 'Global athletic footwear and apparel campaign.', hashtag: '#NykexArtist', brandImage: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23111111'/><text x='32' y='40' text-anchor='middle' font-family='Arial Black,sans-serif' font-style='italic' font-size='18' fill='%23ffffff'>NYKE</text></svg>" },
+                                    { id: 'gucci', name: 'Guchii', cash: 15000000, reqPop: 70, reqImg: 50, desc: 'High-fashion ambassador deal including runway appearances.', hashtag: '#GuchiiAmbassador', brandImage: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231c3d2e'/><text x='32' y='39' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='14' fill='%23d4af37'>GUCHII</text></svg>" },
+                                    { id: 'pepsi', name: 'Pepsee', cash: 10000000, reqPop: 60, reqImg: 40, desc: 'Star in a major Super Bowl commercial.', hashtag: '#PepseePartner', brandImage: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23004B93'/><circle cx='32' cy='32' r='18' fill='%23E32934'/><text x='32' y='37' text-anchor='middle' font-family='Arial Black,sans-serif' font-size='11' fill='%23ffffff'>PEPSEE</text></svg>" },
+                                    { id: 'calvinklein', name: 'Calvin Klein', cash: 5000000, reqPop: 40, reqImg: 30, desc: 'Underwear modeling campaign across billboards worldwide.', hashtag: '#MyCalvins', brandImage: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2318181b'/><text x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='bold' font-size='22' fill='%23ffffff'>cK</text></svg>" },
+                                    { id: 'loreal', name: 'L\'Oréal', cash: 8000000, reqPop: 55, reqImg: 50, desc: 'Global cosmetics and beauty ambassadorship.', hashtag: '#LorealPartner', brandImage: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2327272a'/><text x='32' y='38' text-anchor='middle' font-family='Georgia,serif' font-size='12' fill='%23f5d0fe'>L'ORÉAL</text></svg>" },
                                     { id: 'spotify', name: 'Greenify', cash: 12000000, reqPop: 75, reqImg: 40, desc: 'Exclusive podcast and curated playlist partnership.', hashtag: '#GreenifyExclusive', brandImage: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231DB954'/></svg>" }
                                 ].map(deal => {
                                     const canAfford = activeArtistData.popularity >= deal.reqPop && (activeArtistData.publicImage ?? 80) >= deal.reqImg;
@@ -862,7 +862,7 @@ export const GoogleView: React.FC = () => {
                             <div className="space-y-4">
                                 {[
                                     { id: 'gta6', name: 'GTA 6 Soundtrack', cash: 5000000, reqPop: 85, desc: 'Get your song featured on the biggest entertainment launch in history.' },
-                                    { id: 'fortnite', name: 'Fortnite In-Game Concert', cash: 15000000, reqPop: 90, desc: 'Perform a live concert event in Fortnite and release a skin.' },
+                                    { id: 'fortnite', name: 'Fortnyte In-Game Concert', cash: 15000000, reqPop: 90, desc: 'Perform a live concert event in Fortnyte and release a skin.' },
                                     { id: 'fifa', name: 'EA Sports FC (FIFA)', cash: 2000000, reqPop: 50, desc: 'Feature on the global football soundtrack.' },
                                     { id: 'nba2k', name: 'NBA 2K', cash: 1000000, reqPop: 40, desc: 'Curate a playlist or feature on the basketball simulator.' },
                                 ].map(game => {
@@ -1115,10 +1115,10 @@ export const GoogleView: React.FC = () => {
                     {activeTab === 'All' && (
                          <div className="space-y-6 mt-6">
                             <div className="max-w-xl">
-                                <p className="text-sm text-gray-200 mb-1">https://www.billboard.com › music › music-news</p>
+                                <p className="text-sm text-gray-200 mb-1">https://www.heatcharts.com › music › music-news</p>
                                 <h3 className="text-xl text-[#8ab4f8] hover:underline text-[#8ab4f8] cursor-pointer leading-tight mb-1" onClick={() => setReadingArticle({
                                     title: `${activeQuery} - Latest News and Updates`,
-                                    url: 'https://www.billboard.com/music/music-news',
+                                    url: 'https://www.heatcharts.com/music/music-news',
                                     content: `In recent news, ${activeQuery} has been making headlines across the entertainment industry. Sources indicate that there are major announcements coming soon.\n\nFans have been eagerly awaiting new developments, with social media speculation reaching an all-time high. Stay tuned for exclusive interviews and behind-the-scenes coverage.`,
                                     type: 'news'
                                 })}>
@@ -1130,14 +1130,14 @@ export const GoogleView: React.FC = () => {
                             </div>
 
                             <div className="max-w-xl">
-                                <p className="text-sm text-gray-200 mb-1">https://en.wikipedia.org › wiki › {activeQuery.replace(/ /g, '_')}</p>
+                                <p className="text-sm text-gray-200 mb-1">https://en.wikipedya.org › wiki › {activeQuery.replace(/ /g, '_')}</p>
                                 <h3 className="text-xl text-[#8ab4f8] hover:underline text-[#8ab4f8] cursor-pointer leading-tight mb-1" onClick={() => setReadingArticle({
-                                    title: `${activeQuery} - Wikipedia`,
-                                    url: `https://en.wikipedia.org/wiki/${activeQuery.replace(/ /g, '_')}`,
+                                    title: `${activeQuery} - Wikipedya`,
+                                    url: `https://en.wikipedya.org/wiki/${activeQuery.replace(/ /g, '_')}`,
                                     content: `${activeQuery} is a broadly discussed topic in modern media. Content and cultural implications continue to evolve.\n\nEarly Life and Career\nThe origins and early development of ${activeQuery} show a clear trajectory toward mainstream success.\n\nLegacy\nThe cultural impact is still being measured today, with numerous accolades and critical recognition.`,
                                     type: 'wikipedia'
                                 })}>
-                                    {activeQuery} - Wikipedia
+                                    {activeQuery} - Wikipedya
                                 </h3>
                                 <p className="text-sm text-gray-400 line-clamp-2">
                                     {activeQuery} is a broadly discussed topic in modern media. Content and cultural implications continue to evolve.
@@ -1190,14 +1190,14 @@ export const GoogleView: React.FC = () => {
                             </div>)}
 
                             <div className="max-w-xl">
-                                <p className="text-sm text-gray-200 mb-1">https://www.rollingstone.com › reviews › {activeQuery.replace(/ /g, '-')}</p>
+                                <p className="text-sm text-gray-200 mb-1">https://www.fallingrocks.com › reviews › {activeQuery.replace(/ /g, '-')}</p>
                                 <h3 className="text-xl text-[#8ab4f8] hover:underline text-[#8ab4f8] cursor-pointer leading-tight mb-1" onClick={() => setReadingArticle({
-                                    title: `Rolling Stone: Retrospective Review of ${activeQuery}`,
-                                    url: 'https://www.rollingstone.com/reviews',
+                                    title: `Falling Rocks: Retrospective Review of ${activeQuery}`,
+                                    url: 'https://www.fallingrocks.com/reviews',
                                     content: `Looking back, the impact of ${activeQuery} is undeniable.\n\nWhile criticized heavily upon launch, the cultural significance has only expanded over time. We revisit the moments that defined an entire generation of pop culture.`,
                                     type: 'rollingstone'
                                 })}>
-                                    Rolling Stone: Retrospective Review of {activeQuery}
+                                    Falling Rocks: Retrospective Review of {activeQuery}
                                 </h3>
                                 <p className="text-sm text-gray-400 line-clamp-2">
                                     Our editors look back at the lasting impact and legacy left behind by {activeQuery} and what it means for the future.
@@ -1239,7 +1239,7 @@ export const GoogleView: React.FC = () => {
                         <div className="mt-8 pt-6 border-t border-zinc-700">
                             <h3 className="font-medium text-lg mb-4">Related searches</h3>
                             <div className="flex flex-wrap gap-2">
-                                {[`${artistProfile.name} net worth`, `${artistProfile.name} dating`, `${artistProfile.name} newest album`, `${artistProfile.name} tour dates`, `${artistProfile.name} TMZ controversy`, `${artistProfile.name} Y drama`, `${artistProfile.name} Greenify record`, `${artistProfile.name} masters catalog`].map((str, i) => (
+                                {[`${artistProfile.name} net worth`, `${artistProfile.name} dating`, `${artistProfile.name} newest album`, `${artistProfile.name} tour dates`, `${artistProfile.name} TMI controversy`, `${artistProfile.name} Y drama`, `${artistProfile.name} Greenify record`, `${artistProfile.name} masters catalog`].map((str, i) => (
                                     <button key={i} onClick={() => { setQuery(str); setActiveQuery(str); }} className="px-4 py-2 bg-gray-100 hover:bg-zinc-700 rounded-full text-sm text-gray-200 font-medium transition-colors flex items-center shadow-sm">
                                         <SearchIcon className="w-4 h-4 mr-2 text-gray-400"/>
                                         {str}

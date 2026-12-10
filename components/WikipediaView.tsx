@@ -273,8 +273,8 @@ export const WikipediaView: React.FC = () => {
         const autoSections: Record<string, string> = {
           background: `${artistName} began developing the material for *${release.title}* in ${derivedRecordedYears}. Following initial studio sessions, ${artistName} collaborated with producers across various studios including ${derivedStudios.join(', ')}. The recording process focused on creating a personal, cinematic audio canvas that showcased vocal versatility and atmospheric sound design.`,
           composition: `The album blends elements of alternative R&B, contemporary pop, and electronic synth textures. Lyrically, *${release.title}* explores themes of self-discovery, passion, night-time introspection, and personal evolution. Critics highlighted the album's minimalist basslines, multi-layered harmonies, and smooth transitions between tracks.`,
-          release: `Promoting the album, ${artistName} embarked on an extensive promotional campaign. Lead single "${singlesList[0]?.song.title || releaseSongs[0]?.title || 'Lead Single'}" impacted rhythmic and urban contemporary radio stations, gaining immediate traction on streaming platforms. ${artistName} performed tracks from the album on major late-night television shows including *The Tonight Show Starring Jimmy Fallon* and live festival stages. A dedicated Genius 'Verified' interview breaking down lyrics further heightened fan engagement ahead of release.`,
-          reception: `*${release.title}* received generally positive reviews from music publications and critics. Reviewers praised the polished production quality, praising ${artistName}'s confident artistic identity. Rolling Stone and Fork n’ Pitch noted the project as one of the standout R&B projects of the era.`,
+          release: `Promoting the album, ${artistName} embarked on an extensive promotional campaign. Lead single "${singlesList[0]?.song.title || releaseSongs[0]?.title || 'Lead Single'}" impacted rhythmic and urban contemporary radio stations, gaining immediate traction on streaming platforms. ${artistName} performed tracks from the album on major late-night television shows including *The Tonight Show Starring Jimmee Falon* and live festival stages. A dedicated Jeenius 'Verified' interview breaking down lyrics further heightened fan engagement ahead of release.`,
+          reception: `*${release.title}* received generally positive reviews from music publications and critics. Reviewers praised the polished production quality, praising ${artistName}'s confident artistic identity. Falling Rocks and Fork n’ Pitch noted the project as one of the standout R&B projects of the era.`,
           commercial: `Commercial performance for *${release.title}* was strong across global digital and streaming platforms. The album accumulated over ${(totalStreams / 1e6).toFixed(1)} million streams worldwide. Single releases charted prominently on the Heat 100, earning official sales certifications.`,
         };
 
@@ -402,7 +402,7 @@ Write 3 encyclopedic paragraphs with standard Wikipedia tone.`;
           </button>
           <div className="h-4 w-px bg-zinc-300" />
           <div className="flex items-center gap-1.5 text-black">
-            <span className="font-serif font-bold text-lg tracking-tight">WIKIPEDIA</span>
+            <span className="font-serif font-bold text-lg tracking-tight">WIKIPEDYA</span>
             <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-sans">The Free Encyclopedia</span>
           </div>
         </div>
@@ -411,7 +411,7 @@ Write 3 encyclopedic paragraphs with standard Wikipedia tone.`;
           <button
             onClick={() => openEditModalForSection('lead')}
             className="flex items-center gap-1 px-3 py-1 bg-white border border-zinc-300 hover:bg-zinc-50 text-zinc-800 text-xs font-semibold rounded shadow-sm transition-colors"
-            title="Edit Wikipedia Article"
+            title="Edit Wikipedya Article"
           >
             <EditIcon className="w-3.5 h-3.5 text-zinc-600" />
             <span>Edit</span>
@@ -795,7 +795,7 @@ Write 3 encyclopedic paragraphs with standard Wikipedia tone.`;
             <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-[#f8f9fa]">
               <div className="flex items-center gap-2">
                 <EditIcon className="w-5 h-5 text-blue-600" />
-                <h3 className="font-serif font-bold text-lg text-black">Edit Wikipedia Article Information</h3>
+                <h3 className="font-serif font-bold text-lg text-black">Edit Wikipedya Article Information</h3>
               </div>
               <button
                 onClick={() => setIsEditModalOpen(false)}
@@ -961,7 +961,7 @@ Write 3 encyclopedic paragraphs with standard Wikipedia tone.`;
                 onClick={handleSaveWikipediaEdits}
                 className="px-5 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 shadow-sm"
               >
-                Save Wikipedia Article
+                Save Wikipedya Article
               </button>
             </div>
           </div>

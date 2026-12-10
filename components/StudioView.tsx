@@ -158,7 +158,7 @@ const StudioView: React.FC = () => {
     }, [allPlayerArtists, activeArtist, gameState.customFeatures, gameState.date.year]);
 
     const potentialProducers = useMemo(() => {
-        return ["Metrow Boomen", "Mike Dean", "Rick Rubin", "Pharrell Williams", "Max Martin", "Timbaland", "Benny Blanco", "Mustard", "London on da Track", "Murda Beatz", "Jack Antonoff", "Wheezy", "Boi-1da", "Tay Keith", "Southside", "Dr. Luke", "Kanyay Wes", "Sean Combs", "Phil Spector"].sort();
+        return ["Metrow Boomen", "Myke Deen", "Rik Reubin", "Farell Wiliams", "Maks Marten", "Timburlan", "Benny Blanko", "Musturd", "Lundun on da Trak", "Murda Beetz", "Jak Antonof", "Wheezee", "Boi-Wunda", "Tae Keef", "Sauthsyde", "Dr. Luuk", "Kanyay Wes", "Shawn Kombs", "Fil Spektor"].sort();
     }, []);
 
     const generateRandomNames = (count: number) => {

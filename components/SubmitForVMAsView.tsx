@@ -139,7 +139,7 @@ const SubmitForVMAsView: React.FC = () => {
             </main>
             <div className="p-4 border-t border-zinc-700/50">
                 <button onClick={handleSubmit} className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg">
-                    Submit to MTV
+                    Submit to TV
                 </button>
             </div>
         </div>

@@ -979,7 +979,7 @@ const DatingView: React.FC = () => {
                                 onClick={() => handleReveal('tmz')}
                                 className="w-full bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-bold text-lg transition-colors"
                             >
-                                TMZ
+                                TMI
                             </button>
                             <button 
                                 onClick={() => setRelationshipToReveal(null)}
@@ -1019,7 +1019,7 @@ const DatingView: React.FC = () => {
                         <div className="bg-zinc-800/90 p-4 rounded-xl border border-zinc-700/80 mb-6 text-xs text-zinc-300 space-y-2">
                             <p className="font-semibold text-white text-sm">What happens when you file:</p>
                             <p className="flex items-start gap-2">
-                                <span>📰</span> <span><strong>TMZ Report:</strong> TMZ will immediately report that you filed for divorce after {formatMarriageDuration(
+                                <span>📰</span> <span><strong>TMI Report:</strong> TMI will immediately report that you filed for divorce after {formatMarriageDuration(
                                     activeRelationship.marriedStartYear || activeRelationship.startYear,
                                     activeRelationship.marriedStartWeek || activeRelationship.startWeek || 1,
                                     gameState.date.year,
@@ -2619,7 +2619,7 @@ const DatingView: React.FC = () => {
                                             <li>Family Court decides final <span className="text-white font-semibold">custody %</span> and who pays monthly child support.</li>
                                         </ul>
                                         <p className="text-[11px] text-red-400 pt-1 font-medium">
-                                            ⚠️ Warning: Filing opens financial discovery — TMZ might obtain court documents leaking your monthly income.
+                                            ⚠️ Warning: Filing opens financial discovery — TMI might obtain court documents leaking your monthly income.
                                         </p>
                                     </div>
 
@@ -2664,7 +2664,7 @@ const DatingView: React.FC = () => {
                                 <div className="space-y-4">
                                     {csCase.incomeLeakedByTmz && (
                                         <div className="p-3 bg-red-950/70 border border-red-500/60 rounded-xl text-xs text-red-200 font-semibold">
-                                            🚨 TMZ OBTAINED COURT FILINGS: Your monthly income (${csCase.playerMonthlyIncome.toLocaleString()}/mo) just leaked on Y!
+                                            🚨 TMI OBTAINED COURT FILINGS: Your monthly income (${csCase.playerMonthlyIncome.toLocaleString()}/mo) just leaked on Y!
                                         </div>
                                     )}
 
@@ -2768,7 +2768,7 @@ const DatingView: React.FC = () => {
                                 <div className="space-y-4">
                                     {csCase.incomeLeakedByTmz && (
                                         <div className="p-3 bg-red-950/70 border border-red-500/60 rounded-xl text-xs text-red-200 font-semibold">
-                                            🚨 TMZ LEAKED DOCS: Your monthly income (${csCase.playerMonthlyIncome.toLocaleString()}/mo) leaked during these court proceedings.
+                                            🚨 TMI LEAKED DOCS: Your monthly income (${csCase.playerMonthlyIncome.toLocaleString()}/mo) leaked during these court proceedings.
                                         </div>
                                     )}
 

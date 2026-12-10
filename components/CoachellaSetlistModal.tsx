@@ -83,13 +83,22 @@ const CoachellaSetlistModal: React.FC<CoachellaSetlistModalProps> = ({ isOpen, o
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
                 {/* Header */}
                 <div className="p-5 border-b border-zinc-800 bg-gradient-to-r from-orange-900/30 via-zinc-900 to-amber-900/30 flex items-center justify-between">
-                    <div>
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-400">
-                            <span>Coachella {activeArtistData.coachella?.year || gameState.date.year}</span>
-                            <span>•</span>
-                            <span>{stage}</span>
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-xl bg-gradient-to-b from-amber-400 via-orange-500 to-rose-600 border border-amber-300/40 text-zinc-950 shadow-md">
+                            <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none">
+                                <circle cx="12" cy="9" r="4" fill="#FEF08A" />
+                                <path d="M2 18.5C5.5 14 8.5 14 12 18.5C15 15 18 15 22 18.5V21H2V18.5Z" fill="currentColor" />
+                                <path d="M16.5 15.5V9.5M16.5 9.5C14.8 8.7 13.8 9.2 13 10.2M16.5 9.5C18.2 8.7 19.2 9.2 20 10.2M16.5 9.5C15.5 7.7 16 6.8 17 6" stroke="#18181B" strokeWidth="1.35" strokeLinecap="round" />
+                            </svg>
                         </div>
-                        <h2 className="text-xl font-black text-white mt-0.5">Select Coachella Setlist</h2>
+                        <div>
+                            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-400">
+                                <span>Coachella {activeArtistData.coachella?.year || gameState.date.year}</span>
+                                <span>•</span>
+                                <span>{stage}</span>
+                            </div>
+                            <h2 className="text-xl font-black text-white mt-0.5">Select Coachella Setlist</h2>
+                        </div>
                     </div>
                     <button onClick={onClose} className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition-colors">
                         <XMarkIcon className="w-5 h-5" />

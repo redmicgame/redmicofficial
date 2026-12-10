@@ -508,8 +508,8 @@ const MiscTab: React.FC = () => {
                 </div>
 
                 <div className="bg-zinc-800 p-4 rounded-lg">
-                    <h3 className="font-bold text-lg mb-2">Paparazzi Photos (for TMZ)</h3>
-                    <p className="text-sm text-zinc-400 mb-4">Upload "paparazzi" style photos. TMZ may post these on Y, creating news and controversy.</p>
+                    <h3 className="font-bold text-lg mb-2">Paparazzi Photos (for TMI)</h3>
+                    <p className="text-sm text-zinc-400 mb-4">Upload "paparazzi" style photos. TMI may post these on Y, creating news and controversy.</p>
                     <div className="space-y-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <label htmlFor="paparazzi-upload" className="w-full aspect-video bg-zinc-700 rounded-md border-2 border-dashed border-zinc-500 flex items-center justify-center cursor-pointer hover:border-red-500">

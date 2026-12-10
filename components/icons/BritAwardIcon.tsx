@@ -7,15 +7,31 @@ interface BritAwardIconProps {
 
 export const BritAwardIcon: React.FC<BritAwardIconProps> = ({ className = "w-6 h-6", title }) => {
   return (
-    <svg 
-      className={className} 
-      viewBox="0 0 24 24" 
-      fill="currentColor" 
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
       {title && <title>{title}</title>}
-      {/* Stylized BRITs statuette / figure */}
-      <path d="M12 2C10.62 2 9.5 3.12 9.5 4.5C9.5 5.88 10.62 7 12 7C13.38 7 14.5 5.88 14.5 4.5C14.5 3.12 13.38 2 12 2ZM10 8.5C7.8 8.5 6 10.3 6 12.5V14H8V21C8 21.55 8.45 22 9 22H15C15.55 22 16 21.55 16 21V14H18V12.5C18 10.3 16.2 8.5 14 8.5H10ZM11 14H13V20H11V14ZM8.5 11C8.5 10.17 9.17 9.5 10 9.5H14C14.83 9.5 15.5 10.17 15.5 11V12.5H8.5V11Z" />
+      {/* Stylized sculpted trophy crest & winged crown emblem for The BRIT Awards */}
+      <path
+        d="M5 6.5L8.5 9L12 3.5L15.5 9L19 6.5L17.2 13H6.8L5 6.5Z"
+        fill="currentColor"
+        fillOpacity="0.92"
+      />
+      <circle cx="12" cy="2.3" r="1.1" fill="currentColor" />
+      <path
+        d="M8.5 14.5H15.5L14.2 18.2H9.8L8.5 14.5Z"
+        fill="currentColor"
+        fillOpacity="0.75"
+      />
+      <rect x="7" y="19.5" width="10" height="2.2" rx="1" fill="currentColor" />
+      <path
+        d="M9.5 9.2L12 6.8L14.5 9.2L12 11.4L9.5 9.2Z"
+        fill="#09090B"
+        fillOpacity="0.45"
+      />
     </svg>
   );
 };

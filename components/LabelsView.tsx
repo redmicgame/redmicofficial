@@ -33,8 +33,8 @@ const getLabelSplit = (label: Label) => {
 
 const LabelCard: React.FC<{ label: Label, onSign: (label: Label) => void, canSign: boolean, isStreamingActive: boolean }> = ({ label, onSign, canSign, isStreamingActive }) => (
     <div className={`bg-zinc-800 p-4 rounded-lg flex flex-col items-center text-center transition-opacity ${!canSign ? 'opacity-50' : ''}`}>
-        <div className="w-20 h-20 rounded-xl bg-white border border-zinc-200 p-2.5 flex items-center justify-center mb-3 shadow-md">
-            <img src={label.logo} alt={label.name} className="max-w-full max-h-full object-contain" />
+        <div className="min-h-14 w-full rounded-xl bg-white border border-zinc-200 px-3 py-2 flex items-center justify-center mb-3 shadow-md">
+            <span className="text-zinc-900 font-black text-sm tracking-tight leading-tight text-center">{label.name}</span>
         </div>
         <h3 className="text-lg font-bold">{label.name}</h3>
         <p className="text-sm font-semibold" style={{ color: label.tier === 'Top' ? '#f59e0b' : '#a1a1aa' }}>{label.tier} Tier</p>
@@ -205,8 +205,8 @@ const SignedView: React.FC<{ contract: Contract }> = ({ contract }) => {
     return (
         <div className="space-y-6">
             <div className="bg-zinc-800 rounded-lg p-6 flex flex-col items-center">
-                <div className="w-24 h-24 rounded-2xl bg-white border border-zinc-200 p-3 flex items-center justify-center mb-4 shadow-md">
-                    <img src={majorLabel.logo} alt={majorLabel.name} className="max-w-full max-h-full object-contain" />
+                <div className="px-4 py-3 rounded-2xl bg-white border border-zinc-200 flex items-center justify-center mb-4 shadow-md max-w-xs">
+                    <span className="text-zinc-900 font-black text-lg tracking-tight text-center">{majorLabel.name}</span>
                 </div>
                 <h3 className="text-2xl font-bold">{majorLabel.name}</h3>
                 <p className="text-zinc-400">{majorLabel.tier} Tier Label</p>
@@ -307,8 +307,8 @@ const SignedView: React.FC<{ contract: Contract }> = ({ contract }) => {
                             return (
                                 <div key={pastLabel.id} className="bg-zinc-800 p-3 rounded-lg">
                                     <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-lg bg-white border border-zinc-200 p-1.5 flex items-center justify-center shrink-0 shadow-sm">
-                                            <img src={pastLabel.logo} alt={pastLabel.name} className="max-w-full max-h-full object-contain"/>
+                                        <div className="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 flex items-center justify-center shrink-0 shadow-sm max-w-[120px]">
+                                            <span className="text-zinc-900 font-black text-[11px] leading-tight text-center">{pastLabel.name}</span>
                                         </div>
                                         <div className="flex-grow">
                                             <p className="font-bold">{pastLabel.name}</p>

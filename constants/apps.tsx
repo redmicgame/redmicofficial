@@ -18,10 +18,10 @@ import OscarAwardIcon from '../components/icons/OscarAwardIcon';
 import GoogleIcon from '../components/icons/GoogleIcon';
 import RedditIcon from '../components/icons/RedditIcon';
 import VogueIcon from '../components/icons/VogueIcon';
-import BillboardIcon from '../components/icons/BillboardIcon';
 import RollingStoneIcon from '../components/icons/RollingStoneIcon';
 import TikTokIcon from '../components/icons/TikTokIcon';
 import RiaaIcon from '../components/icons/RiaaIcon';
+import InstagramIcon from '../components/icons/InstagramIcon';
 
 export interface AppInfo {
     name: string;
@@ -53,18 +53,17 @@ export const APP_CATEGORIES: AppCategory[] = [
     {
         title: 'Social & Video',
         apps: [
-            { name: 'MySpace', description: 'A place for friends', icon: <span className="font-bold text-xl text-[#003399]">My</span>, view: 'myspace', bgColor: '#e9e9e9' },
+            { name: 'OurSpace', description: 'A place for friends', icon: <span className="font-bold text-lg text-[#003399]">Our</span>, view: 'myspace', bgColor: '#e9e9e9' },
             { name: 'DBMI', description: 'Movies, TV and Celebrities', icon: <span className="font-bold text-xl text-black">DBMI</span>, view: 'imdb', bgColor: '#f5c518' },
             { name: 'TV & Film', description: 'Start your own shows & movies', icon: <span className="font-bold text-xl text-amber-400">TV</span>, view: 'tvAndFilm', bgColor: '#18181b' },
             { name: 'TocTic', description: 'Make short videos', icon: <TikTokIcon className="w-8 h-8" />, view: 'tiktok', bgColor: '#000000', iconColor: '#25F4EE' },
-            { name: 'IG', description: 'Share photos visually', icon: <span className="font-bold text-2xl font-serif text-white">IG</span>, view: 'instagram', bgColor: '#E1306C' },
+            { name: 'IG', description: 'Share photos visually', icon: <InstagramIcon className="w-9 h-9" />, view: 'instagram', bgColor: '#18181b' },
             { name: 'Gaggle', description: 'Search the web', icon: <GoogleIcon className="w-8 h-8" />, view: 'google', bgColor: '#FFFFFF', iconColor: '#000000' },
             { name: 'Weirddit', description: 'Read popheads', icon: <RedditIcon className="w-8 h-8" />, view: 'reddit', bgColor: '#FF4500', iconColor: '#FFFFFF' },
             { name: 'Vogh', description: 'Fashion & Style', icon: <VogueIcon className="w-8 h-8" />, view: 'vogue', bgColor: '#FFFFFF', iconColor: '#000000' },
-            { name: 'Billboard', description: 'Music News', icon: <BillboardIcon className="w-8 h-8" />, view: 'billboard_news', bgColor: '#000000', iconColor: '#FFFFFF' },
-            { name: 'Rolling Stone', description: 'Culture & Music', icon: <RollingStoneIcon className="w-8 h-8" />, view: 'rollingstone', bgColor: '#DC2626', iconColor: '#FFFFFF' },
+            { name: 'Falling Rocks', description: 'Culture & Music', icon: <RollingStoneIcon className="w-8 h-8" />, view: 'rollingstone', bgColor: '#DC2626', iconColor: '#FFFFFF' },
             { name: 'Y', description: 'Connect with fans worldwide', icon: <XIcon className="w-7 h-7" />, view: 'x', bgColor: '#000000' },
-            { name: 'MTV', description: 'Music Television', icon: <span className="font-black text-2xl italic">MTV</span>, view: 'mtv', bgColor: '#000000' },
+            { name: 'TV', description: 'Music Television', icon: <span className="font-black text-2xl italic">TV</span>, view: 'mtv', bgColor: '#000000' },
             { name: 'YouView', description: 'Watch and share videos', icon: <YouTubeIcon className="w-8 h-8" />, view: 'youtube', bgColor: '#FF0000' },
             { name: 'REVO', description: 'Distribute your music videos', icon: <span className="font-black text-2xl italic">REVO</span>, view: 'vevo', bgColor: '#FF0000' },
             { name: 'YouView Studio', description: 'Analyze your channel performance', icon: <YouTubeIcon className="w-8 h-8" />, view: 'youtubeStudio', bgColor: '#282828' },
@@ -77,7 +76,7 @@ export const APP_CATEGORIES: AppCategory[] = [
         apps: [
             { name: 'Hits Radio', description: 'Manage radio airplay', icon: <span className="font-black italic text-xl pr-1">HITS</span>, view: 'radioDash', bgColor: '#000000' },
             { name: 'Labels', description: 'Sign a record deal', icon: <BuildingOfficeIcon className="w-8 h-8" />, view: 'labels', bgColor: '#4b5563' },
-            { name: 'Ticketmaster', description: 'Plan and manage your tours', icon: <TicketIcon className="w-8 h-8" />, view: 'tours', bgColor: '#026cdf' },
+            { name: 'Tour', description: 'Plan and manage your tours', icon: <TicketIcon className="w-8 h-8" />, view: 'tours', bgColor: '#026cdf' },
             { name: 'STS (Song to Streaming)', description: 'Digital streaming distribution rights', icon: <span className="font-bold text-xl text-white italic">STS</span>, view: 'ascap', bgColor: '#183b5e' },
             { name: 'Piracy', description: 'Monitor illegal downloads', icon: <span className="font-bold text-xl text-white">LW</span>, view: 'limewire', bgColor: '#2B8B3B' },
             { name: 'Payola', description: 'Influence the industry', icon: <MegaphoneIcon className="w-8 h-8" />, view: 'promote', bgColor: '#ef4444' },
@@ -98,7 +97,7 @@ export const APP_CATEGORIES: AppCategory[] = [
             { name: 'Greenify Podcasts', description: 'Top podcasts', icon: <SpotifyIcon className="w-8 h-8" />, view: 'spotifyPodcasts', bgColor: '#1DB954' },
             { name: 'Greenify for Creators', description: 'Manage podcasts', icon: <SpotifyIcon className="w-8 h-8" />, view: 'spotifyForCreators', bgColor: '#1DB954' },
             { name: 'Greenify for Artists', description: 'Manage your artist profile', icon: <SpotifyIcon className="w-8 h-8" />, view: 'spotifyForArtists', bgColor: '#1DB954' },
-            { name: 'HITS Daily Double', description: 'Album Sales Predictions', icon: <ChartBarIcon className="w-8 h-8" />, view: 'albumPredictions', bgColor: '#DC2626', textColor: '#ffffff' },
+            { name: 'Album Predictions', description: 'Album Sales Predictions', icon: <ChartBarIcon className="w-8 h-8" />, view: 'albumPredictions', bgColor: '#DC2626', textColor: '#ffffff' },
             { name: 'Talk of the Charts', description: 'Early Heat 100 Predictions', icon: <ChartBarIcon className="w-8 h-8" />, view: 'chartPredictions', bgColor: '#d99aff' },
             { name: 'Predictions', description: 'Prediction Markets', icon: <span className="font-extrabold text-[11px] leading-tight text-center text-white">Predict</span>, view: 'kalshi', bgColor: '#00D182' },
             { name: 'GRAMAYS', description: 'Your awards history', icon: <TrophyIcon className="w-8 h-8" />, view: 'grammys', bgColor: '#f59e0b' },
@@ -132,6 +131,7 @@ export const LEGACY_APP_NAME_TO_VIEW: Record<string, GameView> = {
     'Pitchfork': 'pitchfork',
     'Fork n’ Pitch': 'pitchfork',
     'MySpace': 'myspace',
+    'OurSpace': 'myspace',
     'IMDb': 'imdb',
     'DBMI': 'imdb',
     'TV & Film': 'tvAndFilm',
@@ -145,11 +145,12 @@ export const LEGACY_APP_NAME_TO_VIEW: Record<string, GameView> = {
     'Weirddit': 'reddit',
     'Vogue': 'vogue',
     'Vogh': 'vogue',
-    'Billboard': 'billboard_news',
     'Rolling Stone': 'rollingstone',
+    'Falling Rocks': 'rollingstone',
     'X': 'x',
     'Y': 'x',
     'MTV': 'mtv',
+    'TV': 'mtv',
     'YouTube': 'youtube',
     'YouView': 'youtube',
     'Vevo': 'vevo',
@@ -163,6 +164,7 @@ export const LEGACY_APP_NAME_TO_VIEW: Record<string, GameView> = {
     'Hits Radio': 'radioDash',
     'Labels': 'labels',
     'Ticketmaster': 'tours',
+    'Tour': 'tours',
     'ASCAP': 'ascap',
     'STS (Song to Streaming)': 'ascap',
     'Piracy': 'limewire',
@@ -186,6 +188,7 @@ export const LEGACY_APP_NAME_TO_VIEW: Record<string, GameView> = {
     'Spotify for Artists': 'spotifyForArtists',
     'Greenify for Artists': 'spotifyForArtists',
     'HITS Daily Double': 'albumPredictions',
+    'Album Predictions': 'albumPredictions',
     'Talk of the Charts': 'chartPredictions',
     'Kalshi': 'kalshi',
     'Predictions': 'kalshi',

@@ -31,9 +31,9 @@ const resolveUser = (id: string, xUsersList: XUser[] = []): XUser => {
     if (id === 'tmz') {
         return {
             id: 'tmz',
-            name: 'TMZ',
-            username: 'TMZ',
-            avatar: 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=100&h=100&fit=crop',
+            name: 'TMI',
+            username: 'TMI',
+            avatar: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#09090b"/><rect x="4" y="4" width="56" height="56" rx="10" fill="#dc1a1a"/><rect x="4" y="44" width="56" height="16" fill="#09090b"/><text x="32" y="38" fill="#ffffff" font-family="Impact,Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="24" text-anchor="middle" letter-spacing="1">TMI</text><text x="32" y="55" fill="#fca5a5" font-family="Arial,sans-serif" font-weight="900" font-size="7.5" text-anchor="middle" letter-spacing="1.4">EXCLUSIVE</text></svg>'),
             isVerified: true,
         };
     }

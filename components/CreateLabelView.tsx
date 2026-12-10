@@ -140,8 +140,8 @@ const CreateLabelView: React.FC = () => {
                         {availableDeals.map(deal => (
                              <button key={deal.id} onClick={() => setDealWith(deal.id)} className={`p-3 rounded-lg text-left transition-all border-2 ${dealWith === deal.id ? 'border-red-500 bg-red-500/10' : 'border-zinc-700 bg-zinc-800 hover:border-zinc-600'}`}>
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-white border border-zinc-200 rounded-lg flex items-center justify-center p-1 shrink-0 shadow-sm">
-                                        <img src={deal.logo} alt={deal.name} className="w-full h-full object-contain" />
+                                    <div className="px-2.5 py-1.5 bg-white border border-zinc-200 rounded-lg flex items-center justify-center shrink-0 shadow-sm max-w-[120px]">
+                                        <span className="text-zinc-900 font-black text-[11px] leading-tight text-center">{deal.name}</span>
                                     </div>
                                     <div>
                                         <p className="font-bold">Distribution Deal with {deal.name}</p>
@@ -185,8 +185,8 @@ const CreateLabelView: React.FC = () => {
                         {LABELS.map(deal => (
                              <button key={deal.id} onClick={() => setExclusiveLicenseWith(deal.id)} className={`p-3 rounded-lg text-left transition-all border-2 ${exclusiveLicenseWith === deal.id ? 'border-red-500 bg-red-500/10' : 'border-zinc-700 bg-zinc-800 hover:border-zinc-600'}`}>
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-white rounded flex items-center justify-center p-1 shrink-0">
-                                        <img src={deal.logo} alt={deal.name} className="w-full h-full object-contain" />
+                                    <div className="px-2.5 py-1.5 bg-white rounded flex items-center justify-center shrink-0 max-w-[110px]">
+                                        <span className="text-zinc-900 font-black text-[11px] leading-tight text-center">{deal.name}</span>
                                     </div>
                                     <div>
                                         <p className="font-bold">{deal.name}</p>

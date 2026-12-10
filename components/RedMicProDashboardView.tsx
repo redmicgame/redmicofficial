@@ -992,8 +992,8 @@ const RedMicProDashboardView: React.FC = () => {
                                 className="bg-zinc-700 p-3 rounded-md hover:bg-zinc-600 disabled:opacity-50 flex flex-col items-center justify-center text-center"
                                 disabled={contract?.labelId === label.id && !contract.isCustom}
                             >
-                                <div className="w-12 h-12 rounded-lg bg-white border border-zinc-200 p-1.5 flex items-center justify-center mb-1 shadow-sm">
-                                    <img src={label.logo} className="max-w-full max-h-full object-contain" alt={label.name} />
+                                <div className="w-full py-2 px-2 rounded-lg bg-white border border-zinc-200 flex items-center justify-center mb-1 shadow-sm">
+                                    <span className="text-zinc-900 font-black text-xs leading-tight text-center">{label.name}</span>
                                 </div>
                                 <p className="font-bold mt-1 text-xs">{label.name}</p>
                             </button>

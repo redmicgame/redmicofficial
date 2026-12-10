@@ -24,7 +24,7 @@ export const RollingStoneSiteView: React.FC<{ initialArticle?: any, onClose: () 
         const fetchArticles = async () => {
             try {
                 const ai = getAI();
-                const prompt = `Write 3 short music news article summaries for Rolling Stone magazine featuring the artist ${activeArtistData?.name}.
+                const prompt = `Write 3 short music news article summaries for Falling Rocks magazine featuring the artist ${activeArtistData?.name}.
 Return a JSON array of objects with 'title', 'headline', 'content', 'date'. Content should be at least 3 paragraphs of text. Do NOT use markdown in content.`;
                 const response = await ai.models.generateContent({
                     model: 'gemini-2.5-flash',
@@ -53,7 +53,7 @@ Return a JSON array of objects with 'title', 'headline', 'content', 'date'. Cont
                         <ArrowLeftIcon className="w-6 h-6" />
                     </button>
                     <div className="font-black text-2xl tracking-tighter uppercase italic">
-                        Rolling Stone
+                        Falling Rocks
                     </div>
                 </header>
                 
@@ -63,7 +63,7 @@ Return a JSON array of objects with 'title', 'headline', 'content', 'date'. Cont
                         <p className="text-xl text-gray-600 mb-6 font-sans">{selectedArticle.headline}</p>
                         
                         <div className="flex items-center gap-4 border-y border-gray-300 py-3 mb-8">
-                            <div className="font-bold text-sm uppercase text-red-600 font-sans">By Rolling Stone</div>
+                            <div className="font-bold text-sm uppercase text-red-600 font-sans">By Falling Rocks</div>
                             <div className="text-gray-500 text-sm font-sans">| {selectedArticle.date || 'Today'}</div>
                         </div>
                         
@@ -85,7 +85,7 @@ Return a JSON array of objects with 'title', 'headline', 'content', 'date'. Cont
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
                 <div className="font-black text-3xl md:text-4xl tracking-tighter text-red-600 uppercase italic">
-                    Rolling Stone
+                    Falling Rocks
                 </div>
                 <div className="w-10"></div>
             </header>
@@ -105,7 +105,7 @@ Return a JSON array of objects with 'title', 'headline', 'content', 'date'. Cont
                                     {activeArtistData?.artistImages?.[idx % activeArtistData.artistImages.length] ? (
                                         <img src={activeArtistData.artistImages[idx % activeArtistData.artistImages.length]} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="News" />
                                     ) : (
-                                        <div className="w-full h-full bg-zinc-300 flex items-center justify-center text-zinc-500 font-serif italic">RS</div>
+                                        <div className="w-full h-full bg-zinc-300 flex items-center justify-center text-zinc-500 font-serif italic">FR</div>
                                     )}
                                     <div className="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-1 uppercase">Music</div>
                                 </div>

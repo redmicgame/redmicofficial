@@ -187,7 +187,7 @@ export const FileLlcModal: React.FC<FileLlcModalProps> = ({ onClose }) => {
             Filing for an LLC takes <strong className="text-white">two in-game weeks</strong> to be stamped and approved by state regulators.
           </p>
           <p className="text-zinc-400">
-            Because trademark and corporate registry databases are public records, <strong className="text-amber-300">your business information might leak</strong> to entertainment blogs, Pop Base, TMZ, and fans during these two weeks. Leaks generate initial brand hype!
+            Because trademark and corporate registry databases are public records, <strong className="text-amber-300">your business information might leak</strong> to entertainment blogs, Pop Base, TMI, and fans during these two weeks. Leaks generate initial brand hype!
           </p>
           <p className="text-zinc-400">
             Once your LLC is approved, you will be able to upload your business logo, select your industry (Perfume, Beauty, Hair Care, Shoes, etc.), and launch your first 1-3 flagship products with custom pricing and stock.

@@ -50,7 +50,7 @@ const BottomNav: React.FC = () => {
                 onClick={() => handleTabChange('Apps')}
             />
             <NavItem
-                label="Billboard"
+                label="CHARTS"
                 icon={<ChartBarIcon className="h-6 w-6" />}
                 isActive={activeTab === 'Charts'}
                 onClick={() => {

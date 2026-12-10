@@ -179,8 +179,8 @@ const ManageLabelView: React.FC = () => {
                                         onClick={() => dispatch({ type: 'SET_EXCLUSIVE_LICENSE', payload: { customLabelId: customLabel.id, exclusiveLicenseId: l.id } })}
                                     >
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-white rounded flex flex-shrink-0 items-center justify-center p-1">
-                                                <img src={l.logo} alt={l.name} className="max-w-full max-h-full object-contain" />
+                                            <div className="px-2.5 py-1.5 bg-white rounded flex flex-shrink-0 items-center justify-center max-w-[115px]">
+                                                <span className="text-zinc-900 font-black text-[11px] leading-tight text-center">{l.name}</span>
                                             </div>
                                             <div>
                                                 <h4 className="font-bold text-white">{l.name}</h4>

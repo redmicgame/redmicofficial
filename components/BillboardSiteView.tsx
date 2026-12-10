@@ -10,8 +10,8 @@ export const BillboardSiteView: React.FC<{ initialArticle: any, onClose: () => v
                 <button onClick={onClose} className="p-2 text-black hover:bg-gray-100 rounded-full transition-colors">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <div className="font-black text-3xl md:text-4xl tracking-tighter text-black uppercase">
-                    billboard
+                <div className="font-black text-2xl md:text-3xl tracking-tighter text-black uppercase">
+                    Music News
                 </div>
                 <div className="w-10"></div>
             </header>
@@ -23,7 +23,7 @@ export const BillboardSiteView: React.FC<{ initialArticle: any, onClose: () => v
                 <div className="px-4 md:px-8">
                     <h1 className="text-4xl md:text-5xl font-black leading-tight mb-4 tracking-tight">{initialArticle.title}</h1>
                     <div className="flex items-center gap-4 border-b border-gray-200 pb-4 mb-6">
-                        <div className="font-bold text-sm uppercase">By Billboard Staff</div>
+                        <div className="font-bold text-sm uppercase">By Editorial Staff</div>
                         <div className="text-gray-500 text-sm">| Just Now</div>
                     </div>
                     
