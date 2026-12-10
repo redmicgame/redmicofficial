@@ -11,7 +11,7 @@ import DownloadIconSimple from './icons/DownloadIconSimple';
 import DotsHorizontalIcon from './icons/DotsHorizontalIcon';
 import { Video, Song, Release } from '../types';
 import ShoppingBagIcon from './icons/ShoppingBagIcon';
-import { LABELS, SUBSCRIBER_THRESHOLD_VERIFIED, VIEWS_THRESHOLD_VERIFIED } from '../constants';
+import { LABELS, SUBSCRIBER_THRESHOLD_VERIFIED, VIEWS_THRESHOLD_VERIFIED, getArtistColorAvatar } from '../constants';
 import { calculateYouTubeLikes, getYouTubeLikeRatio, getYouTubeEngagementPerformance } from '../utils/youtubeViews';
 import { formatPremiereDateShort } from '../utils/youtubePremierePosts';
 
@@ -47,7 +47,7 @@ const DescriptionOverlay: React.FC<{ video: Video; onClose: () => void }> = ({ v
     if (video.mentionedNpcs) {
         for (const npcName of video.mentionedNpcs) {
             if (!mentionedPeople.some(p => p.name === npcName)) {
-                mentionedPeople.push({ name: npcName, image: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2E1YTVhNSIgY2xhc3M9InctNiBoLTYiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE4Ljc1IDE5LjEyNWExLjEyNSAxLjEyNSAwIDAgMS0xLjEyNSAxLjEyNUg2LjM3MmExLjEyNSAxLjEyNSAwIDAgMS0xLjEyNS0xLjEyNVY2LjE4OGExLjEyNSAxLjEyNSAwIDAgMSAxLjEyNS0xLjEyNWgxMS4yNVYxOS4xMjV6TTEyIDIuMjVjLTUuMzg1IDAtOS43NSA0LjM2NS05Ljc1IDkuNzVzNC4zNjUgOS43NSA5Ljc1IDkuNzUgOS43NS00LjM2NSA5Ljc1LTkuNzVTMTcuMzg1IDIuMjUgMTIgMi4yNXptMCAxLjVjNC41NTQgMCA4LjI1IDMuNjk2IDguMjUgOC4yNXMtMy42OTYgOC4yNS04LjI1IDguMjUtOC4yNS0zLjY5Ni04LjI1LTguMjVNNy40NDYgMy43NSAxMiAzLjc1em0tMi40IDEwLjVhMS4xMjUgMS4xMjUgMCAxIDEgMCAyLjI1IDEuMTI1IDEuMTI1IDAgMCAxIDAtMi4yNXptMy4zNDEtLjAyMmExLjEyNSAxLjEyNSAwIDEgMCAyLjI1IDAgMS4xMjUgMS4xMjUgMCAxIDAtMi4yNSAwem0zLjY4OS0xLjEyNWExLjEyNSAxLjEyNSAwIDEgMSAwLTIuMjUgMS4xMjUgMS4xMjUgMCAwIDEgMCAyLjI1eiIgY2xpcC1ydWxlPSJldmVub2RkIiAvPjwvc3ZnPg==' });
+                mentionedPeople.push({ name: npcName, image: getArtistColorAvatar(npcName) });
             }
         }
     }
@@ -191,7 +191,7 @@ const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: numb
     const comments = [
         {
             user: "@alessiobertarelli",
-            avatar: "https://i.pravatar.cc/150?u=1",
+            avatar: getArtistColorAvatar("alessiobertarelli"),
             text: "VIDEO OF THE YEAR",
             likes: "11K",
             time: "7d ago",
@@ -199,7 +199,7 @@ const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: numb
         },
         {
             user: "@evolvinali",
-            avatar: "https://i.pravatar.cc/150?u=2",
+            avatar: getArtistColorAvatar("evolvinali"),
             text: "A music video? Nah, a short film full of art, emotion, expression, symbolism and music. This is great",
             likes: "37K",
             time: "6d ago",
@@ -208,7 +208,7 @@ const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: numb
         },
         {
             user: "@mansi-j2b",
-            avatar: "https://i.pravatar.cc/150?u=3",
+            avatar: getArtistColorAvatar("mansi-j2b"),
             text: "I love it when singers are actual ACTORS 😭",
             likes: "15K",
             time: "6d ago",
@@ -216,7 +216,7 @@ const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: numb
         },
         {
             user: "@positionswt6395",
-            avatar: "https://i.pravatar.cc/150?u=4",
+            avatar: getArtistColorAvatar("positionswt6395"),
             text: "❤️",
             likes: "2",
             time: "40s ago",
@@ -224,7 +224,7 @@ const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: numb
         },
         {
             user: "@lararodriguez.mp3",
-            avatar: "https://i.pravatar.cc/150?u=5",
+            avatar: getArtistColorAvatar("lararodriguez.mp3"),
             text: "this is sooooo good love it",
             likes: "450",
             time: "4 min ago",
@@ -232,7 +232,7 @@ const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: numb
         },
         {
             user: "@Jayden_mlbb",
-            avatar: "https://i.pravatar.cc/150?u=6",
+            avatar: getArtistColorAvatar("Jayden_mlbb"),
             text: "Love it. 😭 😭 🩷",
             likes: "12",
             time: "9 min ago",
@@ -326,7 +326,7 @@ const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: numb
             
             <div className="p-3 border-t border-zinc-800 shrink-0 bg-[#0f0f0f]">
                 <div className="flex items-center gap-3">
-                    <img src="https://i.pravatar.cc/150?u=player" alt="you" className="w-8 h-8 rounded-full bg-zinc-800" />
+                    <img src={getArtistColorAvatar("player")} alt="you" className="w-8 h-8 rounded-full bg-zinc-800" />
                     <input type="text" placeholder="Add a comment..." className="bg-zinc-800 text-white text-sm rounded-full px-4 py-2 flex-grow focus:outline-none focus:ring-1 focus:ring-blue-500" />
                 </div>
             </div>
@@ -379,7 +379,7 @@ const YouTubeVideoDetailView: React.FC = () => {
         return (
             <div className="bg-[#0f0f0f] text-white h-full overflow-y-auto p-4">
                 <p>Video not found.</p>
-                <button onClick={handleBack} className="mt-4 text-red-500">Back to YouTube</button>
+                <button onClick={handleBack} className="mt-4 text-red-500">Back to YouView</button>
             </div>
         );
     }
@@ -527,7 +527,7 @@ const YouTubeVideoDetailView: React.FC = () => {
                         <DotsHorizontalIcon className="w-5 h-5 text-zinc-400" />
                     </div>
                     <div className="flex items-center gap-3 mt-3 overflow-hidden">
-                        <img src="https://i.pravatar.cc/150?u=2" alt="user" className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
+                        <img src={getArtistColorAvatar("evolvinali")} alt="user" className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
                         <p className="text-sm truncate">A music video? Nah, a short film full of art, emotion, expression, symbolism and music. This is great</p>
                     </div>
                 </div>

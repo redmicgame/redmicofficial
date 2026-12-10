@@ -6,6 +6,7 @@ import OscarAwardIcon from './icons/OscarAwardIcon';
 import BritAwardIcon from './icons/BritAwardIcon';
 import GoldenGlobeAwardIcon from './icons/GoldenGlobeAwardIcon';
 import XMarkIcon from './icons/XMarkIcon';
+import { getArtistColorAvatar } from '../constants';
 
 interface ForYourConsiderationBannerProps {
   dataString?: string;
@@ -51,8 +52,7 @@ export const ForYourConsiderationBanner: React.FC<ForYourConsiderationBannerProp
     date,
   } = data;
 
-  const fallbackImage =
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop';
+  const fallbackImage = getArtistColorAvatar(artistName || 'Artist');
   const bgImage = artistImage || fallbackImage;
 
   // Format award show title

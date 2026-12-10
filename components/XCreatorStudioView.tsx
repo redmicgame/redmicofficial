@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import CheckCircleIcon from './icons/CheckCircleIcon';
+import { getArtistColorAvatar } from '../constants';
 
 const XCreatorStudioView: React.FC = () => {
     const { gameState, dispatch, activeArtistData } = useGame();
@@ -259,7 +260,7 @@ const XCreatorStudioView: React.FC = () => {
         return (
             <div className="flex flex-col items-center justify-center p-8 space-y-6 mt-10">
                 <div className="w-24 h-24 rounded-full overflow-hidden mb-2">
-                    <img src={playerUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(playerUser.name)}&background=random`} alt="Avatar" className="w-full h-full object-cover" />
+                    <img src={playerUser.avatar || getArtistColorAvatar(playerUser.name)} alt="Avatar" className="w-full h-full object-cover" />
                 </div>
                 <p className="text-zinc-400 text-lg">@{playerUser.username}</p>
                 

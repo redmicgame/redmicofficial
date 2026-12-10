@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useGame } from '../context/GameContext';
 import { AppleMusicPlaylist, Song } from '../types';
 import { AppleMusicPlaylistCover } from './AppleMusicPlaylistDetailView';
+import { getArtistColorAvatar } from '../constants';
 
 const BANNER_COLOR_OPTIONS = [
     { label: 'Ice Blue (Default)', hex: '#93c5fd' },
@@ -69,7 +70,7 @@ export const AppleMusicPlaylistModal: React.FC<AppleMusicPlaylistModalProps> = (
 
     if (!activeArtist || !activeArtistData) return null;
 
-    const artistImg = activeArtist.image || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500';
+    const artistImg = activeArtist.image || getArtistColorAvatar(activeArtist.name);
 
     const handleToggleSong = (songId: string) => {
         if (selectedSongIds.includes(songId)) {

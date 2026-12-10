@@ -1,21 +1,22 @@
 import { GameState, GameDate, MySpaceFeedPost, MySpaceFeedComment, ArtistData } from '../types';
+import { getArtistColorAvatar } from '../constants';
 
 export const MYSPACE_AVATARS = {
-  tom: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+  tom: getArtistColorAvatar('Tom'),
   billboard: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiMwMDAwMDAiLz48dGV4dCB4PSIzMiIgeT0iNDQiIGZpbGw9IiMxMkZGODAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CQjwvdGV4dD48L3N2Zz4=',
   trl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiNGRjAwNjYiLz48dGV4dCB4PSIzMiIgeT0iNDMiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UUkw8L3RleHQ+PC9zdmc+',
   itunes: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiMyQjNFREQiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxOCIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNMjggMjZ2MTJsMTAgLTZ6IiBmaWxsPSIjMkIzRUREIi8+PC9zdmc+',
-  perez: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+  perez: getArtistColorAvatar('Perez'),
   bestbuy: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiMwMDM4QTgiLz48cGF0aCBkPSJNMTYgMThoMjhsOCAxNGwtOCAxNGgtMjh6IiBmaWxsPSIjRkZFMDAwIi8+PHRleHQgeD0iMzAiIHk9IjM3IiBmaWxsPSIjMDAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QkJVRTwvdGV4dD48L3N2Zz4=',
   tmz: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiNGRjAwMDAiLz48dGV4dCB4PSIzMiIgeT0iNDQiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UTVo8L3RleHQ+PC9zdmc+',
   mtv: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiMwMDAwMDAiLz48dGV4dCB4PSIzMiIgeT0iNDQiIGZpbGw9IiNGRkZFMDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5NVFY8L3RleHQ+PC9zdmc+',
   apple: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiM1NTU1NTUiLz48cGF0aCBkPSJNMjggMjRhOCA4IDAgMCAxIDggLThhOCA4IDAgMCAwIC04IDh6IiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTMyIDIzYy01LjUgMCAtMTAgNC41IC0xMCAxMGMwIDkgOSA5IDExIDE2YzIgLTcgMTEgLTcgMTEgLTE2YzAgLTUuNSAtNC41IC0xMCAtMTIgLTEweiIgZmlsbD0iI0ZGRkZGRiIvPjwvc3ZnPg==',
   jamster: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiNGRjAwOTkiLz48dGV4dCB4PSIzMiIgeT0iNDMiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5KQU1TVEVSPC90ZXh0Pjwvc3ZnPg==',
-  fanGirl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
-  fanEmo: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&q=80',
-  fanSkater: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80',
-  fanPop: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=150&q=80',
-  fanRocker: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80',
+  fanGirl: getArtistColorAvatar('fanGirl'),
+  fanEmo: getArtistColorAvatar('fanEmo'),
+  fanSkater: getArtistColorAvatar('fanSkater'),
+  fanPop: getArtistColorAvatar('fanPop'),
+  fanRocker: getArtistColorAvatar('fanRocker'),
 };
 
 export const MYSPACE_MOODS = [
@@ -542,11 +543,11 @@ export function generateWeeklyMySpaceFeedPosts(
       generatedPosts.push({
         id: randId(),
         authorId: 'billboard',
-        authorName: 'Billboard Charts',
-        authorHandle: 'billboard_charts',
+        authorName: 'Heat Charts',
+        authorHandle: 'heat_charts',
         authorAvatar: MYSPACE_AVATARS.billboard,
         isVerified: true,
-        content: `OFFICIAL: ${artistName}'s '${topSongEntry.title}' is the #1 SONG IN THE UNITED STATES on the Billboard Hot 100! Massive pure physical single sales at music retail plus skyrocketing uTunes downloads drive this historic victory!`,
+        content: `OFFICIAL: ${artistName}'s '${topSongEntry.title}' is the #1 SONG IN THE UNITED STATES on the Heat 100! Massive pure physical single sales at music retail plus skyrocketing uTunes downloads drive this historic victory!`,
         image: topSongEntry.coverArt,
         kudos: Math.floor(Math.random() * 45000) + 25000,
         commentsCount: Math.floor(Math.random() * 1800) + 600,
@@ -557,11 +558,11 @@ export function generateWeeklyMySpaceFeedPosts(
       generatedPosts.push({
         id: randId(),
         authorId: 'billboard',
-        authorName: 'Billboard Charts',
-        authorHandle: 'billboard_charts',
+        authorName: 'Heat Charts',
+        authorHandle: 'heat_charts',
         authorAvatar: MYSPACE_AVATARS.billboard,
         isVerified: true,
-        content: `BILLBOARD HOT 100 DEBUT: Congratulations to ${artistName}! '${topSongEntry.title}' officially makes a thunderous entrance on the Hot 100 this week at #${topSongEntry.rank}! SoundScan reports heavy CD single sales across the US!`,
+        content: `HEAT 100 DEBUT: Congratulations to ${artistName}! '${topSongEntry.title}' officially makes a thunderous entrance on the Heat 100 this week at #${topSongEntry.rank}! SoundScan reports heavy CD single sales across the US!`,
         image: topSongEntry.coverArt,
         kudos: Math.floor(Math.random() * 22000) + 9000,
         commentsCount: Math.floor(Math.random() * 750) + 210,

@@ -132,7 +132,7 @@ export const CertificationsManagementSection: React.FC = () => {
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Review catalogue performance, track milestone progress, and manually submit songs & albums for RIAA certifications.
+            Review catalogue performance, track milestone progress, and manually submit songs & albums for official certifications.
           </p>
         </div>
 

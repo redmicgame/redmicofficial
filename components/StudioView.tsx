@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
-import { GENRES, STUDIOS, NPC_ARTIST_NAMES, NPC_ERAS, NPC_ARTIST_GENRES, NPC_ARTIST_IMAGES, SUBGENRES } from '../constants';
+import { GENRES, STUDIOS, NPC_ARTIST_NAMES, NPC_ERAS, NPC_ARTIST_GENRES, getArtistImage, SUBGENRES } from '../constants';
 import type { Song } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import { AutoWriteTracklistPreview, type AutoWriteTrack } from './AutoWriteTracklistPreview';
@@ -821,11 +821,9 @@ const StudioView: React.FC = () => {
     const handleAddSample = (artistName: string, type: 'Sample' | 'Interpolation') => {
         const dummyTitles = ["Greatest Hit", "Classic Vibe", "Love Song", "Summer Night", "The Anthem", "Heartbreak", "Memories"];
         const songTitle = dummyTitles[Math.floor(Math.random() * dummyTitles.length)];
-        
-        let coverArt = `https://ui-avatars.com/api/?name=${encodeURIComponent(artistName)}&background=random&color=fff`;
+        let coverArt = getArtistImage(artistName, undefined, false);
         const p = allPlayerArtists.find(a => a.name === artistName);
         if (p) coverArt = p.image;
-        else if (NPC_ARTIST_IMAGES[artistName]) coverArt = NPC_ARTIST_IMAGES[artistName];
 
         setSamples(s => [...s, { songTitle: `${songTitle}`, artistName, type, coverArt }]);
     };

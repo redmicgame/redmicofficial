@@ -926,7 +926,7 @@ const SpotifyView: React.FC = () => {
                                         const topPlayerArtist = allPlayerArtists.find(a => a.id === topTrack.artistId);
                                         if (topPlayerArtist) playlistCover = topPlayerArtist.image;
                                     } else {
-                                        playlistCover = NPC_ARTIST_IMAGES?.[topTrack.artistName] || topTrack.coverArt || playlist.coverArt;
+                                        playlistCover = getArtistImage(topTrack.artistName, topTrack.coverArt || playlist.coverArt);
                                     }
                                 }
 
@@ -968,7 +968,7 @@ const SpotifyView: React.FC = () => {
                                         const topPlayerArtist = allPlayerArtists.find(a => a.id === topTrack.artistId);
                                         if (topPlayerArtist) playlistCover = topPlayerArtist.image;
                                     } else {
-                                        playlistCover = NPC_ARTIST_IMAGES?.[topTrack.artistName] || topTrack.coverArt || playlist.coverArt;
+                                        playlistCover = getArtistImage(topTrack.artistName, topTrack.coverArt || playlist.coverArt);
                                     }
                                 }
 

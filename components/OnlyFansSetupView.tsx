@@ -52,7 +52,7 @@ const OnlyFansSetupView: React.FC = () => {
                 <button onClick={() => dispatch({type: 'CHANGE_VIEW', payload: 'game'})} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-2xl font-bold">Set Up OnlyFans Profile</h1>
+                <h1 className="text-2xl font-bold">Set Up PrivatePays Profile</h1>
             </header>
             <div className="p-4 space-y-6">
                 <div>

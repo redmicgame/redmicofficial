@@ -41,12 +41,12 @@ const ChartHistoryView: React.FC = () => {
             case 'billboardTopAlbums':
                 history = gameState.albumChartHistory || {};
                 items = releases.filter(r => r.type !== 'Single');
-                title = 'Billboard 200';
+                title = 'Heat 200';
                 break;
             case 'ukAlbumsChart':
                 history = gameState.ukAlbumsChartHistory || {};
                 items = releases.filter(r => r.type !== 'Single');
-                title = 'UK Official Albums Chart';
+                title = 'British Albums Chart';
                 break;
             case 'hotPopSongs':
                 history = gameState.hotPopSongsHistory || {};
@@ -67,13 +67,13 @@ const ChartHistoryView: React.FC = () => {
             case 'ukSinglesChart':
                 history = gameState.ukSinglesChartHistory || {};
                 items = [...songs];
-                title = 'UK Official Singles Chart';
+                title = 'British Singles Chart';
                 break;
             case 'billboardHot100':
             default:
                 history = gameState.chartHistory || {};
                 items = [...songs];
-                title = 'Billboard Hot 100';
+                title = 'Heat 100';
                 break;
         }
 
@@ -94,9 +94,9 @@ const ChartHistoryView: React.FC = () => {
                 case 'hotRapRnb': title = 'Hot Rap/R&B Songs'; break;
                 case 'electronicChart': title = 'Electronic Chart'; break;
                 case 'countryChart': title = 'Country Chart'; break;
-                case 'ukSinglesChart': title = 'UK Official Singles Chart'; break;
+                case 'ukSinglesChart': title = 'British Singles Chart'; break;
                 case 'billboardHot100':
-                default: title = 'Billboard Hot 100'; break;
+                default: title = 'Heat 100'; break;
             }
         }
 
@@ -214,21 +214,21 @@ const ChartHistoryView: React.FC = () => {
                     onChange={(e) => setSelectedChart(e.target.value as ChartType)}
                     className="w-full bg-zinc-800 border-zinc-700 rounded-md shadow-sm h-12 px-3 font-semibold focus:ring-red-500 focus:border-red-500"
                 >
-                    <option value="billboardHot100">Billboard Hot 100</option>
-                    <option value="billboardTopAlbums">Billboard 200</option>
+                    <option value="billboardHot100">Heat 100</option>
+                    <option value="billboardTopAlbums">Heat 200</option>
                     <option value="hotPopSongs">Hot Pop Songs</option>
                     <option value="hotRapRnb">Hot Rap/R&B Songs</option>
                     <option value="electronicChart">Electronic Chart</option>
                     <option value="countryChart">Country Chart</option>
-                    {gameState.date.year >= 2016 && <option value="ukSinglesChart">UK Official Singles Chart</option>}
-                    {gameState.date.year >= 2016 && <option value="ukAlbumsChart">UK Official Albums Chart</option>}
+                    {gameState.date.year >= 2016 && <option value="ukSinglesChart">British Singles Chart</option>}
+                    {gameState.date.year >= 2016 && <option value="ukAlbumsChart">British Albums Chart</option>}
                 </select>
 
                 <button
                     onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'hot100ChartRace' })}
                     className="w-full mt-3 bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.99]"
                 >
-                    <span>🎬 Watch Hot 100 Chart Race Video</span>
+                    <span>🎬 Watch Heat 100 Chart Race Video</span>
                 </button>
             </div>
 

@@ -207,7 +207,10 @@ const ManageLabelView: React.FC = () => {
                         <div className="flex items-center gap-4 mb-4">
                             <img 
                                 src={
-                                    selectedNpcToSign?.coverArt || gameState.npcs.find(n => n.artist === selectedNpcToRenew?.name)?.coverArt || NPC_ARTIST_IMAGES[selectedNpcToSign?.artist || selectedNpcToRenew?.name || ''] || `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedNpcToSign?.artist || selectedNpcToRenew?.name || '')}&background=random&color=fff&size=250`
+                                    getArtistImage(
+                                        selectedNpcToSign?.artist || selectedNpcToRenew?.name || '',
+                                        selectedNpcToSign?.coverArt || gameState.npcs.find(n => n.artist === selectedNpcToRenew?.name)?.coverArt
+                                    )
                                 } 
                                 alt="Artist" 
                                 className="w-16 h-16 rounded-full object-cover shadow-lg" 

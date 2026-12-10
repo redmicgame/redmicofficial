@@ -25,7 +25,7 @@ import { ForYourConsiderationBanner } from "./ForYourConsiderationBanner";
 import { GrammyWinnerCard } from "./GrammyWinnerCard";
 import { LeaderboardGridCard } from "./LeaderboardGridCard";
 import { grammysXUser } from "../utils/grammyCardUtils";
-import { getArtistImage } from "../constants";
+import { getArtistImage, getArtistColorAvatar } from "../constants";
 import { getSmartCommentTemplates } from "../utils/smartXFanContent";
 
 // Sub-component for the Year End Chart visualization
@@ -897,7 +897,7 @@ export const Post: React.FC<{
     const playerImg =
       activeArtist?.image ||
       activeArtistData.artistImages?.[0] ||
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop";
+      getArtistColorAvatar(activeArtist?.name || "Artist");
 
     // 1. Check kids
     const kids = activeArtistData.kids || [];
@@ -949,7 +949,7 @@ export const Post: React.FC<{
           getArtistImage(rel.partnerName) ||
           (post.image && !post.image.startsWith("chart:") && !post.image.startsWith("snapshot:") && !post.image.startsWith("fyc:")
             ? post.image
-            : "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop");
+            : getArtistColorAvatar(rel.partnerName || "Partner"));
         return {
           img1: partnerImg,
           img2: playerImg,
@@ -1791,7 +1791,7 @@ const FeedView: React.FC<{
       id: "talkofthecharts",
       name: "Talk of the Charts",
       username: "talkofthecharts",
-      avatar: "https://ui-avatars.com/api/?name=Talk+Of+The+Charts&background=000&color=fff",
+      avatar: getArtistColorAvatar("Talk Of The Charts"),
       isVerified: true,
       bio: "Predictions, charts, and news.",
       followersCount: 850000,
@@ -1980,7 +1980,7 @@ const ExploreView: React.FC<{
       id: "talkofthecharts",
       name: "Talk of the Charts",
       username: "talkofthecharts",
-      avatar: "https://ui-avatars.com/api/?name=Talk+Of+The+Charts&background=000&color=fff",
+      avatar: getArtistColorAvatar("Talk Of The Charts"),
       isVerified: true,
       bio: "Predictions, charts, and news.",
       followersCount: 850000,
@@ -2214,7 +2214,7 @@ const AccountsView: React.FC = () => {
   const [newName, setNewName] = useState("");
   const [newUsername, setNewUsername] = useState("");
   const [newAvatar, setNewAvatar] = useState(
-    "https://ui-avatars.com/api/?background=random&name=New",
+    getArtistColorAvatar("New"),
   );
   const [newBio, setNewBio] = useState("");
 
@@ -2401,8 +2401,7 @@ const AccountsView: React.FC = () => {
               onChange={(e) => {
                 setNewName(e.target.value);
                 setNewAvatar(
-                  "https://ui-avatars.com/api/?background=random&name=" +
-                    encodeURIComponent(e.target.value || "N"),
+                  getArtistColorAvatar(e.target.value || "N"),
                 );
               }}
             />

@@ -95,7 +95,7 @@ const ItunesVersionManager: React.FC<{ song: Song }> = ({ song }) => {
     return (
         <div className="col-span-2 mt-4 space-y-2 border-t border-zinc-700/50 pt-2">
             <p className="font-bold text-xs text-zinc-400 uppercase tracking-wider">Release uTunes Version</p>
-            <p className="text-[10px] text-zinc-500 leading-tight">These chart exclusively on uTunes & boost original Hot 100 standing (Max 10).</p>
+            <p className="text-[10px] text-zinc-500 leading-tight">These chart exclusively on uTunes & boost original Heat 100 standing (Max 10).</p>
             {(!song.itunesVersions || song.itunesVersions.length < 10) ? (
                 <div className="space-y-2 bg-zinc-900 p-2 rounded">
                     <div>

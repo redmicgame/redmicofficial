@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { GrammyWinnerCardData } from '../utils/grammyCardUtils';
 import XMarkIcon from './icons/XMarkIcon';
+import { getArtistColorAvatar } from '../constants';
 
 interface GrammyWinnerCardProps {
   dataString?: string;
@@ -9,8 +10,7 @@ interface GrammyWinnerCardProps {
   isInteractive?: boolean;
 }
 
-const FALLBACK_ARTIST_IMAGE =
-  'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&h=600&fit=crop';
+const FALLBACK_ARTIST_IMAGE = getArtistColorAvatar('Award Winner');
 
 const GramophoneIllustration: React.FC<{ className?: string }> = ({ className = '' }) => (
   <svg viewBox="0 0 120 150" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">

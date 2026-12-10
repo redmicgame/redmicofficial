@@ -38,7 +38,7 @@ const OnlyFansView: React.FC = () => {
     if (!activeArtistData || !onlyfans) {
         return (
             <div className="p-4">
-                <p>OnlyFans profile not found.</p>
+                <p>PrivatePays profile not found.</p>
                 <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}>Back</button>
             </div>
         );

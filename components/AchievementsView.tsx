@@ -145,7 +145,7 @@ const AchievementsView: React.FC = () => {
 
                 {firstChartEntry && (
                     <div className="bg-gradient-to-br from-zinc-800 to-zinc-900 p-4 rounded-xl border border-zinc-700/50">
-                        <h2 className="text-xl font-bold mb-4">First Billboard Hot 100 Entry</h2>
+                        <h2 className="text-xl font-bold mb-4">First Heat 100 Entry</h2>
                          <div className="flex items-center gap-4">
                             <div className="w-20 h-20 bg-red-600/20 border-2 border-red-500 rounded-lg flex flex-col items-center justify-center text-white">
                                 <p className="text-xs font-bold">DEBUT</p>

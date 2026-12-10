@@ -1,5 +1,5 @@
 import { GameDate, XPost, XUser, ArtistData, Song, Release, GrammyAward, NpcSong } from '../types';
-import { getArtistImage } from '../constants';
+import { getArtistImage, getArtistColorAvatar } from '../constants';
 import { isBestNewArtistEligible } from './grammyCardUtils';
 
 export const GRAMMY_GURU_AVATAR = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><defs><radialGradient id="guruBg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="%23ff7e5f"/><stop offset="100%" stop-color="%23eb4d4b"/></radialGradient><radialGradient id="bulbGlow" cx="50%" cy="40%" r="50%"><stop offset="0%" stop-color="%23ffeaa7"/><stop offset="70%" stop-color="%23fdcb6e"/><stop offset="100%" stop-color="%23f39c12"/></radialGradient><linearGradient id="goldGrammy" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%23fff275"/><stop offset="50%" stop-color="%23f5cd2f"/><stop offset="100%" stop-color="%23d49200"/></linearGradient></defs><circle cx="60" cy="60" r="58" fill="url(%23guruBg)"/><circle cx="60" cy="50" r="32" fill="%23fff" opacity="0.15"/><path d="M42 46 C42 34 50 26 60 26 C70 26 78 34 78 46 C78 54 73 60 70 65 C68 68 67 72 67 75 L53 75 C53 72 52 68 50 65 C47 60 42 54 42 46 Z" fill="url(%23bulbGlow)" stroke="%23f39c12" stroke-width="1.5"/><rect x="54" y="76" width="12" height="3" rx="1.5" fill="%2357606f"/><rect x="55" y="80" width="10" height="3" rx="1.5" fill="%2357606f"/><rect x="56" y="84" width="8" height="2" rx="1" fill="%232f3542"/><path d="M60 40 L70 32 C72 30 74 34 72 38 L63 45 Z" fill="url(%23goldGrammy)"/><ellipse cx="71" cy="34" rx="3.5" ry="5.5" transform="rotate(-30 71 34)" fill="url(%23goldGrammy)"/><path d="M59 44 C57 45 55 48 55 52 L62 52 C62 49 61 46 59 44 Z" fill="url(%23goldGrammy)"/><rect x="54" y="53" width="10" height="5" rx="1" fill="url(%23goldGrammy)"/></svg>`;
@@ -249,7 +249,7 @@ export const processGrammyGuruWeeklyTweets = (args: {
   const artistName = artistProfile.name || artistData.name || "Artist";
   const pronouns = getPronouns(artistProfile);
   const userSubmissions = (grammySubmissions || []).filter((s: any) => s.artistId === artistId);
-  const artistImage = (artistProfile as any)?.image || (artistProfile as any)?.imageUrl || artistData.avatarUrl || artistData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop";
+  const artistImage = (artistProfile as any)?.image || (artistProfile as any)?.imageUrl || artistData.avatarUrl || artistData.image || getArtistColorAvatar(artistName);
 
   const thisYearReleases = (artistData.releases || []).filter((r) => r.releaseDate?.year === newDate.year && !r.isTakenDown);
   const thisYearSongs = (artistData.songs || []).filter((s) => {
@@ -450,7 +450,7 @@ export const processGrammyGuruWeeklyTweets = (args: {
 
       const content = `${subjectLine}\n\nThis continues Best New Artist's infamous history of subjective, ever-changing and inconsistent eligibility rules.`;
 
-      const npcCover = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop";
+      const npcCover = getArtistImage(npcChoice);
 
       postsToAdd.push({
         id: crypto.randomUUID(),

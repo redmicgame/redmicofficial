@@ -5,6 +5,7 @@ import { getLeaderboard, uploadLeaderboardStats } from '../firebase';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import TrophyIcon from './icons/TrophyIcon';
 import { db, injectMediaIntoState } from '../db/db';
+import { getArtistColorAvatar } from '../constants';
 
 const CATEGORIES = [
     { id: 'mostStreamedSong', label: 'Most Streamed Song' },
@@ -361,7 +362,7 @@ const LiveLeaderboardView: React.FC = () => {
                                                     src={leaderboardData[0].imageUrl} 
                                                     alt="" 
                                                     className={`w-20 h-20 sm:w-24 sm:h-24 object-cover ${activeCategory.includes('Song') || activeCategory.includes('Album') ? 'rounded-xl' : 'rounded-full'} border-2 border-red-500/40 shadow-lg flex-shrink-0`}
-                                                    onError={(e) => { e.currentTarget.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(leaderboardData[0].artistName) }}
+                                                    onError={(e) => { e.currentTarget.src = getArtistColorAvatar(leaderboardData[0].artistName); }}
                                                 />
                                             ) : (
                                                 <div className={`w-20 h-20 sm:w-24 sm:h-24 bg-zinc-800 flex items-center justify-center ${activeCategory.includes('Song') || activeCategory.includes('Album') ? 'rounded-xl' : 'rounded-full'} border-2 border-red-500/40 shadow-lg flex-shrink-0 text-red-400 font-black text-2xl`}>
@@ -402,7 +403,7 @@ const LiveLeaderboardView: React.FC = () => {
                                                     src={entry.imageUrl} 
                                                     alt="" 
                                                     className={`w-12 h-12 object-cover ${activeCategory.includes('Song') || activeCategory.includes('Album') ? 'rounded-md' : 'rounded-full'} mx-3`}
-                                                    onError={(e) => { e.currentTarget.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(entry.artistName) }}
+                                                    onError={(e) => { e.currentTarget.src = getArtistColorAvatar(entry.artistName); }}
                                                 />
                                             )}
                                             <div className="flex-grow min-w-0">

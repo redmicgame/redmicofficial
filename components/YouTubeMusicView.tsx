@@ -89,7 +89,7 @@ const YouTubeMusicView: React.FC = () => {
                         <h1 className="text-3xl font-bold text-center mb-2">{release.title}</h1>
                         {release.isExclusive && (release.exclusiveTo === 'YouTube Music' || release.exclusivePlatforms?.includes('YouTube Music')) && (
                             <span className="mb-6 px-3 py-1 rounded-full text-xs font-bold bg-red-600/30 text-red-400 border border-red-500/50 flex items-center gap-1">
-                                ▶ YouTube Music Exclusive
+                                ▶ YouView Music Exclusive
                             </span>
                         )}
                         {(!release.isExclusive || (release.exclusiveTo !== 'YouTube Music' && !release.exclusivePlatforms?.includes('YouTube Music'))) && (
@@ -175,7 +175,7 @@ const YouTubeMusicView: React.FC = () => {
                             <span className="font-bold text-white z-10">{mix}</span>
                             <div className="absolute inset-0 bg-red-600/20 z-0"></div>
                         </div>
-                        <p className="text-white font-medium truncate text-sm">YouTube Music</p>
+                        <p className="text-white font-medium truncate text-sm">YouView Music</p>
                     </div>
                 ))}
             </div>

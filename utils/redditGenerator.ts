@@ -297,14 +297,14 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
         id: crypto.randomUUID(),
         author: getRandomUsername(),
         timeAgo: getRandomTimeAgo(),
-        title: `[CHART UPDATE] "${topEntry.title}" by ${artistName} officially hits #1 on the Billboard Hot 100!`,
-        content: `Billboard Hot 100 Chart Update:\n\n#1. ${artistName} - "${topEntry.title}"\n\nFuelled by massive weekly streaming and strong digital sales, "${topEntry.title}" captures the throne on the official Hot 100 songs chart!`,
+        title: `[CHART UPDATE] "${topEntry.title}" by ${artistName} officially hits #1 on the Heat 100!`,
+        content: `Heat 100 Chart Update:\n\n#1. ${artistName} - "${topEntry.title}"\n\nFuelled by massive weekly streaming and strong digital sales, "${topEntry.title}" captures the throne on the official Heat 100 songs chart!`,
         upvotes: baseUpvotes,
         commentCount: Math.floor(baseUpvotes * 0.15) + 80,
         image: matchedSong?.coverArt || null,
         subreddit: 'popheads',
         flair: 'CHART UPDATE',
-        userFlair: 'Hot 100 #1 Stan',
+        userFlair: 'Heat 100 #1 Stan',
         comments,
       });
     } else if (topRank <= 10) {
@@ -332,8 +332,8 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
         id: crypto.randomUUID(),
         author: getRandomUsername(),
         timeAgo: getRandomTimeAgo(),
-        title: `[CHART UPDATE] "${topEntry.title}" by ${artistName} ascends to #${topRank} on the Billboard Hot 100`,
-        content: `"${topEntry.title}" claims a spot in the Billboard Hot 100 Top 10 at #${topRank}! The song continues to gain traction across multiple platforms.`,
+        title: `[CHART UPDATE] "${topEntry.title}" by ${artistName} ascends to #${topRank} on the Heat 100`,
+        content: `"${topEntry.title}" claims a spot in the Heat 100 Top 10 at #${topRank}! The song continues to gain traction across multiple platforms.`,
         upvotes: baseUpvotes,
         commentCount: Math.floor(baseUpvotes * 0.1) + 30,
         image: matchedSong?.coverArt || null,
@@ -358,7 +358,7 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
       const comments = buildCommentThread(
         [
           {
-            text: `Debuting at #1 on the Billboard 200 is huge! The vinyl and physical sales numbers did heavy lifting here alongside steady streaming.`,
+            text: `Debuting at #1 on the Heat 200 is huge! The vinyl and physical sales numbers did heavy lifting here alongside steady streaming.`,
             replies: [
               { text: `So happy to see an album era get this level of commercial payoff. It really proves the fanbase is invested.` },
             ],
@@ -377,8 +377,8 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
         id: crypto.randomUUID(),
         author: getRandomUsername(),
         timeAgo: getRandomTimeAgo(),
-        title: `[CHART UPDATE] "${topAlbum.title}" by ${artistName} officially debuts at #1 on the Billboard 200!`,
-        content: `Billboard 200 Official Update:\n\n#1. ${artistName} - "${topAlbum.title}"\n\nThe project takes the top spot in the country!`,
+        title: `[CHART UPDATE] "${topAlbum.title}" by ${artistName} officially debuts at #1 on the Heat 200!`,
+        content: `Heat 200 Official Update:\n\n#1. ${artistName} - "${topAlbum.title}"\n\nThe project takes the top spot in the country!`,
         upvotes: baseUpvotes,
         commentCount: Math.floor(baseUpvotes * 0.12) + 50,
         image: matchedAlbum?.coverArt || null,

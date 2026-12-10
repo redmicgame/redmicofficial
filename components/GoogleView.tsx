@@ -42,8 +42,8 @@ export const GoogleView: React.FC = () => {
     const isMatchBeef = (lowerQuery.includes('beef') || lowerQuery.includes('drama') || lowerQuery.includes('twitter') || lowerQuery.includes('x') || lowerQuery.includes('y')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchDating = (lowerQuery.includes('dating') || lowerQuery.includes('boyfriend') || lowerQuery.includes('girlfriend') || lowerQuery.includes('relationships')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchUpcoming = (lowerQuery.includes('album countdown') || lowerQuery.includes('upcoming album') || lowerQuery.includes('new album') || lowerQuery.includes('upcoming release') || lowerQuery.includes('release')) && lowerQuery.includes(artistProfile.name.toLowerCase());
-    const isMatchBillboard = lowerQuery.includes('billboard') && lowerQuery.includes(artistProfile.name.toLowerCase());
-    const isMatchOnlyFans = (lowerQuery.includes('onlyfans') || lowerQuery.includes('of')) && lowerQuery.includes(artistProfile.name.toLowerCase());
+    const isMatchBillboard = (lowerQuery.includes('billboard') || lowerQuery.includes('heat 100') || lowerQuery.includes('heat 200') || lowerQuery.includes('heat charts')) && lowerQuery.includes(artistProfile.name.toLowerCase());
+    const isMatchOnlyFans = (lowerQuery.includes('onlyfans') || lowerQuery.includes('privatepays') || lowerQuery.includes('of')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchCatalog = (lowerQuery.includes('catalog') || lowerQuery.includes('masters')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchAwards = (lowerQuery.includes('grammy') || lowerQuery.includes('gramay') || lowerQuery.includes('award') || lowerQuery.includes('oscars') || lowerQuery.includes('racros') || lowerQuery.includes('amas') || lowerQuery.includes('mams') || lowerQuery.includes('vmas')) && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isMatchCoachella = (lowerQuery.includes('coachella') || lowerQuery.includes('festival') || lowerQuery.includes('gigs')) && lowerQuery.includes(artistProfile.name.toLowerCase());
@@ -644,9 +644,9 @@ export const GoogleView: React.FC = () => {
 
                     {activeTab === 'All' && isMatchBillboard && (
                         <div className="border-t-4 border-blue-600 border border-zinc-700 rounded-xl overflow-hidden shadow-sm bg-[#202124] p-4">
-                            <h1 className="text-2xl font-black uppercase tracking-widest text-[#8ab4f8] mb-2">Billboard</h1>
+                            <h1 className="text-2xl font-black uppercase tracking-widest text-[#8ab4f8] mb-2">Heat Charts</h1>
                             <h3 className="text-lg font-bold text-gray-100 hover:text-[#8ab4f8] cursor-pointer" onClick={() => setReadingArticle({
-                                title: `${artistProfile.name} Achieves Major Milestone on Billboard Charts`,
+                                title: `${artistProfile.name} Achieves Major Milestone on Heat Charts`,
                                 url: 'https://www.billboard.com/charts',
                                 content: `Chart history has been made again.\n\n${artistProfile.name} continues their streak of incredible charting hits. With this latest entry, they cement their status as one of the defining artists of the decade.`,
                                 type: 'news'
@@ -654,12 +654,12 @@ export const GoogleView: React.FC = () => {
                                 {artistProfile.name} Chart History
                             </h3>
                             <p className="text-sm text-gray-400 mt-2">
-                                Check out {artistProfile.name}'s peak positions, total weeks on chart, and all historic entries on the Hot 100.
+                                Check out {artistProfile.name}'s peak positions, total weeks on chart, and all historic entries on the Heat 100.
                             </p>
                             <button className="mt-3 text-sm font-bold text-[#8ab4f8]" onClick={() => setReadingArticle({
                                 title: `The Biggest Hits of ${artistProfile.name}'s Career`,
                                 url: 'https://www.billboard.com/lists',
-                                content: `A ranking of their absolute biggest smashes on the Billboard Hot 100.\n\nFrom their debut entries to their multi-week number one hits, ${artistProfile.name} has proven they know how to stay on top.`,
+                                content: `A ranking of their absolute biggest smashes on the Heat 100.\n\nFrom their debut entries to their multi-week number one hits, ${artistProfile.name} has proven they know how to stay on top.`,
                                 type: 'news'
                             })}>See Full Chart History</button>
                         </div>
@@ -668,30 +668,30 @@ export const GoogleView: React.FC = () => {
                     {activeTab === 'All' && isMatchOnlyFans && (
                         <div className="border border-zinc-700 rounded-xl overflow-hidden shadow-sm bg-[#202124] p-4 border-t-4 border-[#00AFF0]">
                             <h2 className="text-[#00AFF0] font-bold text-xl flex items-center gap-2 mb-2">
-                                <span className="italic font-black">OnlyFans</span>
+                                <span className="italic font-black">PrivatePays</span>
                             </h2>
                             {activeArtistData.onlyfans ? (
                                 <div>
                                     <h3 className="font-semibold text-lg hover:underline text-[#8ab4f8] cursor-pointer" onClick={() => setReadingArticle({
-                                        title: `${artistProfile.name} is Officially on OnlyFans!`,
+                                        title: `${artistProfile.name} is Officially on PrivatePays!`,
                                         url: 'https://www.complex.com/music',
-                                        content: `The news broke the internet.\n\n${artistProfile.name} has officially launched an OnlyFans account. Fans flocking to the platform can expect exclusive, behind-the-scenes content that they've never seen before.`,
+                                        content: `The news broke the internet.\n\n${artistProfile.name} has officially launched a PrivatePays account. Fans flocking to the platform can expect exclusive, behind-the-scenes content that they've never seen before.`,
                                         type: 'news'
                                     })}>
-                                        Subscribe to {artistProfile.name}'s Official OnlyFans
+                                        Subscribe to {artistProfile.name}'s Official PrivatePays
                                     </h3>
                                     <p className="text-sm text-gray-300 mt-1">Exclusive behind-the-scenes content directly from the artist. Monthly subscription available now.</p>
                                     <button className="mt-3 px-4 py-2 bg-[#00AFF0] text-white font-bold rounded hover:bg-blue-600 transition-colors" onClick={() => setReadingArticle({
                                         title: `${artistProfile.name}'s Subscriber Count Explodes`,
-                                        url: 'https://www.tmz.com/onlyfans',
+                                        url: 'https://www.tmz.com/privatepays',
                                         content: `Sources tell us ${artistProfile.name} is making massive bank on the platform.\n\nTheir recent content drop caused the site to briefly crash for several users.`,
                                         type: 'tmz'
                                     })}>View Profile</button>
                                 </div>
                             ) : (
                                 <div>
-                                    <h3 className="font-semibold text-lg text-gray-200">Did {artistProfile.name} join OnlyFans?</h3>
-                                    <p className="text-sm text-gray-400 mt-1">There is currently no official OnlyFans account for {artistProfile.name}. Many fans have requested it, but it remains unconfirmed.</p>
+                                    <h3 className="font-semibold text-lg text-gray-200">Did {artistProfile.name} join PrivatePays?</h3>
+                                    <p className="text-sm text-gray-400 mt-1">There is currently no official PrivatePays account for {artistProfile.name}. Many fans have requested it, but it remains unconfirmed.</p>
                                 </div>
                             )}
                         </div>
@@ -818,7 +818,7 @@ export const GoogleView: React.FC = () => {
                                     { id: 'pepsi', name: 'Pepsi', cash: 10000000, reqPop: 60, reqImg: 40, desc: 'Star in a major Super Bowl commercial.', hashtag: '#PepsiPartner', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/0/0f/Pepsi_logo_2014.svg' },
                                     { id: 'calvinklein', name: 'Calvin Klein', cash: 5000000, reqPop: 40, reqImg: 30, desc: 'Underwear modeling campaign across billboards worldwide.', hashtag: '#MyCalvins', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/4/4b/Calvin_Klein_logo.svg' },
                                     { id: 'loreal', name: 'L\'Oréal', cash: 8000000, reqPop: 55, reqImg: 50, desc: 'Global cosmetics and beauty ambassadorship.', hashtag: '#LorealPartner', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/9/9d/L%27Or%C3%A9al_logo.svg' },
-                                    { id: 'spotify', name: 'Greenify', cash: 12000000, reqPop: 75, reqImg: 40, desc: 'Exclusive podcast and curated playlist partnership.', hashtag: '#GreenifyExclusive', brandImage: 'https://upload.wikimedia.org/wikipedia/commons/2/26/Spotify_logo_with_text.svg' }
+                                    { id: 'spotify', name: 'Greenify', cash: 12000000, reqPop: 75, reqImg: 40, desc: 'Exclusive podcast and curated playlist partnership.', hashtag: '#GreenifyExclusive', brandImage: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231DB954'/></svg>" }
                                 ].map(deal => {
                                     const canAfford = activeArtistData.popularity >= deal.reqPop && (activeArtistData.publicImage ?? 80) >= deal.reqImg;
                                     const isSigned = activeArtistData.signedBrandDeals?.includes(deal.id);
@@ -1086,7 +1086,7 @@ export const GoogleView: React.FC = () => {
                                     </div>
                                     <div className="flex-1">
                                         <h3 className="text-lg font-medium text-[#8ab4f8] line-clamp-2 hover:underline text-[#8ab4f8] cursor-pointer" onClick={() => setReadingArticle({title: `Video: ${activeQuery}`, url:'https://www.youtube.com/watch', content: 'Watching video stream...', type: 'generic'})}>{activeQuery} - Official Video {i+1}</h3>
-                                        <div className="text-xs text-gray-400 font-bold mb-1">YouTube • Channel Name</div>
+                                        <div className="text-xs text-gray-400 font-bold mb-1">YouView • Channel Name</div>
                                         <div className="text-xs text-gray-400 mb-2">1.2M views • 2 weeks ago</div>
                                         <p className="text-sm text-gray-400 line-clamp-1 hidden md:block">The highly anticipated video for {activeQuery}.</p>
                                     </div>

@@ -38,7 +38,7 @@ const RedMicProUnlockView: React.FC = () => {
         },
         {
             question: "What are all the features of Red Mic Pro?",
-            answer: "Red Mic Pro unlocks an infinite hype cap, limitless music video shoots, access to premium analytics to track your rise to stardom, removes all limits on playlist generation, includes the YouTube Music streaming platform, and provides a custom Red Mic Pro Dashboard with a song quality editor, custom feature builder, NPC user editor, and custom award show builder."
+            answer: "Red Mic Pro unlocks an infinite hype cap, limitless music video shoots, access to premium analytics to track your rise to stardom, removes all limits on playlist generation, includes the YouView Music streaming platform, and provides a custom Red Mic Pro Dashboard with a song quality editor, custom feature builder, NPC user editor, and custom award show builder."
         },
         {
             question: "Why was Red Mic Pro discontinued?",

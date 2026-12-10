@@ -61,7 +61,7 @@ const AscapView: React.FC = () => {
                     <ArrowLeftIcon className="w-5 h-5"/>
                 </button>
                 <div className="flex-1 flex items-center">
-                    <span className="font-bold text-white text-lg tracking-widest uppercase">ASCAP</span>
+                    <span className="font-bold text-white text-lg tracking-widest uppercase">STS (Song to Streaming)</span>
                 </div>
             </div>
 

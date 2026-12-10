@@ -243,7 +243,7 @@ const guideSections: GuideSection[] = [
                 <h3 className="font-bold text-red-400 mt-4">3. Massive Playlist & Payola Push</h3>
                 <p>In the "Greenify for Artists" app, ALWAYS pitch your single to Editorial Playlists before launch. Once released, immediately go to the Payola app and dump money into Radio rotation, TocTic influencers, and Greenify playlisting. The more you spend, the higher it climbs.</p>
                 <h3 className="font-bold text-red-400 mt-4">4. Drop A Music Video</h3>
-                <p>Go to the YouTube app and drop a High Budget Music Video for the song simultaneously. This adds massive first-week streams and pushes the song further up the Billboard Hot 100.</p>
+                <p>Go to the YouView app and drop a High Budget Music Video for the song simultaneously. This adds massive first-week streams and pushes the song further up the Heat 100.</p>
             </>
         )
     },
@@ -440,8 +440,8 @@ const guideSections: GuideSection[] = [
                 <p>However, when dealing with record labels, they may have an opinion on your brand: <br/>Micro, Small, and "Petty" labels have a 50% chance of demanding a name change when you try to sign. Petty labels will force you into picking from random names, while smaller labels will allow you to pick your own, or force you to pay a costly "Name Change Settlement Fee" if you want to keep your current name.</p>
                 <h3 className="font-bold text-red-400 mt-4">Media Features</h3>
                 <p>As you gain traction, you'll receive offers in your 'Inbox' for interviews and performances with platforms like Genius, The Tonight Show, and Vogh. Accepting these provides significant hype and popularity boosts.</p>
-                <h3 className="font-bold text-red-400 mt-4">Exclusive Content (OnlyFans)</h3>
-                <p>Once you've built a dedicated fanbase, you can create an OnlyFans profile to monetize exclusive content and interact more directly with your top supporters, creating a new revenue stream.</p>
+                <h3 className="font-bold text-red-400 mt-4">Exclusive Content (PrivatePays)</h3>
+                <p>Once you've built a dedicated fanbase, you can create a PrivatePays profile to monetize exclusive content and interact more directly with your top supporters, creating a new revenue stream.</p>
             </>
         )
     },
@@ -451,8 +451,8 @@ const guideSections: GuideSection[] = [
         icon: <ChartBarIcon className="w-5 h-5" />,
         content: (
             <>
-                <h3 className="font-bold text-red-400">Billboard Hot 100 Formulas by Decade</h3>
-                <p>The Billboard Hot 100 evolves across music eras, combining <strong>Streaming</strong>, <strong>Radio Airplay</strong>, <strong>Digital Sales</strong>, and <strong>Physical Sales</strong> according to decade standards:</p>
+                <h3 className="font-bold text-red-400">Heat 100 Formulas by Decade</h3>
+                <p>The Heat 100 evolves across music eras, combining <strong>Streaming</strong>, <strong>Radio Airplay</strong>, <strong>Digital Sales</strong>, and <strong>Physical Sales</strong> according to decade standards:</p>
                 <div className="space-y-2 mt-2 text-xs bg-zinc-800/80 p-3 rounded-lg border border-zinc-700">
                     <div>
                         <span className="font-bold text-[#12FF80]">1990s (The Radio & Physical Era):</span> Radio Airplay (70%), Physical Sales (30%). No digital sales or streaming.
@@ -467,10 +467,10 @@ const guideSections: GuideSection[] = [
                         <span className="font-bold text-purple-400">2020s (The All-Access Era):</span> Streaming (65%), Radio Airplay (25%), Digital Sales (5%), Physical Sales (5%).
                     </div>
                 </div>
-                <p className="mt-2 text-xs text-zinc-400">Album charts (Billboard 200) use album-equivalent units (streams plus pure sales from your merchandise store).</p>
-                <p><strong>Recurrent Rule:</strong> A song is removed from the Hot 100 if it has been on the chart for 20+ weeks AND falls below position #50, or 52+ weeks and below #25.</p>
+                <p className="mt-2 text-xs text-zinc-400">Album charts (Heat 200) use album-equivalent units (streams plus pure sales from your merchandise store).</p>
+                <p><strong>Recurrent Rule:</strong> A song is removed from the Heat 100 if it has been on the chart for 20+ weeks AND falls below position #50, or 52+ weeks and below #25.</p>
                 <h3 className="font-bold text-red-400 mt-4">Merchandise & Pure Sales</h3>
-                <p>In the Shopify app, you can list physical copies (Vinyl, CDs, Cassettes) of your albums. These contribute directly to "Pure Sales", which drastically help you chart higher on the Billboard 200, especially in the early eras of the game.</p>
+                <p>In the Shopify app, you can list physical copies (Vinyl, CDs, Cassettes) of your albums. These contribute directly to "Pure Sales", which drastically help you chart higher on the Heat 200, especially in the early eras of the game.</p>
             </>
         )
     },
@@ -486,14 +486,14 @@ const guideSections: GuideSection[] = [
                 <p><strong>Physical Sales (90% market share):</strong> CDs, Cassettes, and Vinyl rule the world. <strong>Radio (100% impact):</strong> Radio play is the primary way your songs chart. You must dominate radio to succeed. No streaming or digital downloads exist.</p>
                 <h3 className="font-bold text-red-400 mt-4">2003 - 2007: The Digital Revolution Begins</h3>
                 <p><strong>uTunes & MySpace:</strong> In 2003, digital downloads (uTunes) become active, opening up the digital sales market. Additionally, MySpace becomes available from 2003-2011, allowing you to connect directly with fans, post blogs, and update your profile song for huge hype.</p>
-                <p><strong>YouTube (2005):</strong> The ability to post Music Videos, Interviews, and Live Performances debuts. A very critical visual era begins.</p>
+                <p><strong>YouView (2005):</strong> The ability to post Music Videos, Interviews, and Live Performances debuts. A very critical visual era begins.</p>
                 
                 <h3 className="font-bold text-red-400 mt-4">2008 - 2011: The Streaming Dawn</h3>
                 <p><strong>Greenify & Y:</strong> In 2008, streaming (Greenify) goes live, slowly eating into market share. 'Y' also goes mainstream, shifting organic hype towards micro-blogging and viral fan wars.</p>
                 <p><strong>Market Dynamics:</strong> Physical sales steadily decline (dropping to 60%). Digital downloads peak in relevance alongside radio.</p>
                 <h3 className="font-bold text-red-400 mt-4">2012 - 2017: The Social Media Boom</h3>
                 <p><strong>IG (2012):</strong> Visual dominance shifts to IG. MySpace dies and is no longer available.</p>
-                <p><strong>OnlyFans (2016):</strong> A new way to monetize hardcore fans. Streaming slowly becomes the dominant force over digital and physical sales.</p>
+                <p><strong>PrivatePays (2016):</strong> A new way to monetize hardcore fans. Streaming slowly becomes the dominant force over digital and physical sales.</p>
                 
                 <h3 className="font-bold text-red-400 mt-4">2018+: The Streaming & Short-Form Era</h3>
                 <p><strong>TocTic (2018):</strong> Viral short-form video takes over. Songs explode seemingly overnight through trends.</p>

@@ -343,19 +343,19 @@ const YouTubeStudioView: React.FC = () => {
                     <div className="space-y-6">
                         {yppActive ? (
                             <div className="space-y-4">
-                                <h2 className="text-2xl font-bold text-center mt-4">You're a YouTube Partner!</h2>
+                                <h2 className="text-2xl font-bold text-center mt-4">You're a YouView Partner!</h2>
                                 <p className="text-zinc-400 text-center">You are eligible to earn money from your videos.</p>
                                 <div className="bg-[#282828] p-4 rounded-xl mt-6">
-                                    <p className="text-zinc-400 text-sm">Lifetime YPP Earnings</p>
+                                    <p className="text-zinc-400 text-sm">Lifetime Partner Earnings</p>
                                     <p className="text-3xl font-bold text-green-400 mt-1">${formatNumber(youtubePartnerProgram?.lifetimeEarnings || 0)}</p>
                                 </div>
                             </div>
                         ) : (
                             <>
                                 <div className="text-center space-y-2 mt-4">
-                                    <h2 className="text-2xl font-bold">Grow with YouTube</h2>
+                                    <h2 className="text-2xl font-bold">Grow with YouView</h2>
                                     <p className="text-zinc-400 text-sm px-4">
-                                        As a YouTube partner, you'll be eligible to earn money from your videos, get creator support, and more.
+                                        As a YouView partner, you'll be eligible to earn money from your videos, get creator support, and more.
                                     </p>
                                 </div>
 
@@ -521,7 +521,7 @@ const YouTubeStudioView: React.FC = () => {
                                                 <div>
                                                     <p className="text-xl font-bold text-zinc-500">$0.00</p>
                                                     <p className="text-[11px] text-zinc-400 mt-0.5">
-                                                        Join YouTube Partner Program (Earn tab) to monetize this video.
+                                                        Join YouView Partner Program (Earn tab) to monetize this video.
                                                     </p>
                                                 </div>
                                             )}

@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { useGame, formatNumber, DEFAULT_APPLE_MUSIC_EDITORIAL_PLAYLISTS } from '../context/GameContext';
-import { MANAGERS, TALENT_AGENCIES } from '../constants';
+import { MANAGERS, TALENT_AGENCIES, getArtistImage } from '../constants';
 import { BRANDS, MEDIA_REQUESTS_PRESETS } from '../constants/brandMediaData';
 import { Manager, Brand, SongMediaRequest } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
@@ -657,7 +657,7 @@ const ManagementView: React.FC = () => {
                             <div className="space-y-4">
                                 <div className="bg-zinc-800 p-4 rounded-xl border border-zinc-700 flex items-center justify-between">
                                     <div className="flex items-center gap-4">
-                                        <img src="https://ui-avatars.com/api/?name=Kai+Cenat&background=6441a5&color=fff" className="w-12 h-12 rounded-full object-cover" />
+                                        <img src={getArtistImage('Kai Cenat')} className="w-12 h-12 rounded-full object-cover" />
                                         <div>
                                             <h3 className="font-bold text-lg">Kai Cenat</h3>
                                             <p className="text-sm text-zinc-400">Request a Twitch stream (Requires ~50+ Pop)</p>

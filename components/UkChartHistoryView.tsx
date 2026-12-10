@@ -190,7 +190,7 @@ const UkChartHistoryView: React.FC = () => {
     }, [singlesData.top10SinglesList]);
 
     if (!activeArtistData || !activeArtist) {
-        return <div className="h-full w-full p-6 text-zinc-800 bg-[#FAF9F5] overflow-y-auto">Loading UK Chart History...</div>;
+        return <div className="h-full w-full p-6 text-zinc-800 bg-[#FAF9F5] overflow-y-auto">Loading British Chart History...</div>;
     }
 
     const isGroup = Boolean(gameState.group || activeArtist.type === 'Group' || activeArtist.isGroup);
@@ -260,12 +260,12 @@ const UkChartHistoryView: React.FC = () => {
                     <div className="flex items-center gap-3">
                         <span className="text-2xl">🎬</span>
                         <div className="text-left">
-                            <div className="leading-tight tracking-wide font-black uppercase">UK SINGLES CHART RACE VIDEO</div>
-                            <div className="text-[11px] text-pink-200 font-semibold opacity-90">Watch animated video of your Official UK Singles Chart history</div>
+                            <div className="leading-tight tracking-wide font-black uppercase">BRITISH SINGLES CHART RACE VIDEO</div>
+                            <div className="text-[11px] text-pink-200 font-semibold opacity-90">Watch animated video of your British Singles Chart history</div>
                         </div>
                     </div>
                     <span className="text-xs bg-black/40 px-3 py-1.5 rounded-full font-bold uppercase tracking-wider text-pink-300 border border-pink-400/40 group-hover:bg-black/60 transition-colors">
-                        Official Run
+                        British Run
                     </span>
                 </button>
 
@@ -397,7 +397,7 @@ const UkChartHistoryView: React.FC = () => {
                                             <path d="M12 2L4 10h5v12h6V10h5L12 2z" transform="rotate(45 12 12)" />
                                         </svg>
                                     </div>
-                                    <span className="tracking-wide">Official Singles Chart</span>
+                                    <span className="tracking-wide">British Singles Chart</span>
                                 </div>
                                 <div className="text-3xl font-black leading-none">
                                     {isSinglesOpen ? '—' : '+'}
@@ -478,7 +478,7 @@ const UkChartHistoryView: React.FC = () => {
                                         </div>
                                     ) : (
                                         <div className="p-8 text-center bg-white border border-pink-100 rounded-xl">
-                                            <p className="text-zinc-500 font-medium">No UK Official Singles chart entries recorded yet.</p>
+                                            <p className="text-zinc-500 font-medium">No British Singles chart entries recorded yet.</p>
                                         </div>
                                     )}
                                 </div>
@@ -497,7 +497,7 @@ const UkChartHistoryView: React.FC = () => {
                                             <path d="M12 2L4 10h5v12h6V10h5L12 2z" transform="rotate(45 12 12)" />
                                         </svg>
                                     </div>
-                                    <span className="tracking-wide">Official Albums Chart</span>
+                                    <span className="tracking-wide">British Albums Chart</span>
                                 </div>
                                 <div className="text-3xl font-black leading-none">
                                     {isAlbumsOpen ? '—' : '+'}
@@ -578,7 +578,7 @@ const UkChartHistoryView: React.FC = () => {
                                         </div>
                                     ) : (
                                         <div className="p-8 text-center bg-white border border-pink-100 rounded-xl">
-                                            <p className="text-zinc-500 font-medium">No UK Official Albums chart entries recorded yet.</p>
+                                            <p className="text-zinc-500 font-medium">No British Albums chart entries recorded yet.</p>
                                         </div>
                                     )}
                                 </div>
@@ -631,7 +631,7 @@ const UkChartHistoryView: React.FC = () => {
 
                         {selectedDetailItem.chartRun && selectedDetailItem.chartRun.length > 0 && (
                             <div className="mb-4">
-                                <span className="text-xs font-bold uppercase text-zinc-500 block mb-1">Official Chart Run</span>
+                                <span className="text-xs font-bold uppercase text-zinc-500 block mb-1">British Chart Run</span>
                                 <div className="font-mono text-xs bg-zinc-100 p-2.5 rounded-xl max-h-32 overflow-y-auto leading-relaxed border border-zinc-200">
                                     {selectedDetailItem.chartRun.map((pos, idx) => (
                                         <span key={idx} className={pos === selectedDetailItem.peak ? 'text-[#0022EB] font-black' : 'text-zinc-700'}>

@@ -731,1056 +731,1102 @@ export const TALENT_AGENCIES: TalentAgency[] = [
     { id: 'ta1', name: 'Creative Artists Agency (CAA)', feePercent: 10, minPopularity: 80, minSkill: 65, perks: ['A-List Blockbusters', 'Racro-bait lead roles', 'Top pay & negotiations'] }
 ];
 
-export const NPC_ARTIST_IMAGES: Record<string, string> = {
-  "Tyler, the Creator": "https://e-cdns-images.dzcdn.net/images/artist/5eceecd683beab6dd901a7931294a121/250x250-000000-80-0-0.jpg",
-  "Aretha Franklin": "https://e-cdns-images.dzcdn.net/images/artist/b8110b6d21f8a846200257c70cbf73e9/250x250-000000-80-0-0.jpg",
-  "Diana Ross": "https://e-cdns-images.dzcdn.net/images/artist/b6f1ca33fbe40d348a27d2194cf3eec9/250x250-000000-80-0-0.jpg",
-  "Bee Gees": "https://e-cdns-images.dzcdn.net/images/artist/4ebef891bc86ff542b6f5cf1de36f875/250x250-000000-80-0-0.jpg",
-  "The Rolling Stones": "https://e-cdns-images.dzcdn.net/images/artist/1e74880c54bb9b5f818fdfcb796b4121/250x250-000000-80-0-0.jpg",
-  "Eagles": "https://e-cdns-images.dzcdn.net/images/artist/c1a6f8742cc65a8df241dcd79fcbd9fa/250x250-000000-80-0-0.jpg",
-  "Donna Summer": "https://e-cdns-images.dzcdn.net/images/artist/7e4a77b311319dbf678cded0c67e1a38/250x250-000000-80-0-0.jpg",
-  "David Bowie": "https://e-cdns-images.dzcdn.net/images/artist/d1297593da1e9cb1df1ff206a4a0f443/250x250-000000-80-0-0.jpg",
-  "Elton John": "https://e-cdns-images.dzcdn.net/images/artist/3bb02db237f8f90ebbb8bb612f0b7ebc/250x250-000000-80-0-0.jpg",
-  "Stevie Wonder": "https://e-cdns-images.dzcdn.net/images/artist/df24ed89759a22eb8e7345ee33e72eb4/250x250-000000-80-0-0.jpg",
-  "Fleetwood Mac": "https://e-cdns-images.dzcdn.net/images/artist/99f187a7d4a234b6b6ec86eb58eefdd3/250x250-000000-80-0-0.jpg",
-  "Queen": "https://e-cdns-images.dzcdn.net/images/artist/e51d953930b8d52367b140f0c05dd7de/250x250-000000-80-0-0.jpg",
-  "ABBA": "https://e-cdns-images.dzcdn.net/images/artist/480456c66ee892d5475ee6f5054942d4/250x250-000000-80-0-0.jpg",
-  "Pink Floyd": "https://e-cdns-images.dzcdn.net/images/artist/5be54c41fe701fa122dc4edc6e4e5ee5/250x250-000000-80-0-0.jpg",
-  "Led Zeppelin": "https://e-cdns-images.dzcdn.net/images/artist/1e78eb322bfaeb9e78a6358dbfe91090/250x250-000000-80-0-0.jpg",
-  "Tina Turner": "https://e-cdns-images.dzcdn.net/images/artist/f1fb89eb8e390c5003c20c0dcfe63f45/250x250-000000-80-0-0.jpg",
-  "Cyndi Lauper": "https://e-cdns-images.dzcdn.net/images/artist/8cc53ff33be927164ccb6ce2ec9e4ba6/250x250-000000-80-0-0.jpg",
-  "Cher": "https://e-cdns-images.dzcdn.net/images/artist/b28096f9bf11b66ebbb1296c6b412140/250x250-000000-80-0-0.jpg",
-  "Def Leppard": "https://e-cdns-images.dzcdn.net/images/artist/f9630c33ad78a834c9c22eb430dcb989/250x250-000000-80-0-0.jpg",
-  "AC/DC": "https://cdn-images.dzcdn.net/images/artist/7dbc950be70f997ba0cd2b39de7f2aa7/500x500-000000-80-0-0.jpg",
-  "ACDC": "https://cdn-images.dzcdn.net/images/artist/7dbc950be70f997ba0cd2b39de7f2aa7/500x500-000000-80-0-0.jpg",
-  "Bruce Springsteen": "https://e-cdns-images.dzcdn.net/images/artist/b8110b6d21f8a846200257c70cbf73e9/250x250-000000-80-0-0.jpg",
-  "U2": "https://e-cdns-images.dzcdn.net/images/artist/1e74880c54bb9b5f818fdfcb796b4121/250x250-000000-80-0-0.jpg",
-  "George Michael": "https://e-cdns-images.dzcdn.net/images/artist/d8832a820b2d69ee016259b3f3630f9c/250x250-000000-80-0-0.jpg",
-  "Phil Collins": "https://e-cdns-images.dzcdn.net/images/artist/20c52bb8e7345ee33e72eb41238eb243/250x250-000000-80-0-0.jpg",
-  "Bon Jovi": "https://e-cdns-images.dzcdn.net/images/artist/57428fdf2b3d68ef21e90b848c21ef9a/250x250-000000-80-0-0.jpg",
-  "Guns N' Roses": "https://e-cdns-images.dzcdn.net/images/artist/0aa9d669be4e7310b8647afae37ffaab/250x250-000000-80-0-0.jpg",
-  "Janet Jackson": "https://e-cdns-images.dzcdn.net/images/artist/3fbf9a0937a89bc213ee8bdfcb78912e/250x250-000000-80-0-0.jpg",
-  "Shania Twain": "https://e-cdns-images.dzcdn.net/images/artist/7e4a77b311319dbf678cded0c67e1a38/250x250-000000-80-0-0.jpg",
-  "No Doubt": "https://e-cdns-images.dzcdn.net/images/artist/23c14d485ee414cae818bbd0a79040db/250x250-000000-80-0-0.jpg",
-  "Aaliyah": "https://e-cdns-images.dzcdn.net/images/artist/81005a39626c8cd1cf9c9f28ecb3a2a6/250x250-000000-80-0-0.jpg",
-  "Lauryn Hill": "https://e-cdns-images.dzcdn.net/images/artist/b6f1ca33fbe40d348a27d2194cf3eec9/250x250-000000-80-0-0.jpg",
-  "Pearl Jam": "https://e-cdns-images.dzcdn.net/images/artist/43e74ff1f3bf78b4d08e56314ff9478e/250x250-000000-80-0-0.jpg",
-  "Red Hot Chili Peppers": "https://e-cdns-images.dzcdn.net/images/artist/6b68596fde6be6ecab39cb32eefdd920/250x250-000000-80-0-0.jpg",
-  "Oasis": "https://e-cdns-images.dzcdn.net/images/artist/6b539c3e21820dfa19b882eb727284b1/250x250-000000-80-0-0.jpg",
-  "Radiohead": "https://e-cdns-images.dzcdn.net/images/artist/066fbc4b25dfed465814e59049a40fb0/250x250-000000-80-0-0.jpg",
-  "Snoop Dogg": "https://cdn-images.dzcdn.net/images/artist/5e53a969faf1fc8e9dee3811df20c617/500x500-000000-80-0-0.jpg",
-  "Snoop Dog": "https://cdn-images.dzcdn.net/images/artist/5e53a969faf1fc8e9dee3811df20c617/500x500-000000-80-0-0.jpg",
-  "snoop dog": "https://cdn-images.dzcdn.net/images/artist/5e53a969faf1fc8e9dee3811df20c617/500x500-000000-80-0-0.jpg",
-  "Destiny's Child": "https://e-cdns-images.dzcdn.net/images/artist/2bf7019f86cc93e9ed8a834e565bf7ef/250x250-000000-80-0-0.jpg",
-  "Christina Aguilera": "https://cdn-images.dzcdn.net/images/artist/3ccd1f43e9ff3cfd2f7dda86419414e7/500x500-000000-80-0-0.jpg",
-  "Kelly Clarkson": "https://e-cdns-images.dzcdn.net/images/artist/7733cc50d87edfa15739c9df382fb2e4/250x250-000000-80-0-0.jpg",
-  "Avril Lavigne": "https://e-cdns-images.dzcdn.net/images/artist/a1be2e68449c25f4ab36181b5fbce306/250x250-000000-80-0-0.jpg",
-  "P!nk": "https://e-cdns-images.dzcdn.net/images/artist/b7a2d6742512f45037d453715c0a373b/250x250-000000-80-0-0.jpg",
-  "Justin Timberlake": "https://e-cdns-images.dzcdn.net/images/artist/818fdfcb796b41217e74880c54bb9b5f/250x250-000000-80-0-0.jpg",
-  "Missy Elliott": "https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg",
-  "Missy Elliot": "https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg",
-  "missy Elliot": "https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg",
-  "Mariah Carey": "https://cdn-images.dzcdn.net/images/artist/818c27b3e5a6179d4cd2f053df9abaf1/500x500-000000-80-0-0.jpg",
-  "mariah carey": "https://cdn-images.dzcdn.net/images/artist/818c27b3e5a6179d4cd2f053df9abaf1/500x500-000000-80-0-0.jpg",
-  "Linkin Park": "https://e-cdns-images.dzcdn.net/images/artist/3fb10668f448c4125b203cbe31fa3831/250x250-000000-80-0-0.jpg",
-  "Alicia Keys": "https://e-cdns-images.dzcdn.net/images/artist/0bf5d2db26be4ec0a69a589be282f183/250x250-000000-80-0-0.jpg",
-  "Usher": "https://e-cdns-images.dzcdn.net/images/artist/90e5fa80c354e66c243ee2df448654a9/250x250-000000-80-0-0.jpg",
-  "OutKast": "https://e-cdns-images.dzcdn.net/images/artist/1e74880c54bb9b5f818fdfcb796b4121/250x250-000000-80-0-0.jpg",
-  "50 Cent": "https://e-cdns-images.dzcdn.net/images/artist/bf5bb97a7e8011c210086395b12ee96c/250x250-000000-80-0-0.jpg",
-  "Green Day": "https://e-cdns-images.dzcdn.net/images/artist/33e74ee33e72eb41238eb243e8a7d362/250x250-000000-80-0-0.jpg",
-  "The Beatles": "https://e-cdns-images.dzcdn.net/images/artist/7733cc50d87edfa15739c9df382fb2e4/250x250-000000-80-0-0.jpg",
-  "The Beach Boys": "https://e-cdns-images.dzcdn.net/images/artist/23c14d485ee414cae818bbd0a79040db/250x250-000000-80-0-0.jpg",
-  "The Supremes": "https://e-cdns-images.dzcdn.net/images/artist/b6f1ca33fbe40d348a27d2194cf3eec9/250x250-000000-80-0-0.jpg",
-  "Jimi Hendrix": "https://e-cdns-images.dzcdn.net/images/artist/d1297593da1e9cb1df1ff206a4a0f443/250x250-000000-80-0-0.jpg",
-  "Bob Dylan": "https://e-cdns-images.dzcdn.net/images/artist/066fbc4b25dfed465814e59049a40fb0/250x250-000000-80-0-0.jpg",
-  "The Jackson 5": "https://e-cdns-images.dzcdn.net/images/artist/f1fb89eb8e390c5003c20c0dcfe63f45/250x250-000000-80-0-0.jpg",
-  "Aerosmith": "https://e-cdns-images.dzcdn.net/images/artist/0aa9d669be4e7310b8647afae37ffaab/250x250-000000-80-0-0.jpg",
-  "The Clash": "https://e-cdns-images.dzcdn.net/images/artist/43e74ff1f3bf78b4d08e56314ff9478e/250x250-000000-80-0-0.jpg",
-  "Ramones": "https://e-cdns-images.dzcdn.net/images/artist/6b68596fde6be6ecab39cb32eefdd920/250x250-000000-80-0-0.jpg",
-  "Blondie": "https://e-cdns-images.dzcdn.net/images/artist/8cc53ff33be927164ccb6ce2ec9e4ba6/250x250-000000-80-0-0.jpg",
-  "Duran Duran": "https://e-cdns-images.dzcdn.net/images/artist/d8832a820b2d69ee016259b3f3630f9c/250x250-000000-80-0-0.jpg",
-  "The Cure": "https://e-cdns-images.dzcdn.net/images/artist/066fbc4b25dfed465814e59049a40fb0/250x250-000000-80-0-0.jpg",
-  "Depeche Mode": "https://e-cdns-images.dzcdn.net/images/artist/3fb10668f448c4125b203cbe31fa3831/250x250-000000-80-0-0.jpg",
-  "The Smiths": "https://e-cdns-images.dzcdn.net/images/artist/6b539c3e21820dfa19b882eb727284b1/250x250-000000-80-0-0.jpg",
-  "INXS": "https://e-cdns-images.dzcdn.net/images/artist/20c52bb8e7345ee33e72eb41238eb243/250x250-000000-80-0-0.jpg",
-  "TLC": "https://e-cdns-images.dzcdn.net/images/artist/81005a39626c8cd1cf9c9f28ecb3a2a6/250x250-000000-80-0-0.jpg",
-  "Spice Girls": "https://e-cdns-images.dzcdn.net/images/artist/2bf7019f86cc93e9ed8a834e565bf7ef/250x250-000000-80-0-0.jpg",
-  "Backstreet Boys": "https://e-cdns-images.dzcdn.net/images/artist/3d8ed563d628c5c61ec4569d032ab682/250x250-000000-80-0-0.jpg",
-  "NSYNC": "https://e-cdns-images.dzcdn.net/images/artist/818fdfcb796b41217e74880c54bb9b5f/250x250-000000-80-0-0.jpg",
-  "The Notorious B.I.G.": "https://e-cdns-images.dzcdn.net/images/artist/1c9de578a8bc894563a620023a1eb1d7/250x250-000000-80-0-0.jpg",
-  "Black Eyed Peas": "https://e-cdns-images.dzcdn.net/images/artist/bf5bb97a7e8011c210086395b12ee96c/250x250-000000-80-0-0.jpg",
-  "Nelly": "https://e-cdns-images.dzcdn.net/images/artist/05175971939ecb0dc0e2eb4bcbb03960/250x250-000000-80-0-0.jpg",
-  "XXXTENTACION": "https://cdn-images.dzcdn.net/images/artist/8d8316146026d7e6ce377e314536df62/250x250-000000-80-0-0.jpg",
-  "Mac Miller": "https://cdn-images.dzcdn.net/images/artist/5eceecd683beab6dd901a7931294a121/250x250-000000-80-0-0.jpg",
-  "Avicii": "https://cdn-images.dzcdn.net/images/artist/3o7aCUotvbVq8WZEzK/250x250-000000-80-0-0.jpg",
-  "Amy Winehouse": "https://cdn-images.dzcdn.net/images/artist/8994d3be1a59a72f887f1f8afd2d4c6c/250x250-000000-80-0-0.jpg",
-  "John Lennon": "https://cdn-images.dzcdn.net/images/artist/7733cc50d87edfa15739c9df382fb2e4/250x250-000000-80-0-0.jpg",
-  "Freddie Mercury": "https://cdn-images.dzcdn.net/images/artist/e51d953930b8d52367b140f0c05dd7de/250x250-000000-80-0-0.jpg",
-  "Chester Bennington": "https://cdn-images.dzcdn.net/images/artist/3fb10668f448c4125b203cbe31fa3831/250x250-000000-80-0-0.jpg",
-  "Nipsey Hussle": "https://cdn-images.dzcdn.net/images/artist/be0a7c550567f4af0ed202d7235b74d6/250x250-000000-80-0-0.jpg",
-  "Huda Mustafa": "https://cdn-images.dzcdn.net/images/artist/26b3660183a4a626bb185a7089f090b4/250x250-000000-80-0-0.jpg",
-  "Sunshine Benzi": "https://cdn-images.dzcdn.net/images/artist/ed77e3a8268b3ae1e0b73183da3896e7/250x250-000000-80-0-0.jpg",
-  "Stunna Sandy": "https://cdn-images.dzcdn.net/images/artist/af776cd99efbc010c3782030df0e7e1e/250x250-000000-80-0-0.jpg",
-  "TRIM": "https://cdn-images.dzcdn.net/images/artist/fbcdfa1a7a00f2e0be5b84d436a5f782/250x250-000000-80-0-0.jpg",
+export const ARTIST_COLOR_PALETTE: string[] = [
+  // Reds, Crimsons & Roses
+  '#EF4444', '#DC2626', '#991B1B', '#7F1D1D', '#F87171', '#FCA5A5', '#E11D48', '#BE123C', '#881337',
+  '#FB7185', '#FDA4AF', '#C9184A', '#FF4D6D', '#A4133C', '#590D22', '#FF758F', '#FFCCD5', '#D62828',
+  // Oranges, Corals & Peaches
+  '#F97316', '#EA580C', '#C2410C', '#9A3412', '#FB923C', '#FDBA74', '#FF6B6B', '#F4A261', '#E76F51',
+  '#FF9F1C', '#FFBF69', '#FB5607', '#E85D04', '#D00000', '#FAA307', '#F28482', '#F5CAC3', '#E07A5F',
+  // Yellows, Golds & Ambers
+  '#F59E0B', '#D97706', '#B45309', '#78350F', '#FBBF24', '#FDE68A', '#EAB308', '#CA8A04', '#A16207',
+  '#FACC15', '#FEF08A', '#FFB703', '#FCBF49', '#E9C46A', '#F9C74F', '#D4A373', '#FAEDCD', '#C9ADA7',
+  // Greens, Limes & Emeralds
+  '#84CC16', '#65A30D', '#4D7C0F', '#A3E635', '#22C55E', '#16A34A', '#15803D', '#166534', '#4ADE80',
+  '#10B981', '#059669', '#047857', '#065F46', '#34D399', '#6EE7B7', '#52B788', '#2D6A4F', '#81B29A',
+  // Teals, Cyans & Aquas
+  '#14B8A6', '#0D9488', '#0F766E', '#115E59', '#2DD4BF', '#5EEAD4', '#06B6D4', '#0891B2', '#0E7490',
+  '#155E75', '#22D3EE', '#67E8F9', '#2A9D8F', '#006D77', '#83C5BE', '#48CAE4', '#90E0EF', '#00B4D8',
+  // Blues, Cobalts & Indigos
+  '#0EA5E9', '#0284C7', '#0369A1', '#075985', '#38BDF8', '#3B82F6', '#2563EB', '#1D4ED8', '#1E40AF',
+  '#60A5FA', '#93C5FD', '#6366F1', '#4F46E5', '#4338CA', '#3730A3', '#818CF8', '#3A86FF', '#1D3557',
+  // Purples, Violets & Magentas
+  '#8B5CF6', '#7C3AED', '#6D28D9', '#5B21B6', '#A78BFA', '#C4B5FD', '#A855F7', '#9333EA', '#7E22CE',
+  '#6B21A8', '#C084FC', '#D946EF', '#C026D3', '#A21CAF', '#86198F', '#E879F9', '#7209B7', '#9D4EDD',
+  // Pinks, Browns & Neutrals
+  '#EC4899', '#DB2777', '#BE185D', '#9D174D', '#F472B6', '#F9A8D4', '#F72585', '#B5179E', '#FF006E',
+  '#795548', '#5D4037', '#8D6E63', '#A1887F', '#64748B', '#475569', '#334155', '#94A3B8', '#52525B'
+];
 
-  "Charlie Puth": "https://cdn-images.dzcdn.net/images/artist/c355b366638e0c5f20f4b265f0f12646/500x500-000000-80-0-0.jpg",
-  "Katy Perry": "https://cdn-images.dzcdn.net/images/artist/01a4bcbc8c3e8705f4305ec7cb6d31bb/250x250-000000-80-0-0.jpg",
-  "Troye Sivan": "https://cdn-images.dzcdn.net/images/artist/d17b20de840938ff56a237f374edfc45/250x250-000000-80-0-0.jpg",
-  "ZAYN": "https://cdn-images.dzcdn.net/images/artist/bcbebd7480a0fb9c656641e7d23d8c19/250x250-000000-80-0-0.jpg",
-  "Conan Gray": "https://cdn-images.dzcdn.net/images/artist/cc5056e180d70ce379b1df092ff991d3/250x250-000000-80-0-0.jpg",
-  "Kesha": "https://cdn-images.dzcdn.net/images/artist/5bcb0869e99326aace7292e7e4c415df/500x500-000000-80-0-0.jpg",
-  "Ke$ha": "https://cdn-images.dzcdn.net/images/artist/5bcb0869e99326aace7292e7e4c415df/500x500-000000-80-0-0.jpg",
-  "Playboi Carti": "https://cdn-images.dzcdn.net/images/artist/b90097972a60d9d8598a79a786be1a3a/500x500-000000-80-0-0.jpg",
-  "Lil Uzi Vert": "https://cdn-images.dzcdn.net/images/artist/738df5b3a4a75ab280ec5e4277b960b7/250x250-000000-80-0-0.jpg",
-  "Young Thug": "https://cdn-images.dzcdn.net/images/artist/89833703db63ec93f85f7979c2fb37f3/500x500-000000-80-0-0.jpg",
-  "A$AP Rocky": "https://cdn-images.dzcdn.net/images/artist/cf109c91f1cdb6ff8d8b9dce9ba4dfb2/250x250-000000-80-0-0.jpg",
-  "Lil Yachty": "https://cdn-images.dzcdn.net/images/artist/43fc7dcdfb847e909a96e8140db79f64/250x250-000000-80-0-0.jpg",
-  "Pop Smoke": "https://cdn-images.dzcdn.net/images/artist/a2a4c148e69d76e469d4a6e344ee4dff/250x250-000000-80-0-0.jpg",
-  "Juice WRLD": "https://cdn-images.dzcdn.net/images/artist/bd126b89de9363065b21be3e4d9b6264/250x250-000000-80-0-0.jpg",
-  "Gunna": "https://cdn-images.dzcdn.net/images/artist/e1b6f6f9479b03f0b2f7902d131ec5e9/250x250-000000-80-0-0.jpg",
-  "Lil Baby": "https://cdn-images.dzcdn.net/images/artist/6065a31e166b08e9b03711d8d7a8efa3/500x500-000000-80-0-0.jpg",
-  "Zara Larsson": "https://cdn-images.dzcdn.net/images/artist/f1917f16bf6a066635c6f140fb0aa2bb/250x250-000000-80-0-0.jpg",
-  "Taylor Swift": "https://cdn-images.dzcdn.net/images/artist/e528e270424103b527f8a27ac625563b/250x250-000000-80-0-0.jpg",
-  "Ariana Grande": "https://cdn-images.dzcdn.net/images/artist/3504ffe2519090026bc359b689d22e20/250x250-000000-80-0-0.jpg",
-  "Billie Eilish": "https://cdn-images.dzcdn.net/images/artist/8eab1a9a644889aabaca1e193e05f984/250x250-000000-80-0-0.jpg",
-  "The Weeknd": "https://cdn-images.dzcdn.net/images/artist/581693b4724a7fcfa754455101e13a44/250x250-000000-80-0-0.jpg",
-  "Drake": "https://cdn-images.dzcdn.net/images/artist/eb0ed5b21d1ea5af021fc074ded0e91f/250x250-000000-80-0-0.jpg",
-  "Justin Bieber": "https://cdn-images.dzcdn.net/images/artist/fe097f693cebf1f882e3da79e99e3bf9/250x250-000000-80-0-0.jpg",
-  "Ed Sheeran": "https://cdn-images.dzcdn.net/images/artist/d6bb84390641d8ae9118228d9544e53d/250x250-000000-80-0-0.jpg",
-  "Beyoncé": "https://cdn-images.dzcdn.net/images/artist/0aa9d669be4e7310b8647afae37ffaab/250x250-000000-80-0-0.jpg",
-  "Rihanna": "https://cdn-images.dzcdn.net/images/artist/b78cdc205fae2641b89208e78b30e1b3/250x250-000000-80-0-0.jpg",
-  "Adele": "https://cdn-images.dzcdn.net/images/artist/e5fc443d2abc03b487234ba4de65a001/250x250-000000-80-0-0.jpg",
-  "Post Malone": "https://cdn-images.dzcdn.net/images/artist/a5a8cca44e7eab2db7d44e039bed2574/250x250-000000-80-0-0.jpg",
-  "Dua Lipa": "https://cdn-images.dzcdn.net/images/artist/7375742a46dbebb6efc0ae362e18eb24/250x250-000000-80-0-0.jpg",
-  "Olivia Rodrigo": "https://cdn-images.dzcdn.net/images/artist/2c9e480317183c037eaebcd7ba96daf4/250x250-000000-80-0-0.jpg",
-  "Harry Styles": "https://cdn-images.dzcdn.net/images/artist/1151dba9b3edc0633adf35b64c21713f/250x250-000000-80-0-0.jpg",
-  "Bad Bunny": "https://cdn-images.dzcdn.net/images/artist/45aaf836629158d714432ae37e552ee7/250x250-000000-80-0-0.jpg",
-  "Kendrick Lamar": "https://cdn-images.dzcdn.net/images/artist/be0a7c550567f4af0ed202d7235b74d6/250x250-000000-80-0-0.jpg",
-  "J. Cole": "https://cdn-images.dzcdn.net/images/artist/dc8d97f19855c8ea3f15ee6db784198e/250x250-000000-80-0-0.jpg",
-  "Travis Scott": "https://cdn-images.dzcdn.net/images/artist/8d8316146026d7e6ce377e314536df62/250x250-000000-80-0-0.jpg",
-  "Doja Cat": "https://cdn-images.dzcdn.net/images/artist/9e3a3b8792a04c4578da7b905ffeaf2b/250x250-000000-80-0-0.jpg",
-  "SZA": "https://cdn-images.dzcdn.net/images/artist/8ced041da2bed70d5715f0860956169b/250x250-000000-80-0-0.jpg",
-  "Lana Del Rey": "https://cdn-images.dzcdn.net/images/artist/8994d3be1a59a72f887f1f8afd2d4c6c/250x250-000000-80-0-0.jpg",
-  "Frank Ocean": "https://cdn-images.dzcdn.net/images/artist/882155c08dc31d6464d6d580083c968c/250x250-000000-80-0-0.jpg",
-  "Lil Nas X": "https://cdn-images.dzcdn.net/images/artist/0f5f0e176c544db5f89b5cd837e279aa/250x250-000000-80-0-0.jpg",
-  "Cardi B": "https://cdn-images.dzcdn.net/images/artist/af776cd99efbc010c3782030df0e7e1e/250x250-000000-80-0-0.jpg",
-  "Nicki Minaj": "https://cdn-images.dzcdn.net/images/artist/cf30ba4b709168aee196dcf16f259f22/250x250-000000-80-0-0.jpg",
-  "Megan Thee Stallion": "https://cdn-images.dzcdn.net/images/artist/55a20b812fec74d0a72d870545fc2123/250x250-000000-80-0-0.jpg",
-  "Kanye West": "https://cdn-images.dzcdn.net/images/artist/bb76c2ee3b068726ab4c37b0aabdb57a/250x250-000000-80-0-0.jpg",
-  "Jay-Z": "https://cdn-images.dzcdn.net/images/artist/a59aabd18e84d732ce3b9f6f5c4e5f50/250x250-000000-80-0-0.jpg",
-  "Eminem": "https://cdn-images.dzcdn.net/images/artist/0f30bbd33a680030054af004d698d6ac/250x250-000000-80-0-0.jpg",
-  "Lady Gaga": "https://cdn-images.dzcdn.net/images/artist/7565262f7661b0d762621a8d69ba6f49/250x250-000000-80-0-0.jpg",
-  "Bruno Mars": "https://cdn-images.dzcdn.net/images/artist/90f0b5b11df4f87ee878f38569b5995b/250x250-000000-80-0-0.jpg",
-  "Miley Cyrus": "https://cdn-images.dzcdn.net/images/artist/1125de234fd142a03ba849e9f90c0f7c/250x250-000000-80-0-0.jpg",
-  "Selena Gomez": "https://cdn-images.dzcdn.net/images/artist/26b3660183a4a626bb185a7089f090b4/250x250-000000-80-0-0.jpg",
-  "Demi Lovato": "https://cdn-images.dzcdn.net/images/artist/ed77e3a8268b3ae1e0b73183da3896e7/250x250-000000-80-0-0.jpg",
-  "Shawn Mendes": "https://cdn-images.dzcdn.net/images/artist/3d8ed563d628c5c61ec4569d032ab682/250x250-000000-80-0-0.jpg",
-  "Camila Cabello": "https://cdn-images.dzcdn.net/images/artist/4591e8a49868c2494652767f47695a90/250x250-000000-80-0-0.jpg",
-  "Halsey": "https://cdn-images.dzcdn.net/images/artist/dbfcb38ac398f2c09d18b16868426f41/250x250-000000-80-0-0.jpg",
-  "Lorde": "https://cdn-images.dzcdn.net/images/artist/c38f17b73ad22d280c5dfc8a8b3d1865/250x250-000000-80-0-0.jpg",
-  "Charli XCX": "https://cdn-images.dzcdn.net/images/artist/5a4f593c65c71292b4389e871f76c023/250x250-000000-80-0-0.jpg",
-  "Coldplay": "https://cdn-images.dzcdn.net/images/artist/3087954bca22f306324912e5ac8375c3/250x250-000000-80-0-0.jpg",
-  "Imagine Dragons": "https://cdn-images.dzcdn.net/images/artist/1ba025c23cae3dee14b51152990285fc/250x250-000000-80-0-0.jpg",
-  "Maroon 5": "https://cdn-images.dzcdn.net/images/artist/bbb526b9666c7e31dee295bcabbbdd8e/250x250-000000-80-0-0.jpg",
-  "OneRepublic": "https://cdn-images.dzcdn.net/images/artist/36556d769dc4052d915eb78c8daf98fb/250x250-000000-80-0-0.jpg",
-  "Arctic Monkeys": "https://cdn-images.dzcdn.net/images/artist/6c03e4c7c36800897fd468633286db24/250x250-000000-80-0-0.jpg",
-  "The 1975": "https://cdn-images.dzcdn.net/images/artist/3408c43ed74f73c88281b37a62a51638/250x250-000000-80-0-0.jpg",
-  "Tame Impala": "https://cdn-images.dzcdn.net/images/artist/879015e713cc6ad6ffaeec154c027505/250x250-000000-80-0-0.jpg",
-  "Glass Animals": "https://cdn-images.dzcdn.net/images/artist/b2e9164dfa2a293330ce341905710034/250x250-000000-80-0-0.jpg",
-  "FINNEAS": "https://cdn-images.dzcdn.net/images/artist/d4cf2dedbdf65c8b42050fe987358d0c/250x250-000000-80-0-0.jpg",
-  "Jack Harlow": "https://cdn-images.dzcdn.net/images/artist/acf97ceb30d48a97e47afd1c3f9b68ce/250x250-000000-80-0-0.jpg",
-  "Sabrina Carpenter": "https://cdn-images.dzcdn.net/images/artist/4a9cdc7737e2a0e59b4917b47884b859/250x250-000000-80-0-0.jpg",
-  "Tate McRae": "https://cdn-images.dzcdn.net/images/artist/b3578bcbd54124c8125c9a9d52f38716/250x250-000000-80-0-0.jpg",
-  "Chappell Roan": "https://cdn-images.dzcdn.net/images/artist/14ca3aea25950189f30efe0fa79ac4f9/250x250-000000-80-0-0.jpg",
-  "Ice Spice": "https://cdn-images.dzcdn.net/images/artist/175bb716a4289c50e39c048ad35b491e/250x250-000000-80-0-0.jpg",
-  "21 Savage": "https://cdn-images.dzcdn.net/images/artist/76b4cd56c7e94e8d2bdc3e2157e1080f/250x250-000000-80-0-0.jpg",
-  "Future": "https://cdn-images.dzcdn.net/images/artist/c8c8fea7e2b8613b3ba7328d22d3016c/250x250-000000-80-0-0.jpg",
-  "Metro Boomin": "https://cdn-images.dzcdn.net/images/artist/bc031b73f958987fa103031070be5c16/250x250-000000-80-0-0.jpg",
-  "Morgan Wallen": "https://cdn-images.dzcdn.net/images/artist/75488d12757f5809b9e6c7f53e5bb455/250x250-000000-80-0-0.jpg",
-  "Luke Combs": "https://cdn-images.dzcdn.net/images/artist/c2a8e5d0d293a06bf887bb2724a780bc/250x250-000000-80-0-0.jpg",
-  "Zach Bryan": "https://cdn-images.dzcdn.net/images/artist/552d448a0c2cb72f40c3de3a384949bd/250x250-000000-80-0-0.jpg",
-  "Peso Pluma": "https://cdn-images.dzcdn.net/images/artist/dde2bf89c1e8da0aeb94436681bc3aac/250x250-000000-80-0-0.jpg",
-  "Karol G": "https://cdn-images.dzcdn.net/images/artist/dd8c6b3068d2761955eb6e432046ed91/250x250-000000-80-0-0.jpg",
-  "Shakira": "https://cdn-images.dzcdn.net/images/artist/69c569506a8ff6ab0edfecbd1adf94b0/250x250-000000-80-0-0.jpg",
-  "Rauw Alejandro": "https://cdn-images.dzcdn.net/images/artist/0e7b2b93b91789a054bc3f08bb3df3a8/250x250-000000-80-0-0.jpg",
-  "Anitta": "https://cdn-images.dzcdn.net/images/artist/bab6017df606c55ba0b5418fc345c3ca/250x250-000000-80-0-0.jpg",
-  "Latto": "https://cdn-images.dzcdn.net/images/artist/01a5b9598e1de78a0cfad893c0e4e161/250x250-000000-80-0-0.jpg",
-  "GloRilla": "https://cdn-images.dzcdn.net/images/artist/6bccd80c250c642b7d5262480e8af617/250x250-000000-80-0-0.jpg",
-  "Sexyy Red": "https://cdn-images.dzcdn.net/images/artist/5b4a7d84536a2f0edde7eca15469057d/250x250-000000-80-0-0.jpg",
-  "Coi Leray": "https://cdn-images.dzcdn.net/images/artist/8aebf8da8832f87d840330bf994cfb59/250x250-000000-80-0-0.jpg",
-  "Flo Milli": "https://cdn-images.dzcdn.net/images/artist/db4c9e92ebbb65eaca8d4f8ef5bf82d3/250x250-000000-80-0-0.jpg",
-  "BTS": "https://cdn-images.dzcdn.net/images/artist/b5c64fa8216ca158e52b4d88bd9388ff/250x250-000000-80-0-0.jpg",
-  "BLACKPINK": "https://cdn-images.dzcdn.net/images/artist/89675729453893a91be35bde691050ff/250x250-000000-80-0-0.jpg",
-  "NewJeans": "https://cdn-images.dzcdn.net/images/artist/0866c2c1d7d00879f5db46ddc1250db8/250x250-000000-80-0-0.jpg",
-  "Stray Kids": "https://cdn-images.dzcdn.net/images/artist/004d3950684af2157081072af2df192b/250x250-000000-80-0-0.jpg",
-  "TWICE": "https://cdn-images.dzcdn.net/images/artist/1f4acadade675899b7f775ae4ac67faa/250x250-000000-80-0-0.jpg",
-  "SEVENTEEN": "https://cdn-images.dzcdn.net/images/artist/f24702900c1454ea23c573a3eed5b149/250x250-000000-80-0-0.jpg",
-  "LE SSERAFIM": "https://cdn-images.dzcdn.net/images/artist/e789ab2d16cad9a738cd83722940512b/250x250-000000-80-0-0.jpg",
-  "(G)I-DLE": "https://cdn-images.dzcdn.net/images/artist/0b381aacaf9b4c4c1b60664431c815bf/250x250-000000-80-0-0.jpg",
-  "Jungkook": "https://cdn-images.dzcdn.net/images/artist/7e8a65d06b7c0293ff33f44e34a8b7e6/250x250-000000-80-0-0.jpg",
-  "Jennie": "https://cdn-images.dzcdn.net/images/artist/56c65ac9ea451119ddc8c0b02915d103/250x250-000000-80-0-0.jpg",
-  "Lisa": "https://cdn-images.dzcdn.net/images/artist/040c7161f753b46331aad225cb8bac38/250x250-000000-80-0-0.jpg",
-  "aespa": "https://cdn-images.dzcdn.net/images/artist/0031639b755895dc9d638628587c5459/250x250-000000-80-0-0.jpg",
-  "J Balvin": "https://cdn-images.dzcdn.net/images/artist/325eaa46bc25052d0e3d549d60cc8225/250x250-000000-80-0-0.jpg",
-  "Maluma": "https://cdn-images.dzcdn.net/images/artist/a1627f420e880b7229e52890b99626c9/250x250-000000-80-0-0.jpg",
-  "Rosalía": "https://cdn-images.dzcdn.net/images/artist/96636156440182f1e7db3f77d39e6545/250x250-000000-80-0-0.jpg",
-  "Feid": "https://cdn-images.dzcdn.net/images/artist/a37d75aa98b04da700412398a988c31a/250x250-000000-80-0-0.jpg",
-  "Myke Towers": "https://cdn-images.dzcdn.net/images/artist/d3a7418b4e44bf8ee3ae268067a86f09/250x250-000000-80-0-0.jpg",
-  "Young Miko": "https://cdn-images.dzcdn.net/images/artist/5912325ca89e72e925de22d05001ed4a/250x250-000000-80-0-0.jpg",
-  "Ozuna": "https://cdn-images.dzcdn.net/images/artist/df2030b9e796f55f58d2c4b68aecb18f/250x250-000000-80-0-0.jpg",
-  "Bizarrap": "https://cdn-images.dzcdn.net/images/artist/e121c1ef9b1135e6a5b71c1e65ab10b4/250x250-000000-80-0-0.jpg",
-  "Calvin Harris": "https://cdn-images.dzcdn.net/images/artist/a53031d02dc2f8a8eb15d117c015d5eb/250x250-000000-80-0-0.jpg",
-  "David Guetta": "https://cdn-images.dzcdn.net/images/artist/2d527fa03e106ed82a28f161694278d3/250x250-000000-80-0-0.jpg",
-  "Skrillex": "https://cdn-images.dzcdn.net/images/artist/0075f053766d7d0e12e4a7be22b85e6a/250x250-000000-80-0-0.jpg",
-  "Diplo": "https://cdn-images.dzcdn.net/images/artist/e26fa83b67df45f262ce0181c3b86463/250x250-000000-80-0-0.jpg",
-  "Zedd": "https://cdn-images.dzcdn.net/images/artist/6013ec7ad0b823306c3582e2792dd145/250x250-000000-80-0-0.jpg",
-  "Martin Garrix": "https://cdn-images.dzcdn.net/images/artist/4cab1c0cbe0edc1b3d2234873abc485e/250x250-000000-80-0-0.jpg",
-  "Bob Marley": "https://cdn-images.dzcdn.net/images/artist/c8241e15efdefa9465c7b470643efb3b/250x250-000000-80-0-0.jpg",
-  "Sean Paul": "https://cdn-images.dzcdn.net/images/artist/043332be51a1a67cb0a363ea88475a41/250x250-000000-80-0-0.jpg",
-  "Koffee": "https://cdn-images.dzcdn.net/images/artist/fa724e6edaae0359a9e8d63815ecc29d/250x250-000000-80-0-0.jpg",
-  "Shaggy": "https://cdn-images.dzcdn.net/images/artist/2e74048a1d7271efc79b0d3a91fdf085/250x250-000000-80-0-0.jpg",
-  "Popcaan": "https://cdn-images.dzcdn.net/images/artist/17a66041a82cd6ead846178a104ecdf4/250x250-000000-80-0-0.jpg",
-  "Burna Boy": "https://cdn-images.dzcdn.net/images/artist/ad15b7f03325752d60db9e4d39c079ae/250x250-000000-80-0-0.jpg",
-  "Wizkid": "https://cdn-images.dzcdn.net/images/artist/171332ffcaa66c2b5583d7630297be88/250x250-000000-80-0-0.jpg",
-  "Davido": "https://cdn-images.dzcdn.net/images/artist/bb20fa59263d537ce7a27160b8471aed/250x250-000000-80-0-0.jpg",
-  "Rema": "https://cdn-images.dzcdn.net/images/artist/45262002b65a0bb0157aff134106c72b/250x250-000000-80-0-0.jpg",
-  "Tems": "https://cdn-images.dzcdn.net/images/artist/6afe2edff567600abf781c3d8a29344b/250x250-000000-80-0-0.jpg",
-  "Asake": "https://cdn-images.dzcdn.net/images/artist/29baf235626c8cd1cdc782c6d467aca8/250x250-000000-80-0-0.jpg",
-  "Omah Lay": "https://cdn-images.dzcdn.net/images/artist/e8ce64479eb3d7fc2853f7fd694cc999/250x250-000000-80-0-0.jpg",
-  "Ella Langley": "https://cdn-images.dzcdn.net/images/artist/77aa9c0c9d9789bb43151a3882166d20/250x250-000000-80-0-0.jpg",
-  "Riley Green": "https://cdn-images.dzcdn.net/images/artist/432eda6fc1dcf5d3643d52130c5717bd/250x250-000000-80-0-0.jpg",
-  "Zack Bryan": "https://cdn-images.dzcdn.net/images/artist/552d448a0c2cb72f40c3de3a384949bd/500x500-000000-80-0-0.jpg",
-  "zack bryan": "https://cdn-images.dzcdn.net/images/artist/552d448a0c2cb72f40c3de3a384949bd/500x500-000000-80-0-0.jpg",
-  "Kacey Musgraves": "https://cdn-images.dzcdn.net/images/artist/229fe42ffc5b16b51112ffee967453e1/250x250-000000-80-0-0.jpg",
-  "Chris Stapleton": "https://cdn-images.dzcdn.net/images/artist/b6996bc45e793d05f9fffce17b97ad2c/250x250-000000-80-0-0.jpg",
-  "Lainey Wilson": "https://cdn-images.dzcdn.net/images/artist/b0e44295204ab831d9e8744236c3cf27/250x250-000000-80-0-0.jpg",
-  "Jelly Roll": "https://cdn-images.dzcdn.net/images/artist/eca4bdf7b3ae6eb6869c243623e2fb4c/250x250-000000-80-0-0.jpg",
-  "Bailey Zimmerman": "https://cdn-images.dzcdn.net/images/artist/336817422be12ab136e48df89b987cc5/250x250-000000-80-0-0.jpg",
-  "Shaboozey": "https://cdn-images.dzcdn.net/images/artist/9174d458d92286fa767cfaafd4ef9e54/250x250-000000-80-0-0.jpg",
-  "Tyler Childers": "https://cdn-images.dzcdn.net/images/artist/d9f479230d72413e23ffb97a3f5ac45c/250x250-000000-80-0-0.jpg",
-  "Cody Johnson": "https://cdn-images.dzcdn.net/images/artist/ed5bde5911bc13defa938521d72062c0/250x250-000000-80-0-0.jpg",
-  "Megan Moroney": "https://cdn-images.dzcdn.net/images/artist/80e2b4588aa126ca5f55ce341ed8bc1c/250x250-000000-80-0-0.jpg",
-  "Kane Brown": "https://cdn-images.dzcdn.net/images/artist/031a975249b648d21f34c5b2bbd3c877/250x250-000000-80-0-0.jpg",
-  "Carrie Underwood": "https://cdn-images.dzcdn.net/images/artist/5d7c70c8d9d47e2c928b93ac0ff8d4fe/250x250-000000-80-0-0.jpg",
-  "Dolly Parton": "https://cdn-images.dzcdn.net/images/artist/e0e4946c2e4149aa1421ec181e1e1fc6/250x250-000000-80-0-0.jpg",
-  "Johnny Cash": "https://cdn-images.dzcdn.net/images/artist/b6ebc29521306f6f21c395c7ac9a5f78/250x250-000000-80-0-0.jpg"
+export function makeSolidColorDataUrl(color: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" viewBox="0 0 250 250"><rect width="250" height="250" fill="${color}"/></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+export function getArtistColorAvatar(artistName?: string): string {
+  const raw = (artistName || 'artist').trim().toLowerCase();
+  const canonical = (typeof ARTIST_NAME_ALIASES !== 'undefined' && ARTIST_NAME_ALIASES[raw])
+    ? ARTIST_NAME_ALIASES[raw].toLowerCase()
+    : raw;
+  let hash = 2166136261;
+  for (let i = 0; i < canonical.length; i++) {
+    hash ^= canonical.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const idx = Math.abs(hash) % ARTIST_COLOR_PALETTE.length;
+  return makeSolidColorDataUrl(ARTIST_COLOR_PALETTE[idx]);
+}
+
+export const NPC_ARTIST_IMAGES: Record<string, string> = {
+  "Tyler, the Creator": "",
+  "Aretha Franklin": "",
+  "Diana Ross": "",
+  "Bee Gees": "",
+  "The Rolling Stones": "",
+  "Eagles": "",
+  "Donna Summer": "",
+  "David Bowie": "",
+  "Elton John": "",
+  "Stevie Wonder": "",
+  "Fleetwood Mac": "",
+  "Queen": "",
+  "ABBA": "",
+  "Pink Floyd": "",
+  "Led Zeppelin": "",
+  "Tina Turner": "",
+  "Cyndi Lauper": "",
+  "Cher": "",
+  "Def Leppard": "",
+  "AC/DC": "",
+  "ACDC": "",
+  "Bruce Springsteen": "",
+  "U2": "",
+  "George Michael": "",
+  "Phil Collins": "",
+  "Bon Jovi": "",
+  "Guns N' Roses": "",
+  "Janet Jackson": "",
+  "Shania Twain": "",
+  "No Doubt": "",
+  "Aaliyah": "",
+  "Lauryn Hill": "",
+  "Pearl Jam": "",
+  "Red Hot Chili Peppers": "",
+  "Oasis": "",
+  "Radiohead": "",
+  "Snoop Dogg": "",
+  "Snoop Dog": "",
+  "snoop dog": "",
+  "Destiny's Child": "",
+  "Christina Aguilera": "",
+  "Kelly Clarkson": "",
+  "Avril Lavigne": "",
+  "P!nk": "",
+  "Justin Timberlake": "",
+  "Missy Elliott": "",
+  "Missy Elliot": "",
+  "missy Elliot": "",
+  "Mariah Carey": "",
+  "mariah carey": "",
+  "Linkin Park": "",
+  "Alicia Keys": "",
+  "Usher": "",
+  "OutKast": "",
+  "50 Cent": "",
+  "Green Day": "",
+  "The Beatles": "",
+  "The Beach Boys": "",
+  "The Supremes": "",
+  "Jimi Hendrix": "",
+  "Bob Dylan": "",
+  "The Jackson 5": "",
+  "Aerosmith": "",
+  "The Clash": "",
+  "Ramones": "",
+  "Blondie": "",
+  "Duran Duran": "",
+  "The Cure": "",
+  "Depeche Mode": "",
+  "The Smiths": "",
+  "INXS": "",
+  "TLC": "",
+  "Spice Girls": "",
+  "Backstreet Boys": "",
+  "NSYNC": "",
+  "The Notorious B.I.G.": "",
+  "Black Eyed Peas": "",
+  "Nelly": "",
+  "XXXTENTACION": "",
+  "Mac Miller": "",
+  "Avicii": "",
+  "Amy Winehouse": "",
+  "John Lennon": "",
+  "Freddie Mercury": "",
+  "Chester Bennington": "",
+  "Nipsey Hussle": "",
+  "Huda Mustafa": "",
+  "Sunshine Benzi": "",
+  "Stunna Sandy": "",
+  "TRIM": "",
+
+  "Charlie Puth": "",
+  "Katy Perry": "",
+  "Troye Sivan": "",
+  "ZAYN": "",
+  "Conan Gray": "",
+  "Kesha": "",
+  "Ke$ha": "",
+  "Playboi Carti": "",
+  "Lil Uzi Vert": "",
+  "Young Thug": "",
+  "A$AP Rocky": "",
+  "Lil Yachty": "",
+  "Pop Smoke": "",
+  "Juice WRLD": "",
+  "Gunna": "",
+  "Lil Baby": "",
+  "Zara Larsson": "",
+  "Taylor Swift": "",
+  "Ariana Grande": "",
+  "Billie Eilish": "",
+  "The Weeknd": "",
+  "Drake": "",
+  "Justin Bieber": "",
+  "Ed Sheeran": "",
+  "Beyoncé": "",
+  "Rihanna": "",
+  "Adele": "",
+  "Post Malone": "",
+  "Dua Lipa": "",
+  "Olivia Rodrigo": "",
+  "Harry Styles": "",
+  "Bad Bunny": "",
+  "Kendrick Lamar": "",
+  "J. Cole": "",
+  "Travis Scott": "",
+  "Doja Cat": "",
+  "SZA": "",
+  "Lana Del Rey": "",
+  "Frank Ocean": "",
+  "Lil Nas X": "",
+  "Cardi B": "",
+  "Nicki Minaj": "",
+  "Megan Thee Stallion": "",
+  "Kanye West": "",
+  "Jay-Z": "",
+  "Eminem": "",
+  "Lady Gaga": "",
+  "Bruno Mars": "",
+  "Miley Cyrus": "",
+  "Selena Gomez": "",
+  "Demi Lovato": "",
+  "Shawn Mendes": "",
+  "Camila Cabello": "",
+  "Halsey": "",
+  "Lorde": "",
+  "Charli XCX": "",
+  "Coldplay": "",
+  "Imagine Dragons": "",
+  "Maroon 5": "",
+  "OneRepublic": "",
+  "Arctic Monkeys": "",
+  "The 1975": "",
+  "Tame Impala": "",
+  "Glass Animals": "",
+  "FINNEAS": "",
+  "Jack Harlow": "",
+  "Sabrina Carpenter": "",
+  "Tate McRae": "",
+  "Chappell Roan": "",
+  "Ice Spice": "",
+  "21 Savage": "",
+  "Future": "",
+  "Metro Boomin": "",
+  "Morgan Wallen": "",
+  "Luke Combs": "",
+  "Zach Bryan": "",
+  "Peso Pluma": "",
+  "Karol G": "",
+  "Shakira": "",
+  "Rauw Alejandro": "",
+  "Anitta": "",
+  "Latto": "",
+  "GloRilla": "",
+  "Sexyy Red": "",
+  "Coi Leray": "",
+  "Flo Milli": "",
+  "BTS": "",
+  "BLACKPINK": "",
+  "NewJeans": "",
+  "Stray Kids": "",
+  "TWICE": "",
+  "SEVENTEEN": "",
+  "LE SSERAFIM": "",
+  "(G)I-DLE": "",
+  "Jungkook": "",
+  "Jennie": "",
+  "Lisa": "",
+  "aespa": "",
+  "J Balvin": "",
+  "Maluma": "",
+  "Rosalía": "",
+  "Feid": "",
+  "Myke Towers": "",
+  "Young Miko": "",
+  "Ozuna": "",
+  "Bizarrap": "",
+  "Calvin Harris": "",
+  "David Guetta": "",
+  "Skrillex": "",
+  "Diplo": "",
+  "Zedd": "",
+  "Martin Garrix": "",
+  "Bob Marley": "",
+  "Sean Paul": "",
+  "Koffee": "",
+  "Shaggy": "",
+  "Popcaan": "",
+  "Burna Boy": "",
+  "Wizkid": "",
+  "Davido": "",
+  "Rema": "",
+  "Tems": "",
+  "Asake": "",
+  "Omah Lay": "",
+  "Ella Langley": "",
+  "Riley Green": "",
+  "Zack Bryan": "",
+  "zack bryan": "",
+  "Kacey Musgraves": "",
+  "Chris Stapleton": "",
+  "Lainey Wilson": "",
+  "Jelly Roll": "",
+  "Bailey Zimmerman": "",
+  "Shaboozey": "",
+  "Tyler Childers": "",
+  "Cody Johnson": "",
+  "Megan Moroney": "",
+  "Kane Brown": "",
+  "Carrie Underwood": "",
+  "Dolly Parton": "",
+  "Johnny Cash": ""
 };
 export const NPC_ERAS: Record<string, { start: number, end: number, genre: string, image: string }> = {
-  "Tyler, the Creator": {"start":2009,"end":2050,"genre":"Hip Hop","image":"https://e-cdns-images.dzcdn.net/images/artist/5eceecd683beab6dd901a7931294a121/250x250-000000-80-0-0.jpg"},
-  "XXXTENTACION": {"start":2016,"end":2018,"genre":"Hip Hop","image":"https://cdn-images.dzcdn.net/images/artist/8d8316146026d7e6ce377e314536df62/250x250-000000-80-0-0.jpg"},
-  "Mac Miller": {"start":2010,"end":2018,"genre":"Hip Hop","image":"https://cdn-images.dzcdn.net/images/artist/5eceecd683beab6dd901a7931294a121/250x250-000000-80-0-0.jpg"},
-  "Avicii": {"start":2010,"end":2018,"genre":"Electronic","image":"https://cdn-images.dzcdn.net/images/artist/82e214b0cb39316f4a12a082fded54f6/250x250-000000-80-0-0.jpg"},
-  "Ella Langley": {"start":2021,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/77aa9c0c9d9789bb43151a3882166d20/250x250-000000-80-0-0.jpg"},
-  "Riley Green": {"start":2018,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/432eda6fc1dcf5d3643d52130c5717bd/250x250-000000-80-0-0.jpg"},
-  "Morgan Wallen": {"start":2016,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/74d538e146eb4a0fe0f65ce139886a8a/250x250-000000-80-0-0.jpg"},
-  "Luke Combs": {"start":2016,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/b8110b6d21f8a846200257c70cbf73e9/250x250-000000-80-0-0.jpg"},
-  "Zach Bryan": {"start":2019,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/552d448a0c2cb72f40c3de3a384949bd/500x500-000000-80-0-0.jpg"},
-  "Kacey Musgraves": {"start":2012,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/229fe42ffc5b16b51112ffee967453e1/250x250-000000-80-0-0.jpg"},
-  "Chris Stapleton": {"start":2015,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/b6996bc45e793d05f9fffce17b97ad2c/250x250-000000-80-0-0.jpg"},
-  "Lainey Wilson": {"start":2018,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/b0e44295204ab831d9e8744236c3cf27/250x250-000000-80-0-0.jpg"},
-  "Jelly Roll": {"start":2010,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/eca4bdf7b3ae6eb6869c243623e2fb4c/250x250-000000-80-0-0.jpg"},
-  "Bailey Zimmerman": {"start":2021,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/336817422be12ab136e48df89b987cc5/250x250-000000-80-0-0.jpg"},
-  "Shaboozey": {"start":2018,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/9174d458d92286fa767cfaafd4ef9e54/250x250-000000-80-0-0.jpg"},
-  "Tyler Childers": {"start":2017,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/d9f479230d72413e23ffb97a3f5ac45c/250x250-000000-80-0-0.jpg"},
-  "Cody Johnson": {"start":2011,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/ed5bde5911bc13defa938521d72062c0/250x250-000000-80-0-0.jpg"},
-  "Megan Moroney": {"start":2022,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/80e2b4588aa126ca5f55ce341ed8bc1c/250x250-000000-80-0-0.jpg"},
-  "Kane Brown": {"start":2015,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/031a975249b648d21f34c5b2bbd3c877/250x250-000000-80-0-0.jpg"},
-  "Carrie Underwood": {"start":2005,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/5d7c70c8d9d47e2c928b93ac0ff8d4fe/250x250-000000-80-0-0.jpg"},
-  "Dolly Parton": {"start":1967,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/e0e4946c2e4149aa1421ec181e1e1fc6/250x250-000000-80-0-0.jpg"},
-  "Johnny Cash": {"start":1955,"end":2003,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/b6ebc29521306f6f21c395c7ac9a5f78/250x250-000000-80-0-0.jpg"},
-  "Shania Twain": {"start":1993,"end":2050,"genre":"Country","image":"https://cdn-images.dzcdn.net/images/artist/ebbfb131981fc4745fba7a215a151c40/250x250-000000-80-0-0.jpg"},
-  "Amy Winehouse": {"start":2003,"end":2011,"genre":"R&B","image":"https://cdn-images.dzcdn.net/images/artist/8994d3be1a59a72f887f1f8afd2d4c6c/250x250-000000-80-0-0.jpg"},
-  "George Michael": {"start":1981,"end":2016,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/d8832a820b2d69ee016259b3f3630f9c/250x250-000000-80-0-0.jpg"},
-  "David Bowie": {"start":1967,"end":2016,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/d1297593da1e9cb1df1ff206a4a0f443/250x250-000000-80-0-0.jpg"},
-  "John Lennon": {"start":1960,"end":1980,"genre":"Rock","image":"https://cdn-images.dzcdn.net/images/artist/7733cc50d87edfa15739c9df382fb2e4/250x250-000000-80-0-0.jpg"},
-  "Freddie Mercury": {"start":1970,"end":1991,"genre":"Rock","image":"https://cdn-images.dzcdn.net/images/artist/e51d953930b8d52367b140f0c05dd7de/250x250-000000-80-0-0.jpg"},
-  "Chester Bennington": {"start":1996,"end":2017,"genre":"Rock","image":"https://cdn-images.dzcdn.net/images/artist/3fb10668f448c4125b203cbe31fa3831/250x250-000000-80-0-0.jpg"},
-  "Nipsey Hussle": {"start":2008,"end":2019,"genre":"Hip Hop","image":"https://cdn-images.dzcdn.net/images/artist/be0a7c550567f4af0ed202d7235b74d6/250x250-000000-80-0-0.jpg"},
-  "Elton John": {"start":1969,"end":2050,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/3bb02db237f8f90ebbb8bb612f0b7ebc/250x250-000000-80-0-0.jpg"},
-  "Stevie Wonder": {"start":1962,"end":2050,"genre":"R&B","image":"https://e-cdns-images.dzcdn.net/images/artist/df24ed89759a22eb8e7345ee33e72eb4/250x250-000000-80-0-0.jpg"},
-  "Fleetwood Mac": {"start":1967,"end":2022,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/99f187a7d4a234b6b6ec86eb58eefdd3/250x250-000000-80-0-0.jpg"},
-  "Queen": {"start":1970,"end":1991,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/e51d953930b8d52367b140f0c05dd7de/250x250-000000-80-0-0.jpg"},
-  "ABBA": {"start":1972,"end":2050,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/480456c66ee892d5475ee6f5054942d4/250x250-000000-80-0-0.jpg"},
-  "Pink Floyd": {"start":1967,"end":2014,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/5be54c41fe701fa122dc4edc6e4e5ee5/250x250-000000-80-0-0.jpg"},
-  "Led Zeppelin": {"start":1968,"end":1980,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/1e78eb322bfaeb9e78a6358dbfe91090/250x250-000000-80-0-0.jpg"},
-  "Bruce Springsteen": {"start":1973,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/b8110b6d21f8a846200257c70cbf73e9/250x250-000000-80-0-0.jpg"},
-  "U2": {"start":1980,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/1e74880c54bb9b5f818fdfcb796b4121/250x250-000000-80-0-0.jpg"},
-  "Phil Collins": {"start":1981,"end":2050,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/20c52bb8e7345ee33e72eb41238eb243/250x250-000000-80-0-0.jpg"},
-  "Bon Jovi": {"start":1983,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/57428fdf2b3d68ef21e90b848c21ef9a/250x250-000000-80-0-0.jpg"},
-  "Guns N' Roses": {"start":1987,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/0aa9d669be4e7310b8647afae37ffaab/250x250-000000-80-0-0.jpg"},
-  "Janet Jackson": {"start":1982,"end":2050,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/3fbf9a0937a89bc213ee8bdfcb78912e/250x250-000000-80-0-0.jpg"},
-  "Oasis": {"start":1994,"end":2009,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/6b539c3e21820dfa19b882eb727284b1/250x250-000000-80-0-0.jpg"},
-  "Radiohead": {"start":1992,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/066fbc4b25dfed465814e59049a40fb0/250x250-000000-80-0-0.jpg"},
-  "Snoop Dogg": {"start":1992,"end":2050,"genre":"Hip Hop","image":"https://cdn-images.dzcdn.net/images/artist/5e53a969faf1fc8e9dee3811df20c617/500x500-000000-80-0-0.jpg"},
-  "Destiny's Child": {"start":1997,"end":2005,"genre":"R&B","image":"https://e-cdns-images.dzcdn.net/images/artist/2bf7019f86cc93e9ed8a834e565bf7ef/250x250-000000-80-0-0.jpg"},
-  "Linkin Park": {"start":2000,"end":2017,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/3fb10668f448c4125b203cbe31fa3831/250x250-000000-80-0-0.jpg"},
-  "Alicia Keys": {"start":2001,"end":2050,"genre":"R&B","image":"https://e-cdns-images.dzcdn.net/images/artist/0bf5d2db26be4ec0a69a589be282f183/250x250-000000-80-0-0.jpg"},
-  "Usher": {"start":1994,"end":2050,"genre":"R&B","image":"https://e-cdns-images.dzcdn.net/images/artist/90e5fa80c354e66c243ee2df448654a9/250x250-000000-80-0-0.jpg"},
-  "OutKast": {"start":1994,"end":2006,"genre":"Hip Hop","image":"https://e-cdns-images.dzcdn.net/images/artist/1e74880c54bb9b5f818fdfcb796b4121/250x250-000000-80-0-0.jpg"},
-  "50 Cent": {"start":2003,"end":2050,"genre":"Hip Hop","image":"https://e-cdns-images.dzcdn.net/images/artist/bf5bb97a7e8011c210086395b12ee96c/250x250-000000-80-0-0.jpg"},
-  "Green Day": {"start":1994,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/33e74ee33e72eb41238eb243e8a7d362/250x250-000000-80-0-0.jpg"},
+  "Tyler, the Creator": {"start":2009,"end":2050,"genre":"Hip Hop","image":""},
+  "XXXTENTACION": {"start":2016,"end":2018,"genre":"Hip Hop","image":""},
+  "Mac Miller": {"start":2010,"end":2018,"genre":"Hip Hop","image":""},
+  "Avicii": {"start":2010,"end":2018,"genre":"Electronic","image":""},
+  "Ella Langley": {"start":2021,"end":2050,"genre":"Country","image":""},
+  "Riley Green": {"start":2018,"end":2050,"genre":"Country","image":""},
+  "Morgan Wallen": {"start":2016,"end":2050,"genre":"Country","image":""},
+  "Luke Combs": {"start":2016,"end":2050,"genre":"Country","image":""},
+  "Zach Bryan": {"start":2019,"end":2050,"genre":"Country","image":""},
+  "Kacey Musgraves": {"start":2012,"end":2050,"genre":"Country","image":""},
+  "Chris Stapleton": {"start":2015,"end":2050,"genre":"Country","image":""},
+  "Lainey Wilson": {"start":2018,"end":2050,"genre":"Country","image":""},
+  "Jelly Roll": {"start":2010,"end":2050,"genre":"Country","image":""},
+  "Bailey Zimmerman": {"start":2021,"end":2050,"genre":"Country","image":""},
+  "Shaboozey": {"start":2018,"end":2050,"genre":"Country","image":""},
+  "Tyler Childers": {"start":2017,"end":2050,"genre":"Country","image":""},
+  "Cody Johnson": {"start":2011,"end":2050,"genre":"Country","image":""},
+  "Megan Moroney": {"start":2022,"end":2050,"genre":"Country","image":""},
+  "Kane Brown": {"start":2015,"end":2050,"genre":"Country","image":""},
+  "Carrie Underwood": {"start":2005,"end":2050,"genre":"Country","image":""},
+  "Dolly Parton": {"start":1967,"end":2050,"genre":"Country","image":""},
+  "Johnny Cash": {"start":1955,"end":2003,"genre":"Country","image":""},
+  "Shania Twain": {"start":1993,"end":2050,"genre":"Country","image":""},
+  "Amy Winehouse": {"start":2003,"end":2011,"genre":"R&B","image":""},
+  "George Michael": {"start":1981,"end":2016,"genre":"Pop","image":""},
+  "David Bowie": {"start":1967,"end":2016,"genre":"Rock","image":""},
+  "John Lennon": {"start":1960,"end":1980,"genre":"Rock","image":""},
+  "Freddie Mercury": {"start":1970,"end":1991,"genre":"Rock","image":""},
+  "Chester Bennington": {"start":1996,"end":2017,"genre":"Rock","image":""},
+  "Nipsey Hussle": {"start":2008,"end":2019,"genre":"Hip Hop","image":""},
+  "Elton John": {"start":1969,"end":2050,"genre":"Pop","image":""},
+  "Stevie Wonder": {"start":1962,"end":2050,"genre":"R&B","image":""},
+  "Fleetwood Mac": {"start":1967,"end":2022,"genre":"Rock","image":""},
+  "Queen": {"start":1970,"end":1991,"genre":"Rock","image":""},
+  "ABBA": {"start":1972,"end":2050,"genre":"Pop","image":""},
+  "Pink Floyd": {"start":1967,"end":2014,"genre":"Rock","image":""},
+  "Led Zeppelin": {"start":1968,"end":1980,"genre":"Rock","image":""},
+  "Bruce Springsteen": {"start":1973,"end":2050,"genre":"Rock","image":""},
+  "U2": {"start":1980,"end":2050,"genre":"Rock","image":""},
+  "Phil Collins": {"start":1981,"end":2050,"genre":"Pop","image":""},
+  "Bon Jovi": {"start":1983,"end":2050,"genre":"Rock","image":""},
+  "Guns N' Roses": {"start":1987,"end":2050,"genre":"Rock","image":""},
+  "Janet Jackson": {"start":1982,"end":2050,"genre":"Pop","image":""},
+  "Oasis": {"start":1994,"end":2009,"genre":"Rock","image":""},
+  "Radiohead": {"start":1992,"end":2050,"genre":"Rock","image":""},
+  "Snoop Dogg": {"start":1992,"end":2050,"genre":"Hip Hop","image":""},
+  "Destiny's Child": {"start":1997,"end":2005,"genre":"R&B","image":""},
+  "Linkin Park": {"start":2000,"end":2017,"genre":"Rock","image":""},
+  "Alicia Keys": {"start":2001,"end":2050,"genre":"R&B","image":""},
+  "Usher": {"start":1994,"end":2050,"genre":"R&B","image":""},
+  "OutKast": {"start":1994,"end":2006,"genre":"Hip Hop","image":""},
+  "50 Cent": {"start":2003,"end":2050,"genre":"Hip Hop","image":""},
+  "Green Day": {"start":1994,"end":2050,"genre":"Rock","image":""},
 
   "Michael Jackson": {
     "start": 1964,
     "end": 2009,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/f1fb89eb8e390c5003c20c0dcfe63f45/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Prince": {
     "start": 1978,
     "end": 2016,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/e51d953930b8d52367b140f0c05dd7de/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Madonna": {
     "start": 1982,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/5e5486cbab3a2283bf366c88f1766de3/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Whitney Houston": {
     "start": 1985,
     "end": 2012,
     "genre": "R&B",
-    "image": "https://cdn-images.dzcdn.net/images/artist/dfd0d6118d09559ff10f92a1cfce28d6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Nirvana": {
     "start": 1987,
     "end": 1994,
     "genre": "Rock",
-    "image": "https://cdn-images.dzcdn.net/images/artist/bd1fc51c2069edcc63329cf8cd0fb69e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Tupac": {
     "start": 1991,
     "end": 1996,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/dbb2a59f518e9d5ab4cc8dbad3a9dae8/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Notorious B.I.G.": {
     "start": 1993,
     "end": 1997,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/1c9de578a8bc894563a620023a1eb1d7/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Britney Spears": {
     "start": 1998,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/3ff402daee9c78d5ce8084a77b75ecb0/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Eminem": {
     "start": 1999,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/19cc38f9d69b352f718782e7a22f9c32/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Kanye West": {
     "start": 2004,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/733182eebe9455331e7cc4d8123df16d/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Drake": {
     "start": 2009,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/14299499876356c9a96e95c4794b1ef4/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Taylor Swift": {
     "start": 2006,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/77332219463b7194f454a856a2bbca25/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Ariana Grande": {
     "start": 2013,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/c1a6f8742cc65a8df241dcd79fcbd9fa/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Billie Eilish": {
     "start": 2017,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/a22bfb8d5a7dffbfaad1cb93d7c2a728/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Weeknd": {
     "start": 2011,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/624b5d63428987ecfa4dcc6599b441da/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Justin Bieber": {
     "start": 2009,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/818fdfcb796b41217e74880c54bb9b5f/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Ed Sheeran": {
     "start": 2011,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/b068e42ff3ffbc12aa44ec5f4eeaf38e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Beyoncé": {
     "start": 1997,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/33e6604cb745ce3438a927a7c7847ee0/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Rihanna": {
     "start": 2005,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/19446d33dc3d001099684126ea14b30e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Adele": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/64e83fdf089e5fc24c2d3a39e701968d/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Post Malone": {
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/b8110b1a0f8bfd9472e35a9fcc96328a/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Dua Lipa": {
     "start": 2017,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/e9d4df8e27c0c92f97fc18ab72df6c23/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Olivia Rodrigo": {
     "start": 2021,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/2cc14cc45b0a373ff26fcd92c7333a46/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Harry Styles": {
     "start": 2010,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/95a5fbc4ce12a45d064ff3156cfd8f5c/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Bad Bunny": {
     "start": 2017,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/3ba7493b822295cfcc7484df7148a07f/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Kendrick Lamar": {
     "start": 2011,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/e71fba2ff4be2c488730999052b610c1/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "J. Cole": {
     "start": 2010,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/36bebb5d3763f03b86026a267f8b9ecf/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Travis Scott": {
     "start": 2013,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/7db8087be82498db2da36ff69ff15dae/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Doja Cat": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/d12b0bb3198de7eeb88c1c01e66c9dbd/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "SZA": {
     "start": 2014,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://cdn-images.dzcdn.net/images/artist/37e3d1ceee42fb2f6ef531fc801ed8fb/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lana Del Rey": {
     "start": 2011,
     "end": 2050,
     "genre": "Indie",
-    "image": "https://cdn-images.dzcdn.net/images/artist/57f1ca5ce892eb527d730aef245e3966/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Frank Ocean": {
     "start": 2011,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://cdn-images.dzcdn.net/images/artist/3c14c53ef8ddc5f6e3cceb6a67dae4ff/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lil Nas X": {
     "start": 2019,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/d0959f2c3eb2aab64a1387d853b0dfb9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Cardi B": {
     "start": 2017,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/af776cd99efbc010c3782030df0e7e1e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Nicki Minaj": {
     "start": 2010,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/53d53bdc676d1e4eb1bc10d8a57df38c/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Megan Thee Stallion": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/56c702a0a2df31c713b63200ff7343b2/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Jay-Z": {
     "start": 1996,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/ff684990c749aebeddb6e3c0b05b637f/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lady Gaga": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/c1ecfcd5b81bf66b3f20d82998ad5c4a/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Bruno Mars": {
     "start": 2010,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/a05d8bc1955fbcd7428574102dc45495/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Miley Cyrus": {
     "start": 2007,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/f104de0f4f9104085c88c7414df872eb/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Selena Gomez": {
     "start": 2009,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/0ec3d2746c4f34657dcbb2e39b9bf8e0/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Demi Lovato": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/06db3a30eb08331ffad09ed88f343868/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Shawn Mendes": {
     "start": 2014,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/ce2fa255017df8edbe00f2e3be75a004/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Camila Cabello": {
     "start": 2017,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/5e3b508f7ce19df1f7292215c2ec0fde/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Halsey": {
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/81816f1c4e72be61f715dd7cbf0d769d/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lorde": {
     "start": 2013,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/e781eb894871e469deeddf1525f09ad9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Charli XCX": {
     "start": 2013,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/abf21eb757f59d240dce5a8508eb82f1/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Coldplay": {
     "start": 2000,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://cdn-images.dzcdn.net/images/artist/845115c5bd4a22c5e53be126742512f4/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Imagine Dragons": {
     "start": 2012,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://cdn-images.dzcdn.net/images/artist/683fb08d01d166ec7cda3a81763138b7/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Maroon 5": {
     "start": 2002,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/230cc9eebfc8fc72e4ebef9eb98b4b74/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "OneRepublic": {
     "start": 2007,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/36556d769dc4052d915eb78c8daf98fb/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Arctic Monkeys": {
     "start": 2006,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://cdn-images.dzcdn.net/images/artist/6c03e4c7c36800897fd468633286db24/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The 1975": {
     "start": 2013,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://cdn-images.dzcdn.net/images/artist/3408c43ed74f73c88281b37a62a51638/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Tame Impala": {
     "start": 2010,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://cdn-images.dzcdn.net/images/artist/879015e713cc6ad6ffaeec154c027505/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Glass Animals": {
     "start": 2014,
     "end": 2050,
     "genre": "Indie",
-    "image": "https://cdn-images.dzcdn.net/images/artist/b2e9164dfa2a293330ce341905710034/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "FINNEAS": {
     "start": 2018,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/d4cf2dedbdf65c8b42050fe987358d0c/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Jack Harlow": {
     "start": 2020,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/acf97ceb30d48a97e47afd1c3f9b68ce/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Sabrina Carpenter": {
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/4a9cdc7737e2a0e59b4917b47884b859/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Tate McRae": {
     "start": 2020,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/b3578bcbd54124c8125c9a9d52f38716/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Chappell Roan": {
     "start": 2022,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/14ca3aea25950189f30efe0fa79ac4f9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Ice Spice": {
     "start": 2022,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/175bb716a4289c50e39c048ad35b491e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "21 Savage": {
     "start": 2016,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/76b4cd56c7e94e8d2bdc3e2157e1080f/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Future": {
     "start": 2012,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/c8c8fea7e2b8613b3ba7328d22d3016c/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Metro Boomin": {
     "start": 2013,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/bc031b73f958987fa103031070be5c16/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Peso Pluma": {
     "start": 2023,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/dde2bf89c1e8da0aeb94436681bc3aac/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Karol G": {
     "start": 2017,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/dd8c6b3068d2761955eb6e432046ed91/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Shakira": {
     "start": 1995,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/69c569506a8ff6ab0edfecbd1adf94b0/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Rauw Alejandro": {
     "start": 2019,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/0e7b2b93b91789a054bc3f08bb3df3a8/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Anitta": {
     "start": 2015,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/bab6017df606c55ba0b5418fc345c3ca/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Latto": {
     "start": 2020,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/01a5b9598e1de78a0cfad893c0e4e161/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "GloRilla": {
     "start": 2022,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/6bccd80c250c642b7d5262480e8af617/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Sexyy Red": {
     "start": 2023,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/5b4a7d84536a2f0edde7eca15469057d/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Coi Leray": {
     "start": 2021,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/8aebf8da8832f87d840330bf994cfb59/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Flo Milli": {
     "start": 2020,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/db4c9e92ebbb65eaca8d4f8ef5bf82d3/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Charlie Puth": {
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/c355b366638e0c5f20f4b265f0f12646/500x500-000000-80-0-0.jpg"
+    "image": ""
   },
   "Katy Perry": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/01a4bcbc8c3e8705f4305ec7cb6d31bb/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Troye Sivan": {
     "start": 2014,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/d17b20de840938ff56a237f374edfc45/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "ZAYN": {
     "start": 2016,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/bcbebd7480a0fb9c656641e7d23d8c19/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Conan Gray": {
     "start": 2020,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/cc5056e180d70ce379b1df092ff991d3/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Kesha": {
     "start": 2009,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/5bcb0869e99326aace7292e7e4c415df/500x500-000000-80-0-0.jpg"
+    "image": ""
   },
   "Playboi Carti": {
     "start": 2017,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/b90097972a60d9d8598a79a786be1a3a/500x500-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lil Uzi Vert": {
     "start": 2016,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/738df5b3a4a75ab280ec5e4277b960b7/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Young Thug": {
     "start": 2014,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/89833703db63ec93f85f7979c2fb37f3/500x500-000000-80-0-0.jpg"
+    "image": ""
   },
   "A$AP Rocky": {
     "start": 2011,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/cf109c91f1cdb6ff8d8b9dce9ba4dfb2/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lil Yachty": {
     "start": 2016,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/43fc7dcdfb847e909a96e8140db79f64/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Pop Smoke": {
     "start": 2019,
     "end": 2020,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/a2a4c148e69d76e469d4a6e344ee4dff/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Juice WRLD": {
     "start": 2018,
     "end": 2019,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/bd126b89de9363065b21be3e4d9b6264/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Gunna": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/e1b6f6f9479b03f0b2f7902d131ec5e9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lil Baby": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/6065a31e166b08e9b03711d8d7a8efa3/500x500-000000-80-0-0.jpg"
+    "image": ""
   },
   "BTS": {
     "start": 2013,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/b5c64fa8216ca158e52b4d88bd9388ff/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "BLACKPINK": {
     "start": 2016,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/89675729453893a91be35bde691050ff/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "NewJeans": {
     "start": 2022,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/0866c2c1d7d00879f5db46ddc1250db8/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Stray Kids": {
     "start": 2018,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/004d3950684af2157081072af2df192b/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "TWICE": {
     "start": 2015,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/1f4acadade675899b7f775ae4ac67faa/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "SEVENTEEN": {
     "start": 2015,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/f24702900c1454ea23c573a3eed5b149/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "LE SSERAFIM": {
     "start": 2022,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/e789ab2d16cad9a738cd83722940512b/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "(G)I-DLE": {
     "start": 2018,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/0b381aacaf9b4c4c1b60664431c815bf/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Jungkook": {
     "start": 2013,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/7e8a65d06b7c0293ff33f44e34a8b7e6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Jennie": {
     "start": 2016,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/56c65ac9ea451119ddc8c0b02915d103/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lisa": {
     "start": 2016,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/040c7161f753b46331aad225cb8bac38/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "aespa": {
     "start": 2020,
     "end": 2050,
     "genre": "K-Pop",
-    "image": "https://cdn-images.dzcdn.net/images/artist/0031639b755895dc9d638628587c5459/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "J Balvin": {
     "start": 2009,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/325eaa46bc25052d0e3d549d60cc8225/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Maluma": {
     "start": 2012,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/a1627f420e880b7229e52890b99626c9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Rosalía": {
     "start": 2017,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/96636156440182f1e7db3f77d39e6545/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Feid": {
     "start": 2015,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/a37d75aa98b04da700412398a988c31a/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Myke Towers": {
     "start": 2016,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/d3a7418b4e44bf8ee3ae268067a86f09/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Young Miko": {
     "start": 2021,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/5912325ca89e72e925de22d05001ed4a/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Ozuna": {
     "start": 2015,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/df2030b9e796f55f58d2c4b68aecb18f/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Bizarrap": {
     "start": 2018,
     "end": 2050,
     "genre": "Latin",
-    "image": "https://cdn-images.dzcdn.net/images/artist/e121c1ef9b1135e6a5b71c1e65ab10b4/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Calvin Harris": {
     "start": 2007,
     "end": 2050,
     "genre": "Electronic",
-    "image": "https://cdn-images.dzcdn.net/images/artist/a53031d02dc2f8a8eb15d117c015d5eb/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "David Guetta": {
     "start": 2002,
     "end": 2050,
     "genre": "Electronic",
-    "image": "https://cdn-images.dzcdn.net/images/artist/2d527fa03e106ed82a28f161694278d3/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Skrillex": {
     "start": 2010,
     "end": 2050,
     "genre": "Electronic",
-    "image": "https://cdn-images.dzcdn.net/images/artist/0075f053766d7d0e12e4a7be22b85e6a/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Diplo": {
     "start": 2004,
     "end": 2050,
     "genre": "Electronic",
-    "image": "https://cdn-images.dzcdn.net/images/artist/e26fa83b67df45f262ce0181c3b86463/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Zedd": {
     "start": 2012,
     "end": 2050,
     "genre": "Electronic",
-    "image": "https://cdn-images.dzcdn.net/images/artist/6013ec7ad0b823306c3582e2792dd145/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Martin Garrix": {
     "start": 2013,
     "end": 2050,
     "genre": "Electronic",
-    "image": "https://cdn-images.dzcdn.net/images/artist/4cab1c0cbe0edc1b3d2234873abc485e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Bob Marley": {
     "start": 1962,
     "end": 1981,
     "genre": "Reggae",
-    "image": "https://cdn-images.dzcdn.net/images/artist/c8241e15efdefa9465c7b470643efb3b/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Sean Paul": {
     "start": 1996,
     "end": 2050,
     "genre": "Reggae",
-    "image": "https://cdn-images.dzcdn.net/images/artist/043332be51a1a67cb0a363ea88475a41/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Koffee": {
     "start": 2018,
     "end": 2050,
     "genre": "Reggae",
-    "image": "https://cdn-images.dzcdn.net/images/artist/fa724e6edaae0359a9e8d63815ecc29d/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Shaggy": {
     "start": 1993,
     "end": 2050,
     "genre": "Reggae",
-    "image": "https://cdn-images.dzcdn.net/images/artist/2e74048a1d7271efc79b0d3a91fdf085/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Popcaan": {
     "start": 2010,
     "end": 2050,
     "genre": "Reggae",
-    "image": "https://cdn-images.dzcdn.net/images/artist/17a66041a82cd6ead846178a104ecdf4/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Burna Boy": {
     "start": 2012,
     "end": 2050,
     "genre": "Afrobeats",
-    "image": "https://cdn-images.dzcdn.net/images/artist/ad15b7f03325752d60db9e4d39c079ae/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Wizkid": {
     "start": 2010,
     "end": 2050,
     "genre": "Afrobeats",
-    "image": "https://cdn-images.dzcdn.net/images/artist/171332ffcaa66c2b5583d7630297be88/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Davido": {
     "start": 2011,
     "end": 2050,
     "genre": "Afrobeats",
-    "image": "https://cdn-images.dzcdn.net/images/artist/bb20fa59263d537ce7a27160b8471aed/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Rema": {
     "start": 2019,
     "end": 2050,
     "genre": "Afrobeats",
-    "image": "https://cdn-images.dzcdn.net/images/artist/45262002b65a0bb0157aff134106c72b/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Tems": {
     "start": 2018,
     "end": 2050,
     "genre": "Afrobeats",
-    "image": "https://cdn-images.dzcdn.net/images/artist/6afe2edff567600abf781c3d8a29344b/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Asake": {
     "start": 2020,
     "end": 2050,
     "genre": "Afrobeats",
-    "image": "https://cdn-images.dzcdn.net/images/artist/29baf235626c8cd1cdc782c6d467aca8/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Omah Lay": {
     "start": 2020,
     "end": 2050,
     "genre": "Afrobeats",
-    "image": "https://cdn-images.dzcdn.net/images/artist/e8ce64479eb3d7fc2853f7fd694cc999/250x250-000000-80-0-0.jpg"
+    "image": ""
   }
 };
 
@@ -1790,28 +1836,28 @@ export const NPC_ERAS: Record<string, { start: number, end: number, genre: strin
 // moreImages patch
 
 Object.entries({
-  "Charlie Puth": "https://cdn-images.dzcdn.net/images/artist/c355b366638e0c5f20f4b265f0f12646/500x500-000000-80-0-0.jpg",
-  "Katy Perry": "https://cdn-images.dzcdn.net/images/artist/01a4bcbc8c3e8705f4305ec7cb6d31bb/250x250-000000-80-0-0.jpg",
-  "Troye Sivan": "https://cdn-images.dzcdn.net/images/artist/d17b20de840938ff56a237f374edfc45/250x250-000000-80-0-0.jpg",
-  "ZAYN": "https://cdn-images.dzcdn.net/images/artist/bcbebd7480a0fb9c656641e7d23d8c19/250x250-000000-80-0-0.jpg",
-  "Conan Gray": "https://cdn-images.dzcdn.net/images/artist/cc5056e180d70ce379b1df092ff991d3/250x250-000000-80-0-0.jpg",
-  "Kesha": "https://cdn-images.dzcdn.net/images/artist/5bcb0869e99326aace7292e7e4c415df/500x500-000000-80-0-0.jpg",
-  "Ke$ha": "https://cdn-images.dzcdn.net/images/artist/5bcb0869e99326aace7292e7e4c415df/500x500-000000-80-0-0.jpg",
-  "Playboi Carti": "https://cdn-images.dzcdn.net/images/artist/b90097972a60d9d8598a79a786be1a3a/500x500-000000-80-0-0.jpg",
-  "Lil Uzi Vert": "https://cdn-images.dzcdn.net/images/artist/738df5b3a4a75ab280ec5e4277b960b7/250x250-000000-80-0-0.jpg",
-  "Young Thug": "https://cdn-images.dzcdn.net/images/artist/89833703db63ec93f85f7979c2fb37f3/500x500-000000-80-0-0.jpg",
-  "A$AP Rocky": "https://cdn-images.dzcdn.net/images/artist/cf109c91f1cdb6ff8d8b9dce9ba4dfb2/250x250-000000-80-0-0.jpg",
-  "Lil Yachty": "https://cdn-images.dzcdn.net/images/artist/43fc7dcdfb847e909a96e8140db79f64/250x250-000000-80-0-0.jpg",
-  "Pop Smoke": "https://cdn-images.dzcdn.net/images/artist/a2a4c148e69d76e469d4a6e344ee4dff/250x250-000000-80-0-0.jpg",
-  "Juice WRLD": "https://cdn-images.dzcdn.net/images/artist/bd126b89de9363065b21be3e4d9b6264/250x250-000000-80-0-0.jpg",
-  "Gunna": "https://cdn-images.dzcdn.net/images/artist/e1b6f6f9479b03f0b2f7902d131ec5e9/250x250-000000-80-0-0.jpg",
-  "Lil Baby": "https://cdn-images.dzcdn.net/images/artist/6065a31e166b08e9b03711d8d7a8efa3/500x500-000000-80-0-0.jpg",
-  "AC/DC": "https://cdn-images.dzcdn.net/images/artist/7dbc950be70f997ba0cd2b39de7f2aa7/500x500-000000-80-0-0.jpg",
-  "Missy Elliott": "https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg",
-  "Christina Aguilera": "https://cdn-images.dzcdn.net/images/artist/3ccd1f43e9ff3cfd2f7dda86419414e7/500x500-000000-80-0-0.jpg",
-  "Zach Bryan": "https://cdn-images.dzcdn.net/images/artist/552d448a0c2cb72f40c3de3a384949bd/500x500-000000-80-0-0.jpg",
-  "Snoop Dogg": "https://cdn-images.dzcdn.net/images/artist/5e53a969faf1fc8e9dee3811df20c617/500x500-000000-80-0-0.jpg",
-  "Mariah Carey": "https://cdn-images.dzcdn.net/images/artist/818c27b3e5a6179d4cd2f053df9abaf1/500x500-000000-80-0-0.jpg"
+  "Charlie Puth": "",
+  "Katy Perry": "",
+  "Troye Sivan": "",
+  "ZAYN": "",
+  "Conan Gray": "",
+  "Kesha": "",
+  "Ke$ha": "",
+  "Playboi Carti": "",
+  "Lil Uzi Vert": "",
+  "Young Thug": "",
+  "A$AP Rocky": "",
+  "Lil Yachty": "",
+  "Pop Smoke": "",
+  "Juice WRLD": "",
+  "Gunna": "",
+  "Lil Baby": "",
+  "AC/DC": "",
+  "Missy Elliott": "",
+  "Christina Aguilera": "",
+  "Zach Bryan": "",
+  "Snoop Dogg": "",
+  "Mariah Carey": ""
 }).forEach(([name, image]) => {
   if (image) {
     NPC_ARTIST_IMAGES[name] = image;
@@ -1819,216 +1865,216 @@ Object.entries({
 });
 
 // Eras new additions
-Object.assign(NPC_ERAS, {"Aretha Franklin":{"start":1961,"end":2018,"genre":"R&B","image":"https://e-cdns-images.dzcdn.net/images/artist/b8110b6d21f8a846200257c70cbf73e9/250x250-000000-80-0-0.jpg"},"Diana Ross":{"start":1970,"end":2050,"genre":"R&B","image":"https://e-cdns-images.dzcdn.net/images/artist/b6f1ca33fbe40d348a27d2194cf3eec9/250x250-000000-80-0-0.jpg"},"Bee Gees":{"start":1965,"end":2003,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/4ebef891bc86ff542b6f5cf1de36f875/250x250-000000-80-0-0.jpg"},"The Rolling Stones":{"start":1962,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/1e74880c54bb9b5f818fdfcb796b4121/250x250-000000-80-0-0.jpg"},"Eagles":{"start":1971,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/c1a6f8742cc65a8df241dcd79fcbd9fa/250x250-000000-80-0-0.jpg"},"Donna Summer":{"start":1974,"end":2012,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/7e4a77b311319dbf678cded0c67e1a38/250x250-000000-80-0-0.jpg"},"Tina Turner":{"start":1984,"end":2023,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/f1fb89eb8e390c5003c20c0dcfe63f45/250x250-000000-80-0-0.jpg"},"Cyndi Lauper":{"start":1983,"end":2050,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/8cc53ff33be927164ccb6ce2ec9e4ba6/250x250-000000-80-0-0.jpg"},"Cher":{"start":1965,"end":2050,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/b28096f9bf11b66ebbb1296c6b412140/250x250-000000-80-0-0.jpg"},"Def Leppard":{"start":1980,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/f9630c33ad78a834c9c22eb430dcb989/250x250-000000-80-0-0.jpg"},"AC/DC":{"start":1973,"end":2050,"genre":"Rock","image":"https://cdn-images.dzcdn.net/images/artist/7dbc950be70f997ba0cd2b39de7f2aa7/500x500-000000-80-0-0.jpg"},"Shania Twain":{"start":1993,"end":2050,"genre":"Country","image":"https://e-cdns-images.dzcdn.net/images/artist/7e4a77b311319dbf678cded0c67e1a38/250x250-000000-80-0-0.jpg"},"No Doubt":{"start":1992,"end":2012,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/23c14d485ee414cae818bbd0a79040db/250x250-000000-80-0-0.jpg"},"Aaliyah":{"start":1994,"end":2001,"genre":"R&B","image":"https://e-cdns-images.dzcdn.net/images/artist/81005a39626c8cd1cf9c9f28ecb3a2a6/250x250-000000-80-0-0.jpg"},"Lauryn Hill":{"start":1998,"end":2050,"genre":"R&B","image":"https://e-cdns-images.dzcdn.net/images/artist/b6f1ca33fbe40d348a27d2194cf3eec9/250x250-000000-80-0-0.jpg"},"Pearl Jam":{"start":1991,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/43e74ff1f3bf78b4d08e56314ff9478e/250x250-000000-80-0-0.jpg"},"Red Hot Chili Peppers":{"start":1984,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/6b68596fde6be6ecab39cb32eefdd920/250x250-000000-80-0-0.jpg"},"Eminem":{"start":1999,"end":2050,"genre":"Hip Hop","image":"https://e-cdns-images.dzcdn.net/images/artist/19cc38f9d69b352f718782e7a22f9c32/250x250-000000-80-0-0.jpg"},"Christina Aguilera":{"start":1999,"end":2050,"genre":"Pop","image":"https://cdn-images.dzcdn.net/images/artist/3ccd1f43e9ff3cfd2f7dda86419414e7/500x500-000000-80-0-0.jpg"},"Kelly Clarkson":{"start":2002,"end":2050,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/7733cc50d87edfa15739c9df382fb2e4/250x250-000000-80-0-0.jpg"},"Avril Lavigne":{"start":2002,"end":2050,"genre":"Rock","image":"https://e-cdns-images.dzcdn.net/images/artist/a1be2e68449c25f4ab36181b5fbce306/250x250-000000-80-0-0.jpg"},"P!nk":{"start":2000,"end":2050,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/b7a2d6742512f45037d453715c0a373b/250x250-000000-80-0-0.jpg"},"Justin Timberlake":{"start":2002,"end":2050,"genre":"Pop","image":"https://e-cdns-images.dzcdn.net/images/artist/818fdfcb796b41217e74880c54bb9b5f/250x250-000000-80-0-0.jpg"},"Missy Elliott":{"start":1997,"end":2050,"genre":"Hip Hop","image":"https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg"}}, {
+Object.assign(NPC_ERAS, {"Aretha Franklin":{"start":1961,"end":2018,"genre":"R&B","image":""},"Diana Ross":{"start":1970,"end":2050,"genre":"R&B","image":""},"Bee Gees":{"start":1965,"end":2003,"genre":"Pop","image":""},"The Rolling Stones":{"start":1962,"end":2050,"genre":"Rock","image":""},"Eagles":{"start":1971,"end":2050,"genre":"Rock","image":""},"Donna Summer":{"start":1974,"end":2012,"genre":"Pop","image":""},"Tina Turner":{"start":1984,"end":2023,"genre":"Rock","image":""},"Cyndi Lauper":{"start":1983,"end":2050,"genre":"Pop","image":""},"Cher":{"start":1965,"end":2050,"genre":"Pop","image":""},"Def Leppard":{"start":1980,"end":2050,"genre":"Rock","image":""},"AC/DC":{"start":1973,"end":2050,"genre":"Rock","image":""},"Shania Twain":{"start":1993,"end":2050,"genre":"Country","image":""},"No Doubt":{"start":1992,"end":2012,"genre":"Pop","image":""},"Aaliyah":{"start":1994,"end":2001,"genre":"R&B","image":""},"Lauryn Hill":{"start":1998,"end":2050,"genre":"R&B","image":""},"Pearl Jam":{"start":1991,"end":2050,"genre":"Rock","image":""},"Red Hot Chili Peppers":{"start":1984,"end":2050,"genre":"Rock","image":""},"Eminem":{"start":1999,"end":2050,"genre":"Hip Hop","image":""},"Christina Aguilera":{"start":1999,"end":2050,"genre":"Pop","image":""},"Kelly Clarkson":{"start":2002,"end":2050,"genre":"Pop","image":""},"Avril Lavigne":{"start":2002,"end":2050,"genre":"Rock","image":""},"P!nk":{"start":2000,"end":2050,"genre":"Pop","image":""},"Justin Timberlake":{"start":2002,"end":2050,"genre":"Pop","image":""},"Missy Elliott":{"start":1997,"end":2050,"genre":"Hip Hop","image":""}}, {
   "David Bowie": {
     "start": 1969,
     "end": 2016,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/f1d7e2f5b4ed697ccabcf9163e8a4a58/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Elton John": {
     "start": 1969,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/a824706db6ed2a4176461b2fc8ad0dfc/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Stevie Wonder": {
     "start": 1962,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b28096f9bf11b66ebbb1296c6b412140/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Fleetwood Mac": {
     "start": 1968,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/f9630c33ad78a834c9c22eb430dcb989/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Queen": {
     "start": 1973,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/23c14d485ee414cae818bbd0a79040db/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "ABBA": {
     "start": 1972,
     "end": 1982,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/d5ebf9fc325143a1a9e33d262df5846c/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Pink Floyd": {
     "start": 1967,
     "end": 2014,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/8cc53ff33be927164ccb6ce2ec9e4ba6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Led Zeppelin": {
     "start": 1969,
     "end": 1980,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/43e74ff1f3bf78b4d08e56314ff9478e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Bruce Springsteen": {
     "start": 1973,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/335805560940dcf16d470d04c4f9eb66/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "U2": {
     "start": 1980,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/6b68596fde6be6ecab39cb32eefdd920/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "George Michael": {
     "start": 1982,
     "end": 2016,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/a1be2e68449c25f4ab36181b5fbce306/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Phil Collins": {
     "start": 1981,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b06385d5ad198308cf2b170e7e1694c9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Bon Jovi": {
     "start": 1984,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b2fa8bc635583b27b3e839e9fc1f912a/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Guns N' Roses": {
     "start": 1987,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/7733cc50d87edfa15739c9df382fb2e4/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Janet Jackson": {
     "start": 1982,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/f1cc5bcba18a10b42f6c8d4512c1404c/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Mariah Carey": {
     "start": 1990,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://cdn-images.dzcdn.net/images/artist/818c27b3e5a6179d4cd2f053df9abaf1/500x500-000000-80-0-0.jpg"
+    "image": ""
   },
   "Celine Dion": {
     "start": 1990,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/7e4a77b311319dbf678cded0c67e1a38/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Spice Girls": {
     "start": 1996,
     "end": 2000,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b7a2d6742512f45037d453715c0a373b/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "TLC": {
     "start": 1992,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/81005a39626c8cd1cf9c9f28ecb3a2a6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Oasis": {
     "start": 1994,
     "end": 2009,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/735dbd26a2675713dfce0cfcd31a7836/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Radiohead": {
     "start": 1992,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/7c7a522dd4bb134958ce74e6f49dd9e8/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Snoop Dogg": {
     "start": 1992,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/bdab4cc8dbad3a9dae88ff39ccb36ce9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Jay-Z": {
     "start": 1996,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/ecb18f081c7f9df8813a7c64a39b3cc1/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Destiny's Child": {
     "start": 1997,
     "end": 2006,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/88b5668eeb1161d2d3e4e7303e3a479d/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Beyoncé": {
     "start": 2003,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b6f5cf1de36f875323a7891bc86ff542/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Rihanna": {
     "start": 2005,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/33e382b68378619bcbb8f9ce136d8be6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Coldplay": {
     "start": 2000,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/8d7fc4917462762a74c4dbb242e881dc/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Linkin Park": {
     "start": 2000,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/3cc3f8da08e9d8f3ea7f9e8557997672/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Alicia Keys": {
     "start": 2001,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/a232f01fbd8f168fbcfffc07153a5518/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Usher": {
     "start": 1994,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/1e7cc4d8123df16d5570bbcc671755fb/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "OutKast": {
     "start": 1994,
     "end": 2014,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b7ee0420b72a6b2259eb5607dbfa33f9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "50 Cent": {
     "start": 2003,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/e7a22f9c3230a1334c9c7fecfa1cded3/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Green Day": {
     "start": 1994,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/bd3bba65b6f00dbba3b1d167ef088fa6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lady Gaga": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/d1ff8217bbba9c6f272a843916960cc2/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Katy Perry": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/01a4bcbc8c3e8705f4305ec7cb6d31bb/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Huda Mustafa": {
     "start": 2025,
@@ -2058,85 +2104,85 @@ Object.assign(NPC_ERAS, {"Aretha Franklin":{"start":1961,"end":2018,"genre":"R&B
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/9f38f83196c81faeab5a59f518e9cff2/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Troye Sivan": {
     "start": 2014,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/d17b20de840938ff56a237f374edfc45/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "ZAYN": {
     "start": 2016,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/bcbebd7480a0fb9c656641e7d23d8c19/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Conan Gray": {
     "start": 2018,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/cc5056e180d70ce379b1df092ff991d3/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Kesha": {
     "start": 2009,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/11cc7c5a08bd2f7fa7fb2930eb5a6e25/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Playboi Carti": {
     "start": 2017,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/c17b8f0417934c9f131a4fa62baac816/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lil Uzi Vert": {
     "start": 2015,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/c60010cc39f3ebc6731932ea48cf9f0e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Young Thug": {
     "start": 2014,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/19eb2e0cfcd08534125b29b63486b72d/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "A$AP Rocky": {
     "start": 2011,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/733979fdb23145d2e0523ed60912fbbd/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lil Yachty": {
     "start": 2016,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/4ab0eb922c2a2dcff6d8cfd3d3a033ec/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Pop Smoke": {
     "start": 2019,
     "end": 2020,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/230cc9eebfc8fc72e4ebef9eb98b4b74/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Juice WRLD": {
     "start": 2018,
     "end": 2019,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/683fb08d01d166ec7cda3a81763138b7/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Gunna": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/6c03e4c7c36800897fd468633286db24/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lil Baby": {
     "start": 2017,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/845115c5bd4a22c5e53be126742512f4/250x250-000000-80-0-0.jpg"
+    "image": ""
   }
 });
 
@@ -2148,145 +2194,145 @@ Object.assign(NPC_ERAS, {
     "start": 1961,
     "end": 2018,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b8110b6d21f8a846200257c70cbf73e9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Diana Ross": {
     "start": 1970,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b6f1ca33fbe40d348a27d2194cf3eec9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Bee Gees": {
     "start": 1965,
     "end": 2003,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/4ebef891bc86ff542b6f5cf1de36f875/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Rolling Stones": {
     "start": 1962,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/1e74880c54bb9b5f818fdfcb796b4121/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Eagles": {
     "start": 1971,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/c1a6f8742cc65a8df241dcd79fcbd9fa/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Donna Summer": {
     "start": 1974,
     "end": 2012,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/7e4a77b311319dbf678cded0c67e1a38/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Tina Turner": {
     "start": 1984,
     "end": 2023,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/f1fb89eb8e390c5003c20c0dcfe63f45/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Cyndi Lauper": {
     "start": 1983,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/8cc53ff33be927164ccb6ce2ec9e4ba6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Cher": {
     "start": 1965,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b28096f9bf11b66ebbb1296c6b412140/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Def Leppard": {
     "start": 1980,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/f9630c33ad78a834c9c22eb430dcb989/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "AC/DC": {
     "start": 1973,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b2fa8bc635583b27b3e839e9fc1f912a/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Shania Twain": {
     "start": 1993,
     "end": 2050,
     "genre": "Country",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/7e4a77b311319dbf678cded0c67e1a38/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "No Doubt": {
     "start": 1992,
     "end": 2012,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/23c14d485ee414cae818bbd0a79040db/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Aaliyah": {
     "start": 1994,
     "end": 2001,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/81005a39626c8cd1cf9c9f28ecb3a2a6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Lauryn Hill": {
     "start": 1998,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b6f1ca33fbe40d348a27d2194cf3eec9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Pearl Jam": {
     "start": 1991,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/43e74ff1f3bf78b4d08e56314ff9478e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Red Hot Chili Peppers": {
     "start": 1984,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/6b68596fde6be6ecab39cb32eefdd920/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Eminem": {
     "start": 1999,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/19cc38f9d69b352f718782e7a22f9c32/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Christina Aguilera": {
     "start": 1999,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/3ff402daee9c78d5ce8084a77b75ecb0/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Kelly Clarkson": {
     "start": 2002,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/7733cc50d87edfa15739c9df382fb2e4/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Avril Lavigne": {
     "start": 2002,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/a1be2e68449c25f4ab36181b5fbce306/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "P!nk": {
     "start": 2000,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b7a2d6742512f45037d453715c0a373b/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Justin Timberlake": {
     "start": 2002,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/818fdfcb796b41217e74880c54bb9b5f/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Missy Elliott": {
     "start": 1997,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/bdab4cc8dbad3a9dae88ff39ccb36ce9/250x250-000000-80-0-0.jpg"
+    "image": ""
   }
 });
 
@@ -2309,133 +2355,133 @@ Object.assign(NPC_ERAS, {
     "start": 1962,
     "end": 1970,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/9c45c3ec047eb3ba7ad43dbbbf1025a7/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Beach Boys": {
     "start": 1961,
     "end": 2012,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/dfa473f6ed9100742f534fa889241b12/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Supremes": {
     "start": 1959,
     "end": 1977,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/8cc53ff33be927164ccb6ce2ec9e4ba6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Jimi Hendrix": {
     "start": 1963,
     "end": 1970,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/5cb1b702ec4cb03e4823db9dfd048d08/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Bob Dylan": {
     "start": 1961,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/23c14d485ee414cae818bbd0a79040db/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Jackson 5": {
     "start": 1969,
     "end": 1989,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/c1a6f8742cc65a8df241dcd79fcbd9fa/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Aerosmith": {
     "start": 1970,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/1e74880c54bb9b5f818fdfcb796b4121/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Clash": {
     "start": 1976,
     "end": 1986,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/f9630c33ad78a834c9c22eb430dcb989/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Ramones": {
     "start": 1974,
     "end": 1996,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b28096f9bf11b66ebbb1296c6b412140/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Blondie": {
     "start": 1974,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/7e4a77b311319dbf678cded0c67e1a38/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Duran Duran": {
     "start": 1978,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/8cc53ff33be927164ccb6ce2ec9e4ba6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Cure": {
     "start": 1978,
     "end": 2050,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/43e74ff1f3bf78b4d08e56314ff9478e/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Depeche Mode": {
     "start": 1980,
     "end": 2050,
     "genre": "Electronic",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/6b68596fde6be6ecab39cb32eefdd920/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Smiths": {
     "start": 1982,
     "end": 1987,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/f1fb89eb8e390c5003c20c0dcfe63f45/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "INXS": {
     "start": 1977,
     "end": 2012,
     "genre": "Rock",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b6f1ca33fbe40d348a27d2194cf3eec9/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "TLC": {
     "start": 1991,
     "end": 2050,
     "genre": "R&B",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/7733cc50d87edfa15739c9df382fb2e4/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Spice Girls": {
     "start": 1994,
     "end": 2000,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/3ff402daee9c78d5ce8084a77b75ecb0/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Backstreet Boys": {
     "start": 1993,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/19cc38f9d69b352f718782e7a22f9c32/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "NSYNC": {
     "start": 1995,
     "end": 2002,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/81005a39626c8cd1cf9c9f28ecb3a2a6/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "The Notorious B.I.G.": {
     "start": 1992,
     "end": 1997,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/23c14d485ee414cae818bbd0a79040db/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Black Eyed Peas": {
     "start": 1995,
     "end": 2050,
     "genre": "Pop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/818fdfcb796b41217e74880c54bb9b5f/250x250-000000-80-0-0.jpg"
+    "image": ""
   },
   "Nelly": {
     "start": 1993,
     "end": 2050,
     "genre": "Hip Hop",
-    "image": "https://e-cdns-images.dzcdn.net/images/artist/b7a2d6742512f45037d453715c0a373b/250x250-000000-80-0-0.jpg"
+    "image": ""
   }
 });
 
@@ -2447,32 +2493,29 @@ Object.entries(NPC_ERAS).forEach(([name, data]) => {
   if (!NPC_ARTIST_GENRES[name]) {
     NPC_ARTIST_GENRES[name] = data.genre;
   }
-  if (!NPC_ARTIST_IMAGES[name] && data.image) {
-    NPC_ARTIST_IMAGES[name] = data.image;
-  }
 });
 
 export const MUSIC_COVER_FALLBACKS = [
-  "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1493225457124-a1a2a5fa51cc?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1487180144351-b8472da7d491?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1526478806334-5fd488fcaabc?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1511735111819-9a3f7709049c?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=500&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&h=500&fit=crop"
+  makeSolidColorDataUrl('#EF4444'),
+  makeSolidColorDataUrl('#3B82F6'),
+  makeSolidColorDataUrl('#10B981'),
+  makeSolidColorDataUrl('#F59E0B'),
+  makeSolidColorDataUrl('#8B5CF6'),
+  makeSolidColorDataUrl('#EC4899'),
+  makeSolidColorDataUrl('#06B6D4'),
+  makeSolidColorDataUrl('#F97316'),
+  makeSolidColorDataUrl('#84CC16'),
+  makeSolidColorDataUrl('#6366F1'),
+  makeSolidColorDataUrl('#14B8A6'),
+  makeSolidColorDataUrl('#E11D48'),
+  makeSolidColorDataUrl('#A855F7'),
+  makeSolidColorDataUrl('#0EA5E9'),
+  makeSolidColorDataUrl('#D97706'),
+  makeSolidColorDataUrl('#22C55E'),
+  makeSolidColorDataUrl('#DB2777'),
+  makeSolidColorDataUrl('#0891B2'),
+  makeSolidColorDataUrl('#7C3AED'),
+  makeSolidColorDataUrl('#BE123C')
 ];
 
 export const ARTIST_NAME_ALIASES: Record<string, string> = {
@@ -2533,12 +2576,40 @@ export const KNOWN_BROKEN_IMAGE_HASHES: string[] = [
   "ef8c5b058095da9d10eefcd6ec800201",
 ];
 
+const LEGACY_GENERIC_UNSPLASH_IDS: string[] = [
+  "photo-1511671782779-c97d3d27a1d4",
+  "photo-1514525253161-7a46d19cd819",
+  "photo-1470225620780-dba8ba36b745",
+  "photo-1511379938547-c1f69419868d",
+  "photo-1493225457124-a1a2a5fa51cc",
+  "photo-1501386761578-eac5c94b800a",
+  "photo-1459749411175-04bf5292ceea",
+  "photo-1508700115892-45ecd05ae2ad",
+  "photo-1514320291840-2e0a9bf2a9ae",
+  "photo-1487180144351-b8472da7d491",
+  "photo-1520523839897-bd0b52f945a0",
+  "photo-1516450360452-9312f5e86fc7",
+  "photo-1506157786151-b8491531f063",
+  "photo-1465847899084-d164df4dedc6",
+  "photo-1526478806334-5fd488fcaabc",
+  "photo-1509198397868-475647b2a1e5",
+  "photo-1511735111819-9a3f7709049c",
+  "photo-1518609878373-06d740f60d8b",
+  "photo-1498038432885-c6f3f1b912ee",
+  "photo-1534528741775-53994a69daeb",
+];
+
 export function isBrokenOrGenericCover(url?: string): boolean {
   if (!url || typeof url !== "string") return true;
   const trimmed = url.trim();
   if (!trimmed) return true;
   if (trimmed.includes("ui-avatars.com")) return true;
+  if (trimmed.includes("dzcdn.net")) return true;
+  if (trimmed.includes("pravatar.cc")) return true;
   if (MUSIC_COVER_FALLBACKS.includes(trimmed)) return true;
+  for (const id of LEGACY_GENERIC_UNSPLASH_IDS) {
+    if (trimmed.includes(id)) return true;
+  }
   for (const hash of KNOWN_BROKEN_IMAGE_HASHES) {
     if (trimmed.includes(hash)) return true;
   }
@@ -2547,52 +2618,61 @@ export function isBrokenOrGenericCover(url?: string): boolean {
 
 // Explicit mappings for requested artists and common variants
 const EXPLICIT_NPC_ARTIST_IMAGE_MAPPINGS: Record<string, string> = {
-  "Kesha": "https://cdn-images.dzcdn.net/images/artist/5bcb0869e99326aace7292e7e4c415df/500x500-000000-80-0-0.jpg",
-  "kesha": "https://cdn-images.dzcdn.net/images/artist/5bcb0869e99326aace7292e7e4c415df/500x500-000000-80-0-0.jpg",
-  "Ke$ha": "https://cdn-images.dzcdn.net/images/artist/5bcb0869e99326aace7292e7e4c415df/500x500-000000-80-0-0.jpg",
-  "ke$ha": "https://cdn-images.dzcdn.net/images/artist/5bcb0869e99326aace7292e7e4c415df/500x500-000000-80-0-0.jpg",
-  "AC/DC": "https://cdn-images.dzcdn.net/images/artist/7dbc950be70f997ba0cd2b39de7f2aa7/500x500-000000-80-0-0.jpg",
-  "ac/dc": "https://cdn-images.dzcdn.net/images/artist/7dbc950be70f997ba0cd2b39de7f2aa7/500x500-000000-80-0-0.jpg",
-  "ACDC": "https://cdn-images.dzcdn.net/images/artist/7dbc950be70f997ba0cd2b39de7f2aa7/500x500-000000-80-0-0.jpg",
-  "acdc": "https://cdn-images.dzcdn.net/images/artist/7dbc950be70f997ba0cd2b39de7f2aa7/500x500-000000-80-0-0.jpg",
-  "Missy Elliott": "https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg",
-  "Missy Elliot": "https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg",
-  "missy elliot": "https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg",
-  "missy Elliot": "https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg",
-  "missy elliott": "https://cdn-images.dzcdn.net/images/artist/e2028aa97337e6ebb6dc9219b5edd600/500x500-000000-80-0-0.jpg",
-  "Christina Aguilera": "https://cdn-images.dzcdn.net/images/artist/3ccd1f43e9ff3cfd2f7dda86419414e7/500x500-000000-80-0-0.jpg",
-  "christina aguilera": "https://cdn-images.dzcdn.net/images/artist/3ccd1f43e9ff3cfd2f7dda86419414e7/500x500-000000-80-0-0.jpg",
-  "Zach Bryan": "https://cdn-images.dzcdn.net/images/artist/552d448a0c2cb72f40c3de3a384949bd/500x500-000000-80-0-0.jpg",
-  "Zack Bryan": "https://cdn-images.dzcdn.net/images/artist/552d448a0c2cb72f40c3de3a384949bd/500x500-000000-80-0-0.jpg",
-  "zack bryan": "https://cdn-images.dzcdn.net/images/artist/552d448a0c2cb72f40c3de3a384949bd/500x500-000000-80-0-0.jpg",
-  "zach bryan": "https://cdn-images.dzcdn.net/images/artist/552d448a0c2cb72f40c3de3a384949bd/500x500-000000-80-0-0.jpg",
-  "Lil Baby": "https://cdn-images.dzcdn.net/images/artist/6065a31e166b08e9b03711d8d7a8efa3/500x500-000000-80-0-0.jpg",
-  "lil baby": "https://cdn-images.dzcdn.net/images/artist/6065a31e166b08e9b03711d8d7a8efa3/500x500-000000-80-0-0.jpg",
-  "Lil baby": "https://cdn-images.dzcdn.net/images/artist/6065a31e166b08e9b03711d8d7a8efa3/500x500-000000-80-0-0.jpg",
-  "Playboi Carti": "https://cdn-images.dzcdn.net/images/artist/b90097972a60d9d8598a79a786be1a3a/500x500-000000-80-0-0.jpg",
-  "playboi carti": "https://cdn-images.dzcdn.net/images/artist/b90097972a60d9d8598a79a786be1a3a/500x500-000000-80-0-0.jpg",
-  "Snoop Dogg": "https://cdn-images.dzcdn.net/images/artist/5e53a969faf1fc8e9dee3811df20c617/500x500-000000-80-0-0.jpg",
-  "snoop dogg": "https://cdn-images.dzcdn.net/images/artist/5e53a969faf1fc8e9dee3811df20c617/500x500-000000-80-0-0.jpg",
-  "Snoop Dog": "https://cdn-images.dzcdn.net/images/artist/5e53a969faf1fc8e9dee3811df20c617/500x500-000000-80-0-0.jpg",
-  "snoop dog": "https://cdn-images.dzcdn.net/images/artist/5e53a969faf1fc8e9dee3811df20c617/500x500-000000-80-0-0.jpg",
-  "Mariah Carey": "https://cdn-images.dzcdn.net/images/artist/818c27b3e5a6179d4cd2f053df9abaf1/500x500-000000-80-0-0.jpg",
-  "mariah carey": "https://cdn-images.dzcdn.net/images/artist/818c27b3e5a6179d4cd2f053df9abaf1/500x500-000000-80-0-0.jpg",
-  "Charlie Puth": "https://cdn-images.dzcdn.net/images/artist/c355b366638e0c5f20f4b265f0f12646/500x500-000000-80-0-0.jpg",
-  "charlie puth": "https://cdn-images.dzcdn.net/images/artist/c355b366638e0c5f20f4b265f0f12646/500x500-000000-80-0-0.jpg",
-  "Young Thug": "https://cdn-images.dzcdn.net/images/artist/89833703db63ec93f85f7979c2fb37f3/500x500-000000-80-0-0.jpg",
-  "young thug": "https://cdn-images.dzcdn.net/images/artist/89833703db63ec93f85f7979c2fb37f3/500x500-000000-80-0-0.jpg",
+  "Kesha": "",
+  "kesha": "",
+  "Ke$ha": "",
+  "ke$ha": "",
+  "AC/DC": "",
+  "ac/dc": "",
+  "ACDC": "",
+  "acdc": "",
+  "Missy Elliott": "",
+  "Missy Elliot": "",
+  "missy elliot": "",
+  "missy Elliot": "",
+  "missy elliott": "",
+  "Christina Aguilera": "",
+  "christina aguilera": "",
+  "Zach Bryan": "",
+  "Zack Bryan": "",
+  "zack bryan": "",
+  "zach bryan": "",
+  "Lil Baby": "",
+  "lil baby": "",
+  "Lil baby": "",
+  "Playboi Carti": "",
+  "playboi carti": "",
+  "Snoop Dogg": "",
+  "snoop dogg": "",
+  "Snoop Dog": "",
+  "snoop dog": "",
+  "Mariah Carey": "",
+  "mariah carey": "",
+  "Charlie Puth": "",
+  "charlie puth": "",
+  "Young Thug": "",
+  "young thug": "",
 };
 
 Object.assign(NPC_ARTIST_IMAGES, EXPLICIT_NPC_ARTIST_IMAGE_MAPPINGS);
 
-// Also populate lowercase versions for all existing NPC_ARTIST_IMAGES
+// Populate distinct color swatches for all NPC artists & eras
 Object.keys(NPC_ARTIST_IMAGES).forEach((k) => {
-  const url = NPC_ARTIST_IMAGES[k];
-  if (url && !isBrokenOrGenericCover(url)) {
-    const lk = k.toLowerCase().trim();
-    if (!NPC_ARTIST_IMAGES[lk]) {
-      NPC_ARTIST_IMAGES[lk] = url;
-    }
+  const colorUrl = getArtistColorAvatar(k);
+  NPC_ARTIST_IMAGES[k] = colorUrl;
+  const lk = k.toLowerCase().trim();
+  if (!NPC_ARTIST_IMAGES[lk]) {
+    NPC_ARTIST_IMAGES[lk] = colorUrl;
+  }
+});
+
+Object.entries(NPC_ERAS).forEach(([name, data]) => {
+  const colorUrl = getArtistColorAvatar(name);
+  data.image = colorUrl;
+  NPC_ARTIST_IMAGES[name] = colorUrl;
+  const lk = name.toLowerCase().trim();
+  if (!NPC_ARTIST_IMAGES[lk]) {
+    NPC_ARTIST_IMAGES[lk] = colorUrl;
   }
 });
 
@@ -2641,31 +2721,23 @@ export function getArtistImage(artistName?: string, coverArtFallback?: string, i
   const hasValidFallback = coverArtFallback && !isBrokenOrGenericCover(coverArtFallback);
 
   // 1. If a valid custom cover art or profile picture was provided, ALWAYS prioritize it!
-  // This prevents player songs, albums, and chart history from having their cover art overridden by
-  // an NPC's face when the player shares an artist name with an NPC.
   if (hasValidFallback) {
     return coverArtFallback;
   }
 
   if (!artistName || !artistName.trim()) {
-    if (coverArtFallback && coverArtFallback.trim() !== "") return coverArtFallback;
+    if (coverArtFallback && coverArtFallback.trim() !== "" && !isBrokenOrGenericCover(coverArtFallback)) return coverArtFallback;
     return MUSIC_COVER_FALLBACKS[0];
   }
 
   const rawName = artistName.trim();
 
-  // 2. If this is explicitly a player artist / song, do NOT resolve to an NPC artist profile picture
+  // 2. If this is explicitly a player artist / song, do NOT resolve to an NPC artist image
   if (isPlayer) {
-    if (coverArtFallback && coverArtFallback.trim() !== "") {
+    if (coverArtFallback && coverArtFallback.trim() !== "" && !isBrokenOrGenericCover(coverArtFallback)) {
       return coverArtFallback;
     }
-    let hash = 0;
-    for (let i = 0; i < rawName.length; i++) {
-      hash = (hash << 5) - hash + rawName.charCodeAt(i);
-      hash |= 0;
-    }
-    const index = Math.abs(hash) % MUSIC_COVER_FALLBACKS.length;
-    return MUSIC_COVER_FALLBACKS[index];
+    return getArtistColorAvatar(rawName);
   }
 
   // 3. For NPC artists (when isPlayer is false or undefined): Try resolving direct artist name or alias
@@ -2684,13 +2756,7 @@ export function getArtistImage(artistName?: string, coverArtFallback?: string, i
     return coverArtFallback;
   }
 
-  // 6. Deterministic fallback based on artist name hash
-  let hash = 0;
-  for (let i = 0; i < rawName.length; i++) {
-    hash = (hash << 5) - hash + rawName.charCodeAt(i);
-    hash |= 0;
-  }
-  const index = Math.abs(hash) % MUSIC_COVER_FALLBACKS.length;
-  return MUSIC_COVER_FALLBACKS[index];
+  // 6. Deterministic color swatch based on artist name hash
+  return getArtistColorAvatar(rawName);
 }
 

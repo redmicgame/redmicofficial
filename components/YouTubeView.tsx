@@ -257,7 +257,7 @@ const YouTubeHome: React.FC = () => {
                 <header className="p-3 flex items-center justify-between bg-[#0f0f0f]/80 backdrop-blur-sm">
                     <div className="flex items-center gap-2">
                         <YouTubeIcon className="w-8 h-8 text-red-500" />
-                        <h1 className="text-2xl font-bold tracking-tighter">YouTube</h1>
+                        <h1 className="text-2xl font-bold tracking-tighter">YouView</h1>
                     </div>
                 </header>
                 <div className="px-3 bg-[#0f0f0f] border-b border-white/10">
@@ -326,7 +326,7 @@ const YouTubeChannelView: React.FC = () => {
                 subscribers: 15800000,
                 isVerified: true,
                 isPersonal: false,
-                bio: 'The official YouTube channel for MTV. Music Television premieres, TRL classics, and music culture.',
+                bio: 'The official YouView channel for MTV. Music Television premieres, TRL classics, and music culture.',
             };
         }
 
@@ -346,7 +346,7 @@ const YouTubeChannelView: React.FC = () => {
                 subscribers: labelToShow.youtubeChannel.subscribers,
                 isVerified: true,
                 isPersonal: false,
-                bio: `Official YouTube for ${labelToShow.name}.`,
+                bio: `Official YouView for ${labelToShow.name}.`,
             }
         }
         
@@ -360,7 +360,7 @@ const YouTubeChannelView: React.FC = () => {
             subscribers: youtubeSubscribers,
             isVerified: youtubeSubscribers >= SUBSCRIBER_THRESHOLD_VERIFIED || videos.some(v => v.views >= VIEWS_THRESHOLD_VERIFIED),
             isPersonal: true,
-            bio: `Official YouTube channel for ${artistName}.`
+            bio: `Official YouView channel for ${artistName}.`
         }
     }, [isViewingPastLabel, viewingPastLabelId, activeYoutubeChannel, canSwitchToLabelChannel, currentLabel, activeArtist, youtubeSubscribers, videos, activeArtistData?.youtubeBanner]);
 
@@ -437,7 +437,7 @@ const YouTubeChannelView: React.FC = () => {
                 <button onClick={handleBack} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-xl font-bold">YouTube</h1>
+                <h1 className="text-xl font-bold">YouView</h1>
             </header>
 
             <div className="relative group h-24 md:h-32 bg-zinc-700">
@@ -507,7 +507,7 @@ const YouTubeChannelView: React.FC = () => {
                             <span>Visit Official Store</span>
                         </button>
                          <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'youtubeStudio' })} className="w-full font-semibold py-2 rounded-full bg-zinc-800 hover:bg-zinc-700">
-                            YouTube Studio
+                            YouView Studio
                         </button>
                         </>
                     )}

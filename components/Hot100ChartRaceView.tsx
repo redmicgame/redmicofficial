@@ -432,10 +432,10 @@ const Hot100ChartRaceView: React.FC = () => {
             ctx.fillStyle = '#ffffff';
             ctx.font = '700 32px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('No Billboard Hot 100 Chart History Yet', W / 2, H / 2 - 20);
+            ctx.fillText('No Heat 100 Chart History Yet', W / 2, H / 2 - 20);
             ctx.font = '400 20px sans-serif';
             ctx.fillStyle = '#9ca3af';
-            ctx.fillText('Release singles and chart on the Hot 100 to watch your chart race.', W / 2, H / 2 + 25);
+            ctx.fillText('Release singles and chart on the Heat 100 to watch your chart race.', W / 2, H / 2 + 25);
             return;
         }
 
@@ -505,7 +505,7 @@ const Hot100ChartRaceView: React.FC = () => {
 
         ctx.fillStyle = '#f3f4f6';
         ctx.font = '800 22px sans-serif';
-        ctx.fillText('HOT 100', W / 2, 105);
+        ctx.fillText('HEAT 100', W / 2, 105);
 
         ctx.fillStyle = '#fbbf24';
         ctx.font = '700 13px sans-serif';
@@ -948,12 +948,12 @@ const Hot100ChartRaceView: React.FC = () => {
                     className="flex items-center gap-2 text-zinc-300 hover:text-white font-bold text-sm bg-zinc-800/80 hover:bg-zinc-700/80 px-4 py-2 rounded-xl transition-all"
                 >
                     <ArrowLeftIcon className="w-4 h-4" />
-                    <span>Back to Billboard</span>
+                    <span>Back to Heat Charts</span>
                 </button>
 
                 <div className="flex items-center gap-2">
                     <span className="text-xs uppercase tracking-widest font-black text-rose-400 bg-rose-950/60 border border-rose-800/50 px-3 py-1 rounded-full">
-                        Hot 100 Chart Race
+                        Heat 100 Chart Race
                     </span>
                 </div>
             </div>
@@ -966,15 +966,15 @@ const Hot100ChartRaceView: React.FC = () => {
                         <div className="w-16 h-16 rounded-full bg-rose-950/60 border border-rose-600/40 flex items-center justify-center text-3xl">
                             🎬
                         </div>
-                        <h2 className="text-xl font-black text-white">No Billboard Hot 100 Chart History Yet</h2>
+                        <h2 className="text-xl font-black text-white">No Heat 100 Chart History Yet</h2>
                         <p className="text-sm text-zinc-400 max-w-md">
-                            To create your animated Chart Race video, release and promote singles until they debut on the Billboard Hot 100 chart!
+                            To create your animated Chart Race video, release and promote singles until they debut on the Heat 100 chart!
                         </p>
                         <button
                             onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'billboardChartHistory' })}
                             className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-6 py-2.5 rounded-xl transition-colors shadow-lg"
                         >
-                            Return to Billboard Chart History
+                            Return to Heat Chart History
                         </button>
                     </div>
                 )}

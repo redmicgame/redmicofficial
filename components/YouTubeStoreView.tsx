@@ -1346,7 +1346,7 @@ const MerchStoreView: React.FC = () => {
                                 type="button"
                                 onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'youtube' })}
                                 className="p-1.5 rounded-lg hover:bg-zinc-100 text-zinc-700 cursor-pointer"
-                                title="Back to YouTube"
+                                title="Back to YouView"
                             >
                                 <ArrowLeftIcon className="w-5 h-5" />
                             </button>

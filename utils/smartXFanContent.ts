@@ -1,5 +1,6 @@
 import { ArtistData, GameDate, XPost, XComment, XUser } from "../types";
 import { formatNumber } from "../context/GameContext";
+import { getArtistColorAvatar } from "../constants";
 
 /**
  * Generates smart, contextual X posts by fans and haters that react to:
@@ -29,7 +30,7 @@ export function generateSmartFanPosts(
     id: "fan_smart_1",
     name: `${artistName} Updates`,
     username: `${artistName.toLowerCase().replace(/[^a-z0-9]/g, "")}daily`,
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=256",
+    avatar: getArtistColorAvatar(`${artistName} Updates`),
     isVerified: false,
     followersCount: 45000,
     followingCount: 120,
@@ -39,7 +40,7 @@ export function generateSmartFanPosts(
     id: "hater_smart_1",
     name: "Pop Reality Check",
     username: "poprealitycheck",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=256",
+    avatar: getArtistColorAvatar("Pop Reality Check"),
     isVerified: false,
     followersCount: 28000,
     followingCount: 85,
@@ -96,10 +97,10 @@ export function generateSmartFanPosts(
     if (Math.random() < 0.65) {
       // Fan Hype
       const templates = [
-        `${artistName}'s onlyfans is genuinely the best $${ofPrice} i've ever spent 😭🔥`,
-        `people hating on ${artistName} for doing onlyfans while they're literally funding their own masters and bag. we stan a multitasking boss`,
-        `${artistName} is gorgeous, talented, AND runs a thriving onlyfans account. unbothered legend behavior`,
-        `the exclusive behind-the-scenes content on ${artistName}'s onlyfans... subscribers are eating so good`,
+        `${artistName}'s PrivatePays is genuinely the best $${ofPrice} i've ever spent 😭🔥`,
+        `people hating on ${artistName} for doing PrivatePays while they're literally funding their own masters and bag. we stan a multitasking boss`,
+        `${artistName} is gorgeous, talented, AND runs a thriving PrivatePays account. unbothered legend behavior`,
+        `the exclusive behind-the-scenes content on ${artistName}'s PrivatePays... subscribers are eating so good`,
       ];
       posts.push({
         id: crypto.randomUUID(),
@@ -113,9 +114,9 @@ export function generateSmartFanPosts(
     } else {
       // Hater Criticism
       const templates = [
-        `from making top charting music to charging $${ofPrice} on onlyfans... ${artistName}'s career trajectory is wild 💀`,
-        `not ${artistName} promoting an onlyfans page instead of announcing a tour... wrap it up`,
-        `${artistName} having an onlyfans is proof that stream checks aren't enough 😭 embarrassing`,
+        `from making top charting music to charging $${ofPrice} on PrivatePays... ${artistName}'s career trajectory is wild 💀`,
+        `not ${artistName} promoting a PrivatePays page instead of announcing a tour... wrap it up`,
+        `${artistName} having a PrivatePays is proof that stream checks aren't enough 😭 embarrassing`,
       ];
       posts.push({
         id: crypto.randomUUID(),
@@ -379,17 +380,17 @@ export function getSmartCommentTemplates(
     }
   }
 
-  // OnlyFans
+  // PrivatePays
   if (artistData.onlyfans) {
     if (!isHater) {
       templates.push(
-        `checking onlyfans right now queen 💳`,
-        `the onlyfans subscribers are eating good this week`
+        `checking PrivatePays right now queen 💳`,
+        `the PrivatePays subscribers are eating good this week`
       );
     } else {
       templates.push(
-        `promoting on Y instead of your onlyfans?`,
-        `onlyfans era is crazy`
+        `promoting on Y instead of your PrivatePays?`,
+        `PrivatePays era is crazy`
       );
     }
   }

@@ -8,7 +8,7 @@ import ShuffleIcon from './icons/ShuffleIcon';
 import SpotifyIcon from './icons/SpotifyIcon';
 import HeartIcon from './icons/HeartIcon';
 import { SpotifyPlaylistCover } from './SpotifyPlaylistCover';
-import { NPC_ARTIST_IMAGES } from '../constants';
+import { getArtistImage } from '../constants';
 
 const SpotifyPlaylistDetailView: React.FC<{ playlistId: string; onBack: () => void }> = ({ playlistId, onBack }) => {
     const { gameState, activeArtist, allPlayerArtists } = useGame();
@@ -30,7 +30,7 @@ const SpotifyPlaylistDetailView: React.FC<{ playlistId: string; onBack: () => vo
                 featuredArtistName = topPlayerArtist.name;
             }
         } else {
-            playlistCover = NPC_ARTIST_IMAGES?.[topTrack.artistName] || topTrack.coverArt || playlist.coverArt;
+            playlistCover = getArtistImage(topTrack.artistName, topTrack.coverArt || playlist.coverArt);
             featuredArtistName = topTrack.artistName;
         }
     }

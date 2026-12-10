@@ -61,7 +61,7 @@ const CreateOnlyFansPostView: React.FC = () => {
                 <button onClick={() => dispatch({type: 'CHANGE_VIEW', payload: 'onlyfans'})} className="p-2 rounded-full hover:bg-white/10">
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
-                <h1 className="text-2xl font-bold">New OnlyFans Post</h1>
+                <h1 className="text-2xl font-bold">New PrivatePays Post</h1>
             </header>
             <main className="p-4 space-y-6">
                 <label htmlFor="image-upload" className="w-full cursor-pointer">

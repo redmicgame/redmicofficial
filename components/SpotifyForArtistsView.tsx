@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef } from "react";
 import { useGame, formatNumber } from "../context/GameContext";
 import { storeUploadedImageInVault } from "../db/db";
 import { Release, Song, Artist, Group, GameDate } from "../types";
-import { PLAYLIST_PITCH_COST, NPC_ARTIST_IMAGES } from "../constants";
+import { PLAYLIST_PITCH_COST, getArtistImage } from "../constants";
 import HomeIcon from "./icons/HomeIcon";
 import MusicNoteIcon from "./icons/MusicNoteIcon";
 import UserGroupIcon from "./icons/UserGroupIcon";
@@ -1071,11 +1071,10 @@ const S4AMusic: React.FC<{
         if (topPlayerArtist && topPlayerArtist.image)
           playlistCover = topPlayerArtist.image;
       } else {
-        playlistCover =
-          NPC_ARTIST_IMAGES?.[topTrack.artistName] ||
-          topTrack.coverArt ||
-          p.coverArt ||
-          fallbackCover;
+        playlistCover = getArtistImage(
+          topTrack.artistName,
+          topTrack.coverArt || p.coverArt || fallbackCover
+        );
       }
     }
     return playlistCover;

@@ -67,7 +67,7 @@ export function ensureYouTubePremiereXAccounts(
       avatar: artistImage || 'https://i.imgur.com/3Y3j3jQ.png',
       isVerified: 'blue',
       isFanAccount: true,
-      bio: `Fan account. Charts, streaming & YouTube stats for ${artistName}.`,
+      bio: `Fan account. Charts, streaming & YouView stats for ${artistName}.`,
       followersCount: Math.floor(Math.random() * 40000) + 18000,
       followingCount: 1,
     };
@@ -196,20 +196,20 @@ export function buildPremiereLiveStatsTweets({
 
   let chartsContent: string;
   if (priorPremieres.length === 0) {
-    chartsContent = `“${songTitle}” (${formatPremiereNumber(currentViewers)}) becomes ${artistName}’s biggest ${videoTypeLower} premiere ever on YouTube.`;
+    chartsContent = `“${songTitle}” (${formatPremiereNumber(currentViewers)}) becomes ${artistName}’s biggest ${videoTypeLower} premiere ever on YouView.`;
   } else {
     const prevBest = priorPremieres[0];
     const prevBestViewers = prevBest.premierePeakViewers || 0;
     const prevBestTitle = extractSongTitleForVideo(prevBest, songs);
 
     if (currentViewers >= prevBestViewers) {
-      chartsContent = `“${songTitle}” (${formatPremiereNumber(currentViewers)}) becomes ${artistName}’s biggest ${videoTypeLower} premiere ever on YouTube, surpassing “${prevBestTitle}” (${formatPremiereNumber(prevBestViewers)}).`;
+      chartsContent = `“${songTitle}” (${formatPremiereNumber(currentViewers)}) becomes ${artistName}’s biggest ${videoTypeLower} premiere ever on YouView, surpassing “${prevBestTitle}” (${formatPremiereNumber(prevBestViewers)}).`;
     } else {
       const higherCount = priorPremieres.filter(
         (v) => (v.premierePeakViewers || 0) > currentViewers,
       ).length;
       const rank = higherCount + 1;
-      chartsContent = `“${songTitle}” (${formatPremiereNumber(currentViewers)}) debuts as ${artistName}’s #${rank} biggest ${videoTypeLower} premiere ever on YouTube, behind “${prevBestTitle}” (${formatPremiereNumber(prevBestViewers)}).`;
+      chartsContent = `“${songTitle}” (${formatPremiereNumber(currentViewers)}) debuts as ${artistName}’s #${rank} biggest ${videoTypeLower} premiere ever on YouView, behind “${prevBestTitle}” (${formatPremiereNumber(prevBestViewers)}).`;
     }
   }
 

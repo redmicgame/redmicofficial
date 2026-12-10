@@ -10,6 +10,7 @@ import DotsVerticalIcon from './icons/DotsVerticalIcon';
 import InformationCircleIcon from './icons/InformationCircleIcon';
 import { InstagramPost, InstagramReel, InstagramChannelMessage } from '../types';
 import { INSTAGRAM_CHANNEL_EMOJIS } from '../utils/instagramChannel';
+import { getArtistColorAvatar } from '../constants';
 
 const VerifiedBadge = () => (
     <svg aria-label="Verified" className="inline-block ml-1" fill="#0095F6" height="13" viewBox="0 0 40 40" width="13">
@@ -125,7 +126,7 @@ export const InstagramChannelView: React.FC<InstagramChannelViewProps> = ({ onBa
     const members = activeArtistData.instagramCommunityMembers || Math.max(30, Math.floor(followers * 0.05) || 50);
     const myPosts = activeArtistData.instagramPosts || [];
     const myReels = activeArtistData.instagramReels || [];
-    const artistAvatar = activeArtist.image || activeArtistData.avatar || "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=3470";
+    const artistAvatar = activeArtist.image || activeArtistData.avatar || getArtistColorAvatar(activeArtist.name);
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];

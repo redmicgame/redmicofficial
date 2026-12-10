@@ -165,13 +165,13 @@ const AppContent: React.FC = () => {
     if (spotifyViewNames.includes(currentView) && !spotifyUnlocked) {
         return (
             <div className="bg-[#121212] min-h-screen text-white flex flex-col items-center justify-center p-6 text-center">
-                <SpotifyIcon className="w-20 h-20 mb-6 text-[#1DB954]" />
-                <h1 className="text-3xl font-black mb-3">Spotify Not Available Yet</h1>
+                <SpotifyIcon className="w-20 h-20 mb-6" />
+                <h1 className="text-3xl font-black mb-3">Greenify Not Available Yet</h1>
                 <p className="text-zinc-300 max-w-md text-base mb-2">
-                    Spotify is not available in your region (<span className="text-[#1DB954] font-bold">{playerRegion}</span>) in {gameState.date.year}.
+                    Greenify is not available in your region (<span className="text-[#1DB954] font-bold">{playerRegion}</span>) in {gameState.date.year}.
                 </p>
                 <p className="text-zinc-400 text-sm mb-6">
-                    Spotify becomes available in {playerRegion} in <span className="text-white font-semibold">{spotifyLaunchYear}</span>.
+                    Greenify becomes available in {playerRegion} in <span className="text-white font-semibold">{spotifyLaunchYear}</span>.
                 </p>
                 <button
                     onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}

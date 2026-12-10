@@ -683,7 +683,7 @@ const HomeTab: React.FC = () => {
                   <div className="flex items-center justify-between p-2 rounded-lg bg-zinc-900/60">
                     <div className="flex items-center gap-2">
                       <span>{hasNo1Hit || hasNo1Album ? "✅" : "⚪"}</span>
-                      <span>Billboard #1 Single or Album</span>
+                      <span>Heat Charts #1 Single or Album</span>
                     </div>
                     <span className={hasNo1Hit || hasNo1Album ? "text-green-400 font-bold" : "text-zinc-500"}>
                       {hasNo1Hit || hasNo1Album ? "Achieved" : "Needs #1 Peak"}
@@ -693,7 +693,7 @@ const HomeTab: React.FC = () => {
                   <div className="flex items-center justify-between p-2 rounded-lg bg-zinc-900/60">
                     <div className="flex items-center gap-2">
                       <span>{hasTop10Hit ? "✅" : "⚪"}</span>
-                      <span>Billboard Hot 100 Top 10 Entry</span>
+                      <span>Heat 100 Top 10 Entry</span>
                     </div>
                     <span className={hasTop10Hit ? "text-green-400 font-bold" : "text-zinc-500"}>
                       {hasTop10Hit ? "Achieved" : "Needs Top 10"}

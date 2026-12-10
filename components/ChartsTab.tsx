@@ -53,7 +53,7 @@ const ChartsTab: React.FC = () => {
             <h2 className="text-3xl font-bold text-red-500">Charts</h2>
             <div className="bg-zinc-800 rounded-lg p-4">
                 <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-bold text-lg">Billboard Hot 100</h3>
+                    <h3 className="font-bold text-lg">Heat 100</h3>
                     <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'billboard' })} className="text-sm text-red-400 flex items-center gap-1">
                         View Chart <ChevronRightIcon className="w-4 h-4" />
                     </button>
@@ -74,7 +74,7 @@ const ChartsTab: React.FC = () => {
 
             <div className="bg-zinc-800 rounded-lg p-4">
                 <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-bold text-lg">Billboard 200</h3>
+                    <h3 className="font-bold text-lg">Heat 200</h3>
                     <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'billboardAlbums' })} className="text-sm text-red-400 flex items-center gap-1">
                         View Chart <ChevronRightIcon className="w-4 h-4" />
                     </button>

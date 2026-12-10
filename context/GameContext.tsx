@@ -119,6 +119,8 @@ import {
   NPC_SONG_NOUNS,
   NPC_ARTIST_IMAGES,
   getArtistImage,
+  getArtistColorAvatar,
+  isBrokenOrGenericCover,
   LABELS,
   PLAYLIST_PITCH_COST,
   PLAYLIST_PITCH_SUCCESS_RATE,
@@ -2274,16 +2276,16 @@ export const generateUkChartEmail = (
 
   if (playerEntries.length === 0) return null;
 
-  let body = `Hi ${artistName},\n\nHere is your ${isDaily ? "daily" : "weekly"} performance update on the Official UK Singles Chart:\n\n**Official UK Singles Chart Top 100**\n`;
+  let body = `Hi ${artistName},\n\nHere is your ${isDaily ? "daily" : "weekly"} performance update on the British Singles Chart:\n\n**British Singles Chart Top 100**\n`;
   playerEntries.forEach((e) => {
     body += `#${e.rank} "${e.title}" (Peak: #${e.peak}, ${e.weeksOnChart} week${e.weeksOnChart === 1 ? "" : "s"} on chart)\n`;
   });
-  body += `\nCongratulations on your chart success in the United Kingdom!\n- The Official Charts Company`;
+  body += `\nCongratulations on your chart success in the United Kingdom!\n- The British Charts Team`;
 
   return {
     id: crypto.randomUUID(),
-    sender: "Official Charts",
-    subject: isDaily ? "Your Daily UK Singles Chart Update" : "Your Weekly UK Singles Chart Update",
+    sender: "British Charts",
+    subject: isDaily ? "Your Daily British Singles Chart Update" : "Your Weekly British Singles Chart Update",
     body: body,
     date: date,
     isRead: false,
@@ -8696,7 +8698,7 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
             const senderUsername = `user${Math.floor(Math.random() * 90000) + 10000}`;
             newEmails.push({
               id: emailId,
-              sender: "OnlyFans",
+              sender: "PrivatePays",
               senderIcon: "onlyfans",
               subject: "New Content Request from a Subscriber",
               body: `Hi ${artistProfileForEmail?.name},
@@ -8708,7 +8710,7 @@ Payout: $${payout.toLocaleString()}
 
 Accepting this will instantly transfer the funds to your account. The content is assumed to be sent privately.
 
-- The OnlyFans Team`,
+- The PrivatePays Team`,
               date: newDate,
               isRead: false,
               offer: {
@@ -9120,19 +9122,19 @@ Keep up the great work.
             }
             extraText = `
 
-As a YouTube Partner, you've earned $${yppEarnings.toLocaleString()} from your channel's viewership this quarter!`;
+As a YouView Partner, you've earned $${yppEarnings.toLocaleString()} from your channel's viewership this quarter!`;
           }
 
           newEmails.push({
             id: crypto.randomUUID(),
-            sender: "YouTube",
+            sender: "YouView",
             subject: "Your Quarterly Channel Recap",
             body: `Dear ${artistProfile.name},
 
 Let's check out your channel's growth over the last 3 months. You've gained ${newSubsThisQuarter.toLocaleString()} subscribers and your videos received ${newViewsThisQuarter.toLocaleString()} views.${extraText}
 
 Keep creating!
-- The YouTube Team`,
+- The YouView Team`,
             date: newDate,
             isRead: false,
             senderIcon: "youtube",
@@ -10656,7 +10658,7 @@ We would like to invite you to perform at a special Greenify Billions Club conce
 
               const top8 = certifiedItems.slice(0, 8);
               const listLines = top8.map((item) => `• ${item.title} - ${item.cert}`).join("\n");
-              const popBaseCertContent = `${artistProfile.name}'s new RIAA certifications:\n\n${listLines}`;
+              const popBaseCertContent = `${artistProfile.name}'s new official certifications:\n\n${listLines}`;
 
               const popBaseImage = artistProfile.imageUrl || (artistProfile as any).image || artistData.avatar || newCertificationPosts[0]?.image;
 
@@ -11742,7 +11744,7 @@ We would like to invite you to perform at a special Greenify Billions Club conce
                   releaseDate: newDate,
                   artistId: artistId,
                   channelId: artistData.youtubeChannel?.id,
-                  description: `Full Official Episode of ${project.title} (Season ${currentSeason}, Episode ${nextEpNum}).\n\nStarring: ${(project.cast || []).map((c: any) => c.name).join(', ') || artistProfileForEmail?.name}.\nStream in full 4K on YouTube!`,
+                  description: `Full Official Episode of ${project.title} (Season ${currentSeason}, Episode ${nextEpNum}).\n\nStarring: ${(project.cast || []).map((c: any) => c.name).join(', ') || artistProfileForEmail?.name}.\nStream in full 4K on YouView!`,
                   firstWeekViews: ytViews,
                   lastWeekViews: ytViews,
                 };
@@ -11776,7 +11778,7 @@ Here is the official Ratings & Viewership Analytics Report for Episode ${nextEpN
 • Total Live + Same-Day Viewers: ${(episodeViewers / 1000000).toFixed(2)} Million (${episodeViewers.toLocaleString()} viewers)
 • Adults 18-49 Demographic: ${(rating / 3.6).toFixed(2)} Rating (Ranked #1 in Cable Primetime)
 • Critical & Audience Score: ${rating}/10
-${project.hasYouTubeDeal ? `• YouTube Deal Streaming: Episode video was successfully uploaded to your official YouTube channel with instant viral engagement!\n` : ''}
+${project.hasYouTubeDeal ? `• YouView Deal Streaming: Episode video was successfully uploaded to your official YouView channel with instant viral engagement!\n` : ''}
 
 🌟 KEY EPISODE HIGHLIGHTS & DRAMA:
 ${chosenHighlights.map(h => `• ${h}`).join('\n')}
@@ -12038,10 +12040,10 @@ The Government`,
             incomeBreakdownList.push(`• Brand Sponsorships & Endorsements: $${formatNumber(weeklyIncomeSources.brandDeals)}`);
           }
           if (weeklyIncomeSources.videoAndViews > 0) {
-            incomeBreakdownList.push(`• Video & YouTube Monetization: $${formatNumber(weeklyIncomeSources.videoAndViews)}`);
+            incomeBreakdownList.push(`• Video & YouView Monetization: $${formatNumber(weeklyIncomeSources.videoAndViews)}`);
           }
           if (weeklyIncomeSources.onlyFans > 0) {
-            incomeBreakdownList.push(`• Fan Subscriptions & Content (OnlyFans): $${formatNumber(weeklyIncomeSources.onlyFans)}`);
+            incomeBreakdownList.push(`• Fan Subscriptions & Content (PrivatePays): $${formatNumber(weeklyIncomeSources.onlyFans)}`);
           }
           if (weeklyIncomeSources.labelProfits > 0) {
             incomeBreakdownList.push(`• Record Label Distributions: $${formatNumber(weeklyIncomeSources.labelProfits)}`);
@@ -14774,7 +14776,7 @@ It is now available on your Greenify profile.
           aData.artistImages?.[0] ||
           (activeArtistProfile as any)?.image ||
           (activeArtistProfile as any)?.imageUrl ||
-          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop";
+          getArtistColorAvatar(song.artist || "Artist");
 
         // TWEET 1: Pop Base Global Spotify Debut (dual image)
         const debutContent = `"${song.title}" by ${song.artist} debuts at #${song.rank} on the global Greenify chart with ${streamText} streams.${usText}`;
@@ -14849,7 +14851,7 @@ It is now available on your Greenify profile.
                 : (playerArtist as any)?.pronouns === "she/her"
                 ? "her"
                 : "their";
-            const no1AlbumContent = `${topAlbumsOne.artist} officially earns ${pronounPossessive} first ever #1 album on the Billboard 200 with \x27${topAlbumsOne.title}\x27.`;
+            const no1AlbumContent = `${topAlbumsOne.artist} officially earns ${pronounPossessive} first ever #1 album on the Heat 200 with \x27${topAlbumsOne.title}\x27.`;
             const artistPic =
               (playerArtist as any)?.image ||
               (playerArtist as any)?.imageUrl ||
@@ -14893,7 +14895,7 @@ It is now available on your Greenify profile.
               const artistProfile = allPlayerArtistsAndGroups.find((a) => a.id === artistId);
               const artistName = artistProfile?.name || entries[0].artist || "Artist";
               const sorted4 = [...entries].sort((a, b) => a.rank - b.rank).slice(0, 4);
-              const content = `${artistName} charts 4 songs in the top 10 on this week's Billboard Hot 100:\n\n#${sorted4[0].rank} "${sorted4[0].title}"\n#${sorted4[1].rank} "${sorted4[1].title}"\n#${sorted4[2].rank} "${sorted4[2].title}"\n#${sorted4[3].rank} "${sorted4[3].title}"`;
+              const content = `${artistName} charts 4 songs in the top 10 on this week's Heat 100:\n\n#${sorted4[0].rank} "${sorted4[0].title}"\n#${sorted4[1].rank} "${sorted4[1].title}"\n#${sorted4[2].rank} "${sorted4[2].title}"\n#${sorted4[3].rank} "${sorted4[3].title}"`;
               aData.xPosts.unshift({
                 id: crypto.randomUUID(),
                 authorId: "chartdata",
@@ -14936,7 +14938,7 @@ It is now available on your Greenify profile.
           if (no1Songs.length >= 4) {
             aData.hasEarnedFourHot100No1s = true;
             const fourHits = no1Songs.slice(0, 4);
-            const content = `${artistName} has now earned four #1 hits on the Billboard Hot 100:\n\n- "${fourHits[0].title}"\n- "${fourHits[1].title}"\n- "${fourHits[2].title}"\n- "${fourHits[3].title}"`;
+            const content = `${artistName} has now earned four #1 hits on the Heat 100:\n\n- "${fourHits[0].title}"\n- "${fourHits[1].title}"\n- "${fourHits[2].title}"\n- "${fourHits[3].title}"`;
             aData.xPosts.unshift({
               id: crypto.randomUUID(),
               authorId: "chartdata",
@@ -14978,7 +14980,7 @@ It is now available on your Greenify profile.
           if (no1Albums.length >= 4) {
             aData.hasEarnedFourBillboard200No1s = true;
             const fourAlbums = no1Albums.slice(0, 4);
-            const content = `${artistName} has now earned four #1 albums on the Billboard 200:\n\n- '${fourAlbums[0].title}'\n- '${fourAlbums[1].title}'\n- '${fourAlbums[2].title}'\n- '${fourAlbums[3].title}'`;
+            const content = `${artistName} has now earned four #1 albums on the Heat 200:\n\n- '${fourAlbums[0].title}'\n- '${fourAlbums[1].title}'\n- '${fourAlbums[2].title}'\n- '${fourAlbums[3].title}'`;
             aData.xPosts.unshift({
               id: crypto.randomUUID(),
               authorId: "chartdata",
@@ -15016,7 +15018,7 @@ It is now available on your Greenify profile.
             npcPopBasePosts.push({
               id: crypto.randomUUID(),
               authorId: "chartdata",
-              content: `${topAlbumsOne.artist}'s '${topAlbumsOne.title}' earns the biggest sales week for an album on the Billboard 200 in ${newDate.year}, ${surpassingText}.`,
+              content: `${topAlbumsOne.artist}'s '${topAlbumsOne.title}' earns the biggest sales week for an album on the Heat 200 in ${newDate.year}, ${surpassingText}.`,
               image: topAlbumsOne.coverArt,
               image2: currentBiggestSales.coverArt,
               likes: Math.floor(Math.random() * 80000) + 30000,
@@ -15059,7 +15061,7 @@ It is now available on your Greenify profile.
             const artistName = entry.artist || "Artist";
             const artistPossessive = artistName.endsWith("s") ? `${artistName}'` : `${artistName}'s`;
             const unitsSold = formatChartUnits(entry.weeklyActivity || entry.weeklySales || 0);
-            const debutContent = `${artistPossessive} '${entry.title}' debuts at #${entry.rank} on this week's Billboard 200 (${unitsSold} sold).`;
+            const debutContent = `${artistPossessive} '${entry.title}' debuts at #${entry.rank} on this week's Heat 200 (${unitsSold} sold).`;
 
             npcPopBasePosts.push({
               id: crypto.randomUUID(),
@@ -15245,7 +15247,7 @@ It is now available on your Greenify profile.
             priorityGlobalChartDataPosts.push({
               id: crypto.randomUUID(),
               authorId: "chartdata",
-              content: `${prefix} in the top 5 on the Hot 100 Year End ${newDate.year} chart (${titlesText}).`,
+              content: `${prefix} in the top 5 on the Heat 100 Year End ${newDate.year} chart (${titlesText}).`,
               image: artistImg,
               likes: Math.floor(Math.random() * 90000) + 35000,
               retweets: Math.floor(Math.random() * 25000) + 7000,
@@ -15263,7 +15265,7 @@ It is now available on your Greenify profile.
             priorityGlobalChartDataPosts.push({
               id: crypto.randomUUID(),
               authorId: "chartdata",
-              content: `${possessive} "${song.title}" is ranked #${rank} on the Hot 100 Year End ${newDate.year} chart.`,
+              content: `${possessive} "${song.title}" is ranked #${rank} on the Heat 100 Year End ${newDate.year} chart.`,
               image: song.coverArt,
               likes: Math.floor(Math.random() * 80000) + 30000,
               retweets: Math.floor(Math.random() * 20000) + 5000,
@@ -15278,7 +15280,7 @@ It is now available on your Greenify profile.
             const possessive = album.artist.endsWith("s")
               ? `${album.artist}'`
               : `${album.artist}'s`;
-            let content = `${possessive} '${album.title}' is ranked #${rank} on the Billboard 200 Year End ${newDate.year} albums chart.`;
+            let content = `${possessive} '${album.title}' is ranked #${rank} on the Heat 200 Year End ${newDate.year} albums chart.`;
 
             if (album.releaseDate && album.releaseDate.year < newDate.year) {
               const monthObj = new Date(
@@ -15739,7 +15741,7 @@ It is now available on your Greenify profile.
 
         if (Object.keys(actualHot100Map).length > 0) {
           const postContent = formatChartDataLeaderboard(
-            "Artists with the most #1 hits on the Hot 100 this decade:",
+            "Artists with the most #1 hits on the Heat 100 this decade:",
             finalState.hot100No1HitsThisDecade,
             5,
           );
@@ -15894,7 +15896,7 @@ It is now available on your Greenify profile.
 
         if (Object.keys(actualB200Map).length > 0) {
           const b200PostContent = formatChartDataLeaderboard(
-            "Artists with the most #1 albums on the Billboard 200 this decade:",
+            "Artists with the most #1 albums on the Heat 200 this decade:",
             finalState.b200No1AlbumsThisDecade,
             5,
           );
@@ -15940,7 +15942,7 @@ It is now available on your Greenify profile.
                 hot100One.coverArt;
 
               // 1. First #1 hit tweet with song title (IMG_8480)
-              const hitContent = `${songArtistName} earns ${pronounPossessive} first ever #1 hit on the Hot 100 with "${hot100One.title}".`;
+              const hitContent = `${songArtistName} earns ${pronounPossessive} first ever #1 hit on the Heat 100 with "${hot100One.title}".`;
               aData.xPosts.unshift({
                 id: crypto.randomUUID(),
                 authorId: "chartdata",
@@ -15999,7 +16001,7 @@ It is now available on your Greenify profile.
                 elapsedStr = `${diffWeeks} ${diffWeeks === 1 ? "week" : "weeks"}`;
               }
 
-              const elapsedContent = `${songArtistName} earns ${pronounPossessive} first ever ${isDebut ? "#1 debut" : "#1 hit"} on the Hot 100, ${elapsedStr} after ${pronounPossessive} debut single.`;
+              const elapsedContent = `${songArtistName} earns ${pronounPossessive} first ever ${isDebut ? "#1 debut" : "#1 hit"} on the Heat 100, ${elapsedStr} after ${pronounPossessive} debut single.`;
               aData.xPosts.unshift({
                 id: crypto.randomUUID(),
                 authorId: "chartdata",
@@ -16071,7 +16073,7 @@ It is now available on your Greenify profile.
                   : "their";
               const cleanHandle = playerHandle.replace(/^@/, "").trim();
               const mention = cleanHandle ? `.@${cleanHandle}` : songArtistName;
-              const soloPostContent = `${mention} earns ${pronounPossessive} first ever solo entry on the Hot 100 this week with "${entry.title}".`;
+              const soloPostContent = `${mention} earns ${pronounPossessive} first ever solo entry on the Heat 100 this week with "${entry.title}".`;
               const artistPic =
                 (artistProfile as any)?.image ||
                 (artistProfile as any)?.imageUrl ||
@@ -16152,7 +16154,7 @@ It is now available on your Greenify profile.
           status = "=";
         }
 
-        const bubblingPostContent = `Billboard Bubbling Under Hot 100: #${entry.rank}(${status})\n${entry.title}, ${songArtistName}${handleStr}.`;
+        const bubblingPostContent = `Bubbling Under Heat 100: #${entry.rank}(${status})\n${entry.title}, ${songArtistName}${handleStr}.`;
         const alreadyPostedThisWeek =
           aData.xPosts.some(
             (p) =>
@@ -16184,7 +16186,7 @@ It is now available on your Greenify profile.
         npcPopBasePosts.push({
           id: crypto.randomUUID(),
           authorId: "popbase",
-          content: `"${hot100One.title}" by ${hot100One.artist} debuts at #1 on the Billboard Hot 100.`,
+          content: `"${hot100One.title}" by ${hot100One.artist} debuts at #1 on the Heat 100.`,
           image: hot100One.coverArt,
           likes: Math.floor(Math.random() * 80000) + 30000,
           retweets: Math.floor(Math.random() * 20000) + 5000,
@@ -16215,7 +16217,7 @@ It is now available on your Greenify profile.
         npcPopBasePosts.push({
           id: crypto.randomUUID(),
           authorId: "popbase",
-          content: `${topAlbumsOne.title} debuts #1 on the Billboard 200 with ${unitStr} units.`,
+          content: `${topAlbumsOne.title} debuts #1 on the Heat 200 with ${unitStr} units.`,
           image: topAlbumsOne.coverArt,
           likes: Math.floor(Math.random() * 80000) + 30000,
           retweets: Math.floor(Math.random() * 20000) + 5000,
@@ -16232,7 +16234,7 @@ It is now available on your Greenify profile.
         // Re-entry: not on the chart last week, but has charted in a previous week (weeksOnChart > 1)
         if (!prevChartEntry && history && history.weeksOnChart > 1) {
           const possessive = album.artist.endsWith('s') ? `${album.artist}'` : `${album.artist}'s`;
-          const reEntryContent = `${possessive} '${album.title}' re-enters this week's Billboard 200.`;
+          const reEntryContent = `${possessive} '${album.title}' re-enters this week's Heat 200.`;
           npcPopBasePosts.push({
             id: crypto.randomUUID(),
             authorId: "chartdata",
@@ -16283,7 +16285,7 @@ It is now available on your Greenify profile.
         // Has it surpassed the previous highest charting song? (entry.rank < prevBestRank means higher position)
         if (prevBestTitle && prevBestRank && entry.rank < prevBestRank && entry.title !== prevBestTitle) {
           const possessive = entry.artist.endsWith('s') ? `${entry.artist}'` : `${entry.artist}'s`;
-          const content = `"${entry.title}" is now ${possessive} highest charting song of all-time on the Hot 100, surpassing "${prevBestTitle}".`;
+          const content = `"${entry.title}" is now ${possessive} highest charting song of all-time on the Heat 100, surpassing "${prevBestTitle}".`;
 
           aData.highestHot100PeakRank = entry.rank;
           aData.highestHot100SongTitle = entry.title;
@@ -16465,7 +16467,7 @@ It is now available on your Greenify profile.
                  artistName: npcName,
                  isPlayer: false,
                  score: Math.random() * 100 + 50,
-                 coverArt: `https://ui-avatars.com/api/?name=${encodeURIComponent(npcName)}&background=random&color=fff&size=250`
+                 coverArt: getArtistImage(npcName)
              });
           }
 
@@ -17247,7 +17249,7 @@ ${isDailyMode ? 'Daily' : 'Weekly'} streams:
               id: "popcore",
               name: "Pop Core",
               username: "TheePopCore",
-              avatar: "https://ui-avatars.com/api/?name=Pop+Core&background=E8115B&color=fff",
+              avatar: getArtistColorAvatar("Pop Core"),
               isVerified: true,
               bio: "The pulse of pop culture. Charts, trends, and records.",
               followersCount: 2300000,
@@ -17372,7 +17374,7 @@ The submission window for the ${newDate.year} Racros is open. Please submit your
                     artistName: song.artist,
                     isPlayer: false,
                     score: (song.basePopularity / 1000000) * 8 + (Math.random() * 200),
-                    coverArt: song.coverArt || `https://ui-avatars.com/api/?name=${encodeURIComponent(song.artist)}&background=random&color=fff&size=250`,
+                    coverArt: getArtistImage(song.artist, song.coverArt),
                   });
                 });
             } else {
@@ -17384,7 +17386,7 @@ The submission window for the ${newDate.year} Racros is open. Please submit your
                          artistName: npcName,
                          isPlayer: false,
                          score: Math.random() * 200 + 100,
-                         coverArt: `https://ui-avatars.com/api/?name=${encodeURIComponent(npcName)}&background=random&color=fff&size=250`
+                         coverArt: getArtistImage(npcName)
                      });
                 }
             }
@@ -18951,8 +18953,7 @@ ${cat.name}: ${winner.itemName} - ${winner.artistName}`;
                 isPlayer: false,
                 score: song.basePopularity / 100000,
                 coverArt:
-                  song.coverArt ||
-                  `https://ui-avatars.com/api/?name=${encodeURIComponent(song.artist)}&background=random&color=fff&size=250`,
+                  getArtistImage(song.artist, song.coverArt),
               });
             });
 
@@ -18971,8 +18972,7 @@ ${cat.name}: ${winner.itemName} - ${winner.artistName}`;
                   isPlayer: false,
                   score: (song.basePopularity / 100000) * 0.85,
                   coverArt:
-                    song.coverArt ||
-                    `https://ui-avatars.com/api/?name=${encodeURIComponent(song.artist)}&background=random&color=fff&size=250`,
+                    getArtistImage(song.artist, song.coverArt),
                 });
               });
             }
@@ -19329,12 +19329,12 @@ Please let us know if you'll be attending by sharing your look.
           if (playerHot100Entries.length > 0 || playerAlbumEntries.length > 0) {
             let body = `Hi ${artistProfileForEmail.name},
 
-Here's your weekly recap of your performance on the Billboard charts.
+Here's your weekly recap of your performance on the Heat Charts.
 `;
 
             if (playerHot100Entries.length > 0) {
               body += `
-**Billboard Hot 100**
+**Heat 100**
 `;
               playerHot100Entries.forEach((entry) => {
                 body += `#${entry.rank} "${entry.title}"
@@ -19344,7 +19344,7 @@ Here's your weekly recap of your performance on the Billboard charts.
 
             if (playerAlbumEntries.length > 0) {
               body += `
-**Billboard 200**
+**Heat 200**
 `;
               playerAlbumEntries.forEach((entry) => {
                 body += `#${entry.rank} "${entry.title}"
@@ -19354,12 +19354,12 @@ Here's your weekly recap of your performance on the Billboard charts.
 
             body += `
 Congratulations on your chart success!
-- The Billboard Team`;
+- The Heat Charts Team`;
 
             newChartEmails.push({
               id: crypto.randomUUID(),
-              sender: "Billboard",
-              subject: "Your Weekly Billboard Chart Recap",
+              sender: "Heat Charts",
+              subject: "Your Weekly Heat Charts Recap",
               body: body,
               date: newDate,
               isRead: false,
@@ -21575,13 +21575,13 @@ The Tonight Show Team`;
           'iTunes': `WAIT ${artistName} released on uTunes exclusively?! Buying immediately to get it to #1 on uTunes! 💸`,
           'Spotify': `The Greenify exclusive from ${artistName} is finally here!! Greenify users won today 🔥`,
           'Apple Music': `Peache Music exclusive for ${artistName}! The Spatial Audio quality is unreal 🎧✨`,
-          'YouTube Music': `${artistName} dropped an exclusive on YouTube Music?! Streaming the audio and video on repeat! 🎥🎶`,
+          'YouTube Music': `${artistName} dropped an exclusive on YouView Music?! Streaming the audio and video on repeat! 🎥🎶`,
         };
         const fan2Templates: Record<string, string> = {
           'iTunes': `Purchased "${releaseWithLabel.title}" on uTunes! Digital sales about to go crazy.`,
           'Spotify': `Stream "${releaseWithLabel.title}" on Greenify right now! It's an exclusive!`,
           'Apple Music': `Opening Peache Music right this second. ${artistName} never misses!`,
-          'YouTube Music': `YouTube Music users eating good tonight with the new ${artistName} exclusive.`,
+          'YouTube Music': `YouView Music users eating good tonight with the new ${artistName} exclusive.`,
         };
         exclusiveFanPosts = [
           {
@@ -23481,7 +23481,7 @@ We wish you the best in your future endeavors.
         artistName = state.soloArtist?.name || "Artist";
       }
 
-      let artistImage = "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=3470";
+      let artistImage = getArtistColorAvatar(artistName);
       if (state.soloArtist?.id === state.activeArtistId && state.soloArtist.image) {
         artistImage = state.soloArtist.image;
       } else if (state.group?.id === state.activeArtistId && state.group.image) {
@@ -23654,7 +23654,7 @@ We wish you the best in your future endeavors.
           artistName = state.soloArtist?.name || "Artist";
         }
 
-        const userImg = state.soloArtist?.image || activeData.avatar || "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=3470";
+        const userImg = state.soloArtist?.image || activeData.avatar || getArtistColorAvatar(artistName);
         const npcImg = getArtistImage(npcName);
 
         const popBaseTweet: XPost = {
@@ -24735,7 +24735,7 @@ Watch: youtu.be/sIdlL8V83Cc`;
             {
               id: `c_${Date.now()}_1`,
               authorName: "Tom",
-              authorAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+              authorAvatar: getArtistColorAvatar("Tom"),
               content: "Awesome update! Rock on! 🎸",
               date: state.date,
             },
@@ -26468,7 +26468,7 @@ Thank you for trusting Y.`,
         });
         const top8 = certifiedItems.slice(0, 8);
         const listLines = top8.map((item) => `• ${item.title} - ${item.cert}`).join("\n");
-        const popBaseCertContent = `${artistName}'s new RIAA certifications:
+        const popBaseCertContent = `${artistName}'s new official certifications:
 
 ${listLines}`;
         const popBaseImage =
@@ -27274,9 +27274,16 @@ Let us know if you accept.`,
         spotifyPlaylists: mergedPlaylists,
         difficultyMode: action.payload.difficultyMode || "normal",
       };
-            if (newState.npcs) {
+      if (newState.npcImages) {
+        const cleanedNpcImages: Record<string, string> = {};
+        Object.entries(newState.npcImages).forEach(([k, v]) => {
+          cleanedNpcImages[k] = isBrokenOrGenericCover(v as string) ? getArtistColorAvatar(k) : (v as string);
+        });
+        newState.npcImages = cleanedNpcImages;
+      }
+      if (newState.npcs) {
         newState.npcs = newState.npcs.map((npc: any) => {
-           if (!npc.coverArt || npc.coverArt.includes("ui-avatars.com")) {
+           if (isBrokenOrGenericCover(npc.coverArt)) {
                const baseArtist = npc.artist.split(/ feat\.? | featuring | & |, | x | X /i)[0].trim();
                return { ...npc, coverArt: getArtistImage(baseArtist, newState.npcImages?.[baseArtist]) };
            }
@@ -27286,7 +27293,7 @@ Let us know if you accept.`,
       
       if (newState.npcAlbums) {
         newState.npcAlbums = newState.npcAlbums.map((album: any) => {
-           if (!album.coverArt || album.coverArt.includes("ui-avatars.com")) {
+           if (isBrokenOrGenericCover(album.coverArt)) {
                const baseArtist = album.artist.split(/ feat\.? | featuring | & |, | x | X /i)[0].trim();
                return { ...album, coverArt: getArtistImage(baseArtist, newState.npcImages?.[baseArtist]) };
            }
@@ -27937,7 +27944,7 @@ ${npcArtistName}`,
         awardShowTitle: "FOR YOUR GRAMAY® CONSIDERATION",
         artistId: state.activeArtistId,
         artistName: activeArtistProfile.name,
-        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
+        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || getArtistColorAvatar(activeArtistProfile.name),
         mainProjectName,
         submissions: submissions.map((s: any) => ({
           category: s.category,
@@ -28165,7 +28172,7 @@ ${npcArtistName}`,
         awardShowTitle: "FOR YOUR MAMs CONSIDERATION",
         artistId: state.activeArtistId,
         artistName: activeArtistProfile.name,
-        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
+        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || getArtistColorAvatar(activeArtistProfile.name),
         mainProjectName,
         submissions: submissions.map((s: any) => ({
           category: s.category,
@@ -28416,7 +28423,7 @@ ${npcArtistName}`,
         awardShowTitle: "FOR YOUR BRIT AWARDS CONSIDERATION",
         artistId: state.activeArtistId,
         artistName: activeArtistProfile.name,
-        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
+        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || getArtistColorAvatar(activeArtistProfile.name),
         mainProjectName,
         submissions: submissions.map((s: any) => ({
           category: s.category,
@@ -28872,7 +28879,7 @@ ${npcArtistName}`,
         awardShowTitle: "FOR YOUR GLOBE ACTOR AWARDS CONSIDERATION",
         artistId: state.activeArtistId,
         artistName: activeArtistProfile.name,
-        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
+        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || getArtistColorAvatar(activeArtistProfile.name),
         mainProjectName,
         submissions: submissions.map((s: any) => ({
           category: s.category,
@@ -28932,7 +28939,7 @@ ${npcArtistName}`,
         awardShowTitle: "FOR YOUR RACRO® CONSIDERATION",
         artistId: state.activeArtistId,
         artistName: activeArtistProfile.name,
-        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
+        artistImage: (activeArtistProfile as any).image || activeData.artistImages?.[0] || activeData.image || getArtistColorAvatar(activeArtistProfile.name),
         mainProjectName,
         submissions: submissions.map((s: any) => ({
           category: s.category,
@@ -30414,7 +30421,7 @@ ${npcArtistName}`,
       if (!artistProfile) return state;
 
       const { brandName, payout, logoUrl } = action.payload;
-      const artistAvatar = artistProfile.image || activeData.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400';
+      const artistAvatar = artistProfile.image || activeData.avatarUrl || getArtistColorAvatar(artistProfile.name);
 
       const popBasePost: XPost = {
         id: crypto.randomUUID(),
@@ -30448,7 +30455,7 @@ ${npcArtistName}`,
       if (!artistProfile) return state;
 
       const { brandId, brandName, logoUrl, weeklyPayout, durationWeeks } = action.payload;
-      const artistAvatar = artistProfile.image || activeData.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400';
+      const artistAvatar = artistProfile.image || activeData.avatarUrl || getArtistColorAvatar(artistProfile.name);
 
       const contract: BrandAmbassadorContract = {
         id: crypto.randomUUID(),
@@ -31517,7 +31524,7 @@ ${npcArtistName}`,
           ? `Pop Base has exclusively learned that ${activeArtist.name} is dating ${rel?.partnerName}.`
           : `Sources tell TMZ that ${activeArtist.name} and ${rel?.partnerName} are officially an item.`;
 
-      const partnerImg = rel?.image || getArtistImage(rel?.partnerName || "") || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop";
+      const partnerImg = rel?.image || getArtistImage(rel?.partnerName || "") || getArtistColorAvatar(rel?.partnerName || "Partner");
       const playerImg = activeArtist.image || activeData.artistImages?.[0] || "";
 
       const newPost: XPost = {
@@ -31586,7 +31593,7 @@ ${npcArtistName}`,
             ? `💍 ${activeArtist.name} and ${rel?.partnerName} are officially engaged!`
             : `💒 ${activeArtist.name} and ${rel?.partnerName} are officially married!`;
 
-        const partnerImg = rel?.image || getArtistImage(rel?.partnerName || "") || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop";
+        const partnerImg = rel?.image || getArtistImage(rel?.partnerName || "") || getArtistColorAvatar(rel?.partnerName || "Partner");
         const playerImg = activeArtist.image || activeData.artistImages?.[0] || "";
 
         const newPost: XPost = {
@@ -32334,7 +32341,7 @@ ${npcArtistName}`,
       });
 
       const weddingPostContent = `💒 JUST MARRIED: ${activeArtist.name} and ${rel.partnerName} have tied the knot in a stunning ${plan.title}! Congratulations to the newlyweds! 💍✨`;
-      const partnerImg = rel.image || getArtistImage(rel.partnerName) || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop";
+      const partnerImg = rel.image || getArtistImage(rel.partnerName) || getArtistColorAvatar(rel.partnerName);
       const playerImg = activeArtist.image || activeData.artistImages?.[0] || "";
       const weddingPost: XPost = {
         id: crypto.randomUUID(),
@@ -32405,7 +32412,7 @@ ${npcArtistName}`,
           : r
       );
 
-      const partnerImgCollab = rel.image || getArtistImage(rel.partnerName) || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop";
+      const partnerImgCollab = rel.image || getArtistImage(rel.partnerName) || getArtistColorAvatar(rel.partnerName);
       const playerImgCollab = activeArtist.image || activeData.artistImages?.[0] || "";
 
       const post: XPost = {
@@ -32467,7 +32474,7 @@ ${npcArtistName}`,
           : r
       );
 
-      const partnerImgAnniv = rel.image || getArtistImage(rel.partnerName) || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=500&fit=crop";
+      const partnerImgAnniv = rel.image || getArtistImage(rel.partnerName) || getArtistColorAvatar(rel.partnerName);
       const playerImgAnniv = activeArtist.image || activeData.artistImages?.[0] || "";
 
       const post: XPost = {
@@ -34463,7 +34470,7 @@ Statement Given: "${reason.toUpperCase()}"`,
         social_blitz: "Social Media Viral Blitz",
         influencer_gift: "A-List Influencer PR Gifting",
         popup_store: "Flagship Pop-Up Experience",
-        vogue_ad: "Vogh & Billboard National Campaign",
+        vogue_ad: "Vogh & Heat Charts National Campaign",
         times_square: "Times Square Digital Billboard Takeover",
         brand_ambassador: "Global Celebrity Face & Ambassador Campaign",
       };
@@ -35265,7 +35272,7 @@ Statement Given: "${reason.toUpperCase()}"`,
       const dealTweet = {
         id: crypto.randomUUID(),
         authorId: "popbase",
-        content: `DEAL ALERT: YouTube has signed an exclusive multi-million dollar streaming agreement for ${artistName}'s hit reality show '${projectTitle}'! Full episodes will now stream directly to YouTube.`,
+        content: `DEAL ALERT: YouView has signed an exclusive multi-million dollar streaming agreement for ${artistName}'s hit reality show '${projectTitle}'! Full episodes will now stream directly to YouView.`,
         image: projectCover,
         likes: Math.floor(Math.random() * 90000) + 45000,
         retweets: Math.floor(Math.random() * 22000) + 7000,
@@ -35742,6 +35749,7 @@ const gameReducer = (state: GameState, action: GameAction): GameState => {
           const isChartDataPriority = (p: XPost) =>
             p.authorId === "chartdata" &&
             (p.content.includes("Year End") ||
+              p.content.includes("Bubbling Under Heat 100") ||
               p.content.includes("Bubbling Under Hot 100") ||
               p.content.includes("Fork n’ Pitch") ||
               p.content.includes("Rolling Stone"));
@@ -36060,14 +36068,16 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
     return (
       <div className="bg-zinc-950 text-white min-h-screen flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-md bg-zinc-900 rounded-2xl p-8 shadow-2xl border border-white/5 flex flex-col items-center text-center">
-            <svg viewBox="0 0 24 24" className="w-16 h-16 fill-current text-[#1ed760] mb-6 animate-pulse" xmlns="http://www.w3.org/2000/svg">
-                <path d="M11.996 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12 12 12 0 0 0-12-12zm5.772 17.27a.754.754 0 0 1-1.037.248c-2.842-1.735-6.42-2.127-10.638-1.164a.755.755 0 0 1-.341-1.47c4.61-1.054 8.56-.607 11.768 1.35.372.227.491.716.248 1.036zm1.471-3.284a.94.94 0 0 1-1.294.305c-3.242-1.991-8.225-2.584-12.029-1.428a.941.941 0 0 1-.555-1.802c4.341-1.317 9.873-.655 13.573 1.62.43.264.566.837.305 1.295l-.001.01zm.105-3.41c-3.921-2.327-10.37-2.54-14.122-1.405a1.127 1.127 0 1 1-.652-2.155c4.321-1.31 11.455-1.055 16.023 1.656a1.127 1.127 0 1 1-1.25 1.904z"/>
-            </svg>
+            <img
+                src="/assets/aistudio/IMG_2387_81f6ae9f.jpeg"
+                alt="Red Mic Logo"
+                className="w-16 h-16 rounded-2xl object-cover mb-6 animate-pulse shadow-lg border border-zinc-800"
+            />
             <h1 className="text-2xl font-black mb-2">RED MIC</h1>
             <p className="text-zinc-400 font-medium mb-8 h-6">{loadingMessage}</p>
             <div className="w-full bg-zinc-800 rounded-full h-2.5 overflow-hidden">
                 <div 
-                    className="bg-[#1ed760] h-2.5 rounded-full transition-all duration-300 ease-out" 
+                    className="bg-red-600 h-2.5 rounded-full transition-all duration-300 ease-out" 
                     style={{ width: `${loadingProgress}%` }}
                 ></div>
             </div>

@@ -333,7 +333,7 @@ const AppleMusicReleaseDetailView: React.FC<{ releaseId: string; onBack: () => v
                     </section>
                     
                     <section className="text-xs text-zinc-400 space-y-1">
-                        <p>&copy; Apple Digital Master</p>
+                        <p>&copy; Peache Digital Master</p>
                         <p>{formatDateApple(release.releaseDate)}</p>
                         <p>{releaseSongs.length} Songs, {totalDuration} Minutes</p>
                         <p>&copy; {release.releaseDate.year} {(() => {
@@ -905,7 +905,7 @@ const AppleMusicView: React.FC = () => {
                                             </span>
                                         </div>
                                         <p className="font-semibold text-sm text-white truncate mt-2">{clip.title}</p>
-                                        <p className="text-xs text-zinc-400 mt-0.5">Vevo • Peache Music Exclusive</p>
+                                        <p className="text-xs text-zinc-400 mt-0.5">REVO • Peache Music Exclusive</p>
                                     </div>
                                 ))}
                             </div>

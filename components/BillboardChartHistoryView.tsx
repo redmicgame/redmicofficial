@@ -51,7 +51,7 @@ const BillboardChartHistoryView: React.FC = () => {
             case 'topAlbums':
                 history = gameState.albumChartHistory || {};
                 rawItems = releases.filter(r => r.type !== 'Single');
-                title = 'Billboard 200™';
+                title = 'Heat 200™';
                 break;
             case 'hotPop':
                 history = gameState.hotPopSongsHistory || {};
@@ -67,7 +67,7 @@ const BillboardChartHistoryView: React.FC = () => {
             default:
                 history = gameState.chartHistory || {};
                 rawItems = [...songs];
-                title = 'Billboard Hot 100™';
+                title = 'Heat 100™';
                 break;
         }
 
@@ -162,7 +162,7 @@ const BillboardChartHistoryView: React.FC = () => {
     }, [selectedCategory, gameState, songs, releases, activeArtist]);
 
     if (!activeArtistData || !activeArtist) {
-        return <div className="h-full w-full p-6 text-emerald-400 bg-zinc-950 overflow-y-auto">Loading Billboard History...</div>;
+        return <div className="h-full w-full p-6 text-emerald-400 bg-zinc-950 overflow-y-auto">Loading Heat Chart History...</div>;
     }
 
     const isAlbumView = selectedCategory === 'topAlbums';
@@ -179,7 +179,7 @@ const BillboardChartHistoryView: React.FC = () => {
                     <span>Back</span>
                 </button>
                 <div className="text-center font-black tracking-widest text-xs uppercase text-emerald-400">
-                    Billboard Chart History
+                    Heat Chart History
                 </div>
                 <div className="w-9" />
             </div>
@@ -219,7 +219,7 @@ const BillboardChartHistoryView: React.FC = () => {
                     <div className="flex items-center gap-2.5">
                         <span className="text-xl">🎬</span>
                         <div className="text-left">
-                            <div className="leading-tight tracking-wide">HOT 100 CHART RACE VIDEO</div>
+                            <div className="leading-tight tracking-wide">HEAT 100 CHART RACE VIDEO</div>
                             <div className="text-[11px] text-amber-200 font-semibold opacity-90">Watch animated video of your whole charting history</div>
                         </div>
                     </div>
@@ -277,13 +277,13 @@ const BillboardChartHistoryView: React.FC = () => {
                                 onClick={() => { setSelectedCategory('hot100'); setIsDropdownOpen(false); }}
                                 className={`w-full px-5 py-3.5 text-left font-black text-base sm:text-lg transition-colors ${selectedCategory === 'hot100' ? 'bg-zinc-950 text-[#10F08B]' : 'text-zinc-950 hover:bg-emerald-400'}`}
                             >
-                                Billboard Hot 100™
+                                Heat 100™
                             </button>
                             <button
                                 onClick={() => { setSelectedCategory('topAlbums'); setIsDropdownOpen(false); }}
                                 className={`w-full px-5 py-3.5 text-left font-black text-base sm:text-lg transition-colors ${selectedCategory === 'topAlbums' ? 'bg-zinc-950 text-[#10F08B]' : 'text-zinc-950 hover:bg-emerald-400'}`}
                             >
-                                Billboard 200™
+                                Heat 200™
                             </button>
                             <button
                                 onClick={() => { setSelectedCategory('hotPop'); setIsDropdownOpen(false); }}
@@ -422,7 +422,7 @@ const BillboardChartHistoryView: React.FC = () => {
                     ) : (
                         <div className="bg-[#09120c] rounded-2xl border border-zinc-800 p-8 text-center text-zinc-400">
                             <p className="text-lg font-bold text-white mb-1">No Chart Entries Yet</p>
-                            <p className="text-sm text-zinc-400">Release singles and albums to build your Billboard history!</p>
+                            <p className="text-sm text-zinc-400">Release singles and albums to build your Heat chart history!</p>
                         </div>
                     )}
                 </div>

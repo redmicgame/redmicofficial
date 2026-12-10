@@ -428,7 +428,7 @@ const UkSinglesChartRaceView: React.FC = () => {
             ctx.fillStyle = '#ffffff';
             ctx.font = '700 32px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('No UK Singles Chart History Yet', W / 2, H / 2 - 20);
+            ctx.fillText('No British Singles Chart History Yet', W / 2, H / 2 - 20);
             ctx.font = '400 20px sans-serif';
             ctx.fillStyle = '#9ca3af';
             ctx.fillText('Release singles and chart in the UK to watch your chart race.', W / 2, H / 2 + 25);
@@ -500,19 +500,19 @@ const UkSinglesChartRaceView: React.FC = () => {
 
         ctx.fillStyle = '#38bdf8';
         ctx.font = '800 22px sans-serif';
-        ctx.fillText('OFFICIAL UK SINGLES', W / 2, 104);
+        ctx.fillText('BRITISH SINGLES', W / 2, 104);
 
         ctx.fillStyle = '#ff2e93';
         ctx.font = '700 13px sans-serif';
         ctx.fillText('CHART RACE', W / 2, 126);
         ctx.restore();
 
-        // 4. Bottom Footer: “★ OFFICIAL UK SINGLES CHART RACE ★”
+        // 4. Bottom Footer: “★ BRITISH SINGLES CHART RACE ★”
         ctx.save();
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ff2e93';
         ctx.font = '900 17px sans-serif';
-        ctx.fillText('★ OFFICIAL UK SINGLES CHART RACE ★', W / 2, 1045);
+        ctx.fillText('★ BRITISH SINGLES CHART RACE ★', W / 2, 1045);
         ctx.restore();
 
         // 5. Chart area geometry
@@ -938,13 +938,13 @@ const UkSinglesChartRaceView: React.FC = () => {
                     className="flex items-center gap-2 text-indigo-200 hover:text-white font-bold text-sm bg-indigo-950/70 hover:bg-indigo-900/80 px-4 py-2 rounded-xl transition-all border border-indigo-800/40"
                 >
                     <ArrowLeftIcon className="w-4 h-4" />
-                    <span>Back to UK Charts</span>
+                    <span>Back to British Charts</span>
                 </button>
 
                 <div className="flex items-center gap-2">
                     <span className="text-xs uppercase tracking-widest font-black text-pink-400 bg-pink-950/60 border border-pink-800/50 px-3 py-1 rounded-full flex items-center gap-1.5">
                         <span>🇬🇧</span>
-                        <span>UK Singles Chart Race</span>
+                        <span>British Singles Chart Race</span>
                     </span>
                 </div>
             </div>
@@ -957,15 +957,15 @@ const UkSinglesChartRaceView: React.FC = () => {
                         <div className="w-16 h-16 rounded-full bg-pink-950/60 border border-pink-500/40 flex items-center justify-center text-3xl">
                             🎬
                         </div>
-                        <h2 className="text-xl font-black text-white">No Official UK Singles Chart History Yet</h2>
+                        <h2 className="text-xl font-black text-white">No British Singles Chart History Yet</h2>
                         <p className="text-sm text-indigo-300 max-w-md">
-                            To create your animated Chart Race video, release and promote singles in the UK until they debut on the Official UK Singles Chart!
+                            To create your animated Chart Race video, release and promote singles in the UK until they debut on the British Singles Chart!
                         </p>
                         <button
                             onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'ukChartHistory' })}
                             className="bg-gradient-to-r from-[#0022EB] to-[#FF2E93] hover:brightness-110 text-white font-bold text-sm px-6 py-2.5 rounded-xl transition-all shadow-lg"
                         >
-                            Return to UK Chart History
+                            Return to British Chart History
                         </button>
                     </div>
                 )}
@@ -983,9 +983,9 @@ const UkSinglesChartRaceView: React.FC = () => {
                     {isRecording && (
                         <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center gap-4 z-40 p-6 text-center">
                             <div className="w-16 h-16 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
-                            <div className="text-xl font-black text-white">Rendering UK Chart Race Video...</div>
+                            <div className="text-xl font-black text-white">Rendering British Chart Race Video...</div>
                             <div className="text-sm text-zinc-400">
-                                Recording Official UK Singles Chart run at 30 FPS. Please wait while the video renders.
+                                Recording British Singles Chart run at 30 FPS. Please wait while the video renders.
                             </div>
                             <div className="w-64 h-3 bg-zinc-800 rounded-full overflow-hidden border border-zinc-700">
                                 <div

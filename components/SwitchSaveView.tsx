@@ -120,14 +120,16 @@ const SwitchSaveView: React.FC = () => {
     if (isUploading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[50vh] p-4 text-center">
-                <svg viewBox="0 0 24 24" className="w-16 h-16 fill-current text-[#1ed760] mb-6 animate-pulse" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M11.996 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12 12 12 0 0 0-12-12zm5.772 17.27a.754.754 0 0 1-1.037.248c-2.842-1.735-6.42-2.127-10.638-1.164a.755.755 0 0 1-.341-1.47c4.61-1.054 8.56-.607 11.768 1.35.372.227.491.716.248 1.036zm1.471-3.284a.94.94 0 0 1-1.294.305c-3.242-1.991-8.225-2.584-12.029-1.428a.941.941 0 0 1-.555-1.802c4.341-1.317 9.873-.655 13.573 1.62.43.264.566.837.305 1.295l-.001.01zm.105-3.41c-3.921-2.327-10.37-2.54-14.122-1.405a1.127 1.127 0 1 1-.652-2.155c4.321-1.31 11.455-1.055 16.023 1.656a1.127 1.127 0 1 1-1.25 1.904z"/>
-                </svg>
+                <img
+                    src="/assets/aistudio/IMG_2387_81f6ae9f.jpeg"
+                    alt="Red Mic Logo"
+                    className="w-16 h-16 rounded-2xl object-cover mb-6 animate-pulse shadow-lg border border-zinc-800"
+                />
                 <h2 className="text-xl font-bold mb-4">Uploading Save File...</h2>
                 <p className="text-zinc-400 mb-6">{uploadMsg}</p>
                 <div className="w-full max-w-md bg-zinc-800 rounded-full h-2.5 overflow-hidden">
                     <div 
-                        className="bg-[#1ed760] h-2.5 rounded-full transition-all duration-300 ease-out" 
+                        className="bg-red-600 h-2.5 rounded-full transition-all duration-300 ease-out" 
                         style={{ width: `${uploadProgress}%` }}
                     ></div>
                 </div>

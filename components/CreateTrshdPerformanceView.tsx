@@ -114,7 +114,7 @@ const CreateTrshdPerformanceView: React.FC = () => {
             </div>
             <div className="p-4 border-t border-zinc-700/50">
                 <button onClick={handlePublish} className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow-lg shadow-red-600/20">
-                    Publish to YouTube
+                    Publish to YouView
                 </button>
             </div>
         </div>

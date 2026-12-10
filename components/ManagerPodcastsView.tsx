@@ -3,6 +3,7 @@ import { useGame, formatNumber } from '../context/GameContext';
 import { Podcast } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import SpotifyIcon from './icons/SpotifyIcon';
+import { getArtistColorAvatar } from '../constants';
 
 const ManagerPodcastsView: React.FC = () => {
     const { gameState, dispatch } = useGame();
@@ -117,7 +118,7 @@ const ManagerPodcastsView: React.FC = () => {
                     return (
                         <div key={podcast.id} className="bg-zinc-800 p-4 rounded-xl border border-zinc-700 flex flex-col">
                             <div className="flex items-start gap-4 mb-4">
-                                <img src={podcast.coverArt || ''} alt={podcast.name} className="w-16 h-16 rounded-md object-cover bg-zinc-900" onError={(e) => { e.currentTarget.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(podcast.name) + '&background=18181b&color=fff&size=128'; }} />
+                                <img src={podcast.coverArt || getArtistColorAvatar(podcast.name)} alt={podcast.name} className="w-16 h-16 rounded-md object-cover bg-zinc-900" onError={(e) => { e.currentTarget.src = getArtistColorAvatar(podcast.name); }} />
                                 <div>
                                     <h3 className="font-bold text-lg leading-tight">{podcast.name}</h3>
                                     <p className="text-sm text-zinc-400">Host: {podcast.host}</p>

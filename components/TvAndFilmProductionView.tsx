@@ -38,7 +38,7 @@ import {
   Search,
   Check,
 } from "lucide-react";
-import { NPC_ARTIST_NAMES, getArtistImage } from "../constants";
+import { NPC_ARTIST_NAMES, getArtistImage, getArtistColorAvatar } from "../constants";
 
 // Calculate deterministic talent fee between $70,000 and $1,000,000 for NPC artists
 export const getNpcCastingFee = (name: string): number => {
@@ -72,7 +72,7 @@ export const TvAndFilmProductionView: React.FC = () => {
   const [tvNetwork, setTvNetwork] = useState("E! Entertainment & Peacock");
   const [tvHasYouTubeDeal, setTvHasYouTubeDeal] = useState(true);
   const [tvCoverUrl, setTvCoverUrl] = useState(
-    "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800"
+    getArtistColorAvatar("TV Show")
   );
   const [tvCast, setTvCast] = useState<CastMember[]>([]);
 
@@ -135,7 +135,7 @@ export const TvAndFilmProductionView: React.FC = () => {
   };
   const getPartnerImage = (rel: any): string => {
     const pName = getPartnerName(rel);
-    return rel?.image || rel?.imageUrl || getArtistImage(pName) || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400";
+    return rel?.image || rel?.imageUrl || getArtistImage(pName) || getArtistColorAvatar(pName);
   };
   const getKidName = (k: any): string => {
     return k?.name || k?.kidName || "Child";
@@ -169,7 +169,7 @@ export const TvAndFilmProductionView: React.FC = () => {
     name: artistName,
     roleType: "main",
     relationType: "artist",
-    image: activeArtist?.image || activeArtistData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400",
+    image: activeArtist?.image || activeArtistData.image || getArtistColorAvatar(artistName),
     isFree: true,
     popularityBonus: activeArtistData.popularity || 10,
   });
@@ -212,7 +212,7 @@ export const TvAndFilmProductionView: React.FC = () => {
       name: person.name,
       roleType: defaultRole,
       relationType: person.relationType,
-      image: person.image || getArtistImage(person.name) || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400",
+      image: person.image || getArtistImage(person.name) || getArtistColorAvatar(person.name),
       isFree,
       cost,
       popularityBonus: person.popularityBonus || (person.relationType === 'ex' ? 35 : person.relationType === 'group_member' ? 30 : person.relationType === 'celebrity' ? 45 : 20),
@@ -400,7 +400,7 @@ export const TvAndFilmProductionView: React.FC = () => {
       isFree: finalCost === 0,
       cost: finalCost,
       popularityBonus: isNpc ? 45 : 25,
-      image: customGuestImage || getArtistImage(trimmedName) || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
+      image: customGuestImage || getArtistImage(trimmedName) || getArtistColorAvatar(trimmedName),
     };
 
     dispatch({
@@ -890,7 +890,7 @@ export const TvAndFilmProductionView: React.FC = () => {
             {/* Self */}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
               <img
-                src={activeArtist?.image || activeArtistData.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400"}
+                src={activeArtist?.image || activeArtistData.image || getArtistColorAvatar(artistName)}
                 alt={artistName}
                 className="w-5 h-5 rounded-full object-cover"
               />
@@ -904,7 +904,7 @@ export const TvAndFilmProductionView: React.FC = () => {
                 className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-medium"
               >
                 <img
-                  src={member.image || getArtistImage(member.name) || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400"}
+                  src={member.image || getArtistImage(member.name) || getArtistColorAvatar(member.name)}
                   alt={member.name}
                   className="w-5 h-5 rounded-full object-cover border border-zinc-700"
                 />
@@ -1133,7 +1133,7 @@ export const TvAndFilmProductionView: React.FC = () => {
                           {proj.hasYouTubeDeal && (
                             <span className="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-600 text-white flex items-center gap-1">
                               <Video className="w-3 h-3" />
-                              YouTube Deal
+                              YouView Deal
                             </span>
                           )}
                         </div>
@@ -1279,7 +1279,7 @@ export const TvAndFilmProductionView: React.FC = () => {
                               className="py-2 px-3 bg-red-600/90 hover:bg-red-600 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-md shadow-red-600/20"
                             >
                               <Video className="w-3.5 h-3.5" />
-                              Sign YouTube Deal
+                              Sign YouView Deal
                             </button>
                           )}
                         </div>
@@ -1312,7 +1312,7 @@ export const TvAndFilmProductionView: React.FC = () => {
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
-                  { name: "Reality TV", icon: "✨", desc: "Cast partners, exes, kids & YouTube deal" },
+                  { name: "Reality TV", icon: "✨", desc: "Cast partners, exes, kids & YouView deal" },
                   { name: "Comedy", icon: "😂", desc: "Witty sitcom or mockumentary" },
                   { name: "Drama", icon: "🎭", desc: "High-stakes prestige drama" },
                   { name: "Romance", icon: "💖", desc: "Heartfelt romantic serial" },
@@ -1440,13 +1440,13 @@ export const TvAndFilmProductionView: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                      Sign YouTube Distribution Deal
+                      Sign YouView Distribution Deal
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 font-bold border border-red-500/30">
                         Reality TV Exclusive
                       </span>
                     </h4>
                     <p className="text-xs text-zinc-400 mt-0.5">
-                      Air each episode on YouTube simultaneously. You can upload custom episode thumbnails from your device, and each video receives views comparable to official interview videos.
+                      Air each episode on YouView simultaneously. You can upload custom episode thumbnails from your device, and each video receives views comparable to official interview videos.
                     </p>
                   </div>
                 </div>
@@ -1795,7 +1795,7 @@ export const TvAndFilmProductionView: React.FC = () => {
                       {selectedProject.hasYouTubeDeal && (
                         <span className="text-[11px] text-red-400 font-bold flex items-center gap-1">
                           <Video className="w-3 h-3" />
-                          YouTube Deal Active
+                          YouView Deal Active
                         </span>
                       )}
                     </div>
@@ -1827,7 +1827,7 @@ export const TvAndFilmProductionView: React.FC = () => {
                                       epThumbnailFileInputRef.current?.click();
                                     }}
                                     className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white"
-                                    title="Change YouTube Thumbnail"
+                                    title="Change YouView Thumbnail"
                                   >
                                     <Upload className="w-4 h-4" />
                                   </button>

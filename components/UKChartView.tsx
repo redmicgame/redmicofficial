@@ -34,7 +34,7 @@ const UKChartView: React.FC = () => {
                         <path d="M15 9l-6 6h6V9z" fill="#0024f0" />
                     </svg>
                     <span>
-                        <span className="font-black">Official</span>{' '}
+                        <span className="font-black">British</span>{' '}
                         <span className="font-light">{activeTab === 'singles' ? 'Singles Chart' : 'Albums Chart'}</span>
                     </span>
                 </div>
@@ -51,7 +51,7 @@ const UKChartView: React.FC = () => {
                                 : 'text-zinc-700 hover:text-black hover:bg-zinc-300/60'
                         }`}
                     >
-                        Official Singles Chart
+                        British Singles Chart
                     </button>
                     <button
                         onClick={() => setActiveTab('albums')}
@@ -61,7 +61,7 @@ const UKChartView: React.FC = () => {
                                 : 'text-zinc-700 hover:text-black hover:bg-zinc-300/60'
                         }`}
                     >
-                        Official Albums Chart (Top 100)
+                        British Albums Chart (Top 100)
                     </button>
                 </div>
 
@@ -214,8 +214,8 @@ const UKChartView: React.FC = () => {
                                 <InformationCircleIcon className="w-5 h-5 flex-shrink-0 mt-0.5 text-blue-600" />
                                 <p>
                                     {activeTab === 'singles' 
-                                        ? 'UK Official Singles Chart is determined by a combination of streaming data and radio airplay within the United Kingdom.'
-                                        : 'UK Official Albums Chart combines physical and digital album sales with album streams (SES) within the United Kingdom.'}
+                                        ? 'British Singles Chart is determined by a combination of streaming data and radio airplay within the United Kingdom.'
+                                        : 'British Albums Chart combines physical and digital album sales with album streams (SES) within the United Kingdom.'}
                                 </p>
                             </div>
                             

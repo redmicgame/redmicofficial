@@ -420,18 +420,18 @@ const BillboardView: React.FC = () => {
     }
 
     const chartsData: Record<string, { title: string, data: any[], isAlbum?: boolean, isYearEnd?: boolean }> = {
-        hot100: { title: 'BILLBOARD HOT 100™', data: billboardHot100 },
-        bubblingUnder: { title: 'BUBBLING UNDER HOT 100™', data: billboardBubblingUnder25 || [] },
-        topAlbums: { title: 'BILLBOARD 200™', data: billboardTopAlbums as any, isAlbum: true },
+        hot100: { title: 'HEAT 100™', data: billboardHot100 },
+        bubblingUnder: { title: 'BUBBLING UNDER HEAT 100™', data: billboardBubblingUnder25 || [] },
+        topAlbums: { title: 'HEAT 200™', data: billboardTopAlbums as any, isAlbum: true },
         ...(isYearEndViewable ? {
-            yearEndSongs: { title: `YEAR-END HOT 100 (${date.year})™`, data: currentYearEndData?.songs || [], isYearEnd: true },
-            yearEndAlbums: { title: `YEAR-END BILLBOARD 200 (${date.year})™`, data: currentYearEndData?.albums || [], isAlbum: true, isYearEnd: true },
+            yearEndSongs: { title: `YEAR-END HEAT 100 (${date.year})™`, data: currentYearEndData?.songs || [], isYearEnd: true },
+            yearEndAlbums: { title: `YEAR-END HEAT 200 (${date.year})™`, data: currentYearEndData?.albums || [], isAlbum: true, isYearEnd: true },
         } : {}),
         hotPop: { title: 'HOT POP SONGS™', data: hotPopSongs },
         hotRap: { title: 'HOT RAP & R&B SONGS™', data: hotRapRnb },
         electronic: { title: 'HOT DANCE/ELECTRONIC SONGS™', data: electronicChart },
         country: { title: 'HOT COUNTRY SONGS™', data: countryChart },
-        ...(spotifyUnlocked ? { spotify: { title: 'SPOTIFY GLOBAL 50', data: spotifyGlobal } } : {}),
+        ...(spotifyUnlocked ? { spotify: { title: 'GREENIFY GLOBAL 50', data: spotifyGlobal } } : {}),
     };
 
     const currentChart = chartsData[selectedChart] || chartsData.hot100;
@@ -540,7 +540,7 @@ const BillboardView: React.FC = () => {
                 </div>
                 <div className="bg-[#12FF80] w-full py-2 flex justify-center gap-12 border-b border-black">
                     <button className="hover:scale-110 transition-transform"><CalendarIcon /></button>
-                    <button className="hover:scale-110 transition-transform" onClick={() => setShowFormulaModal(true)} title="Billboard Hot 100 Formula"><InfoIcon /></button>
+                    <button className="hover:scale-110 transition-transform" onClick={() => setShowFormulaModal(true)} title="Heat 100 Formula"><InfoIcon /></button>
                     <button className="hover:scale-110 transition-transform"><ShareIcon /></button>
                 </div>
             </header>
@@ -581,7 +581,7 @@ const BillboardView: React.FC = () => {
                         <div className="p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-950 text-white rounded-t-2xl">
                             <div>
                                 <h3 className="text-xl font-black tracking-tight flex items-center gap-2">
-                                    <span className="text-[#12FF80]">BILLBOARD HOT 100</span> FORMULAS
+                                    <span className="text-[#12FF80]">HEAT 100</span> FORMULAS
                                 </h3>
                                 <p className="text-xs text-zinc-400 font-medium mt-0.5">
                                     How song chart points are calculated across eras
@@ -659,14 +659,14 @@ const BillboardView: React.FC = () => {
                             </div>
 
                             <div className="bg-zinc-50 p-3 rounded-lg border border-zinc-200 text-[11px] text-zinc-500 leading-relaxed">
-                                Note: Billboard added streaming to the Hot 100 formula in 2010. Radio plays are converted to all-format impressions.
+                                Note: Streaming was added to the Heat 100 formula in 2010. Radio plays are converted to all-format impressions.
                             </div>
 
-                            {/* Additional Official Billboard Rules */}
+                            {/* Additional Official Chart Rules */}
                             <div className="space-y-3 pt-2">
                                 <h4 className="font-extrabold text-sm uppercase tracking-wider text-black flex items-center gap-1.5">
                                     <span className="w-2 h-2 rounded-full bg-[#12FF80]"></span>
-                                    Official Billboard Chart Rules
+                                    Official Heat Chart Rules
                                 </h4>
 
                                 <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200 space-y-2 text-xs">
@@ -676,23 +676,23 @@ const BillboardView: React.FC = () => {
                                     <ul className="list-disc pl-5 space-y-1 text-zinc-600">
                                         <li><strong>20-Week Rule:</strong> A song that has charted for 20+ weeks and falls below <strong>#50</strong> is automatically removed to recurrent status.</li>
                                         <li><strong>52-Week Rule:</strong> A song that has charted for 52+ weeks and falls below <strong>#25</strong> is automatically removed to recurrent status.</li>
-                                        <li>Recurrent songs are disqualified from the Hot 100 to allow new releases to chart, unless they gain sufficient new points to re-enter above the threshold.</li>
+                                        <li>Recurrent songs are disqualified from the Heat 100 to allow new releases to chart, unless they gain sufficient new points to re-enter above the threshold.</li>
                                     </ul>
                                 </div>
 
                                 <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200 space-y-2 text-xs">
                                     <p className="font-bold text-black flex items-center gap-1">
-                                        🫧 Bubbling Under Hot 100 Rules
+                                        🫧 Bubbling Under Heat 100 Rules
                                     </p>
                                     <ul className="list-disc pl-5 space-y-1 text-zinc-600">
-                                        <li>Ranks the top 25 songs below the Hot 100 based on the official Billboard points formula.</li>
-                                        <li>Songs that have already charted on the main Hot 100 or were disqualified by recurrent rules cannot appear on Bubbling Under.</li>
+                                        <li>Ranks the top 25 songs below the Heat 100 based on the official chart points formula.</li>
+                                        <li>Songs that have already charted on the main Heat 100 or were disqualified by recurrent rules cannot appear on Bubbling Under.</li>
                                     </ul>
                                 </div>
 
                                 <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200 space-y-2 text-xs">
                                     <p className="font-bold text-black flex items-center gap-1">
-                                        💿 Billboard 200 (Album Units) Rules
+                                        💿 Heat 200 (Album Units) Rules
                                     </p>
                                     <ul className="list-disc pl-5 space-y-1 text-zinc-600">
                                         <li><strong>1 Album Unit (SPS)</strong> = 1 Pure Album Sale = 1,500 on-demand streams (SEA) = 10 digital track sales (TEA).</li>
@@ -712,7 +712,7 @@ const BillboardView: React.FC = () => {
 
                                 <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200 space-y-2 text-xs">
                                     <p className="font-bold text-black flex items-center gap-1">
-                                        🏆 Billboard Year-End Charts (Songs & Albums)
+                                        🏆 Heat Year-End Charts (Songs & Albums)
                                     </p>
                                     <ul className="list-disc pl-5 space-y-1 text-zinc-600">
                                         <li><strong>Tracking Window:</strong> Calculated strictly from Weeks 1–45 of the current year (total weekly chart points for songs; total weekly units sold for albums).</li>

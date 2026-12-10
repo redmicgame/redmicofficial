@@ -116,7 +116,7 @@ const CertItem: React.FC<{ cert: CertDetails }> = ({ cert }) => {
             <div className="flex p-4">
                 <div className="w-24 h-24 flex-shrink-0 relative rounded-full border-4 border-zinc-200 overflow-hidden flex items-center justify-center p-1" style={{ backgroundColor: cert.certImageDetails.ring }}>
                     <div className="w-full h-full rounded-full border border-black flex flex-col items-center justify-center" style={{ backgroundColor: cert.certImageDetails.color }}>
-                         <span className="font-bold text-xs uppercase text-center leading-tight">RIAA<br/>{cert.certImageDetails.text}</span>
+                         <span className="font-bold text-xs uppercase text-center leading-tight">CERT<br/>{cert.certImageDetails.text}</span>
                     </div>
                 </div>
                 <div className="ml-4 flex-grow">

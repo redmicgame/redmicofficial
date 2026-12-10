@@ -106,7 +106,7 @@ const KaiStreamSetupView: React.FC = () => {
                         </div>
                         
                         <div>
-                            <label className="block text-sm font-bold text-zinc-400 mb-2">YouTube Thumbnail</label>
+                            <label className="block text-sm font-bold text-zinc-400 mb-2">YouView Thumbnail</label>
                             <button 
                                 onClick={() => handleImageUpload(setYtThumbnail)}
                                 className="w-full h-40 bg-zinc-800 border-2 border-dashed border-zinc-600 rounded-xl flex flex-col items-center justify-center hover:border-[#9146FF] hover:bg-zinc-800/80 transition-colors relative overflow-hidden"

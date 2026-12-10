@@ -307,7 +307,7 @@ const MySpaceView: React.FC = () => {
                         {/* Era Sales & Retail Snapshot */}
                         <div className="bg-white border border-[#003399] shadow-sm">
                             <h3 className="bg-[#003399] text-white px-3 py-1.5 text-xs font-bold flex items-center justify-between">
-                                <span>📀 Billboard 200 Sales Tracker</span>
+                                <span>📀 Heat 200 Sales Tracker</span>
                                 <span className="text-[10px] text-yellow-300 font-normal">SoundScan / Retail</span>
                             </h3>
                             <div className="p-3 text-xs space-y-2.5">
@@ -330,7 +330,7 @@ const MySpaceView: React.FC = () => {
                                     </span>
                                 </div>
                                 <div className="text-[10px] text-gray-500 pt-1 leading-relaxed bg-amber-50 border border-amber-200 p-2 rounded">
-                                    💡 <strong>SoundScan Era Fact:</strong> In the 2000s, Billboard 200 is driven by pure physical CD sales at Best Buy & Target, plus uTunes digital downloads!
+                                    💡 <strong>SoundScan Era Fact:</strong> In the 2000s, Heat 200 is driven by pure physical CD sales at Best Buy & Target, plus uTunes digital downloads!
                                 </div>
                             </div>
                         </div>
@@ -440,7 +440,7 @@ const MySpaceView: React.FC = () => {
                                         : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
                                 }`}
                             >
-                                📀 uTunes & Billboard Sales
+                                📀 uTunes & Chart Sales
                             </button>
                             <button
                                 onClick={() => setFeedFilter('industry')}
@@ -530,7 +530,7 @@ const MySpaceView: React.FC = () => {
                                                             ? 'bg-purple-100 text-purple-800 border border-purple-300'
                                                             : 'bg-blue-50 text-blue-800 border border-blue-200'
                                                     }`}>
-                                                        {post.category === 'charts' ? 'Sales / Billboard' : post.category}
+                                                        {post.category === 'charts' ? 'Sales / Charts' : post.category}
                                                     </span>
                                                 )}
                                             </div>

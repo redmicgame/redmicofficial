@@ -182,7 +182,7 @@ export const MEDIA_REQUESTS_PRESETS: SongMediaRequest[] = [
     minPopularity: 50,
     logoUrl: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&q=80&w=400',
     imageUrl: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&q=80&w=400',
-    description: 'Official intro theme song for YouTube Beast Games.'
+    description: 'Official intro theme song for YouView Beast Games.'
   },
   {
     id: 'gta_6_trailer',

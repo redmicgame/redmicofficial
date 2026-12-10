@@ -276,7 +276,7 @@ const RadioDashView: React.FC = () => {
 
                             <div className="p-4 overflow-y-auto space-y-2 flex-1 divide-y divide-zinc-100">
                                 <div className="text-xs text-zinc-600 mb-2 font-medium bg-zinc-50 p-2.5 rounded border border-zinc-200">
-                                    💡 Total plays and audience across all active formats are aggregated on the national charts and Billboard Hot 100.
+                                    💡 Total plays and audience across all active formats are aggregated on the national charts and Heat 100.
                                 </div>
                                 {RADIO_FORMATS.map(fmt => {
                                     const isSelected = selectedFormats.includes(fmt.id);

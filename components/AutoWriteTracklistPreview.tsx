@@ -15,7 +15,7 @@ import {
     Upload,
     Camera
 } from 'lucide-react';
-import { NPC_ARTIST_IMAGES } from '../constants';
+import { getArtistImage } from '../constants';
 import { storeUploadedImageInVault } from '../db/db';
 
 export interface AutoWriteSample {
@@ -171,8 +171,7 @@ export const AutoWriteTracklistPreview: React.FC<Props> = ({
         if (customImage && customImage.trim()) return customImage.trim();
         const p = allPlayerArtists.find(a => a.name.toLowerCase() === artistName.toLowerCase());
         if (p?.image) return p.image;
-        if (NPC_ARTIST_IMAGES[artistName]) return NPC_ARTIST_IMAGES[artistName];
-        return `https://ui-avatars.com/api/?name=${encodeURIComponent(artistName)}&background=random&color=fff`;
+        return getArtistImage(artistName);
     };
 
     const handleAddSampleToTrack = (trackId: string) => {

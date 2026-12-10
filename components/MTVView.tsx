@@ -414,7 +414,7 @@ const MTVView: React.FC = () => {
                         <div className="text-right hidden sm:block">
                             <div className="text-xs font-bold text-yellow-400 flex items-center justify-end gap-1.5">
                                 <Tv className="w-3.5 h-3.5" />
-                                {isYouTubeEra ? 'MTV Digital YouTube Network (2008+)' : 'Exclusive MTV Cable Broadcast'}
+                                {isYouTubeEra ? 'MTV Digital YouView Network (2008+)' : 'Exclusive MTV Cable Broadcast'}
                             </div>
                             <div className="text-[11px] text-zinc-500 font-mono">
                                 Year {date.year} • Week {date.week}
@@ -494,11 +494,11 @@ const MTVView: React.FC = () => {
                             </div>
                             <div>
                                 <h3 className="font-black text-lg text-white flex items-center gap-2">
-                                    MTV Official YouTube Channel Era Active!
+                                    MTV Official YouView Channel Era Active!
                                     <span className="text-xs bg-yellow-400 text-black font-bold px-2 py-0.5 rounded">2008–2009 Integration</span>
                                 </h3>
                                 <p className="text-zinc-300 text-xs md:text-sm">
-                                    MTV now uploads all music video premieres and classic TV catalog directly to MTV's official YouTube Channel (<span className="text-yellow-400 font-semibold">@MTV</span>), earning digital views and global streaming revenue!
+                                    MTV now uploads all music video premieres and classic TV catalog directly to MTV's official YouView Channel (<span className="text-yellow-400 font-semibold">@MTV</span>), earning digital views and global streaming revenue!
                                 </p>
                             </div>
                         </div>
@@ -509,7 +509,7 @@ const MTVView: React.FC = () => {
                             }}
                             className="bg-white hover:bg-zinc-200 text-black font-black px-4 py-2.5 rounded-xl text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 whitespace-nowrap transition-all shadow-md"
                         >
-                            View MTV YouTube Channel
+                            View MTV YouView Channel
                             <ExternalLink className="w-4 h-4" />
                         </button>
                     </div>
@@ -1006,7 +1006,7 @@ const MTVView: React.FC = () => {
                                     My MTV Music Video Premieres
                                 </h3>
                                 <p className="text-xs text-zinc-400">
-                                    Track cable television broadcast viewership, TRL countdown history, and YouTube migration status.
+                                    Track cable television broadcast viewership, TRL countdown history, and YouView migration status.
                                 </p>
                             </div>
                             <button
@@ -1088,16 +1088,16 @@ const MTVView: React.FC = () => {
                                                     <div className="flex items-center justify-between w-full">
                                                         <div className="flex items-center gap-1.5 text-green-400 font-bold">
                                                             <CheckCircle2 className="w-4 h-4" />
-                                                            Uploaded to MTV YouTube Channel
+                                                            Uploaded to MTV YouView Channel
                                                         </div>
                                                         <span className="font-mono text-zinc-300 font-bold">
-                                                            {formatNumber(video.views || 0)} YT Views
+                                                            {formatNumber(video.views || 0)} Views
                                                         </span>
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
                                                         <Tv className="w-3.5 h-3.5 text-red-500" />
-                                                        Airing Exclusively on MTV Cable (Migrates to YouTube in 2008)
+                                                        Airing Exclusively on MTV Cable (Migrates to YouView in 2008)
                                                     </div>
                                                 )}
                                             </div>
@@ -1141,7 +1141,7 @@ const MTVView: React.FC = () => {
                             </div>
                             {isYouTubeEra && (
                                 <div className="flex justify-between text-red-400 font-bold">
-                                    <span>YouTube Channel:</span>
+                                    <span>YouView Channel:</span>
                                     <span>Uploaded to @MTV</span>
                                 </div>
                             )}

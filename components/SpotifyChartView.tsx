@@ -1,4 +1,4 @@
-import { NPC_ARTIST_IMAGES } from "../constants";
+import { getArtistImage, getArtistColorAvatar } from "../constants";
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useGame } from '../context/GameContext';
@@ -56,7 +56,7 @@ const SpotifyChartView: React.FC = () => {
                                 id: sub.itemId || sub.id,
                                 title: sub.release?.title || sub.itemName || 'Untitled Album',
                                 artistName: artistProfile?.name || 'Unknown',
-                                coverArt: sub.release?.coverArt || 'https://ui-avatars.com/api/?name=Unknown',
+                                coverArt: sub.release?.coverArt || getArtistColorAvatar(artistProfile?.name || sub.release?.title || 'Unknown'),
                                 releaseDate: sub.projectReleaseDate,
                                 preSaves: preSaves,
                                 isExplicit,
@@ -92,7 +92,7 @@ const SpotifyChartView: React.FC = () => {
                     id: `fake_${album.uniqueId}`,
                     title: album.title,
                     artistName: album.artist,
-                    coverArt: album.coverArt || `https://ui-avatars.com/api/?name=${encodeURIComponent(album.artist)}`,
+                    coverArt: getArtistImage(album.artist, album.coverArt),
                     releaseDate: releaseDate,
                     preSaves: npcPreSaves, 
                     isExplicit: Math.random() > 0.5

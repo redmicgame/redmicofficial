@@ -16,6 +16,7 @@ import ChartBarIcon from './icons/ChartBarIcon';
 import ChevronDownIcon from './icons/ChevronDownIcon';
 import VideoIcon from './icons/VideoIcon';
 import { TikTokVideo, TikTokPromoteOrder } from '../types';
+import { getArtistImage, getArtistColorAvatar } from '../constants';
 
 // Currencies definition and detection
 const CURRENCIES = [
@@ -212,12 +213,12 @@ const TikTokView: React.FC = () => {
                     artistName = activeArtist?.name || "Unknown";
                     username = fanUsernames[Math.floor(Math.random() * fanUsernames.length)] + Math.floor(Math.random() * 100);
                     
-                    avatar = `https://ui-avatars.com/api/?name=${username[0]}&background=random`;
+                    avatar = getArtistColorAvatar(username);
                     if (fanPhotos.length > 0) {
                         const randomPhoto = fanPhotos[Math.floor(Math.random() * fanPhotos.length)];
                         thumbnail = randomPhoto.image;
                     } else {
-                        thumbnail = activeArtist?.image || "https://ui-avatars.com/api/?name=F&background=random"; 
+                        thumbnail = activeArtist?.image || getArtistColorAvatar(artistName); 
                     }
                     content = fanCaptions[Math.floor(Math.random() * fanCaptions.length)];
                     isVerified = false;
@@ -227,15 +228,11 @@ const TikTokView: React.FC = () => {
                     
                     const isPlayerSong = song.hasOwnProperty('streams');
                     artistName = isPlayerSong ? (activeArtist?.name || "") : (song.artist || "Unknown");
-                    const defaultAvatar = "https://ui-avatars.com/api/?name=F&background=random";
                     avatar = isPlayerSong 
-                        ? (activeArtist?.imageUrl || activeArtist?.image || defaultAvatar) 
-                        : (gameState.npcImages?.[artistName] || defaultAvatar);
+                        ? (activeArtist?.imageUrl || activeArtist?.image || getArtistColorAvatar(artistName)) 
+                        : getArtistImage(artistName, gameState.npcImages?.[artistName], false);
                     
                     thumbnail = avatar;
-                    if (artistName === "Taylor Swift") {
-                        thumbnail = "https://cdn-images.dzcdn.net/images/artist/e528e270424103b527f8a27ac625563b/500x500-000000-80-0-0.jpg";
-                    }
                     
                     username = artistName.replace(/\s+/g, '').toLowerCase();
                     content = artistCaptions[Math.floor(Math.random() * artistCaptions.length)];

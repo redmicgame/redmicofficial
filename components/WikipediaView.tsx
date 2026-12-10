@@ -261,7 +261,7 @@ export const WikipediaView: React.FC = () => {
         const albumChart = gameState.albumChartHistory[release.id];
         let commsText = `Upon release, *${release.title}* received widespread acclaim from music critics who commended its production and cohesive themes. `;
         if (albumChart) {
-          commsText += `The album debuted at number ${albumChart.peak} on the US Billboard 200, achieving over ${(totalStreams / 1e6).toFixed(1)} million streams in its first month. `;
+          commsText += `The album debuted at number ${albumChart.peak} on the US Heat 200, achieving over ${(totalStreams / 1e6).toFixed(1)} million streams in its first month. `;
         }
         if (singlesList.length > 0) {
           commsText += `The album was promoted with the release of singles including ${singlesList.map(s => `"${s.song.title}"`).join(', ')}.`;
@@ -275,7 +275,7 @@ export const WikipediaView: React.FC = () => {
           composition: `The album blends elements of alternative R&B, contemporary pop, and electronic synth textures. Lyrically, *${release.title}* explores themes of self-discovery, passion, night-time introspection, and personal evolution. Critics highlighted the album's minimalist basslines, multi-layered harmonies, and smooth transitions between tracks.`,
           release: `Promoting the album, ${artistName} embarked on an extensive promotional campaign. Lead single "${singlesList[0]?.song.title || releaseSongs[0]?.title || 'Lead Single'}" impacted rhythmic and urban contemporary radio stations, gaining immediate traction on streaming platforms. ${artistName} performed tracks from the album on major late-night television shows including *The Tonight Show Starring Jimmy Fallon* and live festival stages. A dedicated Genius 'Verified' interview breaking down lyrics further heightened fan engagement ahead of release.`,
           reception: `*${release.title}* received generally positive reviews from music publications and critics. Reviewers praised the polished production quality, praising ${artistName}'s confident artistic identity. Rolling Stone and Fork n’ Pitch noted the project as one of the standout R&B projects of the era.`,
-          commercial: `Commercial performance for *${release.title}* was strong across global digital and streaming platforms. The album accumulated over ${(totalStreams / 1e6).toFixed(1)} million streams worldwide. Single releases charted prominently on the Billboard Hot 100, earning sales certifications from the RIAA.`,
+          commercial: `Commercial performance for *${release.title}* was strong across global digital and streaming platforms. The album accumulated over ${(totalStreams / 1e6).toFixed(1)} million streams worldwide. Single releases charted prominently on the Heat 100, earning official sales certifications.`,
         };
 
         let finalLead = leadText;
@@ -729,7 +729,7 @@ Write 3 encyclopedic paragraphs with standard Wikipedia tone.`;
                 </div>
                 {openSections.commercial && (
                   <p className="text-sm text-zinc-800 leading-relaxed font-sans pl-6 border-l-2 border-zinc-200">
-                    {sectionsData.commercial || `The album performed strongly on international streaming charts, entering the Billboard 200 and generating millions of streams worldwide.`}
+                    {sectionsData.commercial || `The album performed strongly on international streaming charts, entering the Heat 200 and generating millions of streams worldwide.`}
                   </p>
                 )}
               </div>

@@ -3,7 +3,7 @@ import React, {  useState , useEffect, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
 import { Song, Label, XUser } from '../types';
-import { LABELS, NPC_ARTIST_NAMES } from '../constants';
+import { LABELS, NPC_ARTIST_NAMES, getArtistImage } from '../constants';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import { CustomAwardShowBuilder } from './CustomAwardShowBuilder';
 import { RedMicProCodeModal } from './RedMicProCodeModal';
@@ -218,7 +218,7 @@ const NpcFeatureRequestSender: React.FC = () => {
         : allNpcArtists;
 
     const artistImage = selectedArtist
-        ? gameState.npcImages?.[selectedArtist] || `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedArtist)}&background=random&color=fff&size=250`
+        ? getArtistImage(selectedArtist, gameState.npcImages?.[selectedArtist], false)
         : null;
 
     return (
@@ -733,7 +733,7 @@ const RedMicProDashboardView: React.FC = () => {
 
                     <div className="space-y-2 pt-2 border-t border-zinc-700/50">
                         <label className="text-sm font-semibold text-zinc-300 flex items-center gap-2">
-                            <span>YouTube Subscribers</span>
+                            <span>YouView Subscribers</span>
                             <span className="text-xs text-zinc-500">({formatNumber(youtubeSubscribers || 0)})</span>
                         </label>
                         <div className="flex gap-2">
@@ -895,7 +895,7 @@ const RedMicProDashboardView: React.FC = () => {
                         {uniqueNpcArtists.map(artistName => (
                             <div key={artistName} className="flex items-center gap-4">
                                 <label htmlFor={`npc-cover-upload-${artistName}`} className="cursor-pointer group relative">
-                                    <img src={gameState.npcImages?.[artistName] || `https://ui-avatars.com/api/?name=${encodeURIComponent(artistName)}&background=random&color=fff&size=250`} alt={artistName} className="w-12 h-12 rounded object-cover"/>
+                                    <img src={getArtistImage(artistName, gameState.npcImages?.[artistName], false)} alt={artistName} className="w-12 h-12 rounded object-cover"/>
                                     <div className="absolute inset-0 bg-black/60 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />

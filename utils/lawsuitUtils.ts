@@ -15,6 +15,7 @@ import {
   XPost,
   XUser,
 } from "../types";
+import { getArtistColorAvatar } from "../constants";
 
 export const cvmNewsXUser: XUser = {
   id: "cvmnews",
@@ -154,7 +155,7 @@ export const formatLawsuitDollarPhrase = (amount: number): string => {
 
 export const pickLawsuitPhoto = (
   artistData: ArtistData,
-  artistProfile?: { image?: string; imageUrl?: string } | null
+  artistProfile?: { name?: string; image?: string; imageUrl?: string } | null
 ): string => {
   // 1. Prioritize any red carpet photo
   const redCarpetUrls: string[] = [];
@@ -196,7 +197,7 @@ export const pickLawsuitPhoto = (
     artistProfile?.image ||
     artistProfile?.imageUrl ||
     galleryUrl ||
-    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&fit=crop"
+    getArtistColorAvatar(artistProfile?.name || "Artist")
   );
 };
 

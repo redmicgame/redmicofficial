@@ -42,14 +42,14 @@ const VevoView: React.FC = () => {
                     <ArrowLeftIcon className="w-6 h-6" />
                 </button>
                 <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-bold italic">vevo</h1>
+                    <h1 className="text-xl font-bold italic">REVO</h1>
                     <span className="text-zinc-400 text-sm">for Artists</span>
                 </div>
             </div>
 
             <div className="p-4">
                 <h2 className="text-2xl font-bold mb-2">Greenify Distribution</h2>
-                <p className="text-zinc-400 mb-6">Distribute your YouTube music videos to Greenify. Cost is based on your popularity.</p>
+                <p className="text-zinc-400 mb-6">Distribute your YouView music videos to Greenify. Cost is based on your popularity.</p>
                 <div className="bg-zinc-900 p-4 rounded-lg mb-6 border border-zinc-800">
                     <p className="text-sm text-zinc-400">Current Cost per Video</p>
                     <p className="text-3xl font-bold text-green-500">${formatNumber(cost)}</p>
@@ -58,7 +58,7 @@ const VevoView: React.FC = () => {
 
                 <h3 className="text-lg font-bold mb-4">Eligible Music Videos</h3>
                 {musicVideos.length === 0 ? (
-                    <p className="text-zinc-500 italic mb-8">No eligible music videos found. Create a Music Video in the YouTube app first.</p>
+                    <p className="text-zinc-500 italic mb-8">No eligible music videos found. Create a Music Video in the YouView app first.</p>
                 ) : (
                     <div className="space-y-4 mb-8">
                         {musicVideos.map(video => (
@@ -66,7 +66,7 @@ const VevoView: React.FC = () => {
                                 <img src={video.thumbnail} alt={video.title} className="w-24 h-16 object-cover rounded" />
                                 <div className="flex-grow min-w-0">
                                     <p className="font-bold truncate">{video.title}</p>
-                                    <p className="text-sm text-zinc-400">{formatNumber(video.views)} YouTube Views</p>
+                                    <p className="text-sm text-zinc-400">{formatNumber(video.views)} YouView Views</p>
                                 </div>
                                 <button
                                     onClick={() => handleUploadToSpotify(video.id)}
@@ -91,7 +91,7 @@ const VevoView: React.FC = () => {
                                 <div className="flex-grow min-w-0">
                                     <p className="font-bold truncate">{video.title}</p>
                                     <p className="text-xs text-zinc-400 mb-1">{video.type}</p>
-                                    <p className="text-sm text-zinc-400">{formatNumber(video.views)} YouTube Views</p>
+                                    <p className="text-sm text-zinc-400">{formatNumber(video.views)} YouView Views</p>
                                 </div>
                                 <button
                                     onClick={() => handleUploadToSpotify(video.id)}

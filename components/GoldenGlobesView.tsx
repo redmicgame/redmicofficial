@@ -7,6 +7,7 @@ import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import ChevronRightIcon from './icons/ChevronRightIcon';
 import GrammyAwardIcon from './icons/GrammyAwardIcon';
 import XIcon from './icons/XIcon';
+import { getArtistColorAvatar } from '../constants';
 
 const GoldenGlobesView: React.FC = () => {
     const { dispatch, activeArtist, activeArtistData } = useGame();
@@ -62,7 +63,7 @@ const GoldenGlobesView: React.FC = () => {
         if (release) return release.coverArt;
         const role = (actingRoles || []).find(g => g.id === itemId);
         if (role) return role.coverUrl;
-        return 'https://ui-avatars.com/api/?name=' + encodeURIComponent(itemId) + '&background=random&color=fff';
+        return getArtistColorAvatar(itemId);
     };
 
 

@@ -4,6 +4,7 @@ import { AppleMusicPlaylist, Song } from '../types';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import DotsHorizontalIcon from './icons/DotsHorizontalIcon';
 import PlusIcon from './icons/PlusIcon';
+import { getArtistColorAvatar } from '../constants';
 
 export const AppleMusicPlaylistCover: React.FC<{
     type?: 'setlist' | 'playlist';
@@ -26,11 +27,11 @@ export const AppleMusicPlaylistCover: React.FC<{
                 <span className="font-black text-sm tracking-tight text-black font-sans leading-none">
                     {displayLabel}
                 </span>
-                <div className="flex items-center gap-0.5 text-black">
-                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 170 170">
-                        <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.04-7.67-7.81-11.96-14.34-6.3-9.58-11.28-20.73-14.93-33.45-3.66-12.72-5.49-24.87-5.49-36.44 0-14.35 3.6-26.31 10.79-35.88 7.2-9.57 16.29-14.47 27.27-14.7 4.8 0 10.12 1.25 15.98 3.76 5.86 2.5 9.74 3.84 11.64 4.02 1.48-.25 5.57-1.64 12.27-4.18 6.7-2.54 12.44-3.66 17.22-3.35 12.98.85 23.35 5.71 31.11 14.59-11.39 6.9-16.97 16.5-16.74 28.8.23 9.77 4.04 17.88 11.44 24.32 7.4 6.44 16.23 10.1 26.49 10.98-2.32 7.09-5.14 14.43-8.47 22.02zM119.22 33.64c0-7.3 2.65-14.28 7.95-20.93 5.3-6.65 11.93-11.25 19.89-13.8-1.06 7.4-4 14.44-8.82 21.12-4.82 6.68-11.5 11.21-20.04 13.61.34-2.28 1.02-4.78 1.02-7.5z" />
+                <div className="flex items-center gap-1 text-black">
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" fill="#fa243c" />
                     </svg>
-                    <span className="font-bold text-xs tracking-tight text-black font-sans leading-none">Music</span>
+                    <span className="font-bold text-xs tracking-tight text-black font-sans leading-none">Peache Music</span>
                 </div>
             </div>
             {/* Artist Profile Photo Cover */}
@@ -79,7 +80,7 @@ export const AppleMusicPlaylistDetailView: React.FC<{
         );
     }
 
-    const artistImg = activeArtist.image || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500';
+    const artistImg = activeArtist.image || getArtistColorAvatar(activeArtist.name);
     const pageBgColor = activeArtistData.appleMusicBgColor || '#0a192f';
 
     const handleDelete = () => {

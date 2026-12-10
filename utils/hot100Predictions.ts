@@ -1424,13 +1424,13 @@ export function formatTalkOfTheChartsTweet(params: {
 
   if (prediction.rank > 125) {
     if (forceRadioMomentum) {
-      return `"${prediction.title}" by @${artistHandle} is gaining radio momentum (${mRadio}M radio, ${eSales} sales) as it pushes toward the Hot 100.`;
+      return `"${prediction.title}" by @${artistHandle} is gaining radio momentum (${mRadio}M radio, ${eSales} sales) as it pushes toward the Heat 100.`;
     }
     return null;
   }
 
   if (prediction.rank > 100) {
-    return `"${prediction.title}" by @${artistHandle} is challenging to enter the Hot 100 (projected #${prediction.rank}) with ${statsText}.`;
+    return `"${prediction.title}" by @${artistHandle} is challenging to enter the Heat 100 (projected #${prediction.rank}) with ${statsText}.`;
   }
 
   const prevRank = prediction.lastRank;
@@ -1438,7 +1438,7 @@ export function formatTalkOfTheChartsTweet(params: {
   const isDebut = prevRank === null && prediction.previousWeeksOnChart === 0;
 
   if (isReEntry) {
-    return `"${prediction.title}" by @${artistHandle} is predicted to re-enter at #${prediction.rank} on the Hot 100 with ${statsText}.`;
+    return `"${prediction.title}" by @${artistHandle} is predicted to re-enter at #${prediction.rank} on the Heat 100 with ${statsText}.`;
   }
 
   let actionWord = "hold";
@@ -1450,5 +1450,5 @@ export function formatTalkOfTheChartsTweet(params: {
     else actionWord = "hold";
   }
 
-  return `"${prediction.title}" by @${artistHandle} is predicted to ${actionWord} at #${prediction.rank} on the Hot 100 with ${statsText}.`;
+  return `"${prediction.title}" by @${artistHandle} is predicted to ${actionWord} at #${prediction.rank} on the Heat 100 with ${statsText}.`;
 }

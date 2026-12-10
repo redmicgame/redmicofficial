@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import UserVerifiedBadge from './icons/UserVerifiedBadge';
+import { getArtistColorAvatar } from '../constants';
 
 const XActiveSpaceView: React.FC = () => {
     const { gameState, dispatch, activeArtistData } = useGame();
@@ -28,7 +29,7 @@ const XActiveSpaceView: React.FC = () => {
         dispatch({ type: 'CHANGE_VIEW', payload: 'x' });
     };
 
-    const host = playerUser || { name: 'Host', avatar: 'https://ui-avatars.com/api/?name=H', isVerified: false, id: 'host' };
+    const host = playerUser || { name: 'Host', avatar: getArtistColorAvatar('Host'), isVerified: false, id: 'host' };
     
     // Generate speakers/listeners based on hype/popularity and actual users
     const stans = [...xUsers.filter(u => u.id.includes('fan'))].sort(() => 0.5 - Math.random());

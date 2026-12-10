@@ -12,7 +12,7 @@ import {
   GrammyAward,
 } from "../types";
 import { formatNumber } from "../context/GameContext";
-import { LABELS, NPC_ARTIST_NAMES, NPC_ARTIST_IMAGES, getArtistImage, NPC_ERAS } from "../constants";
+import { LABELS, NPC_ARTIST_NAMES, NPC_ARTIST_IMAGES, getArtistImage, getArtistColorAvatar, NPC_ERAS } from "../constants";
 import { ARTIST_GIFS } from "../data/artistGifs";
 import { generateSmartFanPosts, getSmartCommentTemplates } from "./smartXFanContent";
 
@@ -92,7 +92,7 @@ export function formatChartDataHot100Post(params: {
   const weeksStr = `[${weeksOnChart} ${weeksOnChart === 1 ? "week" : "weeks"}].`;
   const peakStr = `*peak: #${peak}*`;
 
-  return `Billboard Hot 100: #${rank}${movement} ${title}, ${artistName}${artistHandleStr} ${weeksStr} ${peakStr}`;
+  return `Heat 100: #${rank}${movement} ${title}, ${artistName}${artistHandleStr} ${weeksStr} ${peakStr}`;
 }
 
 const pickRandom = <T>(arr: T[]): T =>
@@ -883,7 +883,7 @@ export const generateWeeklyXContent = (
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "chartdata",
-        content: `${artistName}'s '${sub.release.title}' aiming for #${expectedPos} debut on the Billboard 200 with ${unitsText} units first week (via @HITSDD).${biggestText}`,
+        content: `${artistName}'s '${sub.release.title}' aiming for #${expectedPos} debut on the Heat 200 with ${unitsText} units first week (via @HITSDD).${biggestText}`,
         image: sub.release.coverArt,
         image2:
           (artistProfile as any)?.image || (artistProfile as any)?.imageUrl ||
@@ -930,7 +930,7 @@ export const generateWeeklyXContent = (
           : (artistProfile as any)?.pronouns === "she/her"
           ? "her"
           : "their";
-      const aimingPostContent = `${artistName} aiming for ${pronounPossessive} first ever charting single on the Billboard Hot 100 next week with "${targetTitle}".`;
+      const aimingPostContent = `${artistName} aiming for ${pronounPossessive} first ever charting single on the Heat 100 next week with "${targetTitle}".`;
       const artistPic =
         (artistProfile as any)?.image ||
         (artistProfile as any)?.imageUrl ||
@@ -2499,7 +2499,7 @@ export const generateWeeklyXContent = (
           authorId: chartFanAccount.id,
           content: `"${targetSong.title}" is ${artistName}'s #${rank} most streamed song as a lead artist of all-time on Peache Music.`,
           image: targetSong.coverArt,
-          image2: `https://ui-avatars.com/api/?name=${rank}&background=000&color=fff&size=512`,
+          image2: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%23000000'/><text x='100' y='125' font-family='sans-serif' font-size='90' font-weight='bold' fill='%23ffffff' text-anchor='middle'>${rank}</text></svg>`,
           likes: Math.floor(Math.random() * 30000) + 5000,
           retweets: Math.floor(Math.random() * 8000) + 1000,
           views: Math.floor(Math.random() * 400000) + 60000,
@@ -2537,7 +2537,7 @@ export const generateWeeklyXContent = (
           authorId: chartFanAccount.id,
           content: `${targetArtist.name} is the #${rank} most streamed artist in Peache Music history.`,
           image: targetArtist.image,
-          image2: `https://ui-avatars.com/api/?name=${rank}&background=000&color=fff&size=512`,
+          image2: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%23000000'/><text x='100' y='125' font-family='sans-serif' font-size='90' font-weight='bold' fill='%23ffffff' text-anchor='middle'>${rank}</text></svg>`,
           likes: Math.floor(Math.random() * 40000) + 5000,
           retweets: Math.floor(Math.random() * 10000) + 1000,
           views: Math.floor(Math.random() * 500000) + 60000,

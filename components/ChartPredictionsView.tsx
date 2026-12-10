@@ -29,8 +29,8 @@ export const ChartPredictionsView: React.FC = () => {
                 </header>
                 <div className="bg-fuchsia-900/30 p-8 rounded-xl border border-fuchsia-500/50 max-w-sm text-center">
                     <ChartBarIcon className="w-16 h-16 text-fuchsia-400 mx-auto mb-4" />
-                    <h2 className="text-2xl font-bold mb-2 text-fuchsia-200">Early Hot 100 Predictions</h2>
-                    <p className="text-zinc-300 mb-6 text-sm">Subscribe to see early predictions of the Hot 100 top 60, updating dynamically based on current trajectory.</p>
+                    <h2 className="text-2xl font-bold mb-2 text-fuchsia-200">Early Heat 100 Predictions</h2>
+                    <p className="text-zinc-300 mb-6 text-sm">Subscribe to see early predictions of the Heat 100 top 60, updating dynamically based on current trajectory.</p>
                     <button 
                         onClick={() => dispatch({ type: 'SUBSCRIBE_CHART_PREDICTIONS', payload: { cost: 1000 } })}
                         className="w-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold py-3 rounded-xl transition-colors"
@@ -58,7 +58,7 @@ export const ChartPredictionsView: React.FC = () => {
             
             <div className="p-4 space-y-6 max-w-4xl mx-auto pb-20">
                 <div className="text-center mt-2 mb-6">
-                    <h2 className="text-3xl font-black tracking-tight drop-shadow-md">Early Hot 100 Predictions</h2>
+                    <h2 className="text-3xl font-black tracking-tight drop-shadow-md">Early Heat 100 Predictions</h2>
                     <p className="text-base font-medium opacity-80 uppercase mt-1">Week {gameState.date.week}, {gameState.date.year} chart</p>
                     {(() => {
                         const currentFormula = getBillboardFormula(gameState.date.year);

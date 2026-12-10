@@ -3,6 +3,7 @@ import { useGame } from '../context/GameContext';
 import { Song, OscarAward, FycBannerData } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ForYourConsiderationBanner from './ForYourConsiderationBanner';
+import { getArtistColorAvatar } from '../constants';
 
 type CategoryName = OscarAward['category'];
 
@@ -123,7 +124,7 @@ const SubmitForOscarsView: React.FC = () => {
         awardShowTitle: 'FOR YOUR RACRO® CONSIDERATION',
         artistId: activeArtist.id,
         artistName: activeArtist.name,
-        artistImage: activeArtist.image || activeArtistData.artistImages?.[0] || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop',
+        artistImage: activeArtist.image || activeArtistData.artistImages?.[0] || getArtistColorAvatar(activeArtist.name),
         mainProjectName,
         submissions: previewSubmissions,
         date,

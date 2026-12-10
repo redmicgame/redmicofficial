@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useGame } from '../context/GameContext';
 import type { Song } from '../types';
-import { NPC_ARTIST_IMAGES } from '../constants';
+import { getArtistImage } from '../constants';
 
 export const SongDNAProfileView: React.FC<{ 
     contributorName: string;
@@ -115,9 +115,7 @@ export const SongDNAProfileView: React.FC<{
         if (name === mainArtistName) return mainArtistImage;
         const p = allPlayerArtists.find(a => a.name === name);
         if (p) return p.image;
-        if (NPC_ARTIST_IMAGES[name]) return NPC_ARTIST_IMAGES[name];
-        
-        return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=333&color=fff`;
+        return getArtistImage(name, undefined, false);
     };
 
     const getRolesOnSong = (song: Song, person: string) => {
@@ -158,7 +156,7 @@ export const SongDNAProfileView: React.FC<{
                     </svg>
                 </button>
                 <div className="flex items-center gap-2 font-bold text-lg">
-                    <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg"><path d="M11.996 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12 12 12 0 0 0-12-12zm5.772 17.27a.754.754 0 0 1-1.037.248c-2.842-1.735-6.42-2.127-10.638-1.164a.755.755 0 0 1-.341-1.47c4.61-1.054 8.56-.607 11.768 1.35.372.227.491.716.248 1.036zm1.471-3.284a.94.94 0 0 1-1.294.305c-3.242-1.991-8.225-2.584-12.029-1.428a.941.941 0 0 1-.555-1.802c4.341-1.317 9.873-.655 13.573 1.62.43.264.566.837.305 1.295l-.001.01zm.105-3.41c-3.921-2.327-10.37-2.54-14.122-1.405a1.127 1.127 0 1 1-.652-2.155c4.321-1.31 11.455-1.055 16.023 1.656a1.127 1.127 0 1 1-1.25 1.904z"/></svg>
+                    <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#1DB954" /></svg>
                     SongDNA <span className="bg-[#1ed760] text-black text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider -ml-1">Beta</span>
                 </div>
                 <div className="flex items-center gap-2">

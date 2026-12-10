@@ -1,4 +1,4 @@
-import { NPC_ARTIST_IMAGES } from "../constants";
+import { getArtistImage } from "../constants";
 import React, { useState, useRef } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import type { Song } from '../types';
@@ -63,7 +63,7 @@ const SpotifyNowPlayingView: React.FC<{ songs: Song[]; initialSongIndex: number;
             if (collabProfile) {
                 artistsToDisplay.push({ name: collabProfile.name, image: collabProfile.image });
             } else {
-                artistsToDisplay.push({ name: f, image: NPC_ARTIST_IMAGES[f] || `https://ui-avatars.com/api/?name=${encodeURIComponent(f)}&background=random` });
+                artistsToDisplay.push({ name: f, image: getArtistImage(f) });
             }
         });
     } else if (song.collaboration) {
@@ -71,10 +71,10 @@ const SpotifyNowPlayingView: React.FC<{ songs: Song[]; initialSongIndex: number;
         if (collabProfile) {
             artistsToDisplay.push({ name: collabProfile.name, image: collabProfile.image });
         } else {
-            artistsToDisplay.push({ name: song.collaboration.artistName, image: NPC_ARTIST_IMAGES[song.collaboration.artistName] || `https://ui-avatars.com/api/?name=${encodeURIComponent(song.collaboration.artistName)}&background=random` });
+            artistsToDisplay.push({ name: song.collaboration.artistName, image: getArtistImage(song.collaboration.artistName) });
         }
     } else if (song.isFeatureToNpc && song.npcArtistName) {
-        artistsToDisplay.unshift({ name: song.npcArtistName, image: NPC_ARTIST_IMAGES[song.npcArtistName] || `https://ui-avatars.com/api/?name=${encodeURIComponent(song.npcArtistName)}&background=random` });
+        artistsToDisplay.unshift({ name: song.npcArtistName, image: getArtistImage(song.npcArtistName) });
     }
 
     const defaultHashtags = (song.genre || "").split(/[/,]/).map(g => `#${g.trim().toLowerCase().replace(/\s/g, '')}`);

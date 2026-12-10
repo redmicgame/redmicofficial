@@ -806,9 +806,9 @@ const ITunesAlbumDetail: React.FC<{ albumData: any; navigateTo: Function; allAlb
                         <h3 className="text-xl font-bold mb-1">uTunes Review</h3>
                         <p className="text-zinc-400 text-sm italic">above you, below zero.</p>
                         <div className="mt-4 flex items-center gap-2">
-                             <div className="text-white font-bold tracking-tighter text-sm flex items-center gap-1">
-                                 <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.316 11.233H9.864c-1.341 0-2.42-1.077-2.42-2.418s1.079-2.418 2.42-2.418h6.452l-2.036 2.035a.725.725 0 001.026 1.025l3.27-3.268a.725.725 0 000-1.025l-3.27-3.269a.725.725 0 00-1.026 1.025l2.036 2.035H9.864c-2.14 0-3.871 1.731-3.871 3.869s1.73 3.868 3.87 3.868h6.452a.725.725 0 000-1.45z"/></svg>
-                                 Apple Digital Master
+                             <div className="text-white font-bold tracking-tighter text-sm flex items-center gap-1.5">
+                                 <svg viewBox="0 0 24 24" className="w-5 h-5"><circle cx="12" cy="12" r="10" fill="#fa243c" /></svg>
+                                 Peache Digital Master
                              </div>
                         </div>
                     </div>
