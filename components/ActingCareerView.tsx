@@ -6,11 +6,11 @@ import { ActingAudition, ActingRole } from '../types';
 
 const ACTING_TITLES = {
   Movie: [
-    { title: 'Dune: Part Three', studio: 'Warner Bros', genre: 'Sci-Fi' as const, snippet: 'Standing atop the Arrakis ridge, staring into the endless spice storms...' },
-    { title: 'The Batman - Part II', studio: 'Warner Bros', genre: 'Thriller' as const, snippet: 'Shadows engulf the alleyway as rain pours down on Gotham City...' },
+    { title: 'Dune: Part Three', studio: 'Warnur Bros', genre: 'Sci-Fi' as const, snippet: 'Standing atop the Arrakis ridge, staring into the endless spice storms...' },
+    { title: 'The Batman - Part II', studio: 'Warnur Bros', genre: 'Thriller' as const, snippet: 'Shadows engulf the alleyway as rain pours down on Gotham City...' },
     { title: 'Oppenheimer II: Manhattan Project', studio: 'Universal', genre: 'Drama' as const, snippet: 'A silent room where physics equations dictate the fate of humanity...' },
     { title: 'Spider-Man 4', studio: 'Marvel / Sony', genre: 'Action' as const, snippet: 'Swinging through Manhattan skyline while facing a classic nemesis...' },
-    { title: 'Joker: Folie à Deux Sequel', studio: 'Warner Bros', genre: 'Drama' as const, snippet: 'A tragic laugh echoes in the soundproof courtroom interrogation room...' },
+    { title: 'Joker: Folie à Deux Sequel', studio: 'Warnur Bros', genre: 'Drama' as const, snippet: 'A tragic laugh echoes in the soundproof courtroom interrogation room...' },
     { title: 'Knives Out 3: Wake Up Dead Man', studio: 'Netfliks', genre: 'Thriller' as const, snippet: 'Benoit Blanc questions suspects in a grand New England manor...' },
     { title: 'Avatar 3: Fire and Ash', studio: '20th Century', genre: 'Sci-Fi' as const, snippet: 'Riding an ash-drake through volcanic rift valleys of Pandorah...' },
     { title: 'Wicked: Part Two', studio: 'Universal', genre: 'Romance' as const, snippet: 'Defying gravity atop Emerald City in a soaring musical duet...' },
@@ -27,8 +27,8 @@ const ACTING_TITLES = {
     { title: 'The White Lotus: Season 4', studio: 'HBOh', genre: 'Comedy' as const, snippet: 'Sipping champagne at a luxury resort while secretly judging everyone...' },
     { title: 'Euphoria: Season 3', studio: 'HBOh', genre: 'Drama' as const, snippet: 'Neon lights reflecting in teary eyes at a late night suburban house party...' },
     { title: 'Stranger Things: Season 5', studio: 'Netfliks', genre: 'Sci-Fi' as const, snippet: 'Static buzzes on the walkie-talkie as red lightning strikes Hawkins...' },
-    { title: 'The Bear: Season 4', studio: 'FX / Hulu', genre: 'Drama' as const, snippet: 'Yes chef! Screaming order tickets across a chaotic Michelin kitchen line...' },
-    { title: 'Severance: Season 2', studio: 'Apple TV+', genre: 'Thriller' as const, snippet: 'Swiping keycard into the sterile, endless white subterranean corridors...' },
+    { title: 'The Bear: Season 4', studio: 'FX / Huloo', genre: 'Drama' as const, snippet: 'Yes chef! Screaming order tickets across a chaotic Michelin kitchen line...' },
+    { title: 'Severance: Season 2', studio: 'Peache TV+', genre: 'Thriller' as const, snippet: 'Swiping keycard into the sterile, endless white subterranean corridors...' },
     { title: 'The Last of Us: Season 2', studio: 'HBOh', genre: 'Drama' as const, snippet: 'Clutching an acoustic guitar in an overgrown abandoned music shop...' },
     { title: 'House of the Dragon: Season 3', studio: 'HBOh', genre: 'Drama' as const, snippet: 'Commanding dragonfire atop the Great Hall throne room of Dragonstone...' },
     { title: 'Succession: Legacy Spin-Off', studio: 'HBOh', genre: 'Drama' as const, snippet: 'Negotiating a multi-billion dollar media buyout inside a private jet...' },
@@ -256,7 +256,7 @@ const ActingCareerView: React.FC = () => {
         roleType: selectedAudition.roleType,
         pay: selectedAudition.pay,
         durationWeeks: selectedAudition.durationWeeks,
-        studio: selectedAudition.studio || 'Warner Bros',
+        studio: selectedAudition.studio || 'Warnur Bros',
         genre: selectedAudition.genre || 'Drama'
       };
 
@@ -922,7 +922,7 @@ const ActingCareerView: React.FC = () => {
               <h2 className="font-extrabold text-sm text-stone-900 tracking-tight uppercase">
                 PRODUCTION TALENT AGREEMENT
               </h2>
-              <p className="text-[10px] text-stone-600 font-sans italic">Studio: {contractSigningOffer.studio || 'Warner Bros. Pictures'}</p>
+              <p className="text-[10px] text-stone-600 font-sans italic">Studio: {contractSigningOffer.studio || 'Warnur Bros. Pictures'}</p>
             </div>
 
             {/* Section 1: Parties & Role */}

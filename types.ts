@@ -181,7 +181,7 @@ export interface Song {
   itunesVersions?: ITunesVersion[];
   peakWeeklyStreams?: number;
   remixOfSongId?: string;
-  trait?: "Smash Hit" | "TikTok Hit" | "Slow Burner" | "Flop" | "Radio Hit" | "Normal" | "Lead Single";
+  trait?: "Smash Hit" | "TocTic Hit" | "TikTok Hit" | "Slow Burner" | "Flop" | "Radio Hit" | "Normal" | "Lead Single";
   traitGenerated?: boolean;
   isAvailableOnStreaming?: boolean;
   isExclusive?: boolean;

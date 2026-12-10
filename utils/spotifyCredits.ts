@@ -47,31 +47,31 @@ const KNOWN_TRACK_CREDITS: Record<string, {
   // Sabreena Carpentur
   "espresso": {
     producers: ["Juliyan Buneta"],
-    songwriters: ["Amy Allen", "Juliyan Buneta", "Steph Jones", "Sabreena Carpentur"],
+    songwriters: ["Aimee Alen", "Juliyan Buneta", "Stef Jonz", "Sabreena Carpentur"],
     source: "Iland Records",
     releaseDate: { week: 15, year: 2024 }
   },
   "please please please": {
     producers: ["Jak Antonof"],
-    songwriters: ["Amy Allen", "Jak Antonof", "Sabreena Carpentur"],
+    songwriters: ["Aimee Alen", "Jak Antonof", "Sabreena Carpentur"],
     source: "Iland Records",
     releaseDate: { week: 23, year: 2024 }
   },
   "taste": {
-    producers: ["Juliyan Buneta", "John Ryan", "Eyan Kirkpatrik"],
-    songwriters: ["Sabreena Carpentur", "Amy Allen", "Julia Michaels", "John Ryan", "Eyan Kirkpatrik"],
+    producers: ["Juliyan Buneta", "Jon Rian", "Eyan Kirkpatrik"],
+    songwriters: ["Sabreena Carpentur", "Aimee Alen", "Julie Mykels", "Jon Rian", "Eyan Kirkpatrik"],
     source: "Iland Records",
     releaseDate: { week: 34, year: 2024 }
   },
   "feather": {
     producers: ["Juliyan Buneta"],
-    songwriters: ["Sabreena Carpentur", "Amy Allen", "Juliyan Buneta"],
+    songwriters: ["Sabreena Carpentur", "Aimee Alen", "Juliyan Buneta"],
     source: "Iland Records",
     releaseDate: { week: 31, year: 2023 }
   },
   "nonsense": {
     producers: ["Juliyan Buneta"],
-    songwriters: ["Sabreena Carpentur", "Steph Jones", "Juliyan Buneta"],
+    songwriters: ["Sabreena Carpentur", "Stef Jonz", "Juliyan Buneta"],
     source: "Iland Records",
     releaseDate: { week: 46, year: 2022 }
   },
@@ -79,31 +79,31 @@ const KNOWN_TRACK_CREDITS: Record<string, {
   // Bilee Eylish
   "birds of a feather": {
     producers: ["FINNEAZ"],
-    songwriters: ["Billie Eilish O'Connell", "Finneas O'Connell"],
+    songwriters: ["Bilee Eylish O'Konel", "Fineez O'Konel"],
     source: "Darkrume / Inturscope Records",
     releaseDate: { week: 20, year: 2024 }
   },
   "lunch": {
     producers: ["FINNEAZ"],
-    songwriters: ["Billie Eilish O'Connell", "Finneas O'Connell"],
+    songwriters: ["Bilee Eylish O'Konel", "Fineez O'Konel"],
     source: "Darkrume / Inturscope Records",
     releaseDate: { week: 20, year: 2024 }
   },
   "chihiro": {
     producers: ["FINNEAZ"],
-    songwriters: ["Billie Eilish O'Connell", "Finneas O'Connell"],
+    songwriters: ["Bilee Eylish O'Konel", "Fineez O'Konel"],
     source: "Darkrume / Inturscope Records",
     releaseDate: { week: 20, year: 2024 }
   },
   "what was i made for?": {
-    producers: ["FINNEAZ", "Andrew Wyatt", "Mark Ronson"],
-    songwriters: ["Billie Eilish O'Connell", "Finneas O'Connell"],
+    producers: ["FINNEAZ", "Andru Wyat", "Marc Ronsun"],
+    songwriters: ["Bilee Eylish O'Konel", "Fineez O'Konel"],
     source: "Darkrume / Inturscope Records",
     releaseDate: { week: 28, year: 2023 }
   },
   "bad guy": {
     producers: ["FINNEAZ"],
-    songwriters: ["Billie Eilish O'Connell", "Finneas O'Connell"],
+    songwriters: ["Bilee Eylish O'Konel", "Fineez O'Konel"],
     source: "Darkrume / Inturscope Records",
     releaseDate: { week: 13, year: 2019 }
   },
@@ -111,33 +111,33 @@ const KNOWN_TRACK_CREDITS: Record<string, {
   // Chapel Rone
   "good luck, babe!": {
     producers: ["Dan Neegro"],
-    songwriters: ["Kayleigh Rose Amstutz", "Dan Neegro", "Justin Tranter"],
+    songwriters: ["Kaylee Rose Amstuts", "Dan Neegro", "Justen Trantur"],
     source: "Amuzmint / Iland Records",
     releaseDate: { week: 14, year: 2024 }
   },
   "hot to go!": {
     producers: ["Dan Neegro"],
-    songwriters: ["Kayleigh Rose Amstutz", "Dan Neegro"],
+    songwriters: ["Kaylee Rose Amstuts", "Dan Neegro"],
     source: "Amuzmint / Iland Records",
     releaseDate: { week: 33, year: 2023 }
   },
   "pink pony club": {
     producers: ["Dan Neegro"],
-    songwriters: ["Kayleigh Rose Amstutz", "Dan Neegro"],
+    songwriters: ["Kaylee Rose Amstuts", "Dan Neegro"],
     source: "Amuzmint / Iland Records",
     releaseDate: { week: 14, year: 2020 }
   },
   "casual": {
-    producers: ["Dan Neegro", "Ryan Linvill"],
-    songwriters: ["Kayleigh Rose Amstutz", "Dan Neegro", "Morgan St. Jean"],
+    producers: ["Dan Neegro", "Rian Linvil"],
+    songwriters: ["Kaylee Rose Amstuts", "Dan Neegro", "Morgun St. Jeen"],
     source: "Amuzmint / Iland Records",
     releaseDate: { week: 43, year: 2022 }
   },
 
   // Taelure Swif
   "fortnight": {
-    producers: ["Jak Antonof", "Louis Bell", "Taelure Swif"],
-    songwriters: ["Taelure Swif", "Jak Antonof", "Austin Post"],
+    producers: ["Jak Antonof", "Louie Bel", "Taelure Swif"],
+    songwriters: ["Taelure Swif", "Jak Antonof", "Awstin Poast"],
     source: "Rep Records",
     releaseDate: { week: 16, year: 2024 }
   },
@@ -149,7 +149,7 @@ const KNOWN_TRACK_CREDITS: Record<string, {
   },
   "cruel summer": {
     producers: ["Jak Antonof", "Taelure Swif"],
-    songwriters: ["Taelure Swif", "Jak Antonof", "St. Vincent"],
+    songwriters: ["Taelure Swif", "Jak Antonof", "St. Vinsent"],
     source: "Rep Records",
     releaseDate: { week: 34, year: 2019 }
   },
@@ -168,42 +168,42 @@ const KNOWN_TRACK_CREDITS: Record<string, {
 
   // Poast Maloan & Morgen Walen
   "i had some help": {
-    producers: ["Louis Bell", "Charlie Handsome", "Hoskins"],
-    songwriters: ["Austin Post", "Morgen Walen", "Louis Bell", "Ryan Vojtesak", "Ashley Gorley", "Ernest Smith", "Chandler Paul Walters", "Hoskins"],
+    producers: ["Louie Bel", "Charlee Handsum", "Hoskinz"],
+    songwriters: ["Awstin Poast", "Morgen Walen", "Louie Bel", "Rian Vojtesak", "Ashlee Gorlee", "Ernist Smythe", "Chandlur Paul Walturs", "Hoskinz"],
     source: "Merkury / Rep Records",
     releaseDate: { week: 19, year: 2024 }
   },
 
   // Kendrik Lamarr
   "not like us": {
-    producers: ["Musturd", "Sean Momberger"],
-    songwriters: ["Kendrik Lamarr", "Dijon McFarlane", "Sean Momberger"],
+    producers: ["Musturd", "Shaun Mombergur"],
+    songwriters: ["Kendrik Lamarr", "Dijon McFarlan", "Shaun Mombergur"],
     source: "peeGeeLang / Inturscope Records",
     releaseDate: { week: 18, year: 2024 }
   },
   "euphoria": {
-    producers: ["Cardo", "Kyuro", "Johnny Juliano", "Sounwave"],
-    songwriters: ["Kendrik Lamarr", "Ronald LaTour", "Matthew Samuels"],
+    producers: ["Kardo", "Kyuro", "Jony Juliano", "Soundwayv"],
+    songwriters: ["Kendrik Lamarr", "Ronuld LaToor", "Mathew Samuels"],
     source: "peeGeeLang / Inturscope Records",
     releaseDate: { week: 18, year: 2024 }
   },
 
   // Charlee XCX
   "360": {
-    producers: ["Sirkut", "A. G. Cook"],
-    songwriters: ["Charlotte Aitchison", "Alexander Guy Cook", "Henry Walter", "Blake Slatkin", "Omar Fedee"],
+    producers: ["Sirkut", "A. G. Kuk"],
+    songwriters: ["Sharlot Aychison", "Alexandur Guy Kuk", "Henree Waltur", "Blayk Slatken", "Omar Fedee"],
     source: "Atlantik Records",
     releaseDate: { week: 19, year: 2024 }
   },
   "apple": {
-    producers: ["George Daniel", "Linus Wiklund"],
-    songwriters: ["Charlotte Aitchison", "George Daniel", "Linus Wiklund", "Noonie Bao"],
+    producers: ["Jorj Danyel", "Lynus Wiklund"],
+    songwriters: ["Sharlot Aychison", "Jorj Danyel", "Lynus Wiklund", "Noonee Bao"],
     source: "Atlantik Records",
     releaseDate: { week: 23, year: 2024 }
   },
   "guess": {
-    producers: ["The Dare"],
-    songwriters: ["Charlotte Aitchison", "Harrison Patrick Smith", "Dylan Brady"],
+    producers: ["Da Dair"],
+    songwriters: ["Sharlot Aychison", "Harisun Patrik Smythe", "Dilan Braydee"],
     source: "Atlantik Records",
     releaseDate: { week: 23, year: 2024 }
   },
@@ -228,15 +228,15 @@ const KNOWN_TRACK_CREDITS: Record<string, {
     releaseDate: { week: 1, year: 2021 }
   },
   "good 4 u": {
-    producers: ["Dan Neegro", "Alexander 23"],
-    songwriters: ["Oliveeya Rodreego", "Dan Neegro", "Hayley Williams", "Josh Farro"],
+    producers: ["Dan Neegro", "Alexandur 23"],
+    songwriters: ["Oliveeya Rodreego", "Dan Neegro", "Hailee Wiliams", "Jash Farro"],
     source: "Gefen Records",
     releaseDate: { week: 20, year: 2021 }
   },
 
   // Tomee Richmin
   "million dollar baby": {
-    producers: ["Tomee Richmin", "Max Vossberg", "Jonah Roy"],
+    producers: ["Tomee Richmin", "Maks Vosburg", "Jona Roy"],
     songwriters: ["Tomee Richmin"],
     source: "ISO Supreemacy / Pulz Records",
     releaseDate: { week: 17, year: 2024 }
@@ -244,16 +244,16 @@ const KNOWN_TRACK_CREDITS: Record<string, {
 
   // Shaboozy
   "a bar song (tipsy)": {
-    producers: ["Nevin Sastry", "Sean Cook"],
-    songwriters: ["Collins Chibueze", "Sean Cook", "Jerrel Jones", "Joe Kent", "Nevin Sastry", "Mark Williams"],
+    producers: ["Nevyn Sastree", "Shaun Kuk"],
+    songwriters: ["Kolins Chibweze", "Shaun Kuk", "Jerel Jonz", "Jo Kent", "Nevyn Sastree", "Marc Wiliams"],
     source: "Amerikan Dogwud / EMPYRE",
     releaseDate: { week: 15, year: 2024 }
   },
 
   // Bensin Boonn
   "beautiful things": {
-    producers: ["Evan Blair"],
-    songwriters: ["Bensin Boonn", "Evan Blair", "Jack LaFrantz"],
+    producers: ["Evun Blair"],
+    songwriters: ["Bensin Boonn", "Evun Blair", "Jak LaFrants"],
     source: "Nyte Street / Warnur Records",
     releaseDate: { week: 3, year: 2024 }
   },
@@ -261,99 +261,99 @@ const KNOWN_TRACK_CREDITS: Record<string, {
   // Teddee Swimz
   "lose control": {
     producers: ["Juliyan Buneta"],
-    songwriters: ["Jaten Dimsdale", "Juliyan Buneta", "Marco Rodriguez-Diaz", "John Sudduth", "Joshua Coleman"],
+    songwriters: ["Jayten Dimsdail", "Juliyan Buneta", "Marko Rodrigez-Diaz", "Jon Sudduth", "Jashua Kolman"],
     source: "Warnur Records",
     releaseDate: { week: 25, year: 2023 }
   },
 
   // Tayt McRae
   "greedy": {
-    producers: ["Ryan Tedder", "Amy Allen", "Grant Boutin"],
-    songwriters: ["Tayt McRae", "Ryan Tedder", "Amy Allen", "Jasper Harris"],
+    producers: ["Rian Tedur", "Aimee Alen", "Grannt Boutin"],
+    songwriters: ["Tayt McRae", "Rian Tedur", "Aimee Alen", "Jaspur Haris"],
     source: "Arcay Records",
     releaseDate: { week: 37, year: 2023 }
   },
   "exes": {
-    producers: ["Ryan Tedder", "Spry"],
-    songwriters: ["Tayt McRae", "Ryan Tedder", "Tyler Spry"],
+    producers: ["Rian Tedur", "Sprye"],
+    songwriters: ["Tayt McRae", "Rian Tedur", "Tylur Sprye"],
     source: "Arcay Records",
     releaseDate: { week: 46, year: 2023 }
   },
 
   // Areana Granday
   "we can't be friends (wait for your love)": {
-    producers: ["Maks Marten", "ILYA", "Areana Granday"],
-    songwriters: ["Areana Granday", "Maks Marten", "Ilya Salmanzadeh"],
+    producers: ["Maks Marten", "ILYAA", "Areana Granday"],
+    songwriters: ["Areana Granday", "Maks Marten", "Ilya Salmanzade"],
     source: "Rep Records",
     releaseDate: { week: 10, year: 2024 }
   },
   "yes, and?": {
-    producers: ["Maks Marten", "ILYA", "Areana Granday"],
-    songwriters: ["Areana Granday", "Maks Marten", "Ilya Salmanzadeh"],
+    producers: ["Maks Marten", "ILYAA", "Areana Granday"],
+    songwriters: ["Areana Granday", "Maks Marten", "Ilya Salmanzade"],
     source: "Rep Records",
     releaseDate: { week: 2, year: 2024 }
   },
 
   // SIZZA
   "kill bill": {
-    producers: ["Rob Bisel", "Carter Lang"],
-    songwriters: ["Solána Rowe", "Rob Bisel", "Carter Lang"],
+    producers: ["Robb Bysel", "Kartur Lang"],
+    songwriters: ["Solanaa Ro", "Robb Bysel", "Kartur Lang"],
     source: "Topp Dog Entertainment / Arcay Records",
     releaseDate: { week: 50, year: 2022 }
   },
   "snooze": {
     producers: ["Baybeface", "Da Raskals", "BLK"],
-    songwriters: ["Solána Rowe", "Kenneth Edmonds", "Leeon Tomas III", "Khristopher Riddick-Tynes"],
+    songwriters: ["Solanaa Ro", "Keneth Edmundz", "Leeon Tomas III", "Kristofer Ridik-Tines"],
     source: "Topp Dog Entertainment / Arcay Records",
     releaseDate: { week: 17, year: 2023 }
   },
   "saturn": {
-    producers: ["Carter Lang", "Rob Bisel", "Solána Rowe", "Monsune"],
-    songwriters: ["Solána Rowe", "Carter Lang", "Rob Bisel", "Jared Solomon", "Scott Zhang"],
+    producers: ["Kartur Lang", "Robb Bysel", "Solanaa Ro", "Monsune"],
+    songwriters: ["Solanaa Ro", "Kartur Lang", "Robb Bysel", "Jarud Solomun", "Skot Zang"],
     source: "Topp Dog Entertainment / Arcay Records",
     releaseDate: { week: 8, year: 2024 }
   },
 
   // Da Weeknd
   "blinding lights": {
-    producers: ["Maks Marten", "Oscar Holter", "Da Weeknd"],
-    songwriters: ["Abel Tesfaye", "Ahmad Balshe", "Jason Quenneville", "Maks Marten", "Oscar Holter"],
+    producers: ["Maks Marten", "Oskar Holtur", "Da Weeknd"],
+    songwriters: ["Abell Tesfay", "Ahmadd Balshee", "Jaysun Quenevil", "Maks Marten", "Oskar Holtur"],
     source: "XOh / Rep Records",
     releaseDate: { week: 48, year: 2019 }
   },
   "starboy": {
-    producers: ["Daft Punk", "Doc McKinney", "Sirkut", "Da Weeknd"],
-    songwriters: ["Abel Tesfaye", "Thomas Bangalter", "Guy-Manuel de Homem-Christo", "Martin McKinney", "Henry Walter"],
+    producers: ["Draft Punk", "Dok McKinee", "Sirkut", "Da Weeknd"],
+    songwriters: ["Abell Tesfay", "Tomes Bangaltur", "Gee-Manuel de Kristo", "Martyn McKinee", "Henree Waltur"],
     source: "XOh / Rep Records",
     releaseDate: { week: 38, year: 2016 }
   },
 
   // Duah Leepa
   "houdini": {
-    producers: ["Danny L Harle", "Kevin Parker"],
-    songwriters: ["Duah Leepa", "Kevin Parker", "Danny L Harle", "Caroline Ailin", "Tobias Jesso Jr."],
+    producers: ["Danee L Harl", "Kevun Parkur"],
+    songwriters: ["Duah Leepa", "Kevun Parkur", "Danee L Harl", "Karoline Ailin", "Tobyas Jesso Jr."],
     source: "Warnur Records",
     releaseDate: { week: 45, year: 2023 }
   },
   "levitating": {
-    producers: ["Koz", "Stuart Price"],
-    songwriters: ["Duah Leepa", "Clarence Coffee Jr.", "Sarah Hudson", "Stephen Kozmeniuk"],
+    producers: ["Kozz", "Stewrt Pryse"],
+    songwriters: ["Duah Leepa", "Klarens Kofee Jr.", "Sara Hudsun", "Stefen Kozmenuk"],
     source: "Warnur Records",
     releaseDate: { week: 13, year: 2020 }
   },
 
   // Haree Stylz
   "as it was": {
-    producers: ["Kidd Harpun", "Tyler Johnson"],
-    songwriters: ["Haree Stylz", "Thomas Hull", "Tyler Johnson"],
+    producers: ["Kidd Harpun", "Tylur Jonsun"],
+    songwriters: ["Haree Stylz", "Tomes Hul", "Tylur Jonsun"],
     source: "Kolumbia Records",
     releaseDate: { week: 13, year: 2022 }
   },
 
   // Traviss Skot
   "fe!n": {
-    producers: ["Traviss Skot", "Jahaan Sweet"],
-    songwriters: ["Jacques Webster", "Jordan Carter", "Jahaan Sweet"],
+    producers: ["Traviss Skot", "Jahaan Swete"],
+    songwriters: ["Jaques Webstur", "Jordun Kartur", "Jahaan Swete"],
     source: "Kaktus Jak / Epik Records",
     releaseDate: { week: 30, year: 2023 }
   }
@@ -450,8 +450,8 @@ const generateProceduralCredits = (artist: string, title: string, genre = "Pop")
   const chosenProducer2 = producerPool[(hash + 3) % producerPool.length];
   const producers = (hash % 3 === 0) ? [chosenProducer1, chosenProducer2] : [chosenProducer1];
 
-  const POP_COWRITERS = ["Amy Allen", "Steph Jones", "Julia Michaels", "Justin Tranter", "Ali Tamposi", "Tobias Jesso Jr.", "Savan Kotecha", "Noonie Bao"];
-  const HIPHOP_COWRITERS = ["Starrah", "Nija Charles", "James Fauntleroy", "Boi-Wunda"];
+  const POP_COWRITERS = ["Aimee Alen", "Stef Jonz", "Julie Mykels", "Justen Trantur", "Alee Tamposee", "Tobyas Jesso Jr.", "Savan Koteecha", "Noonee Bao"];
+  const HIPHOP_COWRITERS = ["Starah", "Nijah Charls", "Jayms Fauntleroy", "Boi-Wunda"];
   const coWriterPool = (lowerGenre.includes("hip") || lowerGenre.includes("rap")) ? HIPHOP_COWRITERS : POP_COWRITERS;
   
   const chosenWriter1 = coWriterPool[hash % coWriterPool.length];

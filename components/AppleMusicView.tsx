@@ -479,7 +479,7 @@ const AppleMusicView: React.FC = () => {
                 tour.venues.slice(0, 4).forEach((v, idx) => {
                     concertsList.push({
                         city: v.city || 'Los Angeles, CA',
-                        venueName: v.name || 'SoFi Stadium',
+                        venueName: v.name || 'SoFy Stadium',
                         day: String(12 + idx * 3),
                         month: 'AUG',
                         time: 'Sat • 7:00 PM'
@@ -488,7 +488,7 @@ const AppleMusicView: React.FC = () => {
             });
         } else if (isArtistOnTour) {
             concertsList.push(
-                { city: 'London, United Kingdom', venueName: 'The O2', day: '15', month: 'AUG', time: 'Sat • 7:00 PM' },
+                { city: 'London, United Kingdom', venueName: 'The O-Two', day: '15', month: 'AUG', time: 'Sat • 7:00 PM' },
                 { city: 'Paris, France', venueName: 'Accor Arena', day: '18', month: 'AUG', time: 'Tue • 8:00 PM' },
                 { city: 'New York, NY', venueName: 'Madisun Square Gardin', day: '24', month: 'AUG', time: 'Mon • 7:30 PM' }
             );

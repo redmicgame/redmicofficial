@@ -286,7 +286,7 @@ const RiaaView: React.FC = () => {
                      const certDateStr = getLatestCertDate(units, mockReleaseDate, npc.uniqueId);
                      const releaseDateStr = formatGameDate(mockReleaseDate);
                      
-                     const npcLabels = ['UMG', 'Republic', 'RCA', 'Island', 'Atlantic', 'Warner', 'Columbia'];
+                     const npcLabels = ['YouMG', 'Rep Records', 'Arcay Records', 'Iland Records', 'Atlantik Records', 'Warnur Records', 'Kolumbia Records'];
                      const assignedLabel = npcLabels[Math.floor(pseudoRand * npcLabels.length)];
 
                      certs.push({
@@ -325,6 +325,15 @@ const RiaaView: React.FC = () => {
                      const certDateStr = getLatestCertDate(units, mockReleaseDate, idString);
                      const releaseDateStr = formatGameDate(mockReleaseDate);
 
+                     const labelDisplayMap: Record<string, string> = {
+                         UMG: 'YouMG',
+                         Republic: 'Rep Records',
+                         RCA: 'Arcay Records',
+                         Island: 'Iland Records',
+                         Atlantic: 'Atlantik Records',
+                         Warner: 'Warnur Records',
+                         Columbia: 'Kolumbia Records',
+                     };
                      certs.push({
                         id: idString, 
                         artist: album.artist,
@@ -333,7 +342,7 @@ const RiaaView: React.FC = () => {
                         certifiedUnits: parseFloat(units.toFixed(1)),
                         certName: level.name,
                         certImageDetails: level,
-                        label: album.label || 'MAJOR LABEL',
+                        label: (album.label && labelDisplayMap[album.label]) || album.label || 'MAJOR LABEL',
                         date: certDateStr,
                         releaseDate: releaseDateStr,
                         genre: 'POP',

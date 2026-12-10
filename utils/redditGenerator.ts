@@ -664,7 +664,7 @@ export function generateWeeklyRedditPosts(params: RedditGenParams): RedditPost[]
         author: getRandomUsername(),
         timeAgo: getRandomTimeAgo(),
         title: `[RUMOR] Low quality snippet of unreleased ${artistName} track surfaces online — sounds like an 80s synth-pop banger`,
-        content: `A 20-second low quality audio snippet allegedly from recent studio sessions was shared on Discord and Y today.\n\nThe snippet features energetic synths and signature soaring vocals. Have you heard it? Do you think it's intended for the next era?`,
+        content: `A 20-second low quality audio snippet allegedly from recent studio sessions was shared on Diskord and Y today.\n\nThe snippet features energetic synths and signature soaring vocals. Have you heard it? Do you think it's intended for the next era?`,
         upvotes: baseUpvotes,
         commentCount: Math.floor(baseUpvotes * 0.18) + 40,
         image: artistData.artistImages?.[0] || null,

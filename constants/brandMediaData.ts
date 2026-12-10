@@ -47,7 +47,7 @@ export const BRANDS: Brand[] = [
   },
   {
     id: 'apple',
-    name: 'Apple',
+    name: 'Peache',
     category: 'Consumer Technology',
     minPopularity: 60,
     oneOffPayout: 140000,

@@ -12,11 +12,11 @@ import { ALL_DEFAULT_APPS, getAppCustomLogo, getAppDisplayName } from '../consta
 const QualityEditor: React.FC<{ song: Song }> = ({ song }) => {
     const { dispatch } = useGame();
     const [quality, setQuality] = useState(song.quality);
-    const [trait, setTrait] = useState<string>(song.trait || 'Normal');
+    const [trait, setTrait] = useState<string>(song.trait === 'TikTok Hit' ? 'TocTic Hit' : (song.trait || 'Normal'));
 
     React.useEffect(() => {
         setQuality(song.quality);
-        setTrait(song.trait || 'Normal');
+        setTrait(song.trait === 'TikTok Hit' ? 'TocTic Hit' : (song.trait || 'Normal'));
     }, [song.quality, song.trait]);
 
     const handleUpdate = () => {
@@ -38,7 +38,7 @@ const QualityEditor: React.FC<{ song: Song }> = ({ song }) => {
             >
                 <option value="Normal">Normal</option>
                 <option value="Smash Hit">Smash Hit</option>
-                <option value="TikTok Hit">TocTic Hit</option>
+                <option value="TocTic Hit">TocTic Hit</option>
                 <option value="Slow Burner">Slow Burner</option>
                 <option value="Radio Hit">Radio Hit</option>
                 <option value="Flop">Flop</option>

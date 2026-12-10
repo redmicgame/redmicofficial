@@ -431,7 +431,7 @@ export function computeFeatureToNpcWeeklyStreams(params: FeatureSongStreamParams
     traitPeakBonus = -0.05;
     traitDecaySpeed = 0.23;
     traitStabBonus = 0.15;
-  } else if (trait === "TikTok Hit") {
+  } else if (trait === "TocTic Hit" || trait === "TikTok Hit") {
     traitPeakBonus = 0.12;
     traitDecaySpeed = 0.29;
     traitStabBonus = 0.1;

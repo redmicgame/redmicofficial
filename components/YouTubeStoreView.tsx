@@ -144,7 +144,7 @@ const AddMerchModal: React.FC<{
                     {availableReleases.map(r => <option key={r.id} value={r.id}>{r.title}</option>)}
                 </select>
                 
-                <input type="text" value={variantName} onChange={e => setVariantName(e.target.value)} placeholder="Variant Name (e.g., Apple Red Vinyl)" className="w-full bg-zinc-700 p-2 rounded" />
+                <input type="text" value={variantName} onChange={e => setVariantName(e.target.value)} placeholder="Variant Name (e.g., Ruby Red Vinyl)" className="w-full bg-zinc-700 p-2 rounded" />
                 
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                     <button type="button" onClick={() => handleMerchTypeChange('Vinyl')} className={`py-2 text-xs font-bold rounded-lg transition-colors ${merchType === 'Vinyl' ? 'bg-indigo-600 text-white shadow' : 'bg-zinc-700 text-zinc-300 hover:bg-zinc-650'}`}>Vinyl</button>

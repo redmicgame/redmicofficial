@@ -11454,7 +11454,7 @@ We would like to invite you to perform at a special Greenify Billions Club conce
               year: newDate.year,
               status: "Completed",
               rating: imdbRating,
-              studio: (gig as any).studio || 'Warner Bros',
+              studio: (gig as any).studio || 'Warnur Bros',
               genre: (gig as any).genre || 'Drama',
               rottenTomatoes: rtScore,
               metacritic: metacritic,
@@ -18498,7 +18498,7 @@ Congratulations! We are delighted to announce that you have officially been nomi
               body += `• ${category?.name} - "${nom.itemName}"\n`;
             });
             if (hasPerformanceOffer) {
-              body += `\nIn recognition of your outstanding year in music, the BRITs committee would be thrilled to invite you to perform live on stage during the award broadcast at The O2 Arena in London. Please confirm your performance.\n`;
+              body += `\nIn recognition of your outstanding year in music, the BRITs committee would be thrilled to invite you to perform live on stage during the award broadcast at The O-Two Arena in London. Please confirm your performance.\n`;
             }
             body += `\nBest regards,\nThe BRIT Awards Organizing Committee`;
 
@@ -18523,7 +18523,7 @@ Congratulations! We are delighted to announce that you have officially been nomi
               subject: "Invitation: The BRIT Awards Red Carpet (London)",
               body: `Hi ${artistProfile.name},
 
-You are warmly invited to walk the red carpet at The O2 Arena for the ${newDate.year} BRIT Awards. International press and Pop Base will be documenting your arrival.
+You are warmly invited to walk the red carpet at The O-Two Arena for the ${newDate.year} BRIT Awards. International press and Pop Base will be documenting your arrival.
 
 Submit your red carpet outfit photo to showcase your look.
 
@@ -23799,7 +23799,7 @@ We wish you the best in your future endeavors.
           }
         } else {
           const song = activeData.songs.find(s => s.id === action.payload.songId);
-          if (song && song.trait === "TikTok Hit") {
+          if (song && (song.trait === "TocTic Hit" || song.trait === "TikTok Hit")) {
             views *= 3;
           }
         }
@@ -26779,9 +26779,9 @@ Let us know if you accept.`,
       const emailId = crypto.randomUUID();
       const year = state.date.year;
       let outletName = "60 Minutes";
-      if (year < 1980) outletName = "The Tonight Show Starring Johnny Carson";
-      else if (year < 1990) outletName = "Late Night with David Letterman";
-      else if (year < 2000) outletName = "The Tonight Show with Jay Leno";
+      if (year < 1980) outletName = "The Tonight Show Starring Jonnee Karsun";
+      else if (year < 1990) outletName = "Late Night with Davyd Letturman";
+      else if (year < 2000) outletName = "The Tonight Show with Jae Lenno";
       else if (year < 2010) outletName = "Total Request Live";
       else if (year < 2020) outletName = "The Tonight Show Starring Jimmee Falon";
       else outletName = "Hot Ones";
@@ -33685,7 +33685,7 @@ ${npcArtistName}`,
           pay: 2500000,
           durationWeeks: randomTitle.includes('Season') ? 8 : 10,
           status: 'Accepted',
-          studio: 'Warner Bros',
+          studio: 'Warnur Bros',
           genre: 'Drama'
         };
       }
@@ -33714,7 +33714,7 @@ ${npcArtistName}`,
           remainingWeeks: offer.durationWeeks,
           totalDurationWeeks: offer.durationWeeks,
           pay: finalPay,
-          studio: offer.studio || 'Warner Bros',
+          studio: offer.studio || 'Warnur Bros',
           genre: offer.genre || 'Drama'
       };
       
@@ -33883,7 +33883,7 @@ ${npcArtistName}`,
       if (reason === "conflicting schedules") {
         tmzText = `🚨 BREAKING TMI: ${artistName} has officially QUIT filming "${gig.title}" citing intense conflicting schedules! ${gig.studio || 'The studio'} reclaimed the $${(totalPay/1000000).toFixed(2)}M pay plus a 10% contract penalty ($${(penaltyFee/1000000).toFixed(2)}M).`;
       } else if (reason === "political beliefs") {
-        tmzText = `🚨 BREAKING TMI: ${artistName} walked off the set of "${gig.title}" citing fundamental political differences with studio brass! Studio ${gig.studio || 'Warner Bros'} enforced a full salary clawback + 10% breach fee.`;
+        tmzText = `🚨 BREAKING TMI: ${artistName} walked off the set of "${gig.title}" citing fundamental political differences with studio brass! Studio ${gig.studio || 'Warnur Bros'} enforced a full salary clawback + 10% breach fee.`;
         popChange = -2;
       } else if (reason === "personal reasons") {
         tmzText = `🚨 BREAKING TMI: ${artistName} has abruptly departed production on "${gig.title}" effective immediately for personal reasons. Studio confirmed contract cancellation and refund.`;
@@ -35932,13 +35932,13 @@ const generateSongTrait = (quality: number, difficulty: string) => {
   const r = Math.random(); 
   if (quality >= 90) { 
     if (r < 0.15) return "Smash Hit"; 
-    if (r < 0.35) return "TikTok Hit"; 
+    if (r < 0.35) return "TocTic Hit"; 
     if (r < 0.40) return "Radio Hit"; 
     if (r < 0.45) return "Slow Burner"; 
     if (r < 0.50) return "Flop"; 
   } else { 
     if (r < 0.05) return "Smash Hit"; 
-    if (r < 0.15) return "TikTok Hit"; 
+    if (r < 0.15) return "TocTic Hit"; 
     if (r < 0.25) return "Radio Hit"; 
     if (r < 0.35) return "Slow Burner"; 
     if (r < 0.45) return "Flop"; 

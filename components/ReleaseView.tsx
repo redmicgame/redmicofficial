@@ -418,7 +418,7 @@ const ReleaseView: React.FC = () => {
                                     <div className="flex flex-col items-center">
                                         <QualityBadge quality={song.quality} showNumber={redMicPro.unlocked} />
                                         {redMicPro.unlocked && (song as any).trait && (
-                                            <span className="text-[9px] text-zinc-400 mt-1 uppercase font-bold text-center leading-tight max-w-[60px]">{(song as any).trait}</span>
+                                            <span className="text-[9px] text-zinc-400 mt-1 uppercase font-bold text-center leading-tight max-w-[60px]">{(song as any).trait === 'TikTok Hit' ? 'TocTic Hit' : (song as any).trait}</span>
                                         )}
                                     </div>
                                 </button>

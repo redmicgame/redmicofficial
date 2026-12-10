@@ -1378,10 +1378,10 @@ export const TvAndFilmProductionView: React.FC = () => {
                   <option value="E! Entertainment & Peacock">E! Entertainment & Peacock</option>
                   <option value="Bravo / NBCUniversal">Bravo / NBCUniversal</option>
                   <option value="Netfliks Originals">Netfliks Originals</option>
-                  <option value="HBOh Max / Warner Bros">HBOh Max / Warner Bros</option>
-                  <option value="Hulu / Disnee">Hulu / Disnee</option>
+                  <option value="HBOh Max / Warnur Bros">HBOh Max / Warnur Bros</option>
+                  <option value="Huloo / Disnee">Huloo / Disnee</option>
                   <option value="TV & Paramount+">TV & Paramount+</option>
-                  <option value="Apple TV+">Apple TV+</option>
+                  <option value="Peache TV+">Peache TV+</option>
                 </select>
               </div>
             </div>
