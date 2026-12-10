@@ -782,23 +782,23 @@ export const Post: React.FC<{
         postText.includes(a.toLowerCase()),
       );
       if (!mentionedArtist) {
-        if (postText.includes("nicki")) mentionedArtist = "Nicki Minaj";
-        else if (postText.includes("cardi")) mentionedArtist = "Cardi B";
-        else if (postText.includes("megan") || postText.includes("meg"))
-          mentionedArtist = "Megan Thee Stallion";
-        else if (postText.includes("chappell"))
-          mentionedArtist = "Chappell Roan";
-        else if (postText.includes("tate")) mentionedArtist = "Tate McRae";
-        else if (postText.includes("gaga")) mentionedArtist = "Lady Gaga";
-        else if (postText.includes("taylor")) mentionedArtist = "Taylor Swift";
-        else if (postText.includes("ariana") || postText.includes("ari"))
-          mentionedArtist = "Ariana Grande";
-        else if (postText.includes("billie")) mentionedArtist = "Billie Eilish";
-        else if (postText.includes("ice spice") || postText.includes("ice"))
-          mentionedArtist = "Ice Spice";
-        else if (postText.includes("flo milli")) mentionedArtist = "Flo Milli";
-        else if (postText.includes("stunna") || postText.includes("sandy"))
-          mentionedArtist = "Stunna Sandy";
+        if (postText.includes("nicki") || postText.includes("nikki")) mentionedArtist = "Nikki Minaje";
+        else if (postText.includes("cardi") || postText.includes("kardi")) mentionedArtist = "Kardi B";
+        else if (postText.includes("megun") || postText.includes("megan") || postText.includes("meg"))
+          mentionedArtist = "Megun Da Stalyun";
+        else if (postText.includes("chappell") || postText.includes("chapel"))
+          mentionedArtist = "Chapel Rone";
+        else if (postText.includes("tate") || postText.includes("tayt")) mentionedArtist = "Tayt McRae";
+        else if (postText.includes("gaga") || postText.includes("gahgah")) mentionedArtist = "Laydee Gahgah";
+        else if (postText.includes("taelure") || postText.includes("taylor")) mentionedArtist = "Taelure Swif";
+        else if (postText.includes("areana") || postText.includes("ariana") || postText.includes("ari"))
+          mentionedArtist = "Areana Granday";
+        else if (postText.includes("bilee") || postText.includes("billie")) mentionedArtist = "Bilee Eylish";
+        else if (postText.includes("ise spyce") || postText.includes("ice spice") || postText.includes("ice"))
+          mentionedArtist = "Ise Spyce";
+        else if (postText.includes("floh mili") || postText.includes("flo milli")) mentionedArtist = "Floh Mili";
+        else if (postText.includes("stuna") || postText.includes("stunna") || postText.includes("sandee") || postText.includes("sandy"))
+          mentionedArtist = "Stuna Sandee";
         else if (postText.includes("kai") || postText.includes("cenat"))
           mentionedArtist = "Kai Cenat";
       }

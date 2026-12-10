@@ -121,75 +121,75 @@ export const PLAYLIST_BOOST_WEEKS = 2;
 
 // Chart Constants
 export const NPC_ARTIST_NAMES = [
-    'Zara Larsson', 'Taylor Swift', 'Ariana Grande', 'Billie Eilish', 'The Weeknd', 'Drake', 
-    'Justin Bieber', 'Ed Sheeran', 'Beyoncé', 'Rihanna', 'Adele', 
-    'Post Malone', 'Dua Lipa', 'Olivia Rodrigo', 'Harry Styles', 'Bad Bunny',
-    'Kendrick Lamar', 'J. Cole', 'Travis Scott', 'Doja Cat', 'SZA',
-    'Lana Del Rey', 'Frank Ocean', 'Tyler, the Creator', 'Lil Nas X', 'Cardi B',
-    'Nicki Minaj', 'Megan Thee Stallion', 'Kanye West', 'Jay-Z', 'Eminem',
-    'Lady Gaga', 'Bruno Mars', 'Miley Cyrus', 'Selena Gomez', 'Demi Lovato',
-    'Shawn Mendes', 'Camila Cabello', 'Halsey', 'Lorde', 'Charli XCX',
-    'Coldplay', 'Imagine Dragons', 'Maroon 5', 'OneRepublic', 'Arctic Monkeys',
-    'The 1975', 'Tame Impala', 'Glass Animals', 'FINNEAS', 'Jack Harlow',
-    'Sabrina Carpenter', 'Tate McRae', 'Chappell Roan', 'Ice Spice', '21 Savage',
-    'Future', 'Metro Boomin',
+    'Zarah Larsun', 'Taelure Swif', 'Areana Granday', 'Bilee Eylish', 'Da Weeknd', 'Drayke', 
+    'Justen Beiber', 'Edd Sheerin', 'Beyonsay', 'Rihana', 'Adell', 
+    'Poast Maloan', 'Duah Leepa', 'Oliveeya Rodreego', 'Haree Stylz', 'Badd Bunee',
+    'Kendrik Lamarr', 'J. Koal', 'Traviss Skot', 'Dojah Kat', 'SIZZA',
+    'Lanah Del Rei', 'Franck Oshun', 'Tylor, da Kreator', 'Lill Naz X', 'Kardi B',
+    'Nikki Minaje', 'Megun Da Stalyun', 'Kanyay Wes', 'Jey-Z', 'Emynem',
+    'Laydee Gahgah', 'Brunno Marz', 'Mylee Syrus', 'Seleena Gomezz', 'Demee Luvato',
+    'Shaun Mendez', 'Kameela Cabeyo', 'Halzee', 'Lorrde', 'Charlee XCX',
+    'Koldplay', 'Imajine Dragonz', 'Marune 5', 'WunRepublik', 'Arktik Monkees',
+    'Da 1975', 'Tayme Impalah', 'Glas Anemals', 'FINEAS', 'Jak Harlo',
+    'Sabreena Carpentur', 'Tayt McRae', 'Chapel Rone', 'Ise Spyce', '21 Savij',
+    'Fyoochur', 'Metrow Boomen',
     // Country Artists
-    'Ella Langley', 'Riley Green', 'Morgan Wallen', 'Luke Combs', 'Zach Bryan',
-    'Kacey Musgraves', 'Chris Stapleton', 'Lainey Wilson', 'Jelly Roll', 'Bailey Zimmerman',
-    'Shaboozey', 'Tyler Childers', 'Cody Johnson', 'Megan Moroney', 'Kane Brown',
-    'Carrie Underwood', 'Dolly Parton', 'Johnny Cash', 'Shania Twain',
-    'Peso Pluma', 'Karol G', 'Shakira', 'Rauw Alejandro', 'Anitta',
+    'Elah Langlee', 'Rylee Grene', 'Morgen Walen', 'Luuk Koombs', 'Zak Bryen',
+    'Kasee Musgravez', 'Kris Stapilton', 'Laney Wilsen', 'Jelee Rohl', 'Baylee Zimmermin',
+    'Shaboozy', 'Tylor Childurs', 'Kodee Jonson', 'Megun Moronee', 'Kaine Broun',
+    'Karee Underwud', 'Dolee Partin', 'Jony Kash', 'Shanaya Twayne',
+    'Pesso Plooma', 'Karoll G', 'Shakeera', 'Raww Alehandro', 'Aneeta',
     // Added for more collaboration options
     // Female Rappers
-    'Latto', 'GloRilla', 'Sexyy Red', 'Coi Leray', 'Flo Milli',
-    'Charlie Puth', 'Katy Perry', 'Troye Sivan', 'ZAYN', 'Conan Gray', 'Kesha',
-    'Playboi Carti', 'Lil Uzi Vert', 'Young Thug', 'A$AP Rocky', 'Lil Yachty', 
-    'Pop Smoke', 'Juice WRLD', 'Gunna', 'Lil Baby',
+    'Lattow', 'GloRilah', 'Sexee Redd', 'Koi Lerai', 'Floh Mili',
+    'Charlee Pooth', 'Katee Perri', 'Troy Sivann', 'ZAYNE', 'Konan Grey', 'Keshah',
+    'Playboy Kartee', 'Lill Oozie Vert', 'Yung Thugg', 'A$AP Rockee', 'Lill Yotty', 
+    'Popp Smoak', 'Joose WRLD', 'Gunnah', 'Lill Baybee',
     // K-Pop Artists
-    'BTS', 'BLACKPINK', 'NewJeans', 'Stray Kids', 'TWICE', 'SEVENTEEN', 'LE SSERAFIM', '(G)I-DLE', 'Jungkook', 'Jennie', 'Lisa', 'aespa',
+    'B.T.Z', 'BLAKPYNK', 'NuJeanz', 'Strei Kidz', 'TWYCE', 'SEVENTENE', 'LE SERAFEEM', '(J)I-DULL', 'Jungcook', 'Jenee', 'Leesah', 'ayspa',
     // Latin Artists
-    'J Balvin', 'Maluma', 'Rosalía', 'Feid', 'Myke Towers', 'Young Miko', 'Ozuna', 'Bizarrap',
+    'J Balven', 'Malumah', 'Rosaleea', 'Feyd', 'Myke Towerz', 'Yung Meeko', 'Ozunah', 'Bizarap',
     // Electronic Artists
-    'Calvin Harris', 'David Guetta', 'Skrillex', 'Diplo', 'Zedd', 'Martin Garrix',
+    'Kalvin Haris', 'Dayvid Getta', 'Skrilex', 'Diplow', 'Zed', 'Marten Garix',
     // Reggae Artists
-    'Bob Marley', 'Sean Paul', 'Koffee', 'Shaggy', 'Popcaan',
+    'Bobb Marlee', 'Shawn Pawl', 'Kofee', 'Shagee', 'Popkaan',
     // Afrobeats Artists
-    'Burna Boy', 'Wizkid', 'Davido', 'Rema', 'Tems', 'Asake', 'Omah Lay',
+    'Burnah Boi', 'Wizkyd', 'Daveedo', 'Remah', 'Temz', 'Asakay', 'Omah Lai',
     // Indie Artists
     
     // Additional Hall of Fame & Core Pop/Hip-Hop/Rock NPCs
-    'AC/DC', 'Missy Elliott', 'Christina Aguilera', 'Snoop Dogg', 'Mariah Carey',
+    'AC/DZ', 'Misee Eliott', 'Kristina Agulera', 'Snoope Dog', 'Mariyah Karey',
 ];
 
 export const NPC_ARTIST_GENRES: Record<string, string> = {
-    'AC/DC': 'Rock', 'Missy Elliott': 'Hip Hop', 'Christina Aguilera': 'Pop', 'Snoop Dogg': 'Hip Hop', 'Mariah Carey': 'R&B',
-    'Zara Larsson': 'Pop', 'Taylor Swift': 'Pop', 'Ariana Grande': 'Pop', 'Billie Eilish': 'Pop', 'The Weeknd': 'Pop', 'Drake': 'Hip Hop', 
-    'Justin Bieber': 'Pop', 'Ed Sheeran': 'Pop', 'Beyoncé': 'R&B', 'Rihanna': 'Pop', 'Adele': 'Pop', 
-    'Post Malone': 'Hip Hop', 'Dua Lipa': 'Pop', 'Olivia Rodrigo': 'Pop', 'Harry Styles': 'Pop', 'Bad Bunny': 'Latin',
-    'Kendrick Lamar': 'Hip Hop', 'J. Cole': 'Hip Hop', 'Travis Scott': 'Hip Hop', 'Doja Cat': 'Hip Hop', 'SZA': 'R&B',
-    'Lana Del Rey': 'Indie', 'Frank Ocean': 'R&B', 'Tyler, the Creator': 'Hip Hop', 'Lil Nas X': 'Hip Hop', 'Cardi B': 'Hip Hop',
-    'Nicki Minaj': 'Hip Hop', 'Megan Thee Stallion': 'Hip Hop', 'Kanye West': 'Hip Hop', 'Jay-Z': 'Hip Hop', 'Eminem': 'Hip Hop',
-    'Lady Gaga': 'Pop', 'Bruno Mars': 'Pop', 'Miley Cyrus': 'Pop', 'Selena Gomez': 'Pop', 'Demi Lovato': 'Pop',
-    'Shawn Mendes': 'Pop', 'Camila Cabello': 'Pop', 'Halsey': 'Pop', 'Lorde': 'Indie', 'Charli XCX': 'Pop',
-    'Coldplay': 'Rock', 'Imagine Dragons': 'Rock', 'Maroon 5': 'Pop', 'OneRepublic': 'Pop', 'Arctic Monkeys': 'Rock',
-    'The 1975': 'Rock', 'Tame Impala': 'Indie', 'Glass Animals': 'Indie', 'FINNEAS': 'Indie', 'Jack Harlow': 'Hip Hop',
-    'Sabrina Carpenter': 'Pop', 'Tate McRae': 'Pop', 'Chappell Roan': 'Pop', 'Ice Spice': 'Hip Hop', '21 Savage': 'Hip Hop',
-    'Future': 'Hip Hop', 'Metro Boomin': 'Hip Hop',
-    'Ella Langley': 'Country', 'Riley Green': 'Country', 'Morgan Wallen': 'Country', 'Luke Combs': 'Country', 'Zach Bryan': 'Country',
-    'Kacey Musgraves': 'Country', 'Chris Stapleton': 'Country', 'Lainey Wilson': 'Country', 'Jelly Roll': 'Country',
-    'Bailey Zimmerman': 'Country', 'Shaboozey': 'Country', 'Tyler Childers': 'Country', 'Cody Johnson': 'Country',
-    'Megan Moroney': 'Country', 'Kane Brown': 'Country', 'Carrie Underwood': 'Country', 'Dolly Parton': 'Country',
-    'Johnny Cash': 'Country', 'Shania Twain': 'Country',
-    'Peso Pluma': 'Latin', 'Karol G': 'Latin', 'Shakira': 'Latin', 'Rauw Alejandro': 'Latin', 'Anitta': 'Latin',
-    'Latto': 'Hip Hop', 'GloRilla': 'Hip Hop', 'Sexyy Red': 'Hip Hop', 'Coi Leray': 'Hip Hop', 'Flo Milli': 'Hip Hop',
-    'Charlie Puth': 'Pop', 'Katy Perry': 'Pop', 'Troye Sivan': 'Pop', 'ZAYN': 'Pop', 'Conan Gray': 'Pop', 'Kesha': 'Pop',
-    'Playboi Carti': 'Hip Hop', 'Lil Uzi Vert': 'Hip Hop', 'Young Thug': 'Hip Hop', 'A$AP Rocky': 'Hip Hop', 'Lil Yachty': 'Hip Hop',
-    'Pop Smoke': 'Hip Hop', 'Juice WRLD': 'Hip Hop', 'Gunna': 'Hip Hop', 'Lil Baby': 'Hip Hop',
-    'BTS': 'K-Pop', 'BLACKPINK': 'K-Pop', 'NewJeans': 'K-Pop', 'Stray Kids': 'K-Pop', 'TWICE': 'K-Pop', 'SEVENTEEN': 'K-Pop', 'LE SSERAFIM': 'K-Pop', '(G)I-DLE': 'K-Pop', 'Jungkook': 'K-Pop', 'Jennie': 'K-Pop', 'Lisa': 'K-Pop', 'aespa': 'K-Pop',
-    'J Balvin': 'Latin', 'Maluma': 'Latin', 'Rosalía': 'Latin', 'Feid': 'Latin', 'Myke Towers': 'Latin', 'Young Miko': 'Latin', 'Ozuna': 'Latin', 'Bizarrap': 'Latin',
-    'Calvin Harris': 'Electronic', 'David Guetta': 'Electronic', 'Skrillex': 'Electronic', 'Diplo': 'Electronic', 'Zedd': 'Electronic', 'Martin Garrix': 'Electronic',
-    'Bob Marley': 'Reggae', 'Sean Paul': 'Reggae', 'Koffee': 'Reggae', 'Shaggy': 'Reggae', 'Popcaan': 'Reggae',
-    'Burna Boy': 'Afrobeats', 'Wizkid': 'Afrobeats', 'Davido': 'Afrobeats', 'Rema': 'Afrobeats', 'Tems': 'Afrobeats', 'Asake': 'Afrobeats', 'Omah Lay': 'Afrobeats',
+    'AC/DZ': 'Rock', 'Misee Eliott': 'Hip Hop', 'Kristina Agulera': 'Pop', 'Snoope Dog': 'Hip Hop', 'Mariyah Karey': 'R&B',
+    'Zarah Larsun': 'Pop', 'Taelure Swif': 'Pop', 'Areana Granday': 'Pop', 'Bilee Eylish': 'Pop', 'Da Weeknd': 'Pop', 'Drayke': 'Hip Hop', 
+    'Justen Beiber': 'Pop', 'Edd Sheerin': 'Pop', 'Beyonsay': 'R&B', 'Rihana': 'Pop', 'Adell': 'Pop', 
+    'Poast Maloan': 'Hip Hop', 'Duah Leepa': 'Pop', 'Oliveeya Rodreego': 'Pop', 'Haree Stylz': 'Pop', 'Badd Bunee': 'Latin',
+    'Kendrik Lamarr': 'Hip Hop', 'J. Koal': 'Hip Hop', 'Traviss Skot': 'Hip Hop', 'Dojah Kat': 'Hip Hop', 'SIZZA': 'R&B',
+    'Lanah Del Rei': 'Indie', 'Franck Oshun': 'R&B', 'Tylor, da Kreator': 'Hip Hop', 'Lill Naz X': 'Hip Hop', 'Kardi B': 'Hip Hop',
+    'Nikki Minaje': 'Hip Hop', 'Megun Da Stalyun': 'Hip Hop', 'Kanyay Wes': 'Hip Hop', 'Jey-Z': 'Hip Hop', 'Emynem': 'Hip Hop',
+    'Laydee Gahgah': 'Pop', 'Brunno Marz': 'Pop', 'Mylee Syrus': 'Pop', 'Seleena Gomezz': 'Pop', 'Demee Luvato': 'Pop',
+    'Shaun Mendez': 'Pop', 'Kameela Cabeyo': 'Pop', 'Halzee': 'Pop', 'Lorrde': 'Indie', 'Charlee XCX': 'Pop',
+    'Koldplay': 'Rock', 'Imajine Dragonz': 'Rock', 'Marune 5': 'Pop', 'WunRepublik': 'Pop', 'Arktik Monkees': 'Rock',
+    'Da 1975': 'Rock', 'Tayme Impalah': 'Indie', 'Glas Anemals': 'Indie', 'FINEAS': 'Indie', 'Jak Harlo': 'Hip Hop',
+    'Sabreena Carpentur': 'Pop', 'Tayt McRae': 'Pop', 'Chapel Rone': 'Pop', 'Ise Spyce': 'Hip Hop', '21 Savij': 'Hip Hop',
+    'Fyoochur': 'Hip Hop', 'Metrow Boomen': 'Hip Hop',
+    'Elah Langlee': 'Country', 'Rylee Grene': 'Country', 'Morgen Walen': 'Country', 'Luuk Koombs': 'Country', 'Zak Bryen': 'Country',
+    'Kasee Musgravez': 'Country', 'Kris Stapilton': 'Country', 'Laney Wilsen': 'Country', 'Jelee Rohl': 'Country',
+    'Baylee Zimmermin': 'Country', 'Shaboozy': 'Country', 'Tylor Childurs': 'Country', 'Kodee Jonson': 'Country',
+    'Megun Moronee': 'Country', 'Kaine Broun': 'Country', 'Karee Underwud': 'Country', 'Dolee Partin': 'Country',
+    'Jony Kash': 'Country', 'Shanaya Twayne': 'Country',
+    'Pesso Plooma': 'Latin', 'Karoll G': 'Latin', 'Shakeera': 'Latin', 'Raww Alehandro': 'Latin', 'Aneeta': 'Latin',
+    'Lattow': 'Hip Hop', 'GloRilah': 'Hip Hop', 'Sexee Redd': 'Hip Hop', 'Koi Lerai': 'Hip Hop', 'Floh Mili': 'Hip Hop',
+    'Charlee Pooth': 'Pop', 'Katee Perri': 'Pop', 'Troy Sivann': 'Pop', 'ZAYNE': 'Pop', 'Konan Grey': 'Pop', 'Keshah': 'Pop',
+    'Playboy Kartee': 'Hip Hop', 'Lill Oozie Vert': 'Hip Hop', 'Yung Thugg': 'Hip Hop', 'A$AP Rockee': 'Hip Hop', 'Lill Yotty': 'Hip Hop',
+    'Popp Smoak': 'Hip Hop', 'Joose WRLD': 'Hip Hop', 'Gunnah': 'Hip Hop', 'Lill Baybee': 'Hip Hop',
+    'B.T.Z': 'K-Pop', 'BLAKPYNK': 'K-Pop', 'NuJeanz': 'K-Pop', 'Strei Kidz': 'K-Pop', 'TWYCE': 'K-Pop', 'SEVENTENE': 'K-Pop', 'LE SERAFEEM': 'K-Pop', '(J)I-DULL': 'K-Pop', 'Jungcook': 'K-Pop', 'Jenee': 'K-Pop', 'Leesah': 'K-Pop', 'ayspa': 'K-Pop',
+    'J Balven': 'Latin', 'Malumah': 'Latin', 'Rosaleea': 'Latin', 'Feyd': 'Latin', 'Myke Towerz': 'Latin', 'Yung Meeko': 'Latin', 'Ozunah': 'Latin', 'Bizarap': 'Latin',
+    'Kalvin Haris': 'Electronic', 'Dayvid Getta': 'Electronic', 'Skrilex': 'Electronic', 'Diplow': 'Electronic', 'Zed': 'Electronic', 'Marten Garix': 'Electronic',
+    'Bobb Marlee': 'Reggae', 'Shawn Pawl': 'Reggae', 'Kofee': 'Reggae', 'Shagee': 'Reggae', 'Popkaan': 'Reggae',
+    'Burnah Boi': 'Afrobeats', 'Wizkyd': 'Afrobeats', 'Daveedo': 'Afrobeats', 'Remah': 'Afrobeats', 'Temz': 'Afrobeats', 'Asakay': 'Afrobeats', 'Omah Lai': 'Afrobeats',
     
 };
 export const NPC_SONG_ADJECTIVES = ['Golden', 'Ordinary', 'What I', 'Your', 'Midnight', 'Electric', 'Fading', 'Broken', 'Summer', 'Winter', 'Lost', 'Found', 'Starlight', 'City', 'Velvet', 'Crystal', 'Silent', 'Cosmic', 'Wild', 'Sweet', 'Bitter'];
@@ -778,1051 +778,1042 @@ export function getArtistColorAvatar(artistName?: string): string {
 }
 
 export const NPC_ARTIST_IMAGES: Record<string, string> = {
-  "Tyler, the Creator": "",
-  "Aretha Franklin": "",
-  "Diana Ross": "",
-  "Bee Gees": "",
-  "The Rolling Stones": "",
-  "Eagles": "",
-  "Donna Summer": "",
-  "David Bowie": "",
-  "Elton John": "",
-  "Stevie Wonder": "",
-  "Fleetwood Mac": "",
-  "Queen": "",
-  "ABBA": "",
-  "Pink Floyd": "",
-  "Led Zeppelin": "",
-  "Tina Turner": "",
-  "Cyndi Lauper": "",
-  "Cher": "",
-  "Def Leppard": "",
-  "AC/DC": "",
-  "ACDC": "",
-  "Bruce Springsteen": "",
-  "U2": "",
-  "George Michael": "",
-  "Phil Collins": "",
-  "Bon Jovi": "",
-  "Guns N' Roses": "",
-  "Janet Jackson": "",
-  "Shania Twain": "",
-  "No Doubt": "",
-  "Aaliyah": "",
-  "Lauryn Hill": "",
-  "Pearl Jam": "",
-  "Red Hot Chili Peppers": "",
-  "Oasis": "",
-  "Radiohead": "",
-  "Snoop Dogg": "",
-  "Snoop Dog": "",
-  "snoop dog": "",
-  "Destiny's Child": "",
-  "Christina Aguilera": "",
-  "Kelly Clarkson": "",
-  "Avril Lavigne": "",
-  "P!nk": "",
-  "Justin Timberlake": "",
-  "Missy Elliott": "",
-  "Missy Elliot": "",
-  "missy Elliot": "",
-  "Mariah Carey": "",
-  "mariah carey": "",
-  "Linkin Park": "",
-  "Alicia Keys": "",
-  "Usher": "",
-  "OutKast": "",
-  "50 Cent": "",
-  "Green Day": "",
-  "The Beatles": "",
-  "The Beach Boys": "",
-  "The Supremes": "",
-  "Jimi Hendrix": "",
-  "Bob Dylan": "",
-  "The Jackson 5": "",
-  "Aerosmith": "",
-  "The Clash": "",
-  "Ramones": "",
-  "Blondie": "",
-  "Duran Duran": "",
-  "The Cure": "",
-  "Depeche Mode": "",
-  "The Smiths": "",
-  "INXS": "",
-  "TLC": "",
-  "Spice Girls": "",
-  "Backstreet Boys": "",
-  "NSYNC": "",
-  "The Notorious B.I.G.": "",
-  "Black Eyed Peas": "",
-  "Nelly": "",
-  "XXXTENTACION": "",
-  "Mac Miller": "",
-  "Avicii": "",
-  "Amy Winehouse": "",
-  "John Lennon": "",
-  "Freddie Mercury": "",
-  "Chester Bennington": "",
-  "Nipsey Hussle": "",
-  "Huda Mustafa": "",
-  "Sunshine Benzi": "",
-  "Stunna Sandy": "",
-  "TRIM": "",
+  "Tylor, da Kreator": "",
+  "Areetha Franklyn": "",
+  "Dianna Ros": "",
+  "Bea Geez": "",
+  "Da Rollin Stoanz": "",
+  "Eegles": "",
+  "Donah Summur": "",
+  "Dayvid Boey": "",
+  "Elten Jon": "",
+  "Steevee Wondur": "",
+  "Fleetwud Mak": "",
+  "Kween": "",
+  "ABBAA": "",
+  "Pynk Floid": "",
+  "Led Zepelin": "",
+  "Teena Turnur": "",
+  "Syndi Lawper": "",
+  "Cherr": "",
+  "Deff Lepard": "",
+  "AC/DZ": "",
+  "Bruse Springstien": "",
+  "You2": "",
+  "Jorj Mychael": "",
+  "Phill Kolins": "",
+  "Bon Jovee": "",
+  "Gunz N' Rozez": "",
+  "Janett Jaxon": "",
+  "Shanaya Twayne": "",
+  "No Dowt": "",
+  "Aaleyah": "",
+  "Loren Hil": "",
+  "Purl Jamm": "",
+  "Red Hott Chilee Pepers": "",
+  "Oasys": "",
+  "Raydiohed": "",
+  "Snoope Dog": "",
+  "Destinee's Chyld": "",
+  "Kristina Agulera": "",
+  "Kelee Clarksen": "",
+  "Avrell Laveen": "",
+  "P!nck": "",
+  "Justen Timburlake": "",
+  "Misee Eliott": "",
+  "Mariyah Karey": "",
+  "Lynkin Parc": "",
+  "Aleesha Keyz": "",
+  "Ushur": "",
+  "OwtKast": "",
+  "50 Sent": "",
+  "Grene Dai": "",
+  "Da Beetles": "",
+  "Da Beech Boyz": "",
+  "Da Supreems": "",
+  "Jimee Hendriks": "",
+  "Bobb Dylen": "",
+  "Da Jaxon 5": "",
+  "Aerosmythe": "",
+  "Da Klash": "",
+  "Ramoanz": "",
+  "Blondee": "",
+  "Duran Durann": "",
+  "Da Kyure": "",
+  "Depesh Moad": "",
+  "Da Smyths": "",
+  "INXSS": "",
+  "TLZ": "",
+  "Spyce Gurlz": "",
+  "Bakstreet Boyz": "",
+  "NSINK": "",
+  "Da Notorius B.I.G.": "",
+  "Blak Eyed Peez": "",
+  "Nelee": "",
+  "XXXTENTASHUN": "",
+  "Mak Miler": "",
+  "Aveechee": "",
+  "Amee Wynehouse": "",
+  "Jon Lenon": "",
+  "Fredee Merkury": "",
+  "Chestor Benington": "",
+  "Nipsee Husel": "",
+  "Hudah Mostafa": "",
+  "Sunshyne Benzee": "",
+  "Stuna Sandee": "",
+  "TRYM": "",
 
-  "Charlie Puth": "",
-  "Katy Perry": "",
-  "Troye Sivan": "",
-  "ZAYN": "",
-  "Conan Gray": "",
-  "Kesha": "",
-  "Ke$ha": "",
-  "Playboi Carti": "",
-  "Lil Uzi Vert": "",
-  "Young Thug": "",
-  "A$AP Rocky": "",
-  "Lil Yachty": "",
-  "Pop Smoke": "",
-  "Juice WRLD": "",
-  "Gunna": "",
-  "Lil Baby": "",
-  "Zara Larsson": "",
-  "Taylor Swift": "",
-  "Ariana Grande": "",
-  "Billie Eilish": "",
-  "The Weeknd": "",
-  "Drake": "",
-  "Justin Bieber": "",
-  "Ed Sheeran": "",
-  "Beyoncé": "",
-  "Rihanna": "",
-  "Adele": "",
-  "Post Malone": "",
-  "Dua Lipa": "",
-  "Olivia Rodrigo": "",
-  "Harry Styles": "",
-  "Bad Bunny": "",
-  "Kendrick Lamar": "",
-  "J. Cole": "",
-  "Travis Scott": "",
-  "Doja Cat": "",
-  "SZA": "",
-  "Lana Del Rey": "",
-  "Frank Ocean": "",
-  "Lil Nas X": "",
-  "Cardi B": "",
-  "Nicki Minaj": "",
-  "Megan Thee Stallion": "",
-  "Kanye West": "",
-  "Jay-Z": "",
-  "Eminem": "",
-  "Lady Gaga": "",
-  "Bruno Mars": "",
-  "Miley Cyrus": "",
-  "Selena Gomez": "",
-  "Demi Lovato": "",
-  "Shawn Mendes": "",
-  "Camila Cabello": "",
-  "Halsey": "",
-  "Lorde": "",
-  "Charli XCX": "",
-  "Coldplay": "",
-  "Imagine Dragons": "",
-  "Maroon 5": "",
-  "OneRepublic": "",
-  "Arctic Monkeys": "",
-  "The 1975": "",
-  "Tame Impala": "",
-  "Glass Animals": "",
-  "FINNEAS": "",
-  "Jack Harlow": "",
-  "Sabrina Carpenter": "",
-  "Tate McRae": "",
-  "Chappell Roan": "",
-  "Ice Spice": "",
-  "21 Savage": "",
-  "Future": "",
-  "Metro Boomin": "",
-  "Morgan Wallen": "",
-  "Luke Combs": "",
-  "Zach Bryan": "",
-  "Peso Pluma": "",
-  "Karol G": "",
-  "Shakira": "",
-  "Rauw Alejandro": "",
-  "Anitta": "",
-  "Latto": "",
-  "GloRilla": "",
-  "Sexyy Red": "",
-  "Coi Leray": "",
-  "Flo Milli": "",
-  "BTS": "",
-  "BLACKPINK": "",
-  "NewJeans": "",
-  "Stray Kids": "",
-  "TWICE": "",
-  "SEVENTEEN": "",
-  "LE SSERAFIM": "",
-  "(G)I-DLE": "",
-  "Jungkook": "",
-  "Jennie": "",
-  "Lisa": "",
-  "aespa": "",
-  "J Balvin": "",
-  "Maluma": "",
-  "Rosalía": "",
-  "Feid": "",
-  "Myke Towers": "",
-  "Young Miko": "",
-  "Ozuna": "",
-  "Bizarrap": "",
-  "Calvin Harris": "",
-  "David Guetta": "",
-  "Skrillex": "",
-  "Diplo": "",
-  "Zedd": "",
-  "Martin Garrix": "",
-  "Bob Marley": "",
-  "Sean Paul": "",
-  "Koffee": "",
-  "Shaggy": "",
-  "Popcaan": "",
-  "Burna Boy": "",
-  "Wizkid": "",
-  "Davido": "",
-  "Rema": "",
-  "Tems": "",
-  "Asake": "",
-  "Omah Lay": "",
-  "Ella Langley": "",
-  "Riley Green": "",
-  "Zack Bryan": "",
-  "zack bryan": "",
-  "Kacey Musgraves": "",
-  "Chris Stapleton": "",
-  "Lainey Wilson": "",
-  "Jelly Roll": "",
-  "Bailey Zimmerman": "",
-  "Shaboozey": "",
-  "Tyler Childers": "",
-  "Cody Johnson": "",
-  "Megan Moroney": "",
-  "Kane Brown": "",
-  "Carrie Underwood": "",
-  "Dolly Parton": "",
-  "Johnny Cash": ""
+  "Charlee Pooth": "",
+  "Katee Perri": "",
+  "Troy Sivann": "",
+  "ZAYNE": "",
+  "Konan Grey": "",
+  "Keshah": "",
+  "Playboy Kartee": "",
+  "Lill Oozie Vert": "",
+  "Yung Thugg": "",
+  "A$AP Rockee": "",
+  "Lill Yotty": "",
+  "Popp Smoak": "",
+  "Joose WRLD": "",
+  "Gunnah": "",
+  "Lill Baybee": "",
+  "Zarah Larsun": "",
+  "Taelure Swif": "",
+  "Areana Granday": "",
+  "Bilee Eylish": "",
+  "Da Weeknd": "",
+  "Drayke": "",
+  "Justen Beiber": "",
+  "Edd Sheerin": "",
+  "Beyonsay": "",
+  "Rihana": "",
+  "Adell": "",
+  "Poast Maloan": "",
+  "Duah Leepa": "",
+  "Oliveeya Rodreego": "",
+  "Haree Stylz": "",
+  "Badd Bunee": "",
+  "Kendrik Lamarr": "",
+  "J. Koal": "",
+  "Traviss Skot": "",
+  "Dojah Kat": "",
+  "SIZZA": "",
+  "Lanah Del Rei": "",
+  "Franck Oshun": "",
+  "Lill Naz X": "",
+  "Kardi B": "",
+  "Nikki Minaje": "",
+  "Megun Da Stalyun": "",
+  "Kanyay Wes": "",
+  "Jey-Z": "",
+  "Emynem": "",
+  "Laydee Gahgah": "",
+  "Brunno Marz": "",
+  "Mylee Syrus": "",
+  "Seleena Gomezz": "",
+  "Demee Luvato": "",
+  "Shaun Mendez": "",
+  "Kameela Cabeyo": "",
+  "Halzee": "",
+  "Lorrde": "",
+  "Charlee XCX": "",
+  "Koldplay": "",
+  "Imajine Dragonz": "",
+  "Marune 5": "",
+  "WunRepublik": "",
+  "Arktik Monkees": "",
+  "Da 1975": "",
+  "Tayme Impalah": "",
+  "Glas Anemals": "",
+  "FINEAS": "",
+  "Jak Harlo": "",
+  "Sabreena Carpentur": "",
+  "Tayt McRae": "",
+  "Chapel Rone": "",
+  "Ise Spyce": "",
+  "21 Savij": "",
+  "Fyoochur": "",
+  "Metrow Boomen": "",
+  "Morgen Walen": "",
+  "Luuk Koombs": "",
+  "Zak Bryen": "",
+  "Pesso Plooma": "",
+  "Karoll G": "",
+  "Shakeera": "",
+  "Raww Alehandro": "",
+  "Aneeta": "",
+  "Lattow": "",
+  "GloRilah": "",
+  "Sexee Redd": "",
+  "Koi Lerai": "",
+  "Floh Mili": "",
+  "B.T.Z": "",
+  "BLAKPYNK": "",
+  "NuJeanz": "",
+  "Strei Kidz": "",
+  "TWYCE": "",
+  "SEVENTENE": "",
+  "LE SERAFEEM": "",
+  "(J)I-DULL": "",
+  "Jungcook": "",
+  "Jenee": "",
+  "Leesah": "",
+  "ayspa": "",
+  "J Balven": "",
+  "Malumah": "",
+  "Rosaleea": "",
+  "Feyd": "",
+  "Myke Towerz": "",
+  "Yung Meeko": "",
+  "Ozunah": "",
+  "Bizarap": "",
+  "Kalvin Haris": "",
+  "Dayvid Getta": "",
+  "Skrilex": "",
+  "Diplow": "",
+  "Zed": "",
+  "Marten Garix": "",
+  "Bobb Marlee": "",
+  "Shawn Pawl": "",
+  "Kofee": "",
+  "Shagee": "",
+  "Popkaan": "",
+  "Burnah Boi": "",
+  "Wizkyd": "",
+  "Daveedo": "",
+  "Remah": "",
+  "Temz": "",
+  "Asakay": "",
+  "Omah Lai": "",
+  "Elah Langlee": "",
+  "Rylee Grene": "",
+  "Kasee Musgravez": "",
+  "Kris Stapilton": "",
+  "Laney Wilsen": "",
+  "Jelee Rohl": "",
+  "Baylee Zimmermin": "",
+  "Shaboozy": "",
+  "Tylor Childurs": "",
+  "Kodee Jonson": "",
+  "Megun Moronee": "",
+  "Kaine Broun": "",
+  "Karee Underwud": "",
+  "Dolee Partin": "",
+  "Jony Kash": ""
 };
 export const NPC_ERAS: Record<string, { start: number, end: number, genre: string, image: string }> = {
-  "Tyler, the Creator": {"start":2009,"end":2050,"genre":"Hip Hop","image":""},
-  "XXXTENTACION": {"start":2016,"end":2018,"genre":"Hip Hop","image":""},
-  "Mac Miller": {"start":2010,"end":2018,"genre":"Hip Hop","image":""},
-  "Avicii": {"start":2010,"end":2018,"genre":"Electronic","image":""},
-  "Ella Langley": {"start":2021,"end":2050,"genre":"Country","image":""},
-  "Riley Green": {"start":2018,"end":2050,"genre":"Country","image":""},
-  "Morgan Wallen": {"start":2016,"end":2050,"genre":"Country","image":""},
-  "Luke Combs": {"start":2016,"end":2050,"genre":"Country","image":""},
-  "Zach Bryan": {"start":2019,"end":2050,"genre":"Country","image":""},
-  "Kacey Musgraves": {"start":2012,"end":2050,"genre":"Country","image":""},
-  "Chris Stapleton": {"start":2015,"end":2050,"genre":"Country","image":""},
-  "Lainey Wilson": {"start":2018,"end":2050,"genre":"Country","image":""},
-  "Jelly Roll": {"start":2010,"end":2050,"genre":"Country","image":""},
-  "Bailey Zimmerman": {"start":2021,"end":2050,"genre":"Country","image":""},
-  "Shaboozey": {"start":2018,"end":2050,"genre":"Country","image":""},
-  "Tyler Childers": {"start":2017,"end":2050,"genre":"Country","image":""},
-  "Cody Johnson": {"start":2011,"end":2050,"genre":"Country","image":""},
-  "Megan Moroney": {"start":2022,"end":2050,"genre":"Country","image":""},
-  "Kane Brown": {"start":2015,"end":2050,"genre":"Country","image":""},
-  "Carrie Underwood": {"start":2005,"end":2050,"genre":"Country","image":""},
-  "Dolly Parton": {"start":1967,"end":2050,"genre":"Country","image":""},
-  "Johnny Cash": {"start":1955,"end":2003,"genre":"Country","image":""},
-  "Shania Twain": {"start":1993,"end":2050,"genre":"Country","image":""},
-  "Amy Winehouse": {"start":2003,"end":2011,"genre":"R&B","image":""},
-  "George Michael": {"start":1981,"end":2016,"genre":"Pop","image":""},
-  "David Bowie": {"start":1967,"end":2016,"genre":"Rock","image":""},
-  "John Lennon": {"start":1960,"end":1980,"genre":"Rock","image":""},
-  "Freddie Mercury": {"start":1970,"end":1991,"genre":"Rock","image":""},
-  "Chester Bennington": {"start":1996,"end":2017,"genre":"Rock","image":""},
-  "Nipsey Hussle": {"start":2008,"end":2019,"genre":"Hip Hop","image":""},
-  "Elton John": {"start":1969,"end":2050,"genre":"Pop","image":""},
-  "Stevie Wonder": {"start":1962,"end":2050,"genre":"R&B","image":""},
-  "Fleetwood Mac": {"start":1967,"end":2022,"genre":"Rock","image":""},
-  "Queen": {"start":1970,"end":1991,"genre":"Rock","image":""},
-  "ABBA": {"start":1972,"end":2050,"genre":"Pop","image":""},
-  "Pink Floyd": {"start":1967,"end":2014,"genre":"Rock","image":""},
-  "Led Zeppelin": {"start":1968,"end":1980,"genre":"Rock","image":""},
-  "Bruce Springsteen": {"start":1973,"end":2050,"genre":"Rock","image":""},
-  "U2": {"start":1980,"end":2050,"genre":"Rock","image":""},
-  "Phil Collins": {"start":1981,"end":2050,"genre":"Pop","image":""},
-  "Bon Jovi": {"start":1983,"end":2050,"genre":"Rock","image":""},
-  "Guns N' Roses": {"start":1987,"end":2050,"genre":"Rock","image":""},
-  "Janet Jackson": {"start":1982,"end":2050,"genre":"Pop","image":""},
-  "Oasis": {"start":1994,"end":2009,"genre":"Rock","image":""},
-  "Radiohead": {"start":1992,"end":2050,"genre":"Rock","image":""},
-  "Snoop Dogg": {"start":1992,"end":2050,"genre":"Hip Hop","image":""},
-  "Destiny's Child": {"start":1997,"end":2005,"genre":"R&B","image":""},
-  "Linkin Park": {"start":2000,"end":2017,"genre":"Rock","image":""},
-  "Alicia Keys": {"start":2001,"end":2050,"genre":"R&B","image":""},
-  "Usher": {"start":1994,"end":2050,"genre":"R&B","image":""},
-  "OutKast": {"start":1994,"end":2006,"genre":"Hip Hop","image":""},
-  "50 Cent": {"start":2003,"end":2050,"genre":"Hip Hop","image":""},
-  "Green Day": {"start":1994,"end":2050,"genre":"Rock","image":""},
+  "Tylor, da Kreator": {"start":2009,"end":2050,"genre":"Hip Hop","image":""},
+  "XXXTENTASHUN": {"start":2016,"end":2018,"genre":"Hip Hop","image":""},
+  "Mak Miler": {"start":2010,"end":2018,"genre":"Hip Hop","image":""},
+  "Aveechee": {"start":2010,"end":2018,"genre":"Electronic","image":""},
+  "Elah Langlee": {"start":2021,"end":2050,"genre":"Country","image":""},
+  "Rylee Grene": {"start":2018,"end":2050,"genre":"Country","image":""},
+  "Morgen Walen": {"start":2016,"end":2050,"genre":"Country","image":""},
+  "Luuk Koombs": {"start":2016,"end":2050,"genre":"Country","image":""},
+  "Zak Bryen": {"start":2019,"end":2050,"genre":"Country","image":""},
+  "Kasee Musgravez": {"start":2012,"end":2050,"genre":"Country","image":""},
+  "Kris Stapilton": {"start":2015,"end":2050,"genre":"Country","image":""},
+  "Laney Wilsen": {"start":2018,"end":2050,"genre":"Country","image":""},
+  "Jelee Rohl": {"start":2010,"end":2050,"genre":"Country","image":""},
+  "Baylee Zimmermin": {"start":2021,"end":2050,"genre":"Country","image":""},
+  "Shaboozy": {"start":2018,"end":2050,"genre":"Country","image":""},
+  "Tylor Childurs": {"start":2017,"end":2050,"genre":"Country","image":""},
+  "Kodee Jonson": {"start":2011,"end":2050,"genre":"Country","image":""},
+  "Megun Moronee": {"start":2022,"end":2050,"genre":"Country","image":""},
+  "Kaine Broun": {"start":2015,"end":2050,"genre":"Country","image":""},
+  "Karee Underwud": {"start":2005,"end":2050,"genre":"Country","image":""},
+  "Dolee Partin": {"start":1967,"end":2050,"genre":"Country","image":""},
+  "Jony Kash": {"start":1955,"end":2003,"genre":"Country","image":""},
+  "Shanaya Twayne": {"start":1993,"end":2050,"genre":"Country","image":""},
+  "Amee Wynehouse": {"start":2003,"end":2011,"genre":"R&B","image":""},
+  "Jorj Mychael": {"start":1981,"end":2016,"genre":"Pop","image":""},
+  "Dayvid Boey": {"start":1967,"end":2016,"genre":"Rock","image":""},
+  "Jon Lenon": {"start":1960,"end":1980,"genre":"Rock","image":""},
+  "Fredee Merkury": {"start":1970,"end":1991,"genre":"Rock","image":""},
+  "Chestor Benington": {"start":1996,"end":2017,"genre":"Rock","image":""},
+  "Nipsee Husel": {"start":2008,"end":2019,"genre":"Hip Hop","image":""},
+  "Elten Jon": {"start":1969,"end":2050,"genre":"Pop","image":""},
+  "Steevee Wondur": {"start":1962,"end":2050,"genre":"R&B","image":""},
+  "Fleetwud Mak": {"start":1967,"end":2022,"genre":"Rock","image":""},
+  "Kween": {"start":1970,"end":1991,"genre":"Rock","image":""},
+  "ABBAA": {"start":1972,"end":2050,"genre":"Pop","image":""},
+  "Pynk Floid": {"start":1967,"end":2014,"genre":"Rock","image":""},
+  "Led Zepelin": {"start":1968,"end":1980,"genre":"Rock","image":""},
+  "Bruse Springstien": {"start":1973,"end":2050,"genre":"Rock","image":""},
+  "You2": {"start":1980,"end":2050,"genre":"Rock","image":""},
+  "Phill Kolins": {"start":1981,"end":2050,"genre":"Pop","image":""},
+  "Bon Jovee": {"start":1983,"end":2050,"genre":"Rock","image":""},
+  "Gunz N' Rozez": {"start":1987,"end":2050,"genre":"Rock","image":""},
+  "Janett Jaxon": {"start":1982,"end":2050,"genre":"Pop","image":""},
+  "Oasys": {"start":1994,"end":2009,"genre":"Rock","image":""},
+  "Raydiohed": {"start":1992,"end":2050,"genre":"Rock","image":""},
+  "Snoope Dog": {"start":1992,"end":2050,"genre":"Hip Hop","image":""},
+  "Destinee's Chyld": {"start":1997,"end":2005,"genre":"R&B","image":""},
+  "Lynkin Parc": {"start":2000,"end":2017,"genre":"Rock","image":""},
+  "Aleesha Keyz": {"start":2001,"end":2050,"genre":"R&B","image":""},
+  "Ushur": {"start":1994,"end":2050,"genre":"R&B","image":""},
+  "OwtKast": {"start":1994,"end":2006,"genre":"Hip Hop","image":""},
+  "50 Sent": {"start":2003,"end":2050,"genre":"Hip Hop","image":""},
+  "Grene Dai": {"start":1994,"end":2050,"genre":"Rock","image":""},
 
-  "Michael Jackson": {
+  "Mychael Jaxon": {
     "start": 1964,
     "end": 2009,
     "genre": "Pop",
     "image": ""
   },
-  "Prince": {
+  "Prinse": {
     "start": 1978,
     "end": 2016,
     "genre": "Pop",
     "image": ""
   },
-  "Madonna": {
+  "Madonah": {
     "start": 1982,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Whitney Houston": {
+  "Whitnee Hooston": {
     "start": 1985,
     "end": 2012,
     "genre": "R&B",
     "image": ""
   },
-  "Nirvana": {
+  "Nirvanah": {
     "start": 1987,
     "end": 1994,
     "genre": "Rock",
     "image": ""
   },
-  "Tupac": {
+  "Toopak": {
     "start": 1991,
     "end": 1996,
     "genre": "Hip Hop",
     "image": ""
   },
-  "The Notorious B.I.G.": {
+  "Da Notorius B.I.G.": {
     "start": 1993,
     "end": 1997,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Britney Spears": {
+  "Brittnee Speers": {
     "start": 1998,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Eminem": {
+  "Emynem": {
     "start": 1999,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Kanye West": {
+  "Kanyay Wes": {
     "start": 2004,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Drake": {
+  "Drayke": {
     "start": 2009,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Taylor Swift": {
+  "Taelure Swif": {
     "start": 2006,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Ariana Grande": {
+  "Areana Granday": {
     "start": 2013,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Billie Eilish": {
+  "Bilee Eylish": {
     "start": 2017,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "The Weeknd": {
+  "Da Weeknd": {
     "start": 2011,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Justin Bieber": {
+  "Justen Beiber": {
     "start": 2009,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Ed Sheeran": {
+  "Edd Sheerin": {
     "start": 2011,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Beyoncé": {
+  "Beyonsay": {
     "start": 1997,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Rihanna": {
+  "Rihana": {
     "start": 2005,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Adele": {
+  "Adell": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Post Malone": {
+  "Poast Maloan": {
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Dua Lipa": {
+  "Duah Leepa": {
     "start": 2017,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Olivia Rodrigo": {
+  "Oliveeya Rodreego": {
     "start": 2021,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Harry Styles": {
+  "Haree Stylz": {
     "start": 2010,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Bad Bunny": {
+  "Badd Bunee": {
     "start": 2017,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Kendrick Lamar": {
+  "Kendrik Lamarr": {
     "start": 2011,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "J. Cole": {
+  "J. Koal": {
     "start": 2010,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Travis Scott": {
+  "Traviss Skot": {
     "start": 2013,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Doja Cat": {
+  "Dojah Kat": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "SZA": {
+  "SIZZA": {
     "start": 2014,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Lana Del Rey": {
+  "Lanah Del Rei": {
     "start": 2011,
     "end": 2050,
     "genre": "Indie",
     "image": ""
   },
-  "Frank Ocean": {
+  "Franck Oshun": {
     "start": 2011,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Lil Nas X": {
+  "Lill Naz X": {
     "start": 2019,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Cardi B": {
+  "Kardi B": {
     "start": 2017,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Nicki Minaj": {
+  "Nikki Minaje": {
     "start": 2010,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Megan Thee Stallion": {
+  "Megun Da Stalyun": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Jay-Z": {
+  "Jey-Z": {
     "start": 1996,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Lady Gaga": {
+  "Laydee Gahgah": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Bruno Mars": {
+  "Brunno Marz": {
     "start": 2010,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Miley Cyrus": {
+  "Mylee Syrus": {
     "start": 2007,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Selena Gomez": {
+  "Seleena Gomezz": {
     "start": 2009,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Demi Lovato": {
+  "Demee Luvato": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Shawn Mendes": {
+  "Shaun Mendez": {
     "start": 2014,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Camila Cabello": {
+  "Kameela Cabeyo": {
     "start": 2017,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Halsey": {
+  "Halzee": {
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Lorde": {
+  "Lorrde": {
     "start": 2013,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Charli XCX": {
+  "Charlee XCX": {
     "start": 2013,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Coldplay": {
+  "Koldplay": {
     "start": 2000,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Imagine Dragons": {
+  "Imajine Dragonz": {
     "start": 2012,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Maroon 5": {
+  "Marune 5": {
     "start": 2002,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "OneRepublic": {
+  "WunRepublik": {
     "start": 2007,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Arctic Monkeys": {
+  "Arktik Monkees": {
     "start": 2006,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "The 1975": {
+  "Da 1975": {
     "start": 2013,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Tame Impala": {
+  "Tayme Impalah": {
     "start": 2010,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Glass Animals": {
+  "Glas Anemals": {
     "start": 2014,
     "end": 2050,
     "genre": "Indie",
     "image": ""
   },
-  "FINNEAS": {
+  "FINEAS": {
     "start": 2018,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Jack Harlow": {
+  "Jak Harlo": {
     "start": 2020,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Sabrina Carpenter": {
+  "Sabreena Carpentur": {
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Tate McRae": {
+  "Tayt McRae": {
     "start": 2020,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Chappell Roan": {
+  "Chapel Rone": {
     "start": 2022,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Ice Spice": {
+  "Ise Spyce": {
     "start": 2022,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "21 Savage": {
+  "21 Savij": {
     "start": 2016,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Future": {
+  "Fyoochur": {
     "start": 2012,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Metro Boomin": {
+  "Metrow Boomen": {
     "start": 2013,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Peso Pluma": {
+  "Pesso Plooma": {
     "start": 2023,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Karol G": {
+  "Karoll G": {
     "start": 2017,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Shakira": {
+  "Shakeera": {
     "start": 1995,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Rauw Alejandro": {
+  "Raww Alehandro": {
     "start": 2019,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Anitta": {
+  "Aneeta": {
     "start": 2015,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Latto": {
+  "Lattow": {
     "start": 2020,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "GloRilla": {
+  "GloRilah": {
     "start": 2022,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Sexyy Red": {
+  "Sexee Redd": {
     "start": 2023,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Coi Leray": {
+  "Koi Lerai": {
     "start": 2021,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Flo Milli": {
+  "Floh Mili": {
     "start": 2020,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Charlie Puth": {
+  "Charlee Pooth": {
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Katy Perry": {
+  "Katee Perri": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Troye Sivan": {
+  "Troy Sivann": {
     "start": 2014,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "ZAYN": {
+  "ZAYNE": {
     "start": 2016,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Conan Gray": {
+  "Konan Grey": {
     "start": 2020,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Kesha": {
+  "Keshah": {
     "start": 2009,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Playboi Carti": {
+  "Playboy Kartee": {
     "start": 2017,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Lil Uzi Vert": {
+  "Lill Oozie Vert": {
     "start": 2016,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Young Thug": {
+  "Yung Thugg": {
     "start": 2014,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "A$AP Rocky": {
+  "A$AP Rockee": {
     "start": 2011,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Lil Yachty": {
+  "Lill Yotty": {
     "start": 2016,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Pop Smoke": {
+  "Popp Smoak": {
     "start": 2019,
     "end": 2020,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Juice WRLD": {
+  "Joose WRLD": {
     "start": 2018,
     "end": 2019,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Gunna": {
+  "Gunnah": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Lil Baby": {
+  "Lill Baybee": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "BTS": {
+  "B.T.Z": {
     "start": 2013,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "BLACKPINK": {
+  "BLAKPYNK": {
     "start": 2016,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "NewJeans": {
+  "NuJeanz": {
     "start": 2022,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "Stray Kids": {
+  "Strei Kidz": {
     "start": 2018,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "TWICE": {
+  "TWYCE": {
     "start": 2015,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "SEVENTEEN": {
+  "SEVENTENE": {
     "start": 2015,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "LE SSERAFIM": {
+  "LE SERAFEEM": {
     "start": 2022,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "(G)I-DLE": {
+  "(J)I-DULL": {
     "start": 2018,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "Jungkook": {
+  "Jungcook": {
     "start": 2013,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "Jennie": {
+  "Jenee": {
     "start": 2016,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "Lisa": {
+  "Leesah": {
     "start": 2016,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "aespa": {
+  "ayspa": {
     "start": 2020,
     "end": 2050,
     "genre": "K-Pop",
     "image": ""
   },
-  "J Balvin": {
+  "J Balven": {
     "start": 2009,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Maluma": {
+  "Malumah": {
     "start": 2012,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Rosalía": {
+  "Rosaleea": {
     "start": 2017,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Feid": {
+  "Feyd": {
     "start": 2015,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Myke Towers": {
+  "Myke Towerz": {
     "start": 2016,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Young Miko": {
+  "Yung Meeko": {
     "start": 2021,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Ozuna": {
+  "Ozunah": {
     "start": 2015,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Bizarrap": {
+  "Bizarap": {
     "start": 2018,
     "end": 2050,
     "genre": "Latin",
     "image": ""
   },
-  "Calvin Harris": {
+  "Kalvin Haris": {
     "start": 2007,
     "end": 2050,
     "genre": "Electronic",
     "image": ""
   },
-  "David Guetta": {
+  "Dayvid Getta": {
     "start": 2002,
     "end": 2050,
     "genre": "Electronic",
     "image": ""
   },
-  "Skrillex": {
+  "Skrilex": {
     "start": 2010,
     "end": 2050,
     "genre": "Electronic",
     "image": ""
   },
-  "Diplo": {
+  "Diplow": {
     "start": 2004,
     "end": 2050,
     "genre": "Electronic",
     "image": ""
   },
-  "Zedd": {
+  "Zed": {
     "start": 2012,
     "end": 2050,
     "genre": "Electronic",
     "image": ""
   },
-  "Martin Garrix": {
+  "Marten Garix": {
     "start": 2013,
     "end": 2050,
     "genre": "Electronic",
     "image": ""
   },
-  "Bob Marley": {
+  "Bobb Marlee": {
     "start": 1962,
     "end": 1981,
     "genre": "Reggae",
     "image": ""
   },
-  "Sean Paul": {
+  "Shawn Pawl": {
     "start": 1996,
     "end": 2050,
     "genre": "Reggae",
     "image": ""
   },
-  "Koffee": {
+  "Kofee": {
     "start": 2018,
     "end": 2050,
     "genre": "Reggae",
     "image": ""
   },
-  "Shaggy": {
+  "Shagee": {
     "start": 1993,
     "end": 2050,
     "genre": "Reggae",
     "image": ""
   },
-  "Popcaan": {
+  "Popkaan": {
     "start": 2010,
     "end": 2050,
     "genre": "Reggae",
     "image": ""
   },
-  "Burna Boy": {
+  "Burnah Boi": {
     "start": 2012,
     "end": 2050,
     "genre": "Afrobeats",
     "image": ""
   },
-  "Wizkid": {
+  "Wizkyd": {
     "start": 2010,
     "end": 2050,
     "genre": "Afrobeats",
     "image": ""
   },
-  "Davido": {
+  "Daveedo": {
     "start": 2011,
     "end": 2050,
     "genre": "Afrobeats",
     "image": ""
   },
-  "Rema": {
+  "Remah": {
     "start": 2019,
     "end": 2050,
     "genre": "Afrobeats",
     "image": ""
   },
-  "Tems": {
+  "Temz": {
     "start": 2018,
     "end": 2050,
     "genre": "Afrobeats",
     "image": ""
   },
-  "Asake": {
+  "Asakay": {
     "start": 2020,
     "end": 2050,
     "genre": "Afrobeats",
     "image": ""
   },
-  "Omah Lay": {
+  "Omah Lai": {
     "start": 2020,
     "end": 2050,
     "genre": "Afrobeats",
@@ -1836,28 +1827,28 @@ export const NPC_ERAS: Record<string, { start: number, end: number, genre: strin
 // moreImages patch
 
 Object.entries({
-  "Charlie Puth": "",
-  "Katy Perry": "",
-  "Troye Sivan": "",
-  "ZAYN": "",
-  "Conan Gray": "",
-  "Kesha": "",
+  "Charlee Pooth": "",
+  "Katee Perri": "",
+  "Troy Sivann": "",
+  "ZAYNE": "",
+  "Konan Grey": "",
+  "Keshah": "",
   "Ke$ha": "",
-  "Playboi Carti": "",
-  "Lil Uzi Vert": "",
-  "Young Thug": "",
-  "A$AP Rocky": "",
-  "Lil Yachty": "",
-  "Pop Smoke": "",
-  "Juice WRLD": "",
-  "Gunna": "",
-  "Lil Baby": "",
-  "AC/DC": "",
-  "Missy Elliott": "",
-  "Christina Aguilera": "",
-  "Zach Bryan": "",
-  "Snoop Dogg": "",
-  "Mariah Carey": ""
+  "Playboy Kartee": "",
+  "Lill Oozie Vert": "",
+  "Yung Thugg": "",
+  "A$AP Rockee": "",
+  "Lill Yotty": "",
+  "Popp Smoak": "",
+  "Joose WRLD": "",
+  "Gunnah": "",
+  "Lill Baybee": "",
+  "AC/DZ": "",
+  "Misee Eliott": "",
+  "Kristina Agulera": "",
+  "Zak Bryen": "",
+  "Snoope Dog": "",
+  "Mariyah Karey": ""
 }).forEach(([name, image]) => {
   if (image) {
     NPC_ARTIST_IMAGES[name] = image;
@@ -1865,320 +1856,320 @@ Object.entries({
 });
 
 // Eras new additions
-Object.assign(NPC_ERAS, {"Aretha Franklin":{"start":1961,"end":2018,"genre":"R&B","image":""},"Diana Ross":{"start":1970,"end":2050,"genre":"R&B","image":""},"Bee Gees":{"start":1965,"end":2003,"genre":"Pop","image":""},"The Rolling Stones":{"start":1962,"end":2050,"genre":"Rock","image":""},"Eagles":{"start":1971,"end":2050,"genre":"Rock","image":""},"Donna Summer":{"start":1974,"end":2012,"genre":"Pop","image":""},"Tina Turner":{"start":1984,"end":2023,"genre":"Rock","image":""},"Cyndi Lauper":{"start":1983,"end":2050,"genre":"Pop","image":""},"Cher":{"start":1965,"end":2050,"genre":"Pop","image":""},"Def Leppard":{"start":1980,"end":2050,"genre":"Rock","image":""},"AC/DC":{"start":1973,"end":2050,"genre":"Rock","image":""},"Shania Twain":{"start":1993,"end":2050,"genre":"Country","image":""},"No Doubt":{"start":1992,"end":2012,"genre":"Pop","image":""},"Aaliyah":{"start":1994,"end":2001,"genre":"R&B","image":""},"Lauryn Hill":{"start":1998,"end":2050,"genre":"R&B","image":""},"Pearl Jam":{"start":1991,"end":2050,"genre":"Rock","image":""},"Red Hot Chili Peppers":{"start":1984,"end":2050,"genre":"Rock","image":""},"Eminem":{"start":1999,"end":2050,"genre":"Hip Hop","image":""},"Christina Aguilera":{"start":1999,"end":2050,"genre":"Pop","image":""},"Kelly Clarkson":{"start":2002,"end":2050,"genre":"Pop","image":""},"Avril Lavigne":{"start":2002,"end":2050,"genre":"Rock","image":""},"P!nk":{"start":2000,"end":2050,"genre":"Pop","image":""},"Justin Timberlake":{"start":2002,"end":2050,"genre":"Pop","image":""},"Missy Elliott":{"start":1997,"end":2050,"genre":"Hip Hop","image":""}}, {
-  "David Bowie": {
+Object.assign(NPC_ERAS, {"Areetha Franklyn":{"start":1961,"end":2018,"genre":"R&B","image":""},"Dianna Ros":{"start":1970,"end":2050,"genre":"R&B","image":""},"Bea Geez":{"start":1965,"end":2003,"genre":"Pop","image":""},"Da Rollin Stoanz":{"start":1962,"end":2050,"genre":"Rock","image":""},"Eegles":{"start":1971,"end":2050,"genre":"Rock","image":""},"Donah Summur":{"start":1974,"end":2012,"genre":"Pop","image":""},"Teena Turnur":{"start":1984,"end":2023,"genre":"Rock","image":""},"Syndi Lawper":{"start":1983,"end":2050,"genre":"Pop","image":""},"Cherr":{"start":1965,"end":2050,"genre":"Pop","image":""},"Deff Lepard":{"start":1980,"end":2050,"genre":"Rock","image":""},"AC/DZ":{"start":1973,"end":2050,"genre":"Rock","image":""},"Shanaya Twayne":{"start":1993,"end":2050,"genre":"Country","image":""},"No Dowt":{"start":1992,"end":2012,"genre":"Pop","image":""},"Aaleyah":{"start":1994,"end":2001,"genre":"R&B","image":""},"Loren Hil":{"start":1998,"end":2050,"genre":"R&B","image":""},"Purl Jamm":{"start":1991,"end":2050,"genre":"Rock","image":""},"Red Hott Chilee Pepers":{"start":1984,"end":2050,"genre":"Rock","image":""},"Emynem":{"start":1999,"end":2050,"genre":"Hip Hop","image":""},"Kristina Agulera":{"start":1999,"end":2050,"genre":"Pop","image":""},"Kelee Clarksen":{"start":2002,"end":2050,"genre":"Pop","image":""},"Avrell Laveen":{"start":2002,"end":2050,"genre":"Rock","image":""},"P!nck":{"start":2000,"end":2050,"genre":"Pop","image":""},"Justen Timburlake":{"start":2002,"end":2050,"genre":"Pop","image":""},"Misee Eliott":{"start":1997,"end":2050,"genre":"Hip Hop","image":""}}, {
+  "Dayvid Boey": {
     "start": 1969,
     "end": 2016,
     "genre": "Rock",
     "image": ""
   },
-  "Elton John": {
+  "Elten Jon": {
     "start": 1969,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Stevie Wonder": {
+  "Steevee Wondur": {
     "start": 1962,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Fleetwood Mac": {
+  "Fleetwud Mak": {
     "start": 1968,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Queen": {
+  "Kween": {
     "start": 1973,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "ABBA": {
+  "ABBAA": {
     "start": 1972,
     "end": 1982,
     "genre": "Pop",
     "image": ""
   },
-  "Pink Floyd": {
+  "Pynk Floid": {
     "start": 1967,
     "end": 2014,
     "genre": "Rock",
     "image": ""
   },
-  "Led Zeppelin": {
+  "Led Zepelin": {
     "start": 1969,
     "end": 1980,
     "genre": "Rock",
     "image": ""
   },
-  "Bruce Springsteen": {
+  "Bruse Springstien": {
     "start": 1973,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "U2": {
+  "You2": {
     "start": 1980,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "George Michael": {
+  "Jorj Mychael": {
     "start": 1982,
     "end": 2016,
     "genre": "Pop",
     "image": ""
   },
-  "Phil Collins": {
+  "Phill Kolins": {
     "start": 1981,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Bon Jovi": {
+  "Bon Jovee": {
     "start": 1984,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Guns N' Roses": {
+  "Gunz N' Rozez": {
     "start": 1987,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Janet Jackson": {
+  "Janett Jaxon": {
     "start": 1982,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Mariah Carey": {
+  "Mariyah Karey": {
     "start": 1990,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Celine Dion": {
+  "Seleene Deeon": {
     "start": 1990,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Spice Girls": {
+  "Spyce Gurlz": {
     "start": 1996,
     "end": 2000,
     "genre": "Pop",
     "image": ""
   },
-  "TLC": {
+  "TLZ": {
     "start": 1992,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Oasis": {
+  "Oasys": {
     "start": 1994,
     "end": 2009,
     "genre": "Rock",
     "image": ""
   },
-  "Radiohead": {
+  "Raydiohed": {
     "start": 1992,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Snoop Dogg": {
+  "Snoope Dog": {
     "start": 1992,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Jay-Z": {
+  "Jey-Z": {
     "start": 1996,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Destiny's Child": {
+  "Destinee's Chyld": {
     "start": 1997,
     "end": 2006,
     "genre": "R&B",
     "image": ""
   },
-  "Beyoncé": {
+  "Beyonsay": {
     "start": 2003,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Rihanna": {
+  "Rihana": {
     "start": 2005,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Coldplay": {
+  "Koldplay": {
     "start": 2000,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Linkin Park": {
+  "Lynkin Parc": {
     "start": 2000,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Alicia Keys": {
+  "Aleesha Keyz": {
     "start": 2001,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Usher": {
+  "Ushur": {
     "start": 1994,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "OutKast": {
+  "OwtKast": {
     "start": 1994,
     "end": 2014,
     "genre": "Hip Hop",
     "image": ""
   },
-  "50 Cent": {
+  "50 Sent": {
     "start": 2003,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Green Day": {
+  "Grene Dai": {
     "start": 1994,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Lady Gaga": {
+  "Laydee Gahgah": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Katy Perry": {
+  "Katee Perri": {
     "start": 2008,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Huda Mustafa": {
+  "Hudah Mostafa": {
     "start": 2025,
     "end": 2050,
     "genre": "Pop",
     "image": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60"
   },
-  "TRIM": {
+  "TRYM": {
     "start": 2025,
     "end": 2050,
     "genre": "Hip Hop",
     "image": "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60"
   },
-  "Sunshine Benzi": {
+  "Sunshyne Benzee": {
     "start": 2025,
     "end": 2050,
     "genre": "R&B",
     "image": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60"
   },
-  "Stunna Sandy": {
+  "Stuna Sandee": {
     "start": 2025,
     "end": 2050,
     "genre": "Hip Hop",
     "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60"
   },
-  "Charlie Puth": {
+  "Charlee Pooth": {
     "start": 2015,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Troye Sivan": {
+  "Troy Sivann": {
     "start": 2014,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "ZAYN": {
+  "ZAYNE": {
     "start": 2016,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Conan Gray": {
+  "Konan Grey": {
     "start": 2018,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Kesha": {
+  "Keshah": {
     "start": 2009,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Playboi Carti": {
+  "Playboy Kartee": {
     "start": 2017,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Lil Uzi Vert": {
+  "Lill Oozie Vert": {
     "start": 2015,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Young Thug": {
+  "Yung Thugg": {
     "start": 2014,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "A$AP Rocky": {
+  "A$AP Rockee": {
     "start": 2011,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Lil Yachty": {
+  "Lill Yotty": {
     "start": 2016,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Pop Smoke": {
+  "Popp Smoak": {
     "start": 2019,
     "end": 2020,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Juice WRLD": {
+  "Joose WRLD": {
     "start": 2018,
     "end": 2019,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Gunna": {
+  "Gunnah": {
     "start": 2018,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Lil Baby": {
+  "Lill Baybee": {
     "start": 2017,
     "end": 2050,
     "genre": "Hip Hop",
@@ -2190,145 +2181,145 @@ Object.assign(NPC_ERAS, {"Aretha Franklin":{"start":1961,"end":2018,"genre":"R&B
 
 // Eras extra additions
 Object.assign(NPC_ERAS, {
-  "Aretha Franklin": {
+  "Areetha Franklyn": {
     "start": 1961,
     "end": 2018,
     "genre": "R&B",
     "image": ""
   },
-  "Diana Ross": {
+  "Dianna Ros": {
     "start": 1970,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Bee Gees": {
+  "Bea Geez": {
     "start": 1965,
     "end": 2003,
     "genre": "Pop",
     "image": ""
   },
-  "The Rolling Stones": {
+  "Da Rollin Stoanz": {
     "start": 1962,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Eagles": {
+  "Eegles": {
     "start": 1971,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Donna Summer": {
+  "Donah Summur": {
     "start": 1974,
     "end": 2012,
     "genre": "Pop",
     "image": ""
   },
-  "Tina Turner": {
+  "Teena Turnur": {
     "start": 1984,
     "end": 2023,
     "genre": "Rock",
     "image": ""
   },
-  "Cyndi Lauper": {
+  "Syndi Lawper": {
     "start": 1983,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Cher": {
+  "Cherr": {
     "start": 1965,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Def Leppard": {
+  "Deff Lepard": {
     "start": 1980,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "AC/DC": {
+  "AC/DZ": {
     "start": 1973,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Shania Twain": {
+  "Shanaya Twayne": {
     "start": 1993,
     "end": 2050,
     "genre": "Country",
     "image": ""
   },
-  "No Doubt": {
+  "No Dowt": {
     "start": 1992,
     "end": 2012,
     "genre": "Pop",
     "image": ""
   },
-  "Aaliyah": {
+  "Aaleyah": {
     "start": 1994,
     "end": 2001,
     "genre": "R&B",
     "image": ""
   },
-  "Lauryn Hill": {
+  "Loren Hil": {
     "start": 1998,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Pearl Jam": {
+  "Purl Jamm": {
     "start": 1991,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Red Hot Chili Peppers": {
+  "Red Hott Chilee Pepers": {
     "start": 1984,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Eminem": {
+  "Emynem": {
     "start": 1999,
     "end": 2050,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Christina Aguilera": {
+  "Kristina Agulera": {
     "start": 1999,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Kelly Clarkson": {
+  "Kelee Clarksen": {
     "start": 2002,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Avril Lavigne": {
+  "Avrell Laveen": {
     "start": 2002,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "P!nk": {
+  "P!nck": {
     "start": 2000,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Justin Timberlake": {
+  "Justen Timburlake": {
     "start": 2002,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Missy Elliott": {
+  "Misee Eliott": {
     "start": 1997,
     "end": 2050,
     "genre": "Hip Hop",
@@ -2341,143 +2332,143 @@ Object.assign(NPC_ERAS, {
 // Patching 2025 artists
 
 Object.assign(NPC_ERAS, {
-  "Huda Mustafa": { ...NPC_ERAS["Huda Mustafa"], start: 2025 },
-  "Stunna Sandy": { ...NPC_ERAS["Stunna Sandy"], start: 2025 },
-  "Sunshine Benzi": { ...NPC_ERAS["Sunshine Benzi"], start: 2025 },
-  "TRIM": { ...NPC_ERAS["TRIM"], start: 2025 },
+  "Hudah Mostafa": { ...NPC_ERAS["Hudah Mostafa"], start: 2025 },
+  "Stuna Sandee": { ...NPC_ERAS["Stuna Sandee"], start: 2025 },
+  "Sunshyne Benzee": { ...NPC_ERAS["Sunshyne Benzee"], start: 2025 },
+  "TRYM": { ...NPC_ERAS["TRYM"], start: 2025 },
 });
 
 
 
 // More era additions
 Object.assign(NPC_ERAS, {
-  "The Beatles": {
+  "Da Beetles": {
     "start": 1962,
     "end": 1970,
     "genre": "Rock",
     "image": ""
   },
-  "The Beach Boys": {
+  "Da Beech Boyz": {
     "start": 1961,
     "end": 2012,
     "genre": "Pop",
     "image": ""
   },
-  "The Supremes": {
+  "Da Supreems": {
     "start": 1959,
     "end": 1977,
     "genre": "R&B",
     "image": ""
   },
-  "Jimi Hendrix": {
+  "Jimee Hendriks": {
     "start": 1963,
     "end": 1970,
     "genre": "Rock",
     "image": ""
   },
-  "Bob Dylan": {
+  "Bobb Dylen": {
     "start": 1961,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "The Jackson 5": {
+  "Da Jaxon 5": {
     "start": 1969,
     "end": 1989,
     "genre": "Pop",
     "image": ""
   },
-  "Aerosmith": {
+  "Aerosmythe": {
     "start": 1970,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "The Clash": {
+  "Da Klash": {
     "start": 1976,
     "end": 1986,
     "genre": "Rock",
     "image": ""
   },
-  "Ramones": {
+  "Ramoanz": {
     "start": 1974,
     "end": 1996,
     "genre": "Rock",
     "image": ""
   },
-  "Blondie": {
+  "Blondee": {
     "start": 1974,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Duran Duran": {
+  "Duran Durann": {
     "start": 1978,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "The Cure": {
+  "Da Kyure": {
     "start": 1978,
     "end": 2050,
     "genre": "Rock",
     "image": ""
   },
-  "Depeche Mode": {
+  "Depesh Moad": {
     "start": 1980,
     "end": 2050,
     "genre": "Electronic",
     "image": ""
   },
-  "The Smiths": {
+  "Da Smyths": {
     "start": 1982,
     "end": 1987,
     "genre": "Rock",
     "image": ""
   },
-  "INXS": {
+  "INXSS": {
     "start": 1977,
     "end": 2012,
     "genre": "Rock",
     "image": ""
   },
-  "TLC": {
+  "TLZ": {
     "start": 1991,
     "end": 2050,
     "genre": "R&B",
     "image": ""
   },
-  "Spice Girls": {
+  "Spyce Gurlz": {
     "start": 1994,
     "end": 2000,
     "genre": "Pop",
     "image": ""
   },
-  "Backstreet Boys": {
+  "Bakstreet Boyz": {
     "start": 1993,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "NSYNC": {
+  "NSINK": {
     "start": 1995,
     "end": 2002,
     "genre": "Pop",
     "image": ""
   },
-  "The Notorious B.I.G.": {
+  "Da Notorius B.I.G.": {
     "start": 1992,
     "end": 1997,
     "genre": "Hip Hop",
     "image": ""
   },
-  "Black Eyed Peas": {
+  "Blak Eyed Peez": {
     "start": 1995,
     "end": 2050,
     "genre": "Pop",
     "image": ""
   },
-  "Nelly": {
+  "Nelee": {
     "start": 1993,
     "end": 2050,
     "genre": "Hip Hop",
@@ -2519,44 +2510,924 @@ export const MUSIC_COVER_FALLBACKS = [
 ];
 
 export const ARTIST_NAME_ALIASES: Record<string, string> = {
-  "kesha": "Kesha",
-  "ke$ha": "Kesha",
-  "keha": "Kesha",
-  "ac/dc": "AC/DC",
-  "acdc": "AC/DC",
-  "ac dc": "AC/DC",
-  "ac-dc": "AC/DC",
-  "missy elliot": "Missy Elliott",
-  "missy elliott": "Missy Elliott",
-  "missy": "Missy Elliott",
-  "missyelliot": "Missy Elliott",
-  "missyelliott": "Missy Elliott",
-  "christina aguilera": "Christina Aguilera",
-  "xtina": "Christina Aguilera",
-  "christina": "Christina Aguilera",
-  "zack bryan": "Zach Bryan",
-  "zach bryan": "Zach Bryan",
-  "zac bryan": "Zach Bryan",
-  "zachary bryan": "Zach Bryan",
-  "lil baby": "Lil Baby",
-  "lilbaby": "Lil Baby",
-  "playboi carti": "Playboi Carti",
-  "playboy carti": "Playboi Carti",
-  "carti": "Playboi Carti",
-  "playboicarti": "Playboi Carti",
-  "snoop dog": "Snoop Dogg",
-  "snoop dogg": "Snoop Dogg",
-  "snoop lion": "Snoop Dogg",
-  "snoop": "Snoop Dogg",
-  "mariah carey": "Mariah Carey",
-  "mariah": "Mariah Carey",
-  "charlie puth": "Charlie Puth",
-  "charlie": "Charlie Puth",
-  "young thug": "Young Thug",
-  "youngthug": "Young Thug",
-  "thugger": "Young Thug",
-  "jeffery": "Young Thug",
+  "kesha": "Keshah",
+  "ke$ha": "Keshah",
+  "keha": "Keshah",
+  "keshah": "Keshah",
+  "ac/dc": "AC/DZ",
+  "acdc": "AC/DZ",
+  "ac dc": "AC/DZ",
+  "ac-dc": "AC/DZ",
+  "ac/dz": "AC/DZ",
+  "missy elliot": "Misee Eliott",
+  "missy elliott": "Misee Eliott",
+  "missy": "Misee Eliott",
+  "missyelliot": "Misee Eliott",
+  "missyelliott": "Misee Eliott",
+  "christina aguilera": "Kristina Agulera",
+  "xtina": "Kristina Agulera",
+  "christina": "Kristina Agulera",
+  "zack bryan": "Zak Bryen",
+  "zach bryan": "Zak Bryen",
+  "zac bryan": "Zak Bryen",
+  "zachary bryan": "Zak Bryen",
+  "lil baby": "Lill Baybee",
+  "lilbaby": "Lill Baybee",
+  "playboi carti": "Playboy Kartee",
+  "playboy carti": "Playboy Kartee",
+  "carti": "Playboy Kartee",
+  "playboicarti": "Playboy Kartee",
+  "snoop dog": "Snoope Dog",
+  "snoop dogg": "Snoope Dog",
+  "snoop lion": "Snoope Dog",
+  "snoop": "Snoope Dog",
+  "mariah carey": "Mariyah Karey",
+  "mariah": "Mariyah Karey",
+  "charlie puth": "Charlee Pooth",
+  "charlie": "Charlee Pooth",
+  "young thug": "Yung Thugg",
+  "youngthug": "Yung Thugg",
+  "thugger": "Yung Thugg",
+  "jeffery": "Yung Thugg",
+  "(g)i-dle": "(J)I-DULL",
+  "(j)i-dull": "(J)I-DULL",
+  "21 savage": "21 Savij",
+  "21 savij": "21 Savij",
+  "50 cent": "50 Sent",
+  "50 sent": "50 Sent",
+  "a$ap rocky": "A$AP Rockee",
+  "a$ap rockee": "A$AP Rockee",
+  "abba": "ABBAA",
+  "abbaa": "ABBAA",
+  "aj tracey": "AJ Tracie",
+  "aj tracie": "AJ Tracie",
+  "aaliyah": "Aaleyah",
+  "aaleyah": "Aaleyah",
+  "adele": "Adell",
+  "adell": "Adell",
+  "aerosmith": "Aerosmythe",
+  "aerosmythe": "Aerosmythe",
+  "alicia keys": "Aleesha Keyz",
+  "aleesha keyz": "Aleesha Keyz",
+  "amy winehouse": "Amee Wynehouse",
+  "amee wynehouse": "Amee Wynehouse",
+  "anitta": "Aneeta",
+  "aneeta": "Aneeta",
+  "arctic monkeys": "Arktik Monkees",
+  "arktik monkees": "Arktik Monkees",
+  "aretha franklin": "Areetha Franklyn",
+  "areetha franklyn": "Areetha Franklyn",
+  "ariana grande": "Areana Granday",
+  "areana granday": "Areana Granday",
+  "arlo parks": "Arlow Parkz",
+  "arlow parkz": "Arlow Parkz",
+  "asake": "Asakay",
+  "asakay": "Asakay",
+  "avicii": "Aveechee",
+  "aveechee": "Aveechee",
+  "avril lavigne": "Avrell Laveen",
+  "avrell laveen": "Avrell Laveen",
+  "blackpink": "BLAKPYNK",
+  "blakpynk": "BLAKPYNK",
+  "bts": "B.T.Z",
+  "b.t.z": "B.T.Z",
+  "backstreet boys": "Bakstreet Boyz",
+  "bakstreet boyz": "Bakstreet Boyz",
+  "bad bunny": "Badd Bunee",
+  "badd bunee": "Badd Bunee",
+  "bailey zimmerman": "Baylee Zimmermin",
+  "baylee zimmermin": "Baylee Zimmermin",
+  "bee gees": "Bea Geez",
+  "bea geez": "Bea Geez",
+  "bellah": "Bellahh",
+  "bellahh": "Bellahh",
+  "benson boone": "Bensin Boonn",
+  "bensin boonn": "Bensin Boonn",
+  "beyoncé": "Beyonsay",
+  "beyonsay": "Beyonsay",
+  "bicep": "Bycep",
+  "bycep": "Bycep",
+  "biffy clyro": "Biffee Klyro",
+  "biffee klyro": "Biffee Klyro",
+  "billie eilish": "Bilee Eylish",
+  "bilee eylish": "Bilee Eylish",
+  "bizarrap": "Bizarap",
+  "bizarap": "Bizarap",
+  "black eyed peas": "Blak Eyed Peez",
+  "blak eyed peez": "Blak Eyed Peez",
+  "blondie": "Blondee",
+  "blondee": "Blondee",
+  "bob dylan": "Bobb Dylen",
+  "bobb dylen": "Bobb Dylen",
+  "bob marley": "Bobb Marlee",
+  "bobb marlee": "Bobb Marlee",
+  "bon jovi": "Bon Jovee",
+  "bon jovee": "Bon Jovee",
+  "bring me the horizon": "Bring Me Da Horizen",
+  "bring me da horizen": "Bring Me Da Horizen",
+  "britney spears": "Brittnee Speers",
+  "brittnee speers": "Brittnee Speers",
+  "bruce springsteen": "Bruse Springstien",
+  "bruse springstien": "Bruse Springstien",
+  "bruno mars": "Brunno Marz",
+  "brunno marz": "Brunno Marz",
+  "burna boy": "Burnah Boi",
+  "burnah boi": "Burnah Boi",
+  "caity baser": "Kaity Baysur",
+  "kaity baysur": "Kaity Baysur",
+  "calvin harris": "Kalvin Haris",
+  "kalvin haris": "Kalvin Haris",
+  "camila cabello": "Kameela Cabeyo",
+  "kameela cabeyo": "Kameela Cabeyo",
+  "cardi b": "Kardi B",
+  "kardi b": "Kardi B",
+  "carrie underwood": "Karee Underwud",
+  "karee underwud": "Karee Underwud",
+  "cat burns": "Kat Burnz",
+  "kat burnz": "Kat Burnz",
+  "celine dion": "Seleene Deeon",
+  "seleene deeon": "Seleene Deeon",
+  "central cee": "Sentral Cee",
+  "sentral cee": "Sentral Cee",
+  "chappell roan": "Chapel Rone",
+  "chapel rone": "Chapel Rone",
+  "charli xcx": "Charlee xcx",
+  "charlee xcx": "Charlee xcx",
+  "charlee pooth": "Charlee Pooth",
+  "cher": "Cherr",
+  "cherr": "Cherr",
+  "chester bennington": "Chestor Benington",
+  "chestor benington": "Chestor Benington",
+  "chris stapleton": "Kris Stapilton",
+  "kris stapilton": "Kris Stapilton",
+  "kristina agulera": "Kristina Agulera",
+  "cleo sol": "Kleo Sol",
+  "kleo sol": "Kleo Sol",
+  "cody johnson": "Kodee Jonson",
+  "kodee jonson": "Kodee Jonson",
+  "coi leray": "Koi Lerai",
+  "koi lerai": "Koi Lerai",
+  "coldplay": "Koldplay",
+  "koldplay": "Koldplay",
+  "conan gray": "Konan Grey",
+  "konan grey": "Konan Grey",
+  "cyndi lauper": "Syndi Lawper",
+  "syndi lawper": "Syndi Lawper",
+  "dave": "Dayve",
+  "dayve": "Dayve",
+  "david bowie": "Dayvid Boey",
+  "dayvid boey": "Dayvid Boey",
+  "david guetta": "Dayvid Getta",
+  "dayvid getta": "Dayvid Getta",
+  "davido": "Daveedo",
+  "daveedo": "Daveedo",
+  "def leppard": "Deff Lepard",
+  "deff lepard": "Deff Lepard",
+  "demi lovato": "Demee Luvato",
+  "demee luvato": "Demee Luvato",
+  "depeche mode": "Depesh Moad",
+  "depesh moad": "Depesh Moad",
+  "destiny's child": "Destinee's Chyld",
+  "destinee's chyld": "Destinee's Chyld",
+  "diana ross": "Dianna Ros",
+  "dianna ros": "Dianna Ros",
+  "diplo": "Diplow",
+  "diplow": "Diplow",
+  "disclosure": "Disclozure",
+  "disclozure": "Disclozure",
+  "doja cat": "Dojah Kat",
+  "dojah kat": "Dojah Kat",
+  "dolly parton": "Dolee Partin",
+  "dolee partin": "Dolee Partin",
+  "dominic fike": "Dominek Fyke",
+  "dominek fyke": "Dominek Fyke",
+  "donna summer": "Donah Summur",
+  "donah summur": "Donah Summur",
+  "drake": "Drayke",
+  "drayke": "Drayke",
+  "dua lipa": "Duah Leepa",
+  "duah leepa": "Duah Leepa",
+  "duran duran": "Duran Durann",
+  "duran durann": "Duran Durann",
+  "eagles": "Eegles",
+  "eegles": "Eegles",
+  "ed sheeran": "Edd Sheerin",
+  "edd sheerin": "Edd Sheerin",
+  "ella langley": "Elah Langlee",
+  "elah langlee": "Elah Langlee",
+  "ellie goulding": "Elee Goolding",
+  "elee goolding": "Elee Goolding",
+  "elton john": "Elten Jon",
+  "elten jon": "Elten Jon",
+  "eminem": "Emynem",
+  "eminemm": "Emynem",
+  "finneas": "FINEAS",
+  "fineas": "FINEAS",
+  "flo": "FLOH",
+  "floh": "FLOH",
+  "feid": "Feyd",
+  "feyd": "Feyd",
+  "fleetwood mac": "Fleetwud Mak",
+  "fleetwud mak": "Fleetwud Mak",
+  "flo milli": "Floh Mili",
+  "floh mili": "Floh Mili",
+  "florence + the machine": "Florens + Da Masheen",
+  "florens + da masheen": "Florens + Da Masheen",
+  "four tet": "For Tet",
+  "for tet": "For Tet",
+  "frank ocean": "Franck Oshun",
+  "franck oshun": "Franck Oshun",
+  "fred again..": "Fredd agen..",
+  "fredd agen..": "Fredd agen..",
+  "freddie mercury": "Fredee Merkury",
+  "fredee merkury": "Fredee Merkury",
+  "future": "Fyoochur",
+  "fyoochur": "Fyoochur",
+  "george michael": "Jorj Mychael",
+  "jorj mychael": "Jorj Mychael",
+  "glass animals": "Glas Anemals",
+  "glas anemals": "Glas Anemals",
+  "glorilla": "GloRilah",
+  "glorilah": "GloRilah",
+  "gorillaz": "Gorilaz",
+  "gorilaz": "Gorilaz",
+  "green day": "Grene Dai",
+  "grene dai": "Grene Dai",
+  "gunna": "Gunnah",
+  "gunnah": "Gunnah",
+  "guns n' roses": "Gunz N' Rozez",
+  "gunz n' rozez": "Gunz N' Rozez",
+  "halsey": "Halzee",
+  "halzee": "Halzee",
+  "harry styles": "Haree Stylz",
+  "haree stylz": "Haree Stylz",
+  "headie one": "Heddee Wun",
+  "heddee wun": "Heddee Wun",
+  "hozier": "Hozeer",
+  "hozeer": "Hozeer",
+  "huda mustafa": "Hudah Mostafa",
+  "hudah mostafa": "Hudah Mostafa",
+  "inxs": "INXSS",
+  "inxss": "INXSS",
+  "ice spice": "Ise Spyce",
+  "ise spyce": "Ise Spyce",
+  "imagine dragons": "Imajine Dragonz",
+  "imajine dragonz": "Imajine Dragonz",
+  "j balvin": "J Balven",
+  "j balven": "J Balven",
+  "j hus": "J Huss",
+  "j huss": "J Huss",
+  "j. cole": "J. Koal",
+  "j. koal": "J. Koal",
+  "jack harlow": "Jak Harlo",
+  "jak harlo": "Jak Harlo",
+  "janet jackson": "Janett Jaxon",
+  "janett jaxon": "Janett Jaxon",
+  "jay-z": "Jey-Z",
+  "jey-z": "Jey-Z",
+  "jelly roll": "Jelee Rohl",
+  "jelee rohl": "Jelee Rohl",
+  "jennie": "Jenee",
+  "jenee": "Jenee",
+  "jess glynne": "Jes Glinn",
+  "jes glinn": "Jes Glinn",
+  "jimi hendrix": "Jimee Hendriks",
+  "jimee hendriks": "Jimee Hendriks",
+  "john lennon": "Jon Lenon",
+  "jon lenon": "Jon Lenon",
+  "johnny cash": "Jony Kash",
+  "jony kash": "Jony Kash",
+  "jorja smith": "Jorjah Smyth",
+  "jorjah smyth": "Jorjah Smyth",
+  "juice wrld": "Joose WRLD",
+  "joose wrld": "Joose WRLD",
+  "jungkook": "Jungcook",
+  "jungcook": "Jungcook",
+  "justin bieber": "Justen Beiber",
+  "justen beiber": "Justen Beiber",
+  "justin timberlake": "Justen Timburlake",
+  "justen timburlake": "Justen Timburlake",
+  "kacey musgraves": "Kasee Musgravez",
+  "kasee musgravez": "Kasee Musgravez",
+  "kane brown": "Kaine Broun",
+  "kaine broun": "Kaine Broun",
+  "kanye west": "Kanyay Wes",
+  "kanyay wes": "Kanyay Wes",
+  "karol g": "Karoll G",
+  "karoll g": "Karoll G",
+  "kasabian": "Kasabean",
+  "kasabean": "Kasabean",
+  "katy perry": "Katee Perri",
+  "katee perri": "Katee Perri",
+  "kelly clarkson": "Kelee Clarksen",
+  "kelee clarksen": "Kelee Clarksen",
+  "kendrick lamar": "Kendrik Lamarr",
+  "kendrik lamarr": "Kendrik Lamarr",
+  "koffee": "Kofee",
+  "kofee": "Kofee",
+  "le sserafim": "LE SERAFEEM",
+  "le serafeem": "LE SERAFEEM",
+  "lady gaga": "Laydee Gahgah",
+  "laydee gahgah": "Laydee Gahgah",
+  "lainey wilson": "Laney Wilsen",
+  "laney wilsen": "Laney Wilsen",
+  "lana del rey": "Lanah Del Rei",
+  "lanah del rei": "Lanah Del Rei",
+  "latto": "Lattow",
+  "lattow": "Lattow",
+  "laufey": "Lawfey",
+  "lawfey": "Lawfey",
+  "lauryn hill": "Loren Hil",
+  "loren hil": "Loren Hil",
+  "led zeppelin": "Led Zepelin",
+  "led zepelin": "Led Zepelin",
+  "lewis capaldi": "Lewiss Kapaldi",
+  "lewiss kapaldi": "Lewiss Kapaldi",
+  "lill baybee": "Lill Baybee",
+  "lil nas x": "Lill Naz X",
+  "lill naz x": "Lill Naz X",
+  "lil uzi vert": "Lill Oozie Vert",
+  "lill oozie vert": "Lill Oozie Vert",
+  "lil yachty": "Lill Yotty",
+  "lill yotty": "Lill Yotty",
+  "linkin park": "Lynkin Parc",
+  "lynkin parc": "Lynkin Parc",
+  "lisa": "Leesah",
+  "leesah": "Leesah",
+  "little mix": "Littel Miks",
+  "littel miks": "Littel Miks",
+  "little simz": "Littel Symz",
+  "littel symz": "Littel Symz",
+  "lorde": "Lorrde",
+  "lorrde": "Lorrde",
+  "loyle carner": "Loyl Karner",
+  "loyl karner": "Loyl Karner",
+  "luke combs": "Luuk Koombs",
+  "luuk koombs": "Luuk Koombs",
+  "mnek": "MNECK",
+  "mneck": "MNECK",
+  "mac miller": "Mak Miler",
+  "mak miler": "Mak Miler",
+  "madonna": "Madonah",
+  "madonah": "Madonah",
+  "mahalia": "Mahaleeya",
+  "mahaleeya": "Mahaleeya",
+  "maluma": "Malumah",
+  "malumah": "Malumah",
+  "mariyah karey": "Mariyah Karey",
+  "maroon 5": "Marune 5",
+  "marune 5": "Marune 5",
+  "martin garrix": "Marten Garix",
+  "marten garix": "Marten Garix",
+  "megan moroney": "Megun Moronee",
+  "megun moronee": "Megun Moronee",
+  "megan thee stallion": "Megun Da Stalyun",
+  "megun da stalyun": "Megun Da Stalyun",
+  "metallica": "Metalika",
+  "metalika": "Metalika",
+  "metro boomin": "Metrow Boomen",
+  "metrow boomen": "Metrow Boomen",
+  "michael jackson": "Mychael Jaxon",
+  "mychael jaxon": "Mychael Jaxon",
+  "miley cyrus": "Mylee Syrus",
+  "mylee syrus": "Mylee Syrus",
+  "misee eliott": "Misee Eliott",
+  "morgan wallen": "Morgen Walen",
+  "morgen walen": "Morgen Walen",
+  "muse": "Muze",
+  "muze": "Muze",
+  "myke towers": "Myke Towerz",
+  "myke towerz": "Myke Towerz",
+  "nsync": "NSINK",
+  "nsink": "NSINK",
+  "nelly": "Nelee",
+  "nelee": "Nelee",
+  "newjeans": "NuJeanz",
+  "nujeanz": "NuJeanz",
+  "nia archives": "Nyah Arkives",
+  "nyah arkives": "Nyah Arkives",
+  "nicki minaj": "Nikki Minaje",
+  "nikki minaje": "Nikki Minaje",
+  "nipsey hussle": "Nipsee Husel",
+  "nipsee husel": "Nipsee Husel",
+  "nirvana": "Nirvanah",
+  "nirvanah": "Nirvanah",
+  "no doubt": "No Dowt",
+  "no dowt": "No Dowt",
+  "noah kahan": "Noa Kahan",
+  "noa kahan": "Noa Kahan",
+  "oasis": "Oasys",
+  "oasys": "Oasys",
+  "olivia dean": "Oliveeya Deen",
+  "oliveeya deen": "Oliveeya Deen",
+  "olivia rodrigo": "Oliveeya Rodreego",
+  "oliveeya rodreego": "Oliveeya Rodreego",
+  "omah lay": "Omah Lai",
+  "omah lai": "Omah Lai",
+  "one direction": "Wun Direkshun",
+  "wun direkshun": "Wun Direkshun",
+  "onerepublic": "WunRepublik",
+  "wunrepublik": "WunRepublik",
+  "outkast": "OwtKast",
+  "owtkast": "OwtKast",
+  "overmono": "Ovurmono",
+  "ovurmono": "Ovurmono",
+  "ozuna": "Ozunah",
+  "ozunah": "Ozunah",
+  "p!nk": "P!nck",
+  "p!nck": "P!nck",
+  "pearl jam": "Purl Jamm",
+  "purl jamm": "Purl Jamm",
+  "peso pluma": "Pesso Plooma",
+  "pesso plooma": "Pesso Plooma",
+  "phil collins": "Phill Kolins",
+  "phill kolins": "Phill Kolins",
+  "pink": "Pynk",
+  "pynk": "Pynk",
+  "pink floyd": "Pynk Floid",
+  "pynk floid": "Pynk Floid",
+  "pinkpantheress": "PynkPantheres",
+  "pynkpantheres": "PynkPantheres",
+  "playboy kartee": "Playboy Kartee",
+  "pop smoke": "Popp Smoak",
+  "popp smoak": "Popp Smoak",
+  "popcaan": "Popkaan",
+  "popkaan": "Popkaan",
+  "post malone": "Poast Maloan",
+  "poast maloan": "Poast Maloan",
+  "prince": "Prinse",
+  "prinse": "Prinse",
+  "queen": "Kween",
+  "kween": "Kween",
+  "radiohead": "Raydiohed",
+  "raydiohed": "Raydiohed",
+  "ramones": "Ramoanz",
+  "ramoanz": "Ramoanz",
+  "rauw alejandro": "Raww Alehandro",
+  "raww alehandro": "Raww Alehandro",
+  "raye": "Rayee",
+  "rayee": "Rayee",
+  "red hot chili peppers": "Red Hott Chilee Pepers",
+  "red hott chilee pepers": "Red Hott Chilee Pepers",
+  "rema": "Remah",
+  "remah": "Remah",
+  "rihanna": "Rihana",
+  "rihana": "Rihana",
+  "riley green": "Rylee Grene",
+  "rylee grene": "Rylee Grene",
+  "rita ora": "Reeta Orra",
+  "reeta orra": "Reeta Orra",
+  "robbie williams": "Robee Wilyums",
+  "robee wilyums": "Robee Wilyums",
+  "roger waters": "Rojer Woters",
+  "rojer woters": "Rojer Woters",
+  "rosalía": "Rosaleea",
+  "rosaleea": "Rosaleea",
+  "seventeen": "SEVENTENE",
+  "seventene": "SEVENTENE",
+  "sza": "SIZZA",
+  "sizza": "SIZZA",
+  "sabrina carpenter": "Sabreena Carpentur",
+  "sabreena carpentur": "Sabreena Carpentur",
+  "sam fender": "Samm Fendur",
+  "samm fendur": "Samm Fendur",
+  "sam smith": "Samm Smyth",
+  "samm smyth": "Samm Smyth",
+  "samm henshaw": "Sam Hensho",
+  "sam hensho": "Sam Hensho",
+  "sean paul": "Shawn Pawl",
+  "shawn pawl": "Shawn Pawl",
+  "sekou": "Sekoo",
+  "sekoo": "Sekoo",
+  "selena gomez": "Seleena Gomezz",
+  "seleena gomezz": "Seleena Gomezz",
+  "sexyy red": "Sexee Redd",
+  "sexee redd": "Sexee Redd",
+  "shaboozey": "Shaboozy",
+  "shaboozy": "Shaboozy",
+  "shaggy": "Shagee",
+  "shagee": "Shagee",
+  "shakira": "Shakeera",
+  "shakeera": "Shakeera",
+  "shania twain": "Shanaya Twayne",
+  "shanaya twayne": "Shanaya Twayne",
+  "shawn mendes": "Shaun Mendez",
+  "shaun mendez": "Shaun Mendez",
+  "sienna spiro": "Siena Spyro",
+  "siena spyro": "Siena Spyro",
+  "skepta": "Skeptah",
+  "skeptah": "Skeptah",
+  "skrillex": "Skrilex",
+  "skrilex": "Skrilex",
+  "slowthai": "Slowtai",
+  "slowtai": "Slowtai",
+  "snoope dog": "Snoope Dog",
+  "spice girls": "Spyce Gurlz",
+  "spyce gurlz": "Spyce Gurlz",
+  "stevie wonder": "Steevee Wondur",
+  "steevee wondur": "Steevee Wondur",
+  "stormzy": "Stormzee",
+  "stormzee": "Stormzee",
+  "stray kids": "Strei Kidz",
+  "strei kidz": "Strei Kidz",
+  "stunna sandy": "Stuna Sandee",
+  "stuna sandee": "Stuna Sandee",
+  "sunshine benzi": "Sunshyne Benzee",
+  "sunshyne benzee": "Sunshyne Benzee",
+  "tlc": "TLZ",
+  "tlz": "TLZ",
+  "trim": "TRYM",
+  "trym": "TRYM",
+  "twice": "TWYCE",
+  "twyce": "TWYCE",
+  "take that": "Tayke Dat",
+  "tayke dat": "Tayke Dat",
+  "tame impala": "Tayme Impalah",
+  "tayme impalah": "Tayme Impalah",
+  "tate mcrae": "Tayt McRae",
+  "tayt mcrae": "Tayt McRae",
+  "taylor swift": "Taelure Swif",
+  "taelure swif": "Taelure Swif",
+  "teddy swims": "Teddee Swimz",
+  "teddee swimz": "Teddee Swimz",
+  "tems": "Temz",
+  "temz": "Temz",
+  "the 1975": "Da 1975",
+  "da 1975": "Da 1975",
+  "the beach boys": "Da Beech Boyz",
+  "da beech boyz": "Da Beech Boyz",
+  "the beatles": "Da Beetles",
+  "da beetles": "Da Beetles",
+  "the clash": "Da Klash",
+  "da klash": "Da Klash",
+  "the cure": "Da Kyure",
+  "da kyure": "Da Kyure",
+  "the jackson 5": "Da Jaxon 5",
+  "da jaxon 5": "Da Jaxon 5",
+  "the last dinner party": "Da Last Dinur Partee",
+  "da last dinur partee": "Da Last Dinur Partee",
+  "the notorious b.i.g.": "Da Notorius B.I.G.",
+  "da notorius b.i.g.": "Da Notorius B.I.G.",
+  "the rolling stones": "Da Rollin Stoanz",
+  "da rollin stoanz": "Da Rollin Stoanz",
+  "the smiths": "Da Smyths",
+  "da smyths": "Da Smyths",
+  "the supremes": "Da Supreems",
+  "da supreems": "Da Supreems",
+  "the weeknd": "Da Weeknd",
+  "da weeknd": "Da Weeknd",
+  "tina turner": "Teena Turnur",
+  "teena turnur": "Teena Turnur",
+  "tommy richman": "Tomee Richmin",
+  "tomee richmin": "Tomee Richmin",
+  "travis scott": "Traviss Skot",
+  "traviss skot": "Traviss Skot",
+  "troye sivan": "Troy Sivann",
+  "troy sivann": "Troy Sivann",
+  "tupac": "Toopak",
+  "toopak": "Toopak",
+  "tyler childers": "Tylor Childurs",
+  "tylor childurs": "Tylor Childurs",
+  "tyler, the creator": "Tylor, da Kreator",
+  "tylor, da kreator": "Tylor, da Kreator",
+  "u2": "You2",
+  "you2": "You2",
+  "usher": "Ushur",
+  "ushur": "Ushur",
+  "westlife": "Westlyfe",
+  "westlyfe": "Westlyfe",
+  "whitney houston": "Whitnee Hooston",
+  "whitnee hooston": "Whitnee Hooston",
+  "wizkid": "Wizkyd",
+  "wizkyd": "Wizkyd",
+  "xxxtentacion": "XXXTENTASHUN",
+  "xxxtentashun": "XXXTENTASHUN",
+  "young miko": "Yung Meeko",
+  "yung meeko": "Yung Meeko",
+  "yung thugg": "Yung Thugg",
+  "zayn": "ZAYNE",
+  "zayne": "ZAYNE",
+  "zak bryen": "Zak Bryen",
+  "zara larsson": "Zarah Larsun",
+  "zarah larsun": "Zarah Larsun",
+  "zedd": "Zed",
+  "zed": "Zed",
+  "aespa": "ayspa",
+  "ayspa": "ayspa",
 };
+
+export const LEGACY_NPC_ARTIST_MAP: Record<string, string> = {
+  "(G)I-DLE": "(J)I-DULL",
+  "21 Savage": "21 Savij",
+  "50 Cent": "50 Sent",
+  "A$AP Rocky": "A$AP Rockee",
+  "ABBA": "ABBAA",
+  "AC/DC": "AC/DZ",
+  "AJ Tracey": "AJ Tracie",
+  "Aaliyah": "Aaleyah",
+  "Adele": "Adell",
+  "Aerosmith": "Aerosmythe",
+  "Alicia Keys": "Aleesha Keyz",
+  "Amy Winehouse": "Amee Wynehouse",
+  "Anitta": "Aneeta",
+  "Arctic Monkeys": "Arktik Monkees",
+  "Aretha Franklin": "Areetha Franklyn",
+  "Ariana Grande": "Areana Granday",
+  "Arlo Parks": "Arlow Parkz",
+  "Asake": "Asakay",
+  "Avicii": "Aveechee",
+  "Avril Lavigne": "Avrell Laveen",
+  "BLACKPINK": "BLAKPYNK",
+  "BTS": "B.T.Z",
+  "Backstreet Boys": "Bakstreet Boyz",
+  "Bad Bunny": "Badd Bunee",
+  "Bailey Zimmerman": "Baylee Zimmermin",
+  "Bee Gees": "Bea Geez",
+  "Bellah": "Bellahh",
+  "Benson Boone": "Bensin Boonn",
+  "Beyoncé": "Beyonsay",
+  "Bicep": "Bycep",
+  "Biffy Clyro": "Biffee Klyro",
+  "Billie Eilish": "Bilee Eylish",
+  "Bizarrap": "Bizarap",
+  "Black Eyed Peas": "Blak Eyed Peez",
+  "Blondie": "Blondee",
+  "Bob Dylan": "Bobb Dylen",
+  "Bob Marley": "Bobb Marlee",
+  "Bon Jovi": "Bon Jovee",
+  "Bring Me The Horizon": "Bring Me Da Horizen",
+  "Britney Spears": "Brittnee Speers",
+  "Bruce Springsteen": "Bruse Springstien",
+  "Bruno Mars": "Brunno Marz",
+  "Burna Boy": "Burnah Boi",
+  "Caity Baser": "Kaity Baysur",
+  "Calvin Harris": "Kalvin Haris",
+  "Camila Cabello": "Kameela Cabeyo",
+  "Cardi B": "Kardi B",
+  "Carrie Underwood": "Karee Underwud",
+  "Cat Burns": "Kat Burnz",
+  "Celine Dion": "Seleene Deeon",
+  "Central Cee": "Sentral Cee",
+  "Chappell Roan": "Chapel Rone",
+  "Charli XCX": "Charlee XCX",
+  "Charli xcx": "Charlee xcx",
+  "Charlie Puth": "Charlee Pooth",
+  "Cher": "Cherr",
+  "Chester Bennington": "Chestor Benington",
+  "Chris Stapleton": "Kris Stapilton",
+  "Christina Aguilera": "Kristina Agulera",
+  "Cleo Sol": "Kleo Sol",
+  "Cody Johnson": "Kodee Jonson",
+  "Coi Leray": "Koi Lerai",
+  "Coldplay": "Koldplay",
+  "Conan Gray": "Konan Grey",
+  "Cyndi Lauper": "Syndi Lawper",
+  "Dave": "Dayve",
+  "David Bowie": "Dayvid Boey",
+  "David Guetta": "Dayvid Getta",
+  "Davido": "Daveedo",
+  "Def Leppard": "Deff Lepard",
+  "Demi Lovato": "Demee Luvato",
+  "Depeche Mode": "Depesh Moad",
+  "Destiny's Child": "Destinee's Chyld",
+  "Diana Ross": "Dianna Ros",
+  "Diplo": "Diplow",
+  "Disclosure": "Disclozure",
+  "Doja Cat": "Dojah Kat",
+  "Dolly Parton": "Dolee Partin",
+  "Dominic Fike": "Dominek Fyke",
+  "Donna Summer": "Donah Summur",
+  "Drake": "Drayke",
+  "Dua Lipa": "Duah Leepa",
+  "Duran Duran": "Duran Durann",
+  "Eagles": "Eegles",
+  "Ed Sheeran": "Edd Sheerin",
+  "Ella Langley": "Elah Langlee",
+  "Ellie Goulding": "Elee Goolding",
+  "Elton John": "Elten Jon",
+  "Eminem": "Emynem",
+  "FINNEAS": "FINEAS",
+  "FLO": "FLOH",
+  "Feid": "Feyd",
+  "Fleetwood Mac": "Fleetwud Mak",
+  "Flo Milli": "Floh Mili",
+  "Florence + The Machine": "Florens + Da Masheen",
+  "Four Tet": "For Tet",
+  "Frank Ocean": "Franck Oshun",
+  "Fred again..": "Fredd agen..",
+  "Freddie Mercury": "Fredee Merkury",
+  "Future": "Fyoochur",
+  "George Michael": "Jorj Mychael",
+  "Glass Animals": "Glas Anemals",
+  "GloRilla": "GloRilah",
+  "Gorillaz": "Gorilaz",
+  "Green Day": "Grene Dai",
+  "Gunna": "Gunnah",
+  "Guns N' Roses": "Gunz N' Rozez",
+  "Halsey": "Halzee",
+  "Harry Styles": "Haree Stylz",
+  "Headie One": "Heddee Wun",
+  "Hozier": "Hozeer",
+  "Huda Mustafa": "Hudah Mostafa",
+  "INXS": "INXSS",
+  "Ice Spice": "Ise Spyce",
+  "Imagine Dragons": "Imajine Dragonz",
+  "J Balvin": "J Balven",
+  "J Hus": "J Huss",
+  "J. Cole": "J. Koal",
+  "Jack Harlow": "Jak Harlo",
+  "Janet Jackson": "Janett Jaxon",
+  "Jay-Z": "Jey-Z",
+  "Jelly Roll": "Jelee Rohl",
+  "Jennie": "Jenee",
+  "Jess Glynne": "Jes Glinn",
+  "Jimi Hendrix": "Jimee Hendriks",
+  "John Lennon": "Jon Lenon",
+  "Johnny Cash": "Jony Kash",
+  "Jorja Smith": "Jorjah Smyth",
+  "Juice WRLD": "Joose WRLD",
+  "Jungkook": "Jungcook",
+  "Justin Bieber": "Justen Beiber",
+  "Justin Timberlake": "Justen Timburlake",
+  "Kacey Musgraves": "Kasee Musgravez",
+  "Kane Brown": "Kaine Broun",
+  "Kanye West": "Kanyay Wes",
+  "Karol G": "Karoll G",
+  "Kasabian": "Kasabean",
+  "Katy Perry": "Katee Perri",
+  "Kelly Clarkson": "Kelee Clarksen",
+  "Kendrick Lamar": "Kendrik Lamarr",
+  "Kesha": "Keshah",
+  "Koffee": "Kofee",
+  "LE SSERAFIM": "LE SERAFEEM",
+  "Lady Gaga": "Laydee Gahgah",
+  "Lainey Wilson": "Laney Wilsen",
+  "Lana Del Rey": "Lanah Del Rei",
+  "Latto": "Lattow",
+  "Laufey": "Lawfey",
+  "Lauryn Hill": "Loren Hil",
+  "Led Zeppelin": "Led Zepelin",
+  "Lewis Capaldi": "Lewiss Kapaldi",
+  "Lil Baby": "Lill Baybee",
+  "Lil Nas X": "Lill Naz X",
+  "Lil Uzi Vert": "Lill Oozie Vert",
+  "Lil Yachty": "Lill Yotty",
+  "Linkin Park": "Lynkin Parc",
+  "Lisa": "Leesah",
+  "Little Mix": "Littel Miks",
+  "Little Simz": "Littel Symz",
+  "Lorde": "Lorrde",
+  "Loyle Carner": "Loyl Karner",
+  "Luke Combs": "Luuk Koombs",
+  "MNEK": "MNECK",
+  "Mac Miller": "Mak Miler",
+  "Madonna": "Madonah",
+  "Mahalia": "Mahaleeya",
+  "Maluma": "Malumah",
+  "Mariah Carey": "Mariyah Karey",
+  "Maroon 5": "Marune 5",
+  "Martin Garrix": "Marten Garix",
+  "Megan Moroney": "Megun Moronee",
+  "Megan Thee Stallion": "Megun Da Stalyun",
+  "Metallica": "Metalika",
+  "Metro Boomin": "Metrow Boomen",
+  "Michael Jackson": "Mychael Jaxon",
+  "Miley Cyrus": "Mylee Syrus",
+  "Missy Elliott": "Misee Eliott",
+  "Morgan Wallen": "Morgen Walen",
+  "Muse": "Muze",
+  "Myke Towers": "Myke Towerz",
+  "NSYNC": "NSINK",
+  "Nelly": "Nelee",
+  "NewJeans": "NuJeanz",
+  "Nia Archives": "Nyah Arkives",
+  "Nicki Minaj": "Nikki Minaje",
+  "Nipsey Hussle": "Nipsee Husel",
+  "Nirvana": "Nirvanah",
+  "No Doubt": "No Dowt",
+  "Noah Kahan": "Noa Kahan",
+  "Oasis": "Oasys",
+  "Olivia Dean": "Oliveeya Deen",
+  "Olivia Rodrigo": "Oliveeya Rodreego",
+  "Omah Lay": "Omah Lai",
+  "One Direction": "Wun Direkshun",
+  "OneRepublic": "WunRepublik",
+  "OutKast": "OwtKast",
+  "Overmono": "Ovurmono",
+  "Ozuna": "Ozunah",
+  "P!nk": "P!nck",
+  "Pearl Jam": "Purl Jamm",
+  "Peso Pluma": "Pesso Plooma",
+  "Phil Collins": "Phill Kolins",
+  "Pink": "Pynk",
+  "Pink Floyd": "Pynk Floid",
+  "PinkPantheress": "PynkPantheres",
+  "Playboi Carti": "Playboy Kartee",
+  "Pop Smoke": "Popp Smoak",
+  "Popcaan": "Popkaan",
+  "Post Malone": "Poast Maloan",
+  "Prince": "Prinse",
+  "Queen": "Kween",
+  "Radiohead": "Raydiohed",
+  "Ramones": "Ramoanz",
+  "Rauw Alejandro": "Raww Alehandro",
+  "Raye": "Rayee",
+  "Red Hot Chili Peppers": "Red Hott Chilee Pepers",
+  "Rema": "Remah",
+  "Rihanna": "Rihana",
+  "Riley Green": "Rylee Grene",
+  "Rita Ora": "Reeta Orra",
+  "Robbie Williams": "Robee Wilyums",
+  "Roger Waters": "Rojer Woters",
+  "Rosalía": "Rosaleea",
+  "SEVENTEEN": "SEVENTENE",
+  "SZA": "SIZZA",
+  "Sabrina Carpenter": "Sabreena Carpentur",
+  "Sam Fender": "Samm Fendur",
+  "Sam Smith": "Samm Smyth",
+  "Samm Henshaw": "Sam Hensho",
+  "Sean Paul": "Shawn Pawl",
+  "Sekou": "Sekoo",
+  "Selena Gomez": "Seleena Gomezz",
+  "Sexyy Red": "Sexee Redd",
+  "Shaboozey": "Shaboozy",
+  "Shaggy": "Shagee",
+  "Shakira": "Shakeera",
+  "Shania Twain": "Shanaya Twayne",
+  "Shawn Mendes": "Shaun Mendez",
+  "Sienna Spiro": "Siena Spyro",
+  "Skepta": "Skeptah",
+  "Skrillex": "Skrilex",
+  "Slowthai": "Slowtai",
+  "Snoop Dogg": "Snoope Dog",
+  "Spice Girls": "Spyce Gurlz",
+  "Stevie Wonder": "Steevee Wondur",
+  "Stormzy": "Stormzee",
+  "Stray Kids": "Strei Kidz",
+  "Stunna Sandy": "Stuna Sandee",
+  "Sunshine Benzi": "Sunshyne Benzee",
+  "TLC": "TLZ",
+  "TRIM": "TRYM",
+  "TWICE": "TWYCE",
+  "Take That": "Tayke Dat",
+  "Tame Impala": "Tayme Impalah",
+  "Tate McRae": "Tayt McRae",
+  "Taylor Swift": "Taelure Swif",
+  "Teddy Swims": "Teddee Swimz",
+  "Tems": "Temz",
+  "The 1975": "Da 1975",
+  "The Beach Boys": "Da Beech Boyz",
+  "The Beatles": "Da Beetles",
+  "The Clash": "Da Klash",
+  "The Cure": "Da Kyure",
+  "The Jackson 5": "Da Jaxon 5",
+  "The Last Dinner Party": "Da Last Dinur Partee",
+  "The Notorious B.I.G.": "Da Notorius B.I.G.",
+  "The Rolling Stones": "Da Rollin Stoanz",
+  "The Smiths": "Da Smyths",
+  "The Supremes": "Da Supreems",
+  "The Weeknd": "Da Weeknd",
+  "Tina Turner": "Teena Turnur",
+  "Tommy Richman": "Tomee Richmin",
+  "Travis Scott": "Traviss Skot",
+  "Troye Sivan": "Troy Sivann",
+  "Tupac": "Toopak",
+  "Tyler Childers": "Tylor Childurs",
+  "Tyler, the Creator": "Tylor, da Kreator",
+  "U2": "You2",
+  "Usher": "Ushur",
+  "Westlife": "Westlyfe",
+  "Whitney Houston": "Whitnee Hooston",
+  "Wizkid": "Wizkyd",
+  "XXXTENTACION": "XXXTENTASHUN",
+  "Young Miko": "Yung Meeko",
+  "Young Thug": "Yung Thugg",
+  "ZAYN": "ZAYNE",
+  "Zach Bryan": "Zak Bryen",
+  "Zara Larsson": "Zarah Larsun",
+  "Zedd": "Zed",
+  "aespa": "ayspa",
+};
+
+export function remapNpcArtistName(artistName?: string): string {
+  if (!artistName || typeof artistName !== "string") return artistName || "";
+  const trimmed = artistName.trim();
+  if (!trimmed) return artistName;
+  if (LEGACY_NPC_ARTIST_MAP[trimmed]) return LEGACY_NPC_ARTIST_MAP[trimmed];
+  if (ARTIST_NAME_ALIASES[trimmed.toLowerCase()]) return ARTIST_NAME_ALIASES[trimmed.toLowerCase()];
+  // Handle featured / collab strings like "Artist A, Artist B" or "Artist A feat. Artist B"
+  const parts = trimmed.split(/(\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*)/i);
+  if (parts.length > 1) {
+    return parts
+      .map((part, idx) => {
+        if (idx % 2 === 1) return part;
+        const pTrim = part.trim();
+        return LEGACY_NPC_ARTIST_MAP[pTrim] || ARTIST_NAME_ALIASES[pTrim.toLowerCase()] || part;
+      })
+      .join("");
+  }
+  return artistName;
+}
 
 export const KNOWN_BROKEN_IMAGE_HASHES: string[] = [
   "11cc7c5a08bd2f7fa7fb2930eb5a6e25",
@@ -2618,40 +3489,28 @@ export function isBrokenOrGenericCover(url?: string): boolean {
 
 // Explicit mappings for requested artists and common variants
 const EXPLICIT_NPC_ARTIST_IMAGE_MAPPINGS: Record<string, string> = {
-  "Kesha": "",
-  "kesha": "",
-  "Ke$ha": "",
-  "ke$ha": "",
-  "AC/DC": "",
-  "ac/dc": "",
-  "ACDC": "",
-  "acdc": "",
-  "Missy Elliott": "",
-  "Missy Elliot": "",
-  "missy elliot": "",
-  "missy Elliot": "",
-  "missy elliott": "",
-  "Christina Aguilera": "",
-  "christina aguilera": "",
-  "Zach Bryan": "",
-  "Zack Bryan": "",
-  "zack bryan": "",
-  "zach bryan": "",
-  "Lil Baby": "",
-  "lil baby": "",
-  "Lil baby": "",
-  "Playboi Carti": "",
-  "playboi carti": "",
-  "Snoop Dogg": "",
-  "snoop dogg": "",
-  "Snoop Dog": "",
-  "snoop dog": "",
-  "Mariah Carey": "",
-  "mariah carey": "",
-  "Charlie Puth": "",
-  "charlie puth": "",
-  "Young Thug": "",
-  "young thug": "",
+  "Keshah": "",
+  "keshah": "",
+  "AC/DZ": "",
+  "ac/dz": "",
+  "Misee Eliott": "",
+  "misee eliott": "",
+  "Kristina Agulera": "",
+  "kristina agulera": "",
+  "Zak Bryen": "",
+  "zak bryen": "",
+  "Lill Baybee": "",
+  "lill baybee": "",
+  "Playboy Kartee": "",
+  "playboy kartee": "",
+  "Snoope Dog": "",
+  "snoope dog": "",
+  "Mariyah Karey": "",
+  "mariyah karey": "",
+  "Charlee Pooth": "",
+  "charlee pooth": "",
+  "Yung Thugg": "",
+  "yung thugg": "",
 };
 
 Object.assign(NPC_ARTIST_IMAGES, EXPLICIT_NPC_ARTIST_IMAGE_MAPPINGS);

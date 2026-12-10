@@ -1296,18 +1296,18 @@ export function predictNextHot100(
         const isKPop =
           song.genre === "K-Pop" ||
           [
-            "BTS",
-            "BLACKPINK",
-            "NewJeans",
-            "Stray Kids",
-            "TWICE",
-            "SEVENTEEN",
-            "LE SSERAFIM",
-            "(G)I-DLE",
-            "Jungkook",
-            "Jennie",
-            "Lisa",
-            "aespa",
+            "B.T.Z",
+            "BLAKPYNK",
+            "NuJeanz",
+            "Strei Kidz",
+            "TWYCE",
+            "SEVENTENE",
+            "LE SERAFEEM",
+            "(J)I-DULL",
+            "Jungcook",
+            "Jenee",
+            "Leesah",
+            "ayspa",
           ].includes(song.artist);
         youtubeStreamViews = Math.floor(song.weeklyStreams * (isKPop ? 0.6 : 0.3));
       }

@@ -441,7 +441,7 @@ export const processGrammyGuruWeeklyTweets = (args: {
 
     if (artistNoms.length > 0 && !hasBnaNom && wasBnaIneligible) {
       const includeNpc = Math.random() < 0.50;
-      const pool = ["Dominic Fike", "Megan Moroney", "Tate McRae", "Chappell Roan", "Noah Kahan", "Laufey", "Teddy Swims"];
+      const pool = ["Dominek Fyke", "Megun Moronee", "Tayt McRae", "Chapel Rone", "Noa Kahan", "Lawfey", "Teddee Swimz"];
       const npcChoice = pool[Math.floor(Math.random() * pool.length)];
 
       const subjectLine = includeNpc

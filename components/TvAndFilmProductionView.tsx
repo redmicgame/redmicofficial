@@ -793,7 +793,7 @@ export const TvAndFilmProductionView: React.FC = () => {
                 <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Search 100+ celebrity artists (e.g. Taylor Swift, Drake, Billie Eilish, SZA)..."
+                  placeholder="Search 100+ celebrity artists (e.g. Taelure Swif, Drayke, Bilee Eylish, SIZZA)..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full pl-9 pr-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500 placeholder:text-zinc-500"
@@ -2255,7 +2255,7 @@ export const TvAndFilmProductionView: React.FC = () => {
                       <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
-                        placeholder="Search celebrity artists (Taylor Swift, Drake, SZA)..."
+                        placeholder="Search celebrity artists (Taelure Swif, Drayke, SIZZA)..."
                         value={guestNpcSearch}
                         onChange={(e) => setGuestNpcSearch(e.target.value)}
                         className="w-full pl-8 pr-3 py-1.5 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500 placeholder:text-zinc-500"

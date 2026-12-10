@@ -158,7 +158,7 @@ const StudioView: React.FC = () => {
     }, [allPlayerArtists, activeArtist, gameState.customFeatures, gameState.date.year]);
 
     const potentialProducers = useMemo(() => {
-        return ["Metro Boomin", "Mike Dean", "Rick Rubin", "Pharrell Williams", "Max Martin", "Timbaland", "Benny Blanco", "Mustard", "London on da Track", "Murda Beatz", "Jack Antonoff", "Wheezy", "Boi-1da", "Tay Keith", "Southside", "Dr. Luke", "Kanye West", "Sean Combs", "Phil Spector"].sort();
+        return ["Metrow Boomen", "Mike Dean", "Rick Rubin", "Pharrell Williams", "Max Martin", "Timbaland", "Benny Blanco", "Mustard", "London on da Track", "Murda Beatz", "Jack Antonoff", "Wheezy", "Boi-1da", "Tay Keith", "Southside", "Dr. Luke", "Kanyay Wes", "Sean Combs", "Phil Spector"].sort();
     }, []);
 
     const generateRandomNames = (count: number) => {
@@ -315,7 +315,7 @@ const StudioView: React.FC = () => {
             songTitle = `${songTitle} (feat. ${currentCollaborations.map(c => c.artistName).join(', ')})`;
         }
 
-        const CONTROVERSIAL_PRODUCERS = ["Dr. Luke", "Kanye West", "Sean Combs", "Phil Spector"];
+        const CONTROVERSIAL_PRODUCERS = ["Dr. Luke", "Kanyay Wes", "Sean Combs", "Phil Spector"];
         const controversialContributors = [
             ...producers,
             ...songwriters,
@@ -522,7 +522,7 @@ const StudioView: React.FC = () => {
         
         const newSongs: Song[] = [];
 
-        const CONTROVERSIAL_PRODUCERS = ["Dr. Luke", "Kanye West", "Sean Combs", "Phil Spector"];
+        const CONTROVERSIAL_PRODUCERS = ["Dr. Luke", "Kanyay Wes", "Sean Combs", "Phil Spector"];
         const controversialContributors = [
             ...producers,
             ...songwriters,

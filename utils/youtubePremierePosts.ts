@@ -50,7 +50,7 @@ export function ensureYouTubePremiereXAccounts(
   const updatedUsers = [...xUsers];
   const cleanTag = artistName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'artist';
 
-  // 1. Chart / Stats Fan Account (e.g. "Tate McRae Charts")
+  // 1. Chart / Stats Fan Account (e.g. "Tayt McRae Charts")
   let chartsUser = updatedUsers.find(
     (u) =>
       u.id === 'charts_fan_solo' ||

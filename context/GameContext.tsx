@@ -120,6 +120,7 @@ import {
   NPC_ARTIST_IMAGES,
   getArtistImage,
   getArtistColorAvatar,
+  remapNpcArtistName,
   isBrokenOrGenericCover,
   LABELS,
   PLAYLIST_PITCH_COST,
@@ -915,9 +916,9 @@ const generateNewHits = (
 };
 
 export const SUPERSTAR_ARTISTS_CONFIG = [
-  { key: "ella langley", name: "Ella Langley", limit: 1 },
-  { key: "drake", name: "Drake", limit: 1 },
-  { key: "taylor swift", name: "Taylor Swift", limit: 1 },
+  { key: "elah langlee", legacyKey: "ella langley", name: "Elah Langlee", limit: 1 },
+  { key: "drayke", legacyKey: "drake", name: "Drayke", limit: 1 },
+  { key: "taelure swif", legacyKey: "taylor swift", name: "Taelure Swif", limit: 1 },
 ] as const;
 
 export const resolveActiveSuperstarHits = (
@@ -927,9 +928,9 @@ export const resolveActiveSuperstarHits = (
   chartHistory: Record<string, any> = {}
 ): Record<string, string[]> => {
   const result: Record<string, string[]> = {
-    "ella langley": [],
-    "drake": [],
-    "taylor swift": [],
+    "elah langlee": [],
+    "drayke": [],
+    "taelure swif": [],
   };
 
   const billboardSongIds = new Set((currentBillboard || []).map((e) => e.uniqueId));
@@ -937,7 +938,7 @@ export const resolveActiveSuperstarHits = (
   for (const config of SUPERSTAR_ARTISTS_CONFIG) {
     const artistKey = config.key;
     const limit = config.limit;
-    const existingList = currentActive?.[artistKey] || [];
+    const existingList = currentActive?.[artistKey] || currentActive?.[config.legacyKey] || [];
 
     // Keep songs that are STILL on the Billboard Hot 100 (haven't left yet)
     const stillActiveOnBillboard: string[] = [];
@@ -4747,7 +4748,7 @@ The Red Mic Team`,
       // Add them back to the list
       newNpcsList.unshift(...newlyGeneratedNpcs);
 
-      // Resolve active superstar hits (Drake: max 1, Ella Langley: max 1, Taylor Swift: max 1)
+      // Resolve active superstar hits (Drayke: max 1, Elah Langlee: max 1, Taelure Swif: max 1)
       // A hit stays active while charting on the Billboard Hot 100.
       // Once it leaves Billboard Hot 100, they can have one again.
       // The rest of their songs are normal.
@@ -4758,9 +4759,9 @@ The Red Mic Team`,
         state.chartHistory
       );
       const activeSuperstarHitIds = new Set<string>([
-        ...(currentActiveSuperstarHits["ella langley"] || []),
-        ...(currentActiveSuperstarHits["drake"] || []),
-        ...(currentActiveSuperstarHits["taylor swift"] || []),
+        ...(currentActiveSuperstarHits["elah langlee"] || []),
+        ...(currentActiveSuperstarHits["drayke"] || []),
+        ...(currentActiveSuperstarHits["taelure swif"] || []),
       ]);
 
       // Optional: simulate decay so old hits drop
@@ -13069,7 +13070,7 @@ It is now available on your Greenify profile.
             }
           } else if (!song.isPlayerSong) {
             // NPC songs YouTube views simulation during 2010-2018
-            const isKPop = song.genre === 'K-Pop' || ['BTS', 'BLACKPINK', 'NewJeans', 'Stray Kids', 'TWICE', 'SEVENTEEN', 'LE SSERAFIM', '(G)I-DLE', 'Jungkook', 'Jennie', 'Lisa', 'aespa'].includes(song.artist);
+            const isKPop = song.genre === 'K-Pop' || ['B.T.Z', 'BLAKPYNK', 'NuJeanz', 'Strei Kidz', 'TWYCE', 'SEVENTENE', 'LE SERAFEEM', '(J)I-DULL', 'Jungcook', 'Jenee', 'Leesah', 'ayspa'].includes(song.artist);
             const ytRatio = isKPop ? 0.60 : 0.30;
             youtubeStreamViews = Math.floor(song.weeklyStreams * ytRatio);
           }
@@ -13477,7 +13478,7 @@ It is now available on your Greenify profile.
       const topGlobalSongs = [...allContenders].sort((a, b) => b.weeklyStreams - a.weeklyStreams).slice(0, 100);
       topGlobalSongs.forEach((song, index) => {
         if (!song.isPlayerSong) {
-          const isKPop = song.genre === 'K-Pop' || ['BTS', 'BLACKPINK', 'NewJeans', 'Stray Kids', 'TWICE', 'SEVENTEEN', 'LE SSERAFIM', '(G)I-DLE', 'Jungkook', 'Jennie', 'Lisa', 'aespa'].includes(song.artist);
+          const isKPop = song.genre === 'K-Pop' || ['B.T.Z', 'BLAKPYNK', 'NuJeanz', 'Strei Kidz', 'TWYCE', 'SEVENTENE', 'LE SERAFEEM', '(J)I-DULL', 'Jungcook', 'Jenee', 'Leesah', 'ayspa'].includes(song.artist);
           const eraMult = newDate.year >= 2020 ? 1.0 : newDate.year >= 2010 ? 0.95 : newDate.year >= 2008 ? 0.28 : 0.08;
           let baseMultiplier = 0.50 * (Math.pow(0.95, index)) * (isKPop ? 2.5 : 1.0) * eraMult;
           const fakeViews = Math.floor(song.weeklyStreams * baseMultiplier);
@@ -14367,19 +14368,19 @@ It is now available on your Greenify profile.
 
       // --- UK OFFICIAL ALBUMS CHART (TOP 100) ---
       const UK_NATIVE_ARTISTS = new Set([
-        'Ed Sheeran', 'Adele', 'Dua Lipa', 'Harry Styles', 'Coldplay', 'Arctic Monkeys', 'Dave', 'Central Cee',
-        'Charli xcx', 'Stormzy', 'Sienna Spiro', 'Olivia Dean', 'Lewis Capaldi', 'Sam Smith', 'Oasis',
-        'PinkPantheress', 'Gorillaz', 'Florence + The Machine', 'The Beatles', 'Queen', 'Radiohead',
-        'Little Mix', 'One Direction', 'Calvin Harris', 'Elton John', 'David Bowie', 'Amy Winehouse',
-        'George Michael', 'The Rolling Stones', 'Fleetwood Mac', 'The 1975', 'Rita Ora', 'Ellie Goulding',
-        'Jess Glynne', 'Jorja Smith', 'Raye', 'Headie One', 'J Hus', 'Fred again..', 'MNEK',
-        'Bring Me The Horizon', 'Biffy Clyro', 'Muse', 'Kasabian', 'Blur', 'Robbie Williams', 'Take That',
-        'Westlife', 'Spice Girls', 'Sam Fender', 'Slowthai', 'Skepta'
+        'Edd Sheerin', 'Adell', 'Duah Leepa', 'Haree Stylz', 'Koldplay', 'Arktik Monkees', 'Dayve', 'Sentral Cee',
+        'Charlee xcx', 'Stormzee', 'Siena Spyro', 'Oliveeya Deen', 'Lewiss Kapaldi', 'Samm Smyth', 'Oasys',
+        'PynkPantheres', 'Gorilaz', 'Florens + Da Masheen', 'Da Beetles', 'Kween', 'Raydiohed',
+        'Littel Miks', 'Wun Direkshun', 'Kalvin Haris', 'Elten Jon', 'Dayvid Boey', 'Amee Wynehouse',
+        'Jorj Mychael', 'Da Rollin Stoanz', 'Fleetwud Mak', 'Da 1975', 'Reeta Orra', 'Elee Goolding',
+        'Jes Glinn', 'Jorjah Smyth', 'Rayee', 'Heddee Wun', 'J Huss', 'Fredd agen..', 'MNECK',
+        'Bring Me Da Horizen', 'Biffee Klyro', 'Muze', 'Kasabean', 'Blur', 'Robee Wilyums', 'Tayke Dat',
+        'Westlyfe', 'Spyce Gurlz', 'Samm Fendur', 'Slowtai', 'Skeptah'
       ]);
       const UK_POPULAR_MEGASTARS = new Set([
-        'Taylor Swift', 'Drake', 'Beyoncé', 'Rihanna', 'Ariana Grande', 'Olivia Rodrigo', 'Billie Eilish',
-        'Sabrina Carpenter', 'The Weeknd', 'Post Malone', 'Katy Perry', 'Justin Bieber', 'Michael Jackson',
-        'Eminem', 'Lana Del Rey', 'Kendrick Lamar', 'Travis Scott', 'Lady Gaga', 'SZA', 'Chappell Roan'
+        'Taelure Swif', 'Drayke', 'Beyonsay', 'Rihana', 'Areana Granday', 'Oliveeya Rodreego', 'Bilee Eylish',
+        'Sabreena Carpentur', 'Da Weeknd', 'Poast Maloan', 'Katee Perri', 'Justen Beiber', 'Mychael Jaxon',
+        'Emynem', 'Lanah Del Rei', 'Kendrik Lamarr', 'Traviss Skot', 'Laydee Gahgah', 'SIZZA', 'Chapel Rone'
       ]);
 
       const ukPlayerAlbumContenders = allPlayerReleases
@@ -17678,12 +17679,12 @@ Please note: This is not a guarantee of placement, but a request for considerati
               payoutSize = Math.floor(Math.random() * (100000 - 25000)) + 25000;
             } else {
               const realOtherArtists = [
-                "Taylor Swift",
-                "Beyoncé",
-                "The Weeknd",
-                "Kendrick Lamar",
-                "Bad Bunny",
-                "Rihanna",
+                "Taelure Swif",
+                "Beyonsay",
+                "Da Weeknd",
+                "Kendrik Lamarr",
+                "Badd Bunee",
+                "Rihana",
               ];
               status = "opener";
               openingFor =
@@ -18218,10 +18219,10 @@ Congrats ${category.name} winner - '${winner.itemName}' @${winner.artistName.rep
 
         // Authentic UK & international music contenders for BRITs
         const ukNpcArtists = [
-          "Dua Lipa", "Harry Styles", "Adele", "Stormzy", "Dave", "Central Cee",
-          "Fred again..", "Calvin Harris", "Charli XCX", "Raye", "Sam Smith",
-          "Ed Sheeran", "Coldplay", "Arctic Monkeys", "PinkPantheress",
-          "Lewis Capaldi", "Olivia Dean", "Little Simz", "Disclosure", "Arlo Parks"
+          "Duah Leepa", "Haree Stylz", "Adell", "Stormzee", "Dayve", "Sentral Cee",
+          "Fredd agen..", "Kalvin Haris", "Charlee XCX", "Rayee", "Samm Smyth",
+          "Edd Sheerin", "Koldplay", "Arktik Monkees", "PynkPantheres",
+          "Lewiss Kapaldi", "Oliveeya Deen", "Littel Symz", "Disclozure", "Arlow Parkz"
         ];
 
         for (const categoryName of britCategories) {
@@ -18364,7 +18365,7 @@ Congrats ${category.name} winner - '${winner.itemName}' @${winner.artistName.rep
             });
           } else if (isRisingStar) {
             // Rising star NPC contenders (younger/breakout UK acts)
-            const risingStarNpcs = ["Olivia Dean", "PinkPantheress", "Cat Burns", "FLO", "Nia Archives", "Caity Baser", "Sekou", "The Last Dinner Party"];
+            const risingStarNpcs = ["Oliveeya Deen", "PynkPantheres", "Kat Burnz", "FLOH", "Nyah Arkives", "Kaity Baysur", "Sekoo", "Da Last Dinur Partee"];
             risingStarNpcs.forEach((name) => {
               contenders.push({
                 artistId: `npc_${name}`,
@@ -18375,7 +18376,7 @@ Congrats ${category.name} winner - '${winner.itemName}' @${winner.artistName.rep
               });
             });
           } else if (isPopAct) {
-            const popNpcs = ["Dua Lipa", "Harry Styles", "Charli XCX", "Raye", "Ed Sheeran", "Sam Smith"];
+            const popNpcs = ["Duah Leepa", "Haree Stylz", "Charlee XCX", "Rayee", "Edd Sheerin", "Samm Smyth"];
             popNpcs.forEach((name) => {
               contenders.push({
                 artistId: `npc_${name}`,
@@ -18386,7 +18387,7 @@ Congrats ${category.name} winner - '${winner.itemName}' @${winner.artistName.rep
               });
             });
           } else if (isRapAct) {
-            const rapNpcs = ["Stormzy", "Dave", "Central Cee", "Little Simz", "AJ Tracey", "Loyle Carner", "Headie One"];
+            const rapNpcs = ["Stormzee", "Dayve", "Sentral Cee", "Littel Symz", "AJ Tracie", "Loyl Karner", "Heddee Wun"];
             rapNpcs.forEach((name) => {
               contenders.push({
                 artistId: `npc_${name}`,
@@ -18397,7 +18398,7 @@ Congrats ${category.name} winner - '${winner.itemName}' @${winner.artistName.rep
               });
             });
           } else if (isRnbAct) {
-            const rnbNpcs = ["Jorja Smith", "Mahalia", "Cleo Sol", "Samm Henshaw", "Bellah", "Raye"];
+            const rnbNpcs = ["Jorjah Smyth", "Mahaleeya", "Kleo Sol", "Sam Hensho", "Bellahh", "Rayee"];
             rnbNpcs.forEach((name) => {
               contenders.push({
                 artistId: `npc_${name}`,
@@ -18408,7 +18409,7 @@ Congrats ${category.name} winner - '${winner.itemName}' @${winner.artistName.rep
               });
             });
           } else if (isElectronicAct) {
-            const elecNpcs = ["Fred again..", "Calvin Harris", "Disclosure", "Bicep", "Overmono", "Four Tet"];
+            const elecNpcs = ["Fredd agen..", "Kalvin Haris", "Disclozure", "Bycep", "Ovurmono", "For Tet"];
             elecNpcs.forEach((name) => {
               contenders.push({
                 artistId: `npc_${name}`,
@@ -27277,29 +27278,50 @@ Let us know if you accept.`,
       if (newState.npcImages) {
         const cleanedNpcImages: Record<string, string> = {};
         Object.entries(newState.npcImages).forEach(([k, v]) => {
-          cleanedNpcImages[k] = isBrokenOrGenericCover(v as string) ? getArtistColorAvatar(k) : (v as string);
+          const mappedKey = remapNpcArtistName(k);
+          cleanedNpcImages[mappedKey] = isBrokenOrGenericCover(v as string) ? getArtistColorAvatar(mappedKey) : (v as string);
         });
         newState.npcImages = cleanedNpcImages;
       }
       if (newState.npcs) {
         newState.npcs = newState.npcs.map((npc: any) => {
-           if (isBrokenOrGenericCover(npc.coverArt)) {
-               const baseArtist = npc.artist.split(/ feat\.? | featuring | & |, | x | X /i)[0].trim();
-               return { ...npc, coverArt: getArtistImage(baseArtist, newState.npcImages?.[baseArtist]) };
+           const mappedArtist = remapNpcArtistName(npc.artist);
+           const updatedNpc = mappedArtist !== npc.artist ? { ...npc, artist: mappedArtist } : npc;
+           if (isBrokenOrGenericCover(updatedNpc.coverArt)) {
+               const baseArtist = updatedNpc.artist.split(/ feat\.? | featuring | & |, | x | X /i)[0].trim();
+               return { ...updatedNpc, coverArt: getArtistImage(baseArtist, newState.npcImages?.[baseArtist]) };
            }
-           return npc;
+           return updatedNpc;
         });
       }
       
       if (newState.npcAlbums) {
         newState.npcAlbums = newState.npcAlbums.map((album: any) => {
-           if (isBrokenOrGenericCover(album.coverArt)) {
-               const baseArtist = album.artist.split(/ feat\.? | featuring | & |, | x | X /i)[0].trim();
-               return { ...album, coverArt: getArtistImage(baseArtist, newState.npcImages?.[baseArtist]) };
+           const mappedArtist = remapNpcArtistName(album.artist);
+           const updatedAlbum = mappedArtist !== album.artist ? { ...album, artist: mappedArtist } : album;
+           if (isBrokenOrGenericCover(updatedAlbum.coverArt)) {
+               const baseArtist = updatedAlbum.artist.split(/ feat\.? | featuring | & |, | x | X /i)[0].trim();
+               return { ...updatedAlbum, coverArt: getArtistImage(baseArtist, newState.npcImages?.[baseArtist]) };
            }
-           return album;
+           return updatedAlbum;
         });
       }
+
+      const remapChartEntries = (entries: any[] | undefined) =>
+        Array.isArray(entries)
+          ? entries.map((entry: any) =>
+              entry && !entry.isPlayerSong && !entry.isPlayerAlbum && entry.artist
+                ? { ...entry, artist: remapNpcArtistName(entry.artist) }
+                : entry
+            )
+          : entries;
+
+      if (newState.billboardHot100) newState.billboardHot100 = remapChartEntries(newState.billboardHot100);
+      if (newState.billboardTopAlbums) newState.billboardTopAlbums = remapChartEntries(newState.billboardTopAlbums);
+      if (newState.billboardBubblingUnder25) newState.billboardBubblingUnder25 = remapChartEntries(newState.billboardBubblingUnder25);
+      if (newState.ukSinglesChart) newState.ukSinglesChart = remapChartEntries(newState.ukSinglesChart);
+      if (newState.ukAlbumsChart) newState.ukAlbumsChart = remapChartEntries(newState.ukAlbumsChart);
+      if (newState.spotifyGlobal) newState.spotifyGlobal = remapChartEntries(newState.spotifyGlobal);
 
       if (newState.artistsData) {
         for (const id in newState.artistsData) {
