@@ -4,8 +4,9 @@ import GoldenGlobeRedCarpetView from './components/GoldenGlobeRedCarpetView';
 import KaiStreamSetupView from "./components/KaiStreamSetupView";
 import { ScreenshotOverlay } from './components/ScreenshotOverlay';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { GameProvider, useGame } from './context/GameContext';
+import { applyZoomSize, getSavedZoomSize } from './utils/zoomSettings';
 import StartScreen from './components/StartScreen';
 import PregnancyTrackerView from './components/PregnancyTrackerView';
 import GameUI from './components/GameUI';
@@ -471,6 +472,10 @@ const AppContent: React.FC = () => {
 };
 
 const App: React.FC = () => {
+    useEffect(() => {
+        applyZoomSize(getSavedZoomSize());
+    }, []);
+
     return (
         <GameProvider>
             <AppContent />

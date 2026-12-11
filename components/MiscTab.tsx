@@ -7,6 +7,7 @@ import { db, getActiveSaveId, injectMediaIntoState, storeUploadedImageInVault, s
 import BookOpenIcon from './icons/BookOpenIcon';
 import { RedMicProCodeModal } from './RedMicProCodeModal';
 import PWAInstallButton from './PWAInstallButton';
+import { ZoomSize, ZOOM_OPTIONS, getSavedZoomSize, applyZoomSize } from '../utils/zoomSettings';
 
 const MiscTab: React.FC = () => {
     const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
@@ -21,6 +22,12 @@ const MiscTab: React.FC = () => {
     const [paparazziCategory, setPaparazziCategory] = useState<PaparazziPhotoCategory>('Spotted');
     const [adLoading, setAdLoading] = useState(false);
     const [loadingData, setLoadingData] = useState<{ active: boolean, progress: number, text: string } | null>(null);
+    const [zoomSize, setZoomSize] = useState<ZoomSize>(() => getSavedZoomSize());
+
+    const handleZoomChange = (nextSize: ZoomSize) => {
+        setZoomSize(nextSize);
+        applyZoomSize(nextSize);
+    };
 
     if (!activeArtist || !activeArtistData) {
         return null;
@@ -545,6 +552,29 @@ const MiscTab: React.FC = () => {
 
                 <div className="bg-zinc-800 p-4 rounded-lg">
                     <h3 className="font-bold text-lg mb-2">Options</h3>
+
+                    <div className="flex flex-col gap-3 mb-4 border-b border-zinc-700 pb-4">
+                        <div>
+                            <p className="font-bold">Zoom Size</p>
+                            <p className="text-xs text-zinc-400">Choose how zoomed in or out the game interface appears.</p>
+                        </div>
+                        <div className="flex flex-wrap gap-1 bg-zinc-700 p-1 rounded-lg border border-zinc-600/60 w-fit max-w-full">
+                            {ZOOM_OPTIONS.map((option) => (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    onClick={() => handleZoomChange(option.value)}
+                                    className={`px-2.5 py-1.5 text-xs font-bold rounded-md transition-all whitespace-nowrap ${
+                                        zoomSize === option.value
+                                            ? 'bg-blue-600 text-white shadow'
+                                            : 'text-zinc-300 hover:text-white'
+                                    }`}
+                                >
+                                    {option.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                     
                     <div className="flex items-center justify-between mb-4 border-b border-zinc-700 pb-4">
                         <div className="flex-grow pr-4">
