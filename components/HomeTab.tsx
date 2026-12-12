@@ -1,8 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useGame, formatNumber } from "../context/GameContext";
 import ChevronDownIcon from "./icons/ChevronDownIcon";
-import StarIcon from "./icons/StarIcon";
-import FireIcon from "./icons/FireIcon";
 import { Artist, Group, LabelSubmission, Song } from "../types";
 import ChevronRightIcon from "./icons/ChevronRightIcon";
 import ConfirmationModal from "./ConfirmationModal";
@@ -378,49 +376,90 @@ const HomeTab: React.FC = () => {
     return `${month} ${day}, ${d.year}`;
   };
 
-  const widthPercentagePopularity = `${popularity}%`;
-  const widthPercentageHype = `${hype}%`;
+  const widthPercentagePopularity = `${Math.min(100, Math.max(0, popularity))}%`;
+  const hypeMax = hype > 100 ? 1000 : 100;
+  const normalizedHype = Math.min(100, Math.max(0, hype > 100 ? (hype / 1000) * 100 : hype));
+  const widthPercentageHype = `${normalizedHype}%`;
   const publicImageVal = activeArtistData.publicImage ?? 80;
-  const widthPercentagePublicImage = `${publicImageVal}%`;
 
   const getPopularityColor = (p: number) => {
     if (p < 50) return "from-red-600 to-red-500";
-    if (p < 70) return "from-yellow-500 to-yellow-400";
-    if (p < 91) return "from-green-500 to-green-400";
-    return "from-emerald-600 to-emerald-500";
+    if (p < 70) return "from-amber-500 to-yellow-400";
+    if (p < 91) return "from-emerald-500 to-green-400";
+    return "from-emerald-500 to-emerald-400";
   };
 
   const getPublicImageInfo = (score: number) => {
     if (score <= 20)
       return {
         label: "Cancelled",
-        color: "bg-red-600",
+        message: "Severe public backlash",
+        color: "bg-red-500",
         textColor: "text-red-500",
       };
     if (score <= 40)
       return {
         label: "Problematic",
+        message: "Under heavy scrutiny",
         color: "bg-orange-500",
-        textColor: "text-orange-500",
+        textColor: "text-orange-400",
       };
     if (score <= 60)
       return {
         label: "Controversial",
+        message: "Mixed reactions and drama",
         color: "bg-yellow-500",
-        textColor: "text-yellow-500",
+        textColor: "text-yellow-400",
       };
     if (score <= 80)
       return {
         label: "Respected",
+        message: "Well-liked by the public",
         color: "bg-green-400",
         textColor: "text-green-400",
       };
     return {
       label: "Beloved",
-      color: "bg-emerald-500",
-      textColor: "text-emerald-500",
+      message: "Excellent reputation",
+      color: "bg-emerald-400",
+      textColor: "text-emerald-400",
     };
   };
+
+  const getHypeInfo = (rawHype: number) => {
+    const pct = rawHype > 100 ? (rawHype / 1000) * 100 : rawHype;
+    if (pct >= 85) {
+      return {
+        message: "Your latest releases are generating massive attention.",
+        barClass: "bg-gradient-to-r from-orange-500 to-[#f2483b]",
+      };
+    }
+    if (pct >= 65) {
+      return {
+        message: "Strong buzz is building around your music.",
+        barClass: "bg-gradient-to-r from-amber-500 to-orange-500",
+      };
+    }
+    if (pct >= 40) {
+      return {
+        message: "Steady interest from listeners and fans.",
+        barClass: "bg-gradient-to-r from-yellow-500 to-amber-500",
+      };
+    }
+    if (pct >= 20) {
+      return {
+        message: "Momentum is cooling down—time for new promo.",
+        barClass: "bg-gradient-to-r from-zinc-400 to-amber-400",
+      };
+    }
+    return {
+      message: "Very low buzz right now. Drop music or promote to spark interest.",
+      barClass: "bg-zinc-500",
+    };
+  };
+
+  const publicImageInfo = getPublicImageInfo(publicImageVal);
+  const hypeInfo = getHypeInfo(hype);
 
   const unreleasedSongs = songs.filter((s) => !s.isReleased && !s.releaseId);
 
@@ -883,36 +922,101 @@ const HomeTab: React.FC = () => {
           </div>
         )}
 
-        <div className="mb-4">
-          <button
-            onClick={() => setIsPopularityExpanded(!isPopularityExpanded)}
-            className="w-full text-left"
-          >
-            <div className="flex justify-between items-center mb-1">
-              <div className="flex items-center gap-2">
-                <StarIcon className="w-5 h-5 text-yellow-400" />
-                <h2 className="text-xl font-bold">Popularity</h2>
-                <ChevronDownIcon
-                  className={`w-5 h-5 text-zinc-400 transition-transform ${isPopularityExpanded ? "rotate-180" : ""}`}
+        <div className="space-y-3">
+          {/* Top 2-Column Row: Popularity & Public Image */}
+          <div className="grid grid-cols-2 gap-3">
+            {/* Popularity Card */}
+            <button
+              type="button"
+              onClick={() => setIsPopularityExpanded(!isPopularityExpanded)}
+              className="text-left bg-[#161a17] hover:bg-[#1a1f1c] border border-white/[0.08] rounded-2xl p-4 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <svg
+                    className="w-5 h-5 text-amber-400 shrink-0"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={1.9}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"
+                    />
+                  </svg>
+                  <div className="flex items-center gap-1.5">
+                    {Math.round(popularity) >= 100 && (
+                      <span className="text-xs font-bold text-emerald-400 tracking-wide">
+                        MAX
+                      </span>
+                    )}
+                    <ChevronDownIcon
+                      className={`w-4 h-4 text-zinc-500 transition-transform duration-200 ${
+                        isPopularityExpanded ? "rotate-180" : ""
+                      }`}
+                    />
+                  </div>
+                </div>
+                <p className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight tabular-nums leading-none">
+                  {Math.round(popularity)}/100
+                </p>
+                <p className="text-sm sm:text-base font-bold text-zinc-100 mt-1.5">
+                  Popularity
+                </p>
+              </div>
+              <div className="w-full bg-zinc-800 rounded-full h-2 overflow-hidden mt-3.5">
+                <div
+                  className={`bg-gradient-to-r ${getPopularityColor(popularity)} h-2 rounded-full transition-all duration-500 ease-out`}
+                  style={{ width: widthPercentagePopularity }}
                 />
               </div>
-              <span className="font-bold text-lg">
-                {Math.round(popularity)}/100
-              </span>
+            </button>
+
+            {/* Public Image Card */}
+            <div className="bg-[#161a17] border border-white/[0.08] rounded-2xl p-4 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <svg
+                    className={`w-5 h-5 ${publicImageInfo.textColor} shrink-0`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={1.9}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"
+                    />
+                  </svg>
+                </div>
+                <p
+                  className={`text-2xl sm:text-3xl font-extrabold tracking-tight leading-none truncate ${publicImageInfo.textColor}`}
+                >
+                  {publicImageInfo.label}
+                </p>
+                <p className="text-sm sm:text-base font-bold text-zinc-100 mt-1.5">
+                  Public Image
+                </p>
+              </div>
+              <p className="text-xs sm:text-sm text-zinc-400 mt-2.5 leading-snug">
+                {publicImageInfo.message}
+              </p>
             </div>
-          </button>
-          <div className="w-full bg-zinc-700 rounded-full h-4 overflow-hidden">
-            <div
-              className={`bg-gradient-to-r ${getPopularityColor(popularity)} h-4 rounded-full transition-all duration-500 ease-out`}
-              style={{ width: widthPercentagePopularity }}
-            ></div>
           </div>
+
+          {/* Expandable Regional Popularity Breakdown */}
           <div
             className="grid transition-all duration-300 ease-in-out overflow-hidden"
             style={{ gridTemplateRows: isPopularityExpanded ? "1fr" : "0fr" }}
           >
             <div className="min-h-0">
-              <div className="bg-zinc-800/50 p-3 mt-2 rounded-lg space-y-2">
+              <div className="bg-[#161a17] border border-white/[0.08] p-4 rounded-2xl space-y-2.5">
+                <p className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                  Regional Popularity
+                </p>
                 {regionalScores.map((item) => (
                   <RegionalPopularityBar
                     key={item.region}
@@ -928,63 +1032,25 @@ const HomeTab: React.FC = () => {
               </div>
             </div>
           </div>
-          <p className="text-xs text-zinc-400 mt-1 text-right">
-            Increases streams, views, sales, and likes.
-          </p>
-        </div>
 
-        <div className="mb-4">
-          <div className="flex justify-between items-center mb-1">
-            <div className="flex items-center gap-2">
-              <svg
-                className={`w-5 h-5 ${getPublicImageInfo(publicImageVal).textColor}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <h2 className="text-xl font-bold">Public Image</h2>
+          {/* Bottom Full-Width Card: Hype */}
+          <div className="bg-[#161a17] border border-white/[0.08] rounded-2xl p-4">
+            <div className="flex items-baseline justify-between mb-2.5">
+              <h2 className="text-base sm:text-lg font-bold text-white">Hype</h2>
+              <span className="text-lg sm:text-xl font-extrabold text-white tabular-nums tracking-tight">
+                {Math.round(hype)}/{hypeMax}
+              </span>
             </div>
-            <span
-              className={`font-bold text-lg ${getPublicImageInfo(publicImageVal).textColor}`}
-            >
-              {getPublicImageInfo(publicImageVal).label}
-            </span>
-          </div>
-          <div className="w-full bg-zinc-700 rounded-full h-4 overflow-hidden">
-            <div
-              className={`${getPublicImageInfo(publicImageVal).color} h-4 rounded-full transition-all duration-500 ease-out`}
-              style={{ width: widthPercentagePublicImage }}
-            ></div>
-          </div>
-          <p className="text-xs text-zinc-400 mt-1 text-right">
-            Impacts fan & media reaction to your actions.
-          </p>
-        </div>
-
-        <div>
-          <div className="flex justify-between items-center mb-1">
-            <div className="flex items-center gap-2">
-              <FireIcon className="w-5 h-5 text-red-500" />
-              <h2 className="text-xl font-bold">Hype</h2>
+            <div className="w-full bg-zinc-800 rounded-full h-2.5 overflow-hidden">
+              <div
+                className={`${hypeInfo.barClass} h-2.5 rounded-full transition-all duration-500 ease-out`}
+                style={{ width: widthPercentageHype }}
+              />
             </div>
-            <span className="font-bold text-lg">{Math.round(hype)}/100</span>
+            <p className="text-xs sm:text-sm text-zinc-400 mt-2.5 leading-snug">
+              {hypeInfo.message}
+            </p>
           </div>
-          <div className="w-full bg-zinc-700 rounded-full h-4 overflow-hidden">
-            <div
-              className="bg-gradient-to-r from-yellow-400 via-orange-500 to-red-600 h-4 rounded-full transition-all duration-500 ease-out"
-              style={{ width: widthPercentageHype }}
-            ></div>
-          </div>
-          <p className="text-xs text-zinc-400 mt-1 text-right">
-            Higher hype leads to more streams for all your songs.
-          </p>
         </div>
       </div>
       {contract && labelSubmissions.length > 0 && (
