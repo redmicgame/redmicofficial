@@ -16,7 +16,7 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
 
     if (!isOpen) return null;
 
-    // The only active Red Mic Pro code allowed
+    // The only active code allowed
     const ONLY_ACTIVE_CODE = "RMP-7A2B-9D60-D79D";
 
     const handleUnlock = (e: React.FormEvent) => {
@@ -26,20 +26,18 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
         const formattedCode = code.trim().toUpperCase();
 
         if (!formattedCode) {
-            setError('Please enter your Red Mic Pro code.');
+            setError('Please enter the admin code.');
             return;
         }
 
         if (formattedCode === ONLY_ACTIVE_CODE) {
-            // Unlocks Red Mic Pro
             dispatch({ type: 'UNLOCK_RED_MIC_PRO', payload: { type: 'code', cost: 0 } });
             setIsSuccess(true);
             if (onSuccess) {
                 onSuccess();
             }
         } else {
-            // All other codes are explicitly disabled as requested
-            setError('This code is disabled or expired. Red Mic Pro is discontinued for new members; only active existing subscriber codes are valid.');
+            setError('Invalid code. Pro access is currently disabled ahead of the RED MIC+ launch.');
         }
     };
 
@@ -56,50 +54,52 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
     };
 
     return (
-        <div 
+        <div
             id="redmic-pro-code-modal-backdrop"
-            className="fixed inset-0 bg-black/80 backdrop-blur-md z-[99999] flex items-center justify-center p-4 animate-fadeIn"
+            className="rm-bubbly-ui fixed inset-0 bg-black/75 backdrop-blur-md z-[99999] flex items-center justify-center p-4"
             onClick={handleClose}
         >
-            <div 
+            <div
                 id="redmic-pro-code-modal-container"
-                className="w-full max-w-md bg-zinc-900 border border-zinc-700/80 rounded-2xl shadow-2xl p-6 sm:p-7 relative text-white"
+                className="rm-bubble-card w-full max-w-md p-6 sm:p-7 relative text-white"
                 onClick={e => e.stopPropagation()}
             >
-                {/* Close Button */}
-                <button 
+                <button
                     id="close-pro-code-modal-btn"
+                    type="button"
                     onClick={handleClose}
-                    className="absolute top-4 right-4 p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                    className="rm-bubble-btn-soft absolute top-4 right-4 w-9 h-9 bg-[#351a2d] hover:bg-[#46233c] border border-white/15 flex items-center justify-center text-rose-100"
                     aria-label="Close modal"
                 >
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
 
                 {isSuccess ? (
-                    <div className="text-center py-4 space-y-4">
-                        <div className="w-16 h-16 rounded-full bg-yellow-500/20 border border-yellow-500/50 flex items-center justify-center mx-auto">
-                            <StarIcon className="w-10 h-10 text-yellow-400 animate-pulse" />
+                    <div className="text-center py-3 space-y-4">
+                        <div className="w-16 h-16 rounded-[1.5rem] bg-gradient-to-br from-rose-400 to-pink-600 border-2 border-white/30 shadow-[0_5px_0_#9f1239] flex items-center justify-center mx-auto">
+                            <StarIcon className="w-9 h-9 text-white" />
                         </div>
                         <div>
-                            <h3 className="text-2xl font-black text-yellow-400">Pro Code Verified!</h3>
-                            <p className="text-sm text-zinc-300 mt-2">
-                                Your active subscription code has been validated. Red Mic Pro features are now unlocked for your artist.
+                            <h3 className="text-2xl font-black text-white">Admin Verified</h3>
+                            <p className="text-sm font-semibold text-rose-100/80 mt-2">
+                                Access granted. You can now open the Red Mic Pro Dashboard.
                             </p>
                         </div>
-                        <div className="pt-2 flex flex-col gap-2">
+                        <div className="pt-2 flex flex-col gap-3">
                             <button
                                 id="go-to-pro-dashboard-btn"
+                                type="button"
                                 onClick={handleGoToDashboard}
-                                className="w-full py-3 bg-yellow-500 hover:bg-yellow-400 text-black font-bold rounded-xl transition-colors shadow-lg"
+                                className="rm-bubble-btn w-full py-3.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black text-sm"
                             >
-                                Open Pro Dashboard
+                                Open Dashboard
                             </button>
                             <button
+                                type="button"
                                 onClick={handleClose}
-                                className="w-full py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold rounded-xl transition-colors text-sm"
+                                className="rm-bubble-btn-soft w-full py-3 bg-[#32182b] hover:bg-[#412038] text-rose-100 font-bold text-sm"
                             >
                                 Done
                             </button>
@@ -107,66 +107,57 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
                     </div>
                 ) : (
                     <div>
-                        <div className="flex items-center gap-2 mb-2">
-                            <span className="text-[10px] font-black uppercase tracking-wider bg-red-600/30 text-red-400 border border-red-500/50 px-2 py-0.5 rounded-full">
-                                Discontinued Service
-                            </span>
-                            <span className="text-[10px] font-semibold text-zinc-400">
-                                Existing Members Only
-                            </span>
-                        </div>
-
-                        <h2 className="text-xl font-black text-white">
-                            Enter Red Mic Pro Code
+                        <p className="text-xs font-extrabold uppercase tracking-wider text-rose-300/80 mb-1">
+                            Admin Verification
+                        </p>
+                        <h2 className="text-2xl font-black text-white">
+                            Are you an admin?
                         </h2>
-
-                        <div className="mt-2 p-3 bg-red-950/40 border border-red-500/40 rounded-xl text-xs text-red-200 leading-relaxed">
-                            <span className="font-bold text-red-300">Notice:</span> Red Mic Pro is now discontinued for new members. Old members may still be able to use their code if their subscription is still active.
-                        </div>
+                        <p className="text-xs sm:text-sm font-semibold text-rose-100/75 mt-1.5">
+                            Enter your admin code to unlock dashboard access while Pro is disabled.
+                        </p>
 
                         <form onSubmit={handleUnlock} className="mt-5 space-y-4">
                             <div>
-                                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                                    Subscription Code
+                                <label className="block text-xs font-extrabold uppercase tracking-wider text-rose-200/80 mb-2">
+                                    Admin Code
                                 </label>
-                                <div className="relative">
-                                    <input 
-                                        id="redmic-pro-code-input"
-                                        type="text"
-                                        value={code}
-                                        onChange={e => {
-                                            setCode(e.target.value);
-                                            if (error) setError('');
-                                        }}
-                                        placeholder="Enter your subscription code..."
-                                        autoFocus
-                                        className="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 rounded-xl px-4 py-3 text-sm font-mono tracking-wider text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-yellow-500/50 transition-all uppercase"
-                                    />
-                                </div>
+                                <input
+                                    id="redmic-pro-code-input"
+                                    type="text"
+                                    value={code}
+                                    onChange={e => {
+                                        setCode(e.target.value);
+                                        if (error) setError('');
+                                    }}
+                                    placeholder="Enter admin code..."
+                                    autoFocus
+                                    className="rm-bubble-input w-full px-4 py-3 text-sm font-mono tracking-wider text-white placeholder-rose-200/35 uppercase"
+                                />
                                 {error && (
-                                    <div className="mt-2 p-2.5 bg-red-900/30 border border-red-500/50 rounded-lg flex items-start gap-2 text-xs text-red-300 animate-fadeIn">
-                                        <svg className="w-4 h-4 text-red-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    <div className="mt-2.5 p-3 rounded-2xl bg-rose-950/70 border-2 border-rose-500/45 flex items-start gap-2 text-xs font-semibold text-rose-200">
+                                        <svg className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
                                         <span>{error}</span>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="pt-2 flex gap-3">
+                            <div className="pt-1 flex gap-3">
                                 <button
                                     type="button"
                                     onClick={handleClose}
-                                    className="flex-1 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold rounded-xl transition-colors text-sm"
+                                    className="rm-bubble-btn-soft flex-1 py-3 bg-[#32182b] hover:bg-[#412038] text-rose-100 font-bold text-sm"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     id="submit-pro-code-btn"
-                                    className="flex-1 py-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl transition-colors shadow-lg text-sm flex items-center justify-center gap-2"
+                                    className="rm-bubble-btn flex-1 py-3 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black text-sm"
                                 >
-                                    <span>Verify & Unlock</span>
+                                    Verify Code
                                 </button>
                             </div>
                         </form>
