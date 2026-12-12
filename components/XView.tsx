@@ -27,6 +27,7 @@ import { LeaderboardGridCard } from "./LeaderboardGridCard";
 import { grammysXUser } from "../utils/grammyCardUtils";
 import { getArtistImage, getArtistColorAvatar } from "../constants";
 import { getSmartCommentTemplates } from "../utils/smartXFanContent";
+import PopBaseAlbumCard from "./PopBaseAlbumCard";
 
 // Sub-component for the Year End Chart visualization
 const resolveUser = (id: string, xUsersList: XUser[] = [], gameState?: any, activeArtist?: any): XUser => {
@@ -887,7 +888,7 @@ export const Post: React.FC<{
   const isTmzPost = author?.id === "tmz";
 
   const partnerOrChildDualImage = useMemo(() => {
-    if (isTmzPost || post.newsGraphic) return null;
+    if (isTmzPost || post.newsGraphic || post.popBaseAlbumCard) return null;
     if (post.image3 || (post.images && post.images.length > 2)) return null;
     if (post.image && post.image2) {
       return { img1: post.image, img2: post.image2 };
@@ -1090,9 +1091,29 @@ export const Post: React.FC<{
               )}
             </div>
           </div>
-          <p className="text-white whitespace-pre-wrap break-words mt-1">
-            {renderContentWithHighlights(post.content)}
-          </p>
+          <div className="text-white whitespace-pre-wrap break-words mt-1">
+            {post.authorId === "chartdata" &&
+            post.content.includes("career first-week sales") ? (
+              post.content.split("\n").map((line, lineIdx) => {
+                const salesMatch = line.match(/^([\d,]+)\s-\s(.+)$/);
+                if (salesMatch) {
+                  return (
+                    <div key={lineIdx} className="leading-snug">
+                      <span className="font-bold italic">{salesMatch[1]}</span>
+                      <span> - {salesMatch[2]}</span>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={lineIdx} className={lineIdx === 0 ? "mb-2" : ""}>
+                    {line}
+                  </div>
+                );
+              })
+            ) : (
+              renderContentWithHighlights(post.content)
+            )}
+          </div>
 
         {post.spotifySnapshotAlbums && post.spotifySnapshotAlbums.length > 0 && (
           <div className="bg-[#9bb2b9] rounded-xl overflow-hidden mt-3 shadow-md border border-white/10 text-white font-sans flex flex-col sm:flex-row">
@@ -1224,6 +1245,8 @@ export const Post: React.FC<{
           </div>
         ) : isGrammyWinnerPost ? (
           <GrammyWinnerCard dataString={post.image!} />
+        ) : post.popBaseAlbumCard ? (
+          <PopBaseAlbumCard data={post.popBaseAlbumCard} />
         ) : post.newsGraphic?.outlet === "cvmnews" ? (
           <div className="mt-2 rounded-xl border border-zinc-800 overflow-hidden bg-[#07102a] shadow-lg select-none">
             <div className="relative w-full aspect-[4/3.6] bg-zinc-900 overflow-hidden">

@@ -15,6 +15,7 @@ import SpotifyView from './components/SpotifyView';
 import StudioView from './components/StudioView';
 import ReleaseView from './components/ReleaseView';
 import PitchforkView from './components/PitchforkView';
+import AlbumCriticView from './components/AlbumCriticView';
 import YouTubeView from './components/YouTubeView';
 import YouTubeMusicView from './components/YouTubeMusicView';
 import VevoView from './components/VevoView';
@@ -455,6 +456,8 @@ const AppContent: React.FC = () => {
                 return <KalshiView />;
             case 'businessStore':
                 return <BusinessStoreView />;
+            case 'albumCritic':
+                return <AlbumCriticView />;
             case 'game':
             default:
                 return <GameUI />;

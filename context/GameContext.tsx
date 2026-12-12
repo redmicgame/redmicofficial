@@ -103,6 +103,14 @@ import type {
 import { calculateEstimatedDemand, BUSINESS_CATEGORIES } from "../utils/businessSimulation";
 import { generateInstagramChannelReactions, calculateReactionGrowthDuration } from "../utils/instagramChannel";
 import { formatMarriageDuration, calculateRelationshipDurations, formatDurationFromWeeks } from "../utils/relationshipUtils";
+import {
+  buildPopBaseAlbumCardData,
+  createInitialAlbumCriticData,
+  extractReleaseContext,
+  isMajorProjectType,
+  isPublishedProjectRelease,
+  progressAlbumCriticUserReviews,
+} from "../utils/albumCriticGenerator";
 import { generateWeeklyRedditPosts } from "../utils/redditGenerator";
 import {
   computeFeatureToNpcWeeklyStreams,
@@ -9580,6 +9588,7 @@ The Jeenius Team`,
 
               artistData.releases.push({
                 ...release,
+                isReleased: true,
                 releaseDate: newDate,
                 releasingLabel: releasingLabelInfo,
                 preorderSales: sub.preorderSales || 0,
@@ -15525,65 +15534,164 @@ It is now available on your Greenify profile.
         }
       }
 
-      // 2. Chartdata: Artist's biggest first week sales (whenever the user drops an album and its first week sales are in, ranks oldest to newest)
-      allPlayerArtistsAndGroups.forEach((artistProfile) => {
+      // 2. Chartdata career first-week sales + Pop Base (>50 pop) album card + AlbumCritic 1-month rollout
+      const uniqueArtistsForAlbumEvents = Array.from(
+        new Map(allPlayerArtistsAndGroups.map((a) => [a.id, a])).values()
+      );
+      uniqueArtistsForAlbumEvents.forEach((artistProfile) => {
         const aData = updatedArtistsData[artistProfile.id];
         if (!aData) return;
 
-        (aData.releases || []).forEach((rel: any) => {
-          if (rel.type !== "Album" && rel.type !== "Album (Deluxe)") return;
-          if (!rel.releaseDate || !rel.isReleased) return;
+        const newAbsWeek = newDate.year * 52 + newDate.week;
+        const eligibleReleases = (aData.releases || []).filter((rel: any) => {
+          if (!isMajorProjectType(rel.type) || rel.standardEditionId) return false;
+          if (!rel.releaseDate || !isPublishedProjectRelease(rel)) return false;
+          const wDiff = newAbsWeek - (rel.releaseDate.year * 52 + rel.releaseDate.week);
+          return wDiff >= 1;
+        });
 
+        // For older saves that missed week 1 before this update, allow 1 catch-up tweet for the most recent project in weeks 1..4
+        const recentWindowOrdered = [...eligibleReleases]
+          .filter((r: any) => {
+            const wDiff = newAbsWeek - (r.releaseDate.year * 52 + r.releaseDate.week);
+            return wDiff >= 1 && wDiff <= 4;
+          })
+          .sort((a: any, b: any) => {
+            const aw = a.releaseDate.year * 52 + a.releaseDate.week;
+            const bw = b.releaseDate.year * 52 + b.releaseDate.week;
+            return bw - aw;
+          });
+        const latestUntweetedSalesId = recentWindowOrdered.find((r: any) => !r.hasTweetedFirstWeekSalesLeaderboard)?.id;
+        const latestUntweetedPopBaseId = recentWindowOrdered.find((r: any) => !r.hasTweetedPopBaseAlbumCard)?.id;
+
+        eligibleReleases.forEach((rel: any) => {
           const wDiff =
-            newDate.year * 52 +
-            newDate.week -
+            newAbsWeek -
             (rel.releaseDate.year * 52 + rel.releaseDate.week);
 
-          if (wDiff === 1 && !rel.hasTweetedFirstWeekSalesLeaderboard) {
+          const activeChartRow = newBillboardTopAlbums.find(
+            (b) => b.isPlayerAlbum && b.albumId === rel.id
+          );
+
+          const ctx = extractReleaseContext({
+            release: rel,
+            artistData: aData,
+            artistProfile,
+            groupProfileName: state.group?.name,
+            albumChartHistory: newAlbumChartHistory,
+            songChartHistory: state.chartHistory,
+            currentBillboardRank: activeChartRow?.rank || null,
+          });
+
+          // AlbumCritic: all critic reviews publish 1 week after release; user reviews populate over 1 month (Weeks 1-4)
+          if (wDiff === 1 && (!rel.albumCritic || !rel.albumCritic.criticReviews?.length)) {
+            rel.albumCritic = createInitialAlbumCriticData(ctx, rel, newAbsWeek);
+          } else if (wDiff >= 2 && wDiff <= 4) {
+            if (!rel.albumCritic || !rel.albumCritic.criticReviews?.length) {
+              const initAc = createInitialAlbumCriticData(ctx, rel, newAbsWeek);
+              rel.albumCritic = progressAlbumCriticUserReviews(initAc, ctx, rel, wDiff);
+            } else if ((rel.albumCritic.userRolloutWeekCompleted || 0) < wDiff) {
+              rel.albumCritic = progressAlbumCriticUserReviews(
+                rel.albumCritic,
+                ctx,
+                rel,
+                wDiff
+              );
+            }
+          }
+
+          // ChartData career first-week sales post (debut album -> most recent)
+          if (
+            (wDiff === 1 || rel.id === latestUntweetedSalesId) &&
+            !rel.hasTweetedFirstWeekSalesLeaderboard
+          ) {
             rel.hasTweetedFirstWeekSalesLeaderboard = true;
 
-            const releasedAlbums = (aData.releases || []).filter((r: any) => {
-              if (r.type !== "Album" && r.type !== "Album (Deluxe)") return false;
-              if (!r.isReleased || !r.releaseDate) return false;
+            const releasedProjects = (aData.releases || []).filter((r: any) => {
+              if (!isMajorProjectType(r.type) || r.standardEditionId) return false;
+              if (!isPublishedProjectRelease(r) || !r.releaseDate) return false;
               const diff =
-                newDate.year * 52 +
-                newDate.week -
+                newAbsWeek -
                 (r.releaseDate.year * 52 + r.releaseDate.week);
               return diff >= 1;
             });
 
-            if (releasedAlbums.length > 0) {
-              // Ranks from oldest to newest album
-              const sortedOldestToNewest = [...releasedAlbums].sort((a: any, b: any) => {
+            if (releasedProjects.length > 0) {
+              const sortedOldestToNewest = [...releasedProjects].sort((a: any, b: any) => {
                 const dateA = a.releaseDate.year * 52 + a.releaseDate.week;
                 const dateB = b.releaseDate.year * 52 + b.releaseDate.week;
                 return dateA - dateB;
               });
 
               const artistName = artistProfile.name || "Artist";
-              const apostrophe = artistName.endsWith("s") ? "'" : "'s";
-              const header = `${artistName}${apostrophe} biggest first week sales:`;
+              const header = `${artistName} career first-week sales 💿`;
 
               const lines = sortedOldestToNewest.map((album: any) => {
-                const units =
+                const albumSongs = (album.songIds || [])
+                  .map((id: string) => (aData.songs || []).find((s: any) => s.id === id))
+                  .filter(Boolean);
+                const fallbackUnits = Math.round(
+                  albumSongs.reduce(
+                    (sum: number, s: any) => sum + ((s.lastWeekStreams || s.streams || 0) / 1500) + (s.sales || 0),
+                    0
+                  )
+                );
+                const units = Math.round(
                   album.firstWeekActivity ||
-                  album.firstWeekSales ||
-                  album.sales ||
-                  0;
-                return `${album.title} - ${formatChartUnits(units)}`;
+                    album.firstWeekSales ||
+                    (album.firstWeekStreams ? album.firstWeekStreams / 1500 : 0) ||
+                    album.sales ||
+                    fallbackUnits ||
+                    0
+                );
+                return `${units.toLocaleString("en-US")} - ${album.title}`;
               });
 
               npcPopBasePosts.push({
                 id: crypto.randomUUID(),
                 authorId: "chartdata",
                 content: `${header}\n\n${lines.join("\n")}`,
-                image: rel.coverArt,
-                likes: Math.floor(Math.random() * 85000) + 35000,
-                retweets: Math.floor(Math.random() * 20000) + 5000,
-                views: Math.floor(Math.random() * 1500000) + 500000,
+                likes: Math.floor(Math.random() * 95000) + 40000,
+                retweets: Math.floor(Math.random() * 24000) + 6000,
+                views: Math.floor(Math.random() * 1900000) + 600000,
                 date: newDate,
               });
             }
+          }
+
+          // Pop Base dynamic accolade graphic tweet if artist popularity > 50 (week after album release)
+          if (
+            (wDiff === 1 || rel.id === latestUntweetedPopBaseId) &&
+            (aData.popularity || 0) > 50 &&
+            !rel.hasTweetedPopBaseAlbumCard
+          ) {
+            rel.hasTweetedPopBaseAlbumCard = true;
+            const cardData = buildPopBaseAlbumCardData(
+              ctx,
+              rel.coverArt || "",
+              rel.albumCritic?.criticScore
+            );
+            const artistName = artistProfile.name || "Artist";
+            const possessive = artistName.endsWith("s") ? `${artistName}'` : `${artistName}'s`;
+            const unitLabel = formatChartUnits(ctx.firstWeekUnits);
+
+            let tweetCaption = `${possessive} new ${ctx.genreLower} ${ctx.isEP ? "EP" : "album"} ‘${rel.title}’ earns strong critical acclaim and debuts at #${ctx.heat200Rank} on the Heat 200 with ${unitLabel} first-week units.`;
+            if (ctx.floppedDespiteQuality) {
+              tweetCaption = `${possessive} new ${ctx.genreLower} ${ctx.isEP ? "EP" : "album"} ‘${rel.title}’ is drawing standout critical praise for its songwriting despite a modest ${unitLabel} first-week debut.`;
+            } else if ((rel.albumCritic?.criticScore || 70) < 55) {
+              tweetCaption = `${possessive} new ${ctx.genreLower} ${ctx.isEP ? "EP" : "album"} ‘${rel.title}’ debuts at #${ctx.heat200Rank} on the Heat 200 (${unitLabel} units) amid divided reviews from music publications.`;
+            }
+
+            npcPopBasePosts.push({
+              id: crypto.randomUUID(),
+              authorId: "popbase",
+              content: tweetCaption,
+              popBaseAlbumCard: cardData,
+              likes: Math.floor(Math.random() * 130000) + 55000,
+              retweets: Math.floor(Math.random() * 32000) + 9000,
+              views: Math.floor(Math.random() * 3200000) + 900000,
+              date: newDate,
+            });
           }
         });
       });
@@ -19977,7 +20085,7 @@ Congratulations on your chart success!
         };
 
         const isRecentChartDataPost = (post: XPost) => {
-          if (post.authorId !== "chartdata" || !post.date) return false;
+          if ((post.authorId !== "chartdata" && !post.popBaseAlbumCard) || !post.date) return false;
           const postWeeks = post.date.year * 52 + post.date.week;
           const currentWeeks = newDate.year * 52 + newDate.week;
           return currentWeeks - postWeeks <= 8;
@@ -19986,7 +20094,7 @@ Congratulations on your chart success!
         let nonPlayerCount = 0;
         aData.xPosts = aData.xPosts.filter((post) => {
           if (isUserContent(post) || isRecentChartDataPost(post)) {
-            return true; // Keep ALL user content and recent chartdata posts
+            return true; // Keep ALL user content and recent chartdata / Pop Base card posts
           }
           nonPlayerCount++;
           return nonPlayerCount <= 160; // Keep rolling 160 latest media/NPC posts
@@ -21109,6 +21217,7 @@ Congratulations on your chart success!
           songIds: newSongIds,
           releaseDate: state.date,
           artistId: state.activeArtistId,
+          isReleased: true,
           firstWeekStreams: 0,
           firstWeekSales: 0,
           isAvailableOnStreaming: true
@@ -21181,6 +21290,7 @@ Congratulations on your chart success!
         songIds: newSongIds,
         releaseDate: { ...state.date },
         artistId: state.activeArtistId,
+        isReleased: true,
         firstWeekStreams: 0,
         firstWeekSales: 0,
         isAvailableOnStreaming: true,
@@ -21246,6 +21356,7 @@ Congratulations on your chart success!
 
       const releaseWithLabel: Release = {
         ...action.payload.release,
+        isReleased: true,
         releasingLabel: null,
         preReleaseStreams,
         preReleaseSales,
@@ -25279,6 +25390,10 @@ We saw your recent endorsement and would love for you to perform at our upcoming
           targetArtistName: targetId,
           weeksRemaining: 4, // Fan wars last 4 weeks
         };
+        const prevBeefs = updatedData.pastBeefs || [];
+        if (!prevBeefs.includes(targetId)) {
+          updatedData.pastBeefs = [...prevBeefs, targetId];
+        }
       }
 
       if (adBudgetToDeduct > 0) {
@@ -30149,6 +30264,7 @@ ${npcArtistName}`,
         songIds: songIds,
         releaseDate: state.date,
         artistId: state.activeArtistId,
+        isReleased: true,
         soundtrackInfo: { albumTitle },
         preReleaseStreams,
         preReleaseSales,
@@ -35768,7 +35884,7 @@ const gameReducer = (state: GameState, action: GameAction): GameState => {
 
       if (data.xUsers.some((u) => u.id === "popcrave")) {
         const newPopBasePosts = newPosts.filter(
-          (p) => p.authorId === "popbase",
+          (p) => p.authorId === "popbase" && !p.popBaseAlbumCard,
         );
         if (newPopBasePosts.length > 0) {
           const popCravePosts = newPopBasePosts.map((p) => ({
@@ -36004,7 +36120,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
                 );
                 let npcCount = 0;
                 aData.xPosts = aData.xPosts.filter((p: any) => {
-                  if (isUserPost(p) || p.authorId === "chartdata") return true;
+                  if (isUserPost(p) || p.authorId === "chartdata" || p.popBaseAlbumCard) return true;
                   npcCount++;
                   return npcCount <= 160;
                 });

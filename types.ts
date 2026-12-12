@@ -381,6 +381,76 @@ export interface Release {
   isAvailableOnStreaming?: boolean;
   isWaterfall?: boolean;
   waterfallOldSongId?: string;
+  firstWeekActivity?: number;
+  hasTweetedFirstWeekSalesLeaderboard?: boolean;
+  hasTweetedPopBaseAlbumCard?: boolean;
+  albumCritic?: AlbumCriticData;
+}
+
+export interface AlbumCriticPublicationReview {
+  id: string;
+  publication: string;
+  publicationShort: string;
+  reviewer: string;
+  score: number; // 0-100
+  text: string;
+  date: GameDate;
+  weekNumber: number; // total weeks timestamp
+  bgColor?: string;
+  textColor?: string;
+}
+
+export interface AlbumCriticUserReview {
+  id: string;
+  username: string;
+  avatar: string;
+  isVerified?: boolean;
+  score: number; // 0-100 (0 for review bombs)
+  text: string;
+  likes: number;
+  isLiked?: boolean;
+  comments: number;
+  isReviewBomb?: boolean;
+  weekAdded: number; // 1..4 weeks after release
+  date: GameDate;
+}
+
+export interface AlbumCriticData {
+  releaseId: string;
+  criticScore: number;
+  userScore: number;
+  totalUserRatings: number;
+  mustHear: boolean;
+  yearCriticRank?: number;
+  yearUserRank?: number;
+  yearEndCriticRank?: number;
+  yearEndUserRank?: number;
+  formatLabel: string;
+  labelDisplay: string;
+  criticReviews: AlbumCriticPublicationReview[];
+  userReviews: AlbumCriticUserReview[];
+  userRolloutWeekCompleted: number; // 1..4
+  weeklyUserScoreHistory?: { week: number; score: number; ratings: number }[];
+}
+
+export interface PopBaseAlbumCardData {
+  artistName: string;
+  albumTitle: string;
+  coverArt: string;
+  subtitle: string; // e.g. "THE DEBUT ALBUM", "THE SOPHOMORE ALBUM"
+  year: number;
+  chartRank: number;
+  firstWeekSalesFormatted: string; // e.g. "358K"
+  salesHeadline: string; // e.g. "The biggest pop debut of 2026 so far."
+  forkNPitch: { score: string; quote: string };
+  laViews: { quote: string };
+  fallingRocks: { score: string; quote: string };
+  varietee: { quote: string };
+  men: { score: string; quote: string };
+  reviewWeekly: { grade: string; quote: string };
+  noFadez: { score: string; quote: string };
+  complicit: { score: string; quote: string };
+  peacheTunes: { stars: number; quote: string };
 }
 
 export interface Video {
@@ -1505,6 +1575,7 @@ export interface XPost {
     headline: string;
     badgeText?: string;
   };
+  popBaseAlbumCard?: PopBaseAlbumCardData;
   adCampaign?: {
     budget: number;
     targetImpressions: number;
@@ -1901,7 +1972,8 @@ export type GameView =
   | "misc"
   | "socials"
   | "appleMusicForArtists"
-  | "customAwardShow";
+  | "customAwardShow"
+  | "albumCritic";
 
 export type Tab = "Home" | "Apps" | "Charts" | "Misc" | "Business";
 
@@ -2679,6 +2751,7 @@ export interface ArtistData {
   // OnlyFans
   onlyfans: OnlyFansProfile | null;
   fanWarStatus: { targetArtistName: string; weeksRemaining: number } | null;
+  pastBeefs?: string[];
   // Soundtracks
   soundtrackOfferCount: number;
   offeredSoundtracks: Array<string>;
