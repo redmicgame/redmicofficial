@@ -1,14 +1,52 @@
 import express from 'express';
 import path from 'path';
+import crypto from 'crypto';
 import { createServer as createViteServer } from 'vite';
 
+const adminAttemptBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function checkAdminRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const maxAttempts = 20;
+  const entry = adminAttemptBuckets.get(ip);
+  if (!entry || now > entry.resetAt) {
+    adminAttemptBuckets.set(ip, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= maxAttempts) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
+
+function verifyAdminCodeValue(input: unknown): boolean {
+  const code = String(input || '').trim().toUpperCase();
+  const expected = String(process.env.ADMIN_CODE || '').trim().toUpperCase();
+  if (!code || !expected) return false;
+  const a = crypto.createHash('sha256').update(code, 'utf8').digest();
+  const b = crypto.createHash('sha256').update(expected, 'utf8').digest();
+  return crypto.timingSafeEqual(a, b);
+}
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '16kb' }));
   const PORT = 3000;
 
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  app.post('/api/admin-check', (req, res) => {
+    const clientIp = String(req.ip || req.socket?.remoteAddress || 'unknown');
+    if (!checkAdminRateLimit(clientIp)) {
+      return res.status(429).json({ ok: false });
+    }
+    const ok = verifyAdminCodeValue(req.body?.code);
+    return res.status(ok ? 200 : 403).json({ ok });
   });
 
   app.get('/api/spotify/album', async (req, res) => {

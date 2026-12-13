@@ -887,7 +887,7 @@ const RedMicProDashboardView: React.FC = () => {
                                 </span>
                             </div>
                             <p className="text-sm font-bold text-rose-100/80 mt-1">
-                                {effectiveHypeMode === 'locked' ? 'Hype is permanently locked at 1000.' : 'Manual hype control is active.'}
+                                {effectiveHypeMode === 'locked' ? 'Hype is locked at 1000.' : 'Manual hype control is active.'}
                             </p>
                         </div>
                     </div>

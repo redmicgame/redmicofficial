@@ -8,19 +8,36 @@ interface RedMicProCodeModalProps {
     onSuccess?: () => void;
 }
 
+async function checkAdminCode(code: string): Promise<{ ok: boolean; rateLimited?: boolean }> {
+    try {
+        const r = await fetch('/api/admin-check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: String(code || '').trim() }),
+        });
+        if (r.status === 429) {
+            return { ok: false, rateLimited: true };
+        }
+        const data = await r.json().catch(() => null);
+        return { ok: data?.ok === true };
+    } catch {
+        return { ok: false };
+    }
+}
+
 export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, onClose, onSuccess }) => {
     const { dispatch } = useGame();
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
     const [isSuccess, setIsSuccess] = useState(false);
+    const [isVerifying, setIsVerifying] = useState(false);
+    const requestIdRef = React.useRef(0);
 
     if (!isOpen) return null;
 
-    // The only active code allowed
-    const ONLY_ACTIVE_CODE = "RMP-7A2B-9D60-D79D";
-
-    const handleUnlock = (e: React.FormEvent) => {
+    const handleUnlock = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isVerifying) return;
         setError('');
 
         const formattedCode = code.trim().toUpperCase();
@@ -30,21 +47,31 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
             return;
         }
 
-        if (formattedCode === ONLY_ACTIVE_CODE) {
+        const currentRequestId = ++requestIdRef.current;
+        setIsVerifying(true);
+        const result = await checkAdminCode(formattedCode);
+        if (currentRequestId !== requestIdRef.current) return;
+        setIsVerifying(false);
+
+        if (result.ok) {
             dispatch({ type: 'UNLOCK_RED_MIC_PRO', payload: { type: 'code', cost: 0 } });
             setIsSuccess(true);
             if (onSuccess) {
                 onSuccess();
             }
+        } else if (result.rateLimited) {
+            setError('Too many attempts. Please wait a bit and try again.');
         } else {
             setError('Invalid code. Pro access is currently disabled ahead of the RED MIC+ launch.');
         }
     };
 
     const handleClose = () => {
+        requestIdRef.current += 1;
         setCode('');
         setError('');
         setIsSuccess(false);
+        setIsVerifying(false);
         onClose();
     };
 
@@ -132,7 +159,8 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
                                     }}
                                     placeholder="Enter admin code..."
                                     autoFocus
-                                    className="rm-bubble-input w-full px-4 py-3 text-sm font-mono tracking-wider text-white placeholder-rose-200/35 uppercase"
+                                    disabled={isVerifying}
+                                    className="rm-bubble-input w-full px-4 py-3 text-sm font-mono tracking-wider text-white placeholder-rose-200/35 uppercase disabled:opacity-60"
                                 />
                                 {error && (
                                     <div className="mt-2.5 p-3 rounded-2xl bg-rose-950/70 border-2 border-rose-500/45 flex items-start gap-2 text-xs font-semibold text-rose-200">
@@ -155,9 +183,10 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
                                 <button
                                     type="submit"
                                     id="submit-pro-code-btn"
-                                    className="rm-bubble-btn flex-1 py-3 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black text-sm"
+                                    disabled={isVerifying}
+                                    className="rm-bubble-btn flex-1 py-3 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black text-sm disabled:opacity-60"
                                 >
-                                    Verify Code
+                                    {isVerifying ? 'Verifying...' : 'Verify Code'}
                                 </button>
                             </div>
                         </form>
