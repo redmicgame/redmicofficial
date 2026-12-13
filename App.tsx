@@ -76,6 +76,11 @@ import BritsView from './components/BritsView';
 import SubmitForBritsView from './components/SubmitForBritsView';
 import CreateBritPerformanceView from './components/CreateBritPerformanceView';
 import BritRedCarpetView from './components/BritRedCarpetView';
+import DadaView from './components/DadaView';
+import SubmitForDadaView from './components/SubmitForDadaView';
+import CreateDadaPerformanceView from './components/CreateDadaPerformanceView';
+import DadaRedCarpetView from './components/DadaRedCarpetView';
+import KiwiView from './components/KiwiView';
 import ContractRenewalView from './components/ContractRenewalView';
 import ITunesView from './components/ITunesView';
 import OnlyFansSetupView from './components/OnlyFansSetupView';
@@ -388,6 +393,16 @@ const AppContent: React.FC = () => {
                 return <CreateBritPerformanceView />;
             case 'britRedCarpet':
                 return <BritRedCarpetView />;
+            case 'dada':
+                return <DadaView />;
+            case 'submitForDada':
+                return <SubmitForDadaView />;
+            case 'createDadaPerformance':
+                return <CreateDadaPerformanceView />;
+            case 'dadaRedCarpet':
+                return <DadaRedCarpetView />;
+            case 'kiwi':
+                return <KiwiView />;
             case 'oscars':
                 return <OscarsView />;
             case 'submitForOscars':

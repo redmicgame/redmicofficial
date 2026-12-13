@@ -3,6 +3,7 @@ import React from 'react';
 import { useGame } from '../context/GameContext';
 import ChevronRightIcon from './icons/ChevronRightIcon';
 import BritAwardIcon from './icons/BritAwardIcon';
+import DadaAwardIcon from './icons/DadaAwardIcon';
 import VmaAwardIcon from './icons/VmaAwardIcon';
 
 const AwardsTab: React.FC = () => {
@@ -69,6 +70,22 @@ const AwardsTab: React.FC = () => {
                         </div>
                     </div>
                     <ChevronRightIcon className="w-5 h-5 text-zinc-400 group-hover:text-red-400 transition-colors" />
+                </button>
+
+                <button 
+                    onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'dada' })}
+                    className="w-full bg-gradient-to-r from-fuchsia-950/60 via-zinc-800 to-amber-950/50 border border-fuchsia-500/30 p-4 rounded-xl text-left hover:border-fuchsia-400 transition-all flex justify-between items-center group shadow-md"
+                >
+                    <div className="flex items-center gap-3">
+                        <span className="p-2 bg-fuchsia-500/15 border border-fuchsia-500/30 rounded-lg flex items-center justify-center">
+                            <DadaAwardIcon className="w-7 h-7 text-fuchsia-400" />
+                        </span>
+                        <div>
+                            <h3 className="font-bold text-lg text-fuchsia-200 group-hover:text-fuchsia-300 transition-colors">DADA Awards</h3>
+                            <p className="text-xs text-zinc-400">K-Pop exclusive awards: Artist Of The Year, Best K-Rap &amp; Best Stans.</p>
+                        </div>
+                    </div>
+                    <ChevronRightIcon className="w-5 h-5 text-zinc-400 group-hover:text-fuchsia-400 transition-colors" />
                 </button>
 
                 <button 

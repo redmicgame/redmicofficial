@@ -25,6 +25,7 @@ import { ForYourConsiderationBanner } from "./ForYourConsiderationBanner";
 import { GrammyWinnerCard } from "./GrammyWinnerCard";
 import { LeaderboardGridCard } from "./LeaderboardGridCard";
 import { grammysXUser } from "../utils/grammyCardUtils";
+import { dadaAwardsXUser } from "../utils/dadaUtils";
 import { getArtistImage, getArtistColorAvatar } from "../constants";
 import { getSmartCommentTemplates } from "../utils/smartXFanContent";
 import PopBaseAlbumCard from "./PopBaseAlbumCard";
@@ -79,6 +80,9 @@ const resolveUser = (id: string, xUsersList: XUser[] = [], gameState?: any, acti
   }
   if (id === "grammys") {
     return grammysXUser;
+  }
+  if (id === "dadaawards") {
+    return dadaAwardsXUser;
   }
   if (id === "usradio") {
     return {
@@ -1778,6 +1782,7 @@ const FeedView: React.FC<{
 
   const SYSTEM_USERS_FALLBACK: Record<string, XUser> = {
     grammys: grammysXUser,
+    dadaawards: dadaAwardsXUser,
     tmz: {
       id: "tmz",
       name: "TMI",
@@ -1984,7 +1989,7 @@ const ExploreView: React.FC<{
   // Find latest posts from PopBase/TMZ/chartdata for news
   const newsPosts = [...xPosts]
     .filter((p) =>
-      ["popbase", "tmz", "cvmnews", "chartdata", "spotifysnapshot", "talkofthecharts", "golden_globes", "grammys"].includes(p.authorId),
+      ["popbase", "tmz", "cvmnews", "chartdata", "spotifysnapshot", "talkofthecharts", "golden_globes", "grammys", "dadaawards"].includes(p.authorId),
     )
     .sort((a, b) => {
       const dateA = ((a.date?.year || 0) * 52 + (a.date?.week || 0)) * 10 + (a.date?.day || 1);
@@ -1995,6 +2000,7 @@ const ExploreView: React.FC<{
 
   const SYSTEM_USERS_FALLBACK: Record<string, XUser> = {
     grammys: grammysXUser,
+    dadaawards: dadaAwardsXUser,
     spotifysnapshot: {
       id: "spotifysnapshot",
       name: "Greenify Snapshot",

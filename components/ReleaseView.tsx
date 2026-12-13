@@ -596,6 +596,26 @@ const ReleaseView: React.FC = () => {
                     )}
                 </div>
 
+                {selectedSongIds.size > 0 && (() => {
+                    const selectedArr = Array.from(selectedSongIds).map(id => songs.find(s => s.id === id)).filter((s): s is Song => !!s);
+                    const hasKpop = selectedArr.some(s => s.genre === 'K-Pop');
+                    const allKpop = selectedArr.length > 0 && selectedArr.every(s => s.genre === 'K-Pop');
+                    return (
+                        <div className={`p-3 rounded-xl border text-xs ${
+                            hasKpop
+                                ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
+                                : 'bg-zinc-800/60 border-zinc-700/60 text-zinc-400'
+                        }`}>
+                            <span className="font-bold text-white">Kiwi Distribution: </span>
+                            {allKpop
+                                ? 'K-Pop release detected — this project will release on Kiwi and chart on TOP 100 / HOT 100 in Asia!'
+                                : hasKpop
+                                ? 'Only the K-Pop tracks in this project will release on Kiwi.'
+                                : 'Non-K-Pop release — only K-Pop genre songs get released on Kiwi.'}
+                        </div>
+                    );
+                })()}
+
                 {error && <p className="text-red-400 text-sm text-center">{error}</p>}
                 
             </div>

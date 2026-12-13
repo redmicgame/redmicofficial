@@ -24,6 +24,7 @@ import TrshdIcon from './icons/TrshdIcon';
 import OscarAwardIcon from './icons/OscarAwardIcon';
 import AmaAwardIcon from './icons/AmaAwardIcon';
 import BritAwardIcon from './icons/BritAwardIcon';
+import DadaAwardIcon from './icons/DadaAwardIcon';
 import VmaAwardIcon from './icons/VmaAwardIcon';
 import CheckCircleIcon from './icons/CheckCircleIcon';
 import TrashIcon from './icons/TrashIcon';
@@ -101,6 +102,13 @@ const SenderAvatar: React.FC<{ email: Email }> = ({ email }) => {
         return (
             <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-900 via-red-600 to-red-700 flex items-center justify-center p-2 shadow-md">
                 <BritAwardIcon className="w-full h-full text-white" />
+            </div>
+        )
+    }
+    if (senderIcon === 'dada' || sender?.toLowerCase().includes('dada awards')) {
+        return (
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-fuchsia-600 via-purple-600 to-amber-400 flex items-center justify-center p-2 shadow-md">
+                <DadaAwardIcon className="w-full h-full text-white" />
             </div>
         )
     }
@@ -312,6 +320,17 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                 break;
             case 'britRedCarpet':
                 dispatch({ type: 'ACCEPT_BRIT_RED_CARPET', payload: { emailId: email.id, lookUrl: '' } });
+                break;
+            case 'dadaSubmission':
+                dispatch({ type: 'GO_TO_DADA_SUBMISSIONS', payload: { emailId: email.id } });
+                break;
+            case 'dadaNominations':
+                if (email.offer.hasPerformanceOffer) {
+                    dispatch({ type: 'ACCEPT_DADA_PERFORMANCE', payload: { emailId: email.id } });
+                }
+                break;
+            case 'dadaRedCarpet':
+                dispatch({ type: 'ACCEPT_DADA_RED_CARPET', payload: { emailId: email.id, lookUrl: '' } });
                 break;
             case 'goldenGlobeNominations':
                 dispatch({ type: 'ACCEPT_GOLDEN_GLOBE_INVITE', payload: { emailId: email.id } });
@@ -836,6 +855,28 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                 buttonText = "Attend BRITs Red Carpet";
                 buttonClass = "bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-500 hover:to-blue-500 text-white shadow-red-600/20";
                 acceptedText = "Attending The BRIT Awards Red Carpet";
+                isAccepted = !!email.offer.isAttending;
+                break;
+            case 'dadaSubmission':
+                buttonText = "Submit For DADA Awards";
+                buttonClass = "bg-gradient-to-r from-fuchsia-600 to-amber-500 hover:from-fuchsia-500 hover:to-amber-400 text-white shadow-fuchsia-600/20";
+                acceptedText = "DADA Submissions Sent";
+                isAccepted = email.offer.isSubmitted;
+                break;
+            case 'dadaNominations':
+                if (email.offer.hasPerformanceOffer) {
+                    buttonText = "Accept DADA Awards Live Stage";
+                    buttonClass = "bg-gradient-to-r from-fuchsia-600 to-amber-500 hover:from-fuchsia-500 hover:to-amber-400 text-white shadow-fuchsia-600/20";
+                    acceptedText = "Stage Performance Locked In";
+                    isAccepted = !!email.offer.isPerformanceAccepted;
+                } else {
+                    isActionable = false;
+                }
+                break;
+            case 'dadaRedCarpet':
+                buttonText = "Attend DADA Seoul Red Carpet";
+                buttonClass = "bg-gradient-to-r from-fuchsia-600 to-amber-500 hover:from-fuchsia-500 hover:to-amber-400 text-white shadow-fuchsia-600/20";
+                acceptedText = "Attending DADA Awards Red Carpet";
                 isAccepted = !!email.offer.isAttending;
                 break;
             case 'goldenGlobeNominations':

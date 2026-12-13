@@ -23,6 +23,8 @@ import RollingStoneIcon from '../components/icons/RollingStoneIcon';
 import TikTokIcon from '../components/icons/TikTokIcon';
 import RiaaIcon from '../components/icons/RiaaIcon';
 import InstagramIcon from '../components/icons/InstagramIcon';
+import KiwiIcon from '../components/icons/KiwiIcon';
+import DadaAwardIcon from '../components/icons/DadaAwardIcon';
 
 export interface AppInfo {
     name: string;
@@ -45,6 +47,7 @@ export const APP_CATEGORIES: AppCategory[] = [
         apps: [
             { name: 'Greenify', description: 'Stream your music', icon: <SpotifyIcon className="w-8 h-8" />, view: 'spotify', bgColor: '#1DB954' },
             { name: 'Peache Music', description: 'Explore your catalog', icon: <AppleMusicIcon className="w-8 h-8" />, view: 'appleMusic', bgColor: '#fa243c' },
+            { name: 'Kiwi', description: 'K-Pop Asia charts & profile', icon: <KiwiIcon className="w-8 h-8" />, view: 'kiwi', bgColor: '#00CD3C' },
             { name: 'Studio', description: 'Record your next hit song', icon: <MicrophoneIcon className="w-8 h-8" />, view: 'studio', bgColor: '#ef4444' },
             { name: 'Release Hub', description: 'Release unreleased music', icon: <ArrowUpOnBoxIcon className="w-8 h-8" />, view: 'releaseHub', bgColor: '#6366f1' },
             { name: 'uTunes', description: 'Climb the download charts', icon: <ITunesIcon className="w-8 h-8" />, view: 'itunes', bgColor: '#fa243c' },
@@ -103,6 +106,7 @@ export const APP_CATEGORIES: AppCategory[] = [
             { name: 'Talk of the Charts', description: 'Early Heat 100 Predictions', icon: <ChartBarIcon className="w-8 h-8" />, view: 'chartPredictions', bgColor: '#d99aff' },
             { name: 'Predictions', description: 'Prediction Markets', icon: <span className="font-extrabold text-[11px] leading-tight text-center text-white">Predict</span>, view: 'kalshi', bgColor: '#00D182' },
             { name: 'GRAMAYS', description: 'Your awards history', icon: <TrophyIcon className="w-8 h-8" />, view: 'grammys', bgColor: '#f59e0b' },
+            { name: 'DADA Awards', description: 'K-Pop awards & nominations', icon: <DadaAwardIcon className="w-8 h-8 text-white" />, view: 'dada', bgColor: '#a21caf' },
             { name: 'Racros', description: 'Your film awards history', icon: <OscarAwardIcon className="w-8 h-8" />, view: 'oscars', bgColor: '#c7a34a' },
             { name: 'Globe Actor Awards', description: 'Your TV & film awards history', icon: <TrophyIcon className="w-8 h-8" />, view: 'goldenGlobes', bgColor: '#d97706' },
             { name: 'Achievements', description: 'View career milestones', icon: <TrophyIcon className="w-8 h-8" />, view: 'achievements', bgColor: '#ca8a04' },
@@ -209,6 +213,9 @@ export const LEGACY_APP_NAME_TO_VIEW: Record<string, GameView> = {
     'Certifications': 'riaa',
     'Pregnancy Tracker': 'pregnancyTracker',
     'AlbumCritic': 'albumCritic',
+    'Kiwi': 'kiwi',
+    'Melon': 'kiwi',
+    'DADA Awards': 'dada',
 };
 
 export const getAppDisplayName = (

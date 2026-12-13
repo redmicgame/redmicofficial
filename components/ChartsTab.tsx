@@ -3,6 +3,7 @@ import React from 'react';
 import { useGame } from '../context/GameContext';
 import ChevronRightIcon from './icons/ChevronRightIcon';
 import SpotifyIcon from './icons/SpotifyIcon';
+import KiwiIcon from './icons/KiwiIcon';
 import { isSpotifyUnlockedForPlayer, getPlayerRegion } from '../utils/eraUtils';
 
 const ChartItemPreview: React.FC<{
@@ -33,7 +34,7 @@ const ChartItemPreview: React.FC<{
 
 const ChartsTab: React.FC = () => {
     const { gameState, dispatch } = useGame();
-    const { billboardHot100, spotifyGlobal = [], billboardTopAlbums, hotPopSongs, hotRapRnb, electronicChart, countryChart, ukSinglesChart = [] } = gameState;
+    const { billboardHot100, spotifyGlobal = [], billboardTopAlbums, hotPopSongs, hotRapRnb, electronicChart, countryChart, ukSinglesChart = [], kiwiTop100 = [] } = gameState;
 
     const activeArtistData = gameState.artistsData[gameState.activeArtistId || ''];
     const playerRegion = getPlayerRegion(activeArtistData, gameState.soloArtist, gameState.group);
@@ -41,6 +42,7 @@ const ChartsTab: React.FC = () => {
 
     const billboardTop3 = billboardHot100.slice(0, 3);
     const spotifyTop3 = spotifyGlobal.slice(0, 3);
+    const kiwiTop3 = kiwiTop100.slice(0, 3);
     const billboardAlbumsTop3 = billboardTopAlbums.slice(0, 3);
     const hotPopTop3 = hotPopSongs.slice(0, 3);
     const hotRapRnbTop3 = hotRapRnb.slice(0, 3);
@@ -118,6 +120,38 @@ const ChartsTab: React.FC = () => {
                     )}
                 </div>
             )}
+
+            <div className="bg-zinc-800 rounded-lg p-4 border border-[#00CD3C]/25">
+                <div className="flex justify-between items-center mb-4">
+                    <div className="flex items-center gap-2">
+                        <KiwiIcon className="w-6 h-6" />
+                        <h3 className="font-bold text-lg text-[#00CD3C]">Kiwi TOP 100</h3>
+                    </div>
+                    <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'kiwi' })} className="text-sm text-[#00CD3C] flex items-center gap-1 font-semibold">
+                        Open Kiwi <ChevronRightIcon className="w-4 h-4" />
+                    </button>
+                </div>
+                {kiwiTop3.length > 0 ? (
+                    <div className="space-y-4">
+                        {kiwiTop3.map(song => (
+                            <ChartItemPreview
+                                key={song.uniqueId}
+                                rank={song.rank}
+                                coverArt={song.coverArt || getArtistImage(song.artist.split(',')[0].trim())}
+                                title={song.title}
+                                artist={song.koreanArtist ? `${song.koreanArtist} (${song.artist})` : song.artist}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-4">
+                        <p className="text-zinc-400 text-sm">K-Pop Asia Streams &amp; Digital Sales Charts</p>
+                        <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'kiwi' })} className="mt-2 text-xs font-bold text-[#00CD3C] hover:underline">
+                            Open Kiwi App &rarr;
+                        </button>
+                    </div>
+                )}
+            </div>
 
             <div className="bg-zinc-800 rounded-lg p-4">
                 <div className="flex justify-between items-center mb-4">

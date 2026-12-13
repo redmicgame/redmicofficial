@@ -290,6 +290,8 @@ export interface Song {
     "Asia": number;
     "Africa": number;
   };
+  asiaDigitalSales?: number;
+  lastWeekAsiaDigitalSales?: number;
   waterfallSource?: {
     oldSongId: string;
     oldSongTitle?: string;
@@ -598,6 +600,25 @@ export interface BritNominationOffer {
 
 export interface BritRedCarpetOffer {
   type: "britRedCarpet";
+  emailId: string;
+  isAttending?: boolean;
+}
+
+export interface DadaSubmissionOffer {
+  type: "dadaSubmission";
+  emailId: string;
+  isSubmitted: boolean;
+}
+
+export interface DadaNominationOffer {
+  type: "dadaNominations";
+  emailId: string;
+  hasPerformanceOffer?: boolean;
+  isPerformanceAccepted?: boolean;
+}
+
+export interface DadaRedCarpetOffer {
+  type: "dadaRedCarpet";
   emailId: string;
   isAttending?: boolean;
 }
@@ -960,6 +981,7 @@ export interface Email {
     | "coachella"
     | "amas"
     | "brits"
+    | "dada"
     | "imdb"
     | "spotifyPodcasts"
     | "spotifyForCreators"
@@ -1013,6 +1035,9 @@ export interface Email {
     | BritSubmissionOffer
     | BritNominationOffer
     | BritRedCarpetOffer
+    | DadaSubmissionOffer
+    | DadaNominationOffer
+    | DadaRedCarpetOffer
     | VmaSubmissionOffer
     | VmaNominationOffer
     | VmaRedCarpetOffer
@@ -1136,6 +1161,9 @@ export interface ChartEntry {
   itunesDuration?: number;
   itunesExplicit?: boolean;
   regionalStreams?: Record<string, number>;
+  asiaDigitalSales?: number;
+  koreanTitle?: string;
+  koreanArtist?: string;
   points?: number;
   genre?: string;
 }
@@ -1824,6 +1852,42 @@ export interface BritCategory {
   winner?: BritContender;
 }
 
+export type DadaCategoryName =
+  | "Artist Of The Year"
+  | "Best Album"
+  | "Best Song"
+  | "Best K-Rap"
+  | "Fan's Choice"
+  | "Best Stans"
+  | "K-Pop Music Visionary"
+  | "Best New Artist";
+
+export interface DadaAward {
+  year: number;
+  category: DadaCategoryName;
+  itemId: string; // releaseId, songId, or artistId
+  itemName: string;
+  artistName: string;
+  fandomName?: string;
+  isWinner: boolean;
+}
+
+export interface DadaContender {
+  artistId: string;
+  artistName: string;
+  itemId: string;
+  itemName: string;
+  fandomName?: string;
+  score: number;
+  coverArt?: string;
+}
+
+export interface DadaCategory {
+  name: DadaCategoryName;
+  nominees: DadaContender[];
+  winner?: DadaContender;
+}
+
 export interface OscarCategory {
   name: "Best Original Song" | "Best Actor/Actress" | "Best Supporting Actor/Actress" | "Best Voice Actor/Actress";
   nominees: OscarContender[];
@@ -1943,6 +2007,11 @@ export type GameView =
   | "submitForBrits"
   | "createBritPerformance"
   | "britRedCarpet"
+  | "dada"
+  | "submitForDada"
+  | "createDadaPerformance"
+  | "dadaRedCarpet"
+  | "kiwi"
   | "dating"
   | "moviePremiereRedCarpet"
   | "goldenGlobeRedCarpet"
@@ -2748,6 +2817,14 @@ export interface ArtistData {
   hasSubmittedForBritNewArtist?: boolean;
   hasSubmittedForBritRisingStar?: boolean;
   britBanner?: string;
+  // DADA Awards
+  dadaHistory?: DadaAward[];
+  hasWonDadaVisionary?: boolean;
+  hasSubmittedForDadaVisionary?: boolean;
+  hasSubmittedForDadaNewArtist?: boolean;
+  dadaBanner?: string;
+  // Kiwi
+  kiwiKoreanName?: string;
   // GRAMMYs
   grammyHistory: GrammyAward[];
   hasSubmittedForBestNewArtist: boolean;
@@ -2947,7 +3024,7 @@ export interface FycSubmissionItem {
 
 export interface FycBannerData {
   id: string;
-  awardShow: 'AMAs' | 'BRITs' | 'GRAMMYs' | 'OSCARS' | 'Golden Globes';
+  awardShow: 'AMAs' | 'BRITs' | 'DADA' | 'GRAMMYs' | 'OSCARS' | 'Golden Globes';
   awardShowTitle: string;
   artistId: string;
   artistName: string;
@@ -3058,6 +3135,9 @@ export interface GameState {
   spotifyLatin?: ChartEntry[];
   spotifyAsia?: ChartEntry[];
   spotifyAfrica?: ChartEntry[];
+  kiwiTop100?: ChartEntry[];
+  kiwiHot100?: ChartEntry[];
+  kiwiChartHistory?: ChartHistory;
   hotPopSongs: ChartEntry[];
   biggestSalesWeekByYear?: {
     [year: number]: {
@@ -3188,6 +3268,17 @@ export interface GameState {
   britCurrentYearNominations: BritCategory[] | null;
   activeBritPerformanceOffer: { emailId: string } | null;
   activeBritRedCarpetOffer: { emailId: string } | null;
+  // DADA Awards
+  dadaSubmissions?: {
+    artistId: string;
+    category: DadaCategoryName;
+    itemId: string;
+    itemName: string;
+    fandomName?: string;
+  }[];
+  dadaCurrentYearNominations?: DadaCategory[] | null;
+  activeDadaPerformanceOffer?: { emailId: string } | null;
+  activeDadaRedCarpetOffer?: { emailId: string } | null;
   activePromoInterviewOffer: {
     emailId: string;
     source: PromoInterviewSource;
@@ -3813,6 +3904,21 @@ export type GameAction =
     }
   | { type: "DECLINE_BRIT_RED_CARPET"; payload: { emailId: string } }
   | { type: "UPDATE_BRIT_BANNER"; payload: string }
+  | { type: "GO_TO_DADA_SUBMISSIONS"; payload: { emailId: string } }
+  | {
+      type: "SUBMIT_FOR_DADA";
+      payload: { submissions: NonNullable<GameState["dadaSubmissions"]>; emailId: string };
+    }
+  | { type: "ACCEPT_DADA_PERFORMANCE"; payload: { emailId: string } }
+  | { type: "CREATE_DADA_PERFORMANCE"; payload: { video: Video } }
+  | { type: "DECLINE_DADA_PERFORMANCE"; payload: { emailId: string } }
+  | {
+      type: "ACCEPT_DADA_RED_CARPET";
+      payload: { emailId: string; lookUrl: string };
+    }
+  | { type: "DECLINE_DADA_RED_CARPET"; payload: { emailId: string } }
+  | { type: "UPDATE_DADA_BANNER"; payload: string }
+  | { type: "UPDATE_KIWI_KOREAN_NAME"; payload: { koreanName: string } }
   | {
       type: "SUBMIT_FOR_VMAS";
       payload: { submissions: NonNullable<GameState["vmaSubmissions"]>; emailId: string };

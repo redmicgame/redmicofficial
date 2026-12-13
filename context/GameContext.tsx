@@ -100,7 +100,18 @@ import type {
   TwitchStreamSchedule,
   SignedNpc,
   VmaAward,
+  DadaCategory,
+  DadaCategoryName,
+  DadaContender,
+  DadaAward,
 } from "../types";
+import {
+  dadaAwardsXUser,
+  processDadaWeek24ForArtist,
+  processDadaWeek28And30,
+  handleDadaAndKiwiAction,
+} from "../utils/dadaUtils";
+import { computeKiwiCharts } from "../utils/kiwiUtils";
 import { calculateEstimatedDemand, BUSINESS_CATEGORIES } from "../utils/businessSimulation";
 import { generateInstagramChannelReactions, calculateReactionGrowthDuration } from "../utils/instagramChannel";
 import { formatMarriageDuration, calculateRelationshipDurations, formatDurationFromWeeks } from "../utils/relationshipUtils";
@@ -1286,6 +1297,10 @@ const initialArtistData: ArtistData = {
   hasWonBritRisingStar: false,
   hasSubmittedForBritNewArtist: false,
   hasSubmittedForBritRisingStar: false,
+  dadaHistory: [],
+  hasWonDadaVisionary: false,
+  hasSubmittedForDadaVisionary: false,
+  hasSubmittedForDadaNewArtist: false,
   grammyHistory: [],
   hasSubmittedForBestNewArtist: false,
   bestNewArtistSubmissionCount: 0,
@@ -2018,6 +2033,13 @@ const initialState: GameState = {
   britCurrentYearNominations: null,
   activeBritPerformanceOffer: null,
   activeBritRedCarpetOffer: null,
+  dadaSubmissions: [],
+  dadaCurrentYearNominations: null,
+  activeDadaPerformanceOffer: null,
+  activeDadaRedCarpetOffer: null,
+  kiwiTop100: [],
+  kiwiHot100: [],
+  kiwiChartHistory: {},
   grammySubmissions: [],
   grammyCurrentYearNominations: null,
   activeGrammyPerformanceOffer: null,
@@ -2432,6 +2454,13 @@ const gameReducerInternal = (
     followingCount: 150,
   };
 
+  const dadaKiwiNextState = handleDadaAndKiwiAction(
+    state,
+    action,
+    allPlayerArtistsAndGroups,
+  );
+  if (dadaKiwiNextState) return dadaKiwiNextState;
+
   switch (action.type) {
     case "START_SOLO_GAME": {
       const { artist, startYear, timeMode } = action.payload;
@@ -2604,6 +2633,7 @@ The Red Mic Team`,
         spotifySnapshotUser,
         theGrammyGuruUser,
         grammysXUser,
+        dadaAwardsXUser,
         tmzUser,
         cvmNewsXUser,
         addictionUser,
@@ -2901,6 +2931,7 @@ The Red Mic Team`,
         spotifySnapshotUser,
         theGrammyGuruUser,
         grammysXUser,
+        dadaAwardsXUser,
         tmzUser,
         cvmNewsXUser,
         addictionUser,
@@ -3706,6 +3737,7 @@ The Red Mic Team`,
       let autoGrammySubmissions: GameState["grammySubmissions"] = [];
       let autoAmaSubmissions: any[] = [];
       let autoBritSubmissions: GameState["britSubmissions"] = [];
+      let autoDadaSubmissions: GameState["dadaSubmissions"] = [];
       let newDay = state.date.day || (isDailyMode ? 1 : 7);
       let newWeek = state.date.week;
       let newYear = state.date.year;
@@ -7873,6 +7905,22 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
               "Africa": (currentRegStreams["Africa"] || 0) + (isItunesExcl ? 0 : (isDailyMode ? Math.floor(regStreams["Africa"] / 7) : regStreams["Africa"])),
             };
 
+            const weeklyAsiaStreamsVal = isItunesExcl ? 0 : (isDailyMode ? Math.floor((regStreams["Asia"] || 0) / 7) : (regStreams["Asia"] || 0));
+            const weeklyAsiaSalesRaw = isItunesExcl
+              ? Math.floor(pureSalesThisWeek * 0.35)
+              : Math.floor(
+                  (weeklyAsiaStreamsVal / (song.genre === "K-Pop" ? 145 : 320)) *
+                    (0.88 + Math.random() * 0.24) +
+                    pureSalesThisWeek * (song.genre === "K-Pop" ? 0.55 : 0.2),
+                );
+            const fullWeekAsiaDigitalSales = isItunesExcl
+              ? Math.floor(pureSalesThisWeek * 0.35)
+              : Math.floor(
+                  ((regStreams["Asia"] || 0) / (song.genre === "K-Pop" ? 145 : 320)) *
+                    (0.88 + Math.random() * 0.24) +
+                    pureSalesThisWeek * (song.genre === "K-Pop" ? 0.55 : 0.2),
+                );
+
             return {
               ...song,
               isAvailableOnStreaming: isItunesExcl || isOtherExcl ? false : (song.isAvailableOnStreaming !== false),
@@ -7882,6 +7930,8 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
               appleMusicStreams: (song.appleMusicStreams || Math.floor((song.streams || 0) * amRatio)) + (isItunesExcl ? 0 : amWeeklyStreams),
               sales: (song.sales || 0) + salesToAdd,
               lastWeekSales: pureSalesThisWeek,
+              asiaDigitalSales: (song.asiaDigitalSales || 0) + weeklyAsiaSalesRaw,
+              lastWeekAsiaDigitalSales: fullWeekAsiaDigitalSales,
               prevWeekStreams: song.lastWeekStreams || 0,
               lastWeekStreams: isItunesExcl ? 0 : actualStreamsThisWeek,
               actualPrevWeekStreams: song.actualLastWeekStreams || 0,
@@ -10529,6 +10579,21 @@ Nominations will be revealed in Week 13.
             artistData.hasSubmittedForBritNewArtist = isNewArtistEligible
               ? true
               : artistData.hasSubmittedForBritNewArtist;
+          }
+        }
+
+        // --- DADA Awards Submission Email (Week 24) ---
+        if (newDate.week === 24 && artistProfileForEmail) {
+          const dada24 = processDadaWeek24ForArtist({
+            artistId,
+            artistName: artistProfileForEmail.name,
+            artistProfile: artistProfileForEmail,
+            artistData,
+            newDate,
+          });
+          if (dada24.email) newEmails.push(dada24.email);
+          if (dada24.autoSubmissions.length > 0) {
+            autoDadaSubmissions.push(...dada24.autoSubmissions);
           }
         }
 
@@ -13609,6 +13674,22 @@ It is now available on your Greenify profile.
       });
       const newYouViewGlobalMusicVideos = youViewChartResult.chart;
       const newYouViewVideoChartHistory = youViewChartResult.history;
+
+      // --- KIWI CHARTS (K-Pop Dominated Asia Streams TOP 100 & Asia Digital Sales HOT 100) ---
+      const kiwiResult = computeKiwiCharts({
+        year: newDate.year,
+        week: newDate.week,
+        artistsData: updatedArtistsData,
+        playerArtists: allPlayerArtistsAndGroups.map((a) => ({ id: a.id, name: a.name })),
+        npcs: newNpcsWithReleases,
+        npcImages: state.npcImages || {},
+        prevTop100: state.kiwiTop100 || [],
+        prevHot100: state.kiwiHot100 || [],
+        prevHistory: state.kiwiChartHistory || {},
+      });
+      const newKiwiTop100 = kiwiResult.top100;
+      const newKiwiHot100 = kiwiResult.hot100;
+      const newKiwiChartHistory = kiwiResult.history;
 
 
       // --- UK OFFICIAL SINGLES CHART ---
@@ -18766,6 +18847,19 @@ Submit your red carpet outfit photo to showcase your look.
         finalState.britCurrentYearNominations = null;
       }
 
+      // --- DADA AWARDS LOGIC (Week 28 Nominations + Stage Selection, Week 30 Ceremony) ---
+      if (newDate.week === 28 || newDate.week === 30) {
+        processDadaWeek28And30({
+          state,
+          finalState,
+          newDate,
+          updatedArtistsData,
+          allPlayerArtistsAndGroups,
+          npcs: newNpcsWithReleases,
+          npcAlbums: newNpcAlbums,
+        });
+      }
+
       // --- CUSTOM AWARD SHOW LOGIC ---
       if (state.customAwardShow) {
         // Handle Submissions
@@ -20181,6 +20275,9 @@ Congratulations on your chart success!
           videoChartHistory: newVideoChartHistory,
           youViewGlobalMusicVideos: newYouViewGlobalMusicVideos,
           youViewVideoChartHistory: newYouViewVideoChartHistory,
+          kiwiTop100: newKiwiTop100,
+          kiwiHot100: newKiwiHot100,
+          kiwiChartHistory: newKiwiChartHistory,
           spotifyUS: newSpotifyUS,
           spotifyCanada: newSpotifyCanada,
           spotifyUK: newSpotifyUK,
@@ -20740,6 +20837,12 @@ Congratulations on your chart success!
           ...autoBritSubmissions,
         ];
       }
+      if (autoDadaSubmissions.length > 0) {
+        finalState.dadaSubmissions = [
+          ...(finalState.dadaSubmissions || []),
+          ...autoDadaSubmissions,
+        ];
+      }
 
 
       // Podcast Simulation
@@ -20975,6 +21078,9 @@ Congratulations on your chart success!
           videoChartHistory: newVideoChartHistory,
           youViewGlobalMusicVideos: newYouViewGlobalMusicVideos,
           youViewVideoChartHistory: newYouViewVideoChartHistory,
+          kiwiTop100: newKiwiTop100,
+          kiwiHot100: newKiwiHot100,
+          kiwiChartHistory: newKiwiChartHistory,
         spotifyUS: newSpotifyUS,
         spotifyCanada: newSpotifyCanada,
         spotifyUK: newSpotifyUK,
@@ -27661,6 +27767,34 @@ Let us know if you accept.`,
         });
         newState.youViewGlobalMusicVideos = seeded.chart;
         newState.youViewVideoChartHistory = seeded.history;
+      }
+
+      if (!newState.kiwiTop100 || newState.kiwiTop100.length === 0 || !newState.kiwiHot100 || newState.kiwiHot100.length === 0) {
+        const allLoadedArtists = [
+          newState.soloArtist,
+          newState.group,
+          ...(newState.group?.members || []),
+          ...(newState.extraPlayableArtists || []),
+        ].filter(Boolean) as Array<{ id: string; name: string }>;
+        const seededKiwi = computeKiwiCharts({
+          year: newState.date?.year || 2024,
+          week: newState.date?.week || 1,
+          artistsData: newState.artistsData || {},
+          playerArtists: allLoadedArtists,
+          npcs: newState.npcs || [],
+          npcImages: newState.npcImages || {},
+          prevTop100: newState.kiwiTop100 || [],
+          prevHot100: newState.kiwiHot100 || [],
+          prevHistory: newState.kiwiChartHistory || {},
+        });
+        newState.kiwiTop100 = seededKiwi.top100;
+        newState.kiwiHot100 = seededKiwi.hot100;
+        newState.kiwiChartHistory = seededKiwi.history;
+      }
+
+      if (!newState.dadaSubmissions) newState.dadaSubmissions = [];
+      if (newState.dadaCurrentYearNominations === undefined) {
+        newState.dadaCurrentYearNominations = null;
       }
 
       return newState;

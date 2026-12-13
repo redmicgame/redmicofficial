@@ -4,6 +4,7 @@ import GrammyAwardIcon from './icons/GrammyAwardIcon';
 import AmaAwardIcon from './icons/AmaAwardIcon';
 import OscarAwardIcon from './icons/OscarAwardIcon';
 import BritAwardIcon from './icons/BritAwardIcon';
+import DadaAwardIcon from './icons/DadaAwardIcon';
 import GoldenGlobeAwardIcon from './icons/GoldenGlobeAwardIcon';
 import XMarkIcon from './icons/XMarkIcon';
 import { getArtistColorAvatar } from '../constants';
@@ -64,6 +65,8 @@ export const ForYourConsiderationBanner: React.FC<ForYourConsiderationBannerProp
       ? 'FOR YOUR MAMs CONSIDERATION'
       : awardShow === 'BRITs'
       ? 'FOR YOUR BRIT AWARDS CONSIDERATION'
+      : awardShow === 'DADA'
+      ? 'FOR YOUR DADA AWARDS CONSIDERATION'
       : awardShow === 'OSCARS' || (awardShow as string) === 'Racros'
       ? 'FOR YOUR RACRO® CONSIDERATION'
       : awardShow === 'Golden Globes' || (awardShow as string) === 'Globe Actor Awards'
@@ -75,6 +78,8 @@ export const ForYourConsiderationBanner: React.FC<ForYourConsiderationBannerProp
       ? 'GRAMAYS'
       : awardShow === 'AMAs'
       ? 'MAMs'
+      : awardShow === 'DADA'
+      ? 'DADA AWARDS'
       : awardShow === 'OSCARS'
       ? 'RACROS'
       : awardShow === 'Golden Globes'
@@ -90,6 +95,8 @@ export const ForYourConsiderationBanner: React.FC<ForYourConsiderationBannerProp
         return <AmaAwardIcon className="w-7 h-7 sm:w-8 sm:h-8 text-amber-300 drop-shadow-[0_0_12px_rgba(252,211,77,0.6)]" />;
       case 'BRITs':
         return <BritAwardIcon className="w-7 h-7 sm:w-8 sm:h-8 text-red-400 drop-shadow-[0_0_12px_rgba(248,113,113,0.6)]" />;
+      case 'DADA':
+        return <DadaAwardIcon className="w-7 h-7 sm:w-8 sm:h-8 text-fuchsia-300 drop-shadow-[0_0_12px_rgba(232,121,249,0.6)]" />;
       case 'OSCARS':
         return <OscarAwardIcon className="w-7 h-7 sm:w-8 sm:h-8 text-amber-300 drop-shadow-[0_0_12px_rgba(252,211,77,0.6)]" />;
       case 'Golden Globes':
