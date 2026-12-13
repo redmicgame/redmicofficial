@@ -275,6 +275,12 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
   const [isCanvasModalOpen, setIsCanvasModalOpen] = useState(false);
   const [canvasVideoUrl, setCanvasVideoUrl] = useState("");
   const [canvasHashtags, setCanvasHashtags] = useState("");
+  const [canvasSpotifyInput, setCanvasSpotifyInput] = useState("");
+  const [canvasSpotifyUrl, setCanvasSpotifyUrl] = useState("");
+  const [canvasAudioUrl, setCanvasAudioUrl] = useState("");
+  const [canvasAudioTitle, setCanvasAudioTitle] = useState("");
+  const [isFetchingSpotify, setIsFetchingSpotify] = useState(false);
+  const [spotifyError, setSpotifyError] = useState("");
 
   const releases = activeArtistData?.releases || [];
   const artistSongs = activeArtistData?.songs || [];
@@ -337,19 +343,120 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
     onBack();
   };
 
-  const handleUploadCanvas = () => {
+  const openCanvasModal = () => {
+    setCanvasVideoUrl(song.canvasVideo || "");
+    setCanvasHashtags((song.canvasHashtags || []).join(", "));
+    setCanvasSpotifyInput(song.canvasSpotifyUrl || "");
+    setCanvasSpotifyUrl(song.canvasSpotifyUrl || "");
+    setCanvasAudioUrl(song.canvasAudioUrl || "");
+    setCanvasAudioTitle(song.canvasAudioTitle || "");
+    setSpotifyError("");
+    setIsCanvasModalOpen(true);
+  };
+
+  const resolveSpotifyTrack = async (rawUrl: string) => {
+    const trimmed = rawUrl.trim();
+    if (!trimmed) {
+      return { spotifyUrl: "", audioUrl: "", audioTitle: "" };
+    }
+
+    setIsFetchingSpotify(true);
+    setSpotifyError("");
+    try {
+      const res = await fetch(`/api/spotify/track?url=${encodeURIComponent(trimmed)}`);
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(`Spotify lookup unavailable (${res.status}). Please check the link.`);
+      }
+      const data = await res.json();
+      if (!res.ok || data?.error) {
+        throw new Error(data?.error || `Failed to fetch Spotify track (${res.status}).`);
+      }
+      if (!data.previewUrl) {
+        throw new Error("This Spotify track does not have an audio preview available.");
+      }
+
+      const audioTitle = data.title
+        ? `${data.title}${data.artist ? ` - ${data.artist}` : ""}`
+        : "Spotify Track";
+      const resolvedUrl = data.spotifyUrl || trimmed;
+
+      setCanvasSpotifyUrl(resolvedUrl);
+      setCanvasAudioUrl(data.previewUrl);
+      setCanvasAudioTitle(audioTitle);
+      setCanvasSpotifyInput(resolvedUrl);
+
+      return {
+        spotifyUrl: resolvedUrl,
+        audioUrl: data.previewUrl as string,
+        audioTitle,
+      };
+    } catch (err: any) {
+      setSpotifyError(err?.message || "Invalid Spotify track link. Please check the URL.");
+      return null;
+    } finally {
+      setIsFetchingSpotify(false);
+    }
+  };
+
+  const handleAttachSpotifyLink = async () => {
+    if (canvasVideoUrl) return;
+    if (!canvasSpotifyInput.trim()) {
+      setSpotifyError("Please paste a Spotify song link first.");
+      return;
+    }
+    await resolveSpotifyTrack(canvasSpotifyInput);
+  };
+
+  const handleClearSpotifyLink = () => {
+    setCanvasSpotifyInput("");
+    setCanvasSpotifyUrl("");
+    setCanvasAudioUrl("");
+    setCanvasAudioTitle("");
+    setSpotifyError("");
+  };
+
+  const handleUploadCanvas = async () => {
     const hashtags = canvasHashtags
       .split(",")
       .map((h) => (h.trim().startsWith("#") ? h.trim() : `#${h.trim()}`))
       .filter((h) => h.length > 1)
       .slice(0, 3);
+
+    const hasVideo = Boolean(canvasVideoUrl && canvasVideoUrl.trim());
+    let finalSpotifyUrl = hasVideo ? "" : canvasSpotifyUrl;
+    let finalAudioUrl = hasVideo ? "" : canvasAudioUrl;
+    let finalAudioTitle = hasVideo ? "" : canvasAudioTitle;
+
+    if (!hasVideo) {
+      const trimmedInput = canvasSpotifyInput.trim();
+      if (!trimmedInput) {
+        finalSpotifyUrl = "";
+        finalAudioUrl = "";
+        finalAudioTitle = "";
+      } else if (trimmedInput !== canvasSpotifyUrl || !canvasAudioUrl) {
+        const resolved = await resolveSpotifyTrack(trimmedInput);
+        if (!resolved) {
+          return;
+        }
+        finalSpotifyUrl = resolved.spotifyUrl;
+        finalAudioUrl = resolved.audioUrl;
+        finalAudioTitle = resolved.audioTitle;
+      }
+    }
+
     dispatch({
       type: "UPLOAD_CANVAS",
-      payload: { songId: song.id, videoUrl: canvasVideoUrl, hashtags },
+      payload: {
+        songId: song.id,
+        videoUrl: hasVideo ? canvasVideoUrl : "",
+        hashtags,
+        spotifyUrl: hasVideo ? undefined : finalSpotifyUrl || undefined,
+        audioUrl: hasVideo ? undefined : finalAudioUrl || undefined,
+        audioTitle: hasVideo ? undefined : finalAudioTitle || undefined,
+      },
     });
     setIsCanvasModalOpen(false);
-    setCanvasVideoUrl("");
-    setCanvasHashtags("");
   };
 
   const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -358,9 +465,18 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
       const reader = new FileReader();
       reader.onloadend = () => {
         setCanvasVideoUrl(reader.result as string);
+        setCanvasSpotifyInput("");
+        setCanvasSpotifyUrl("");
+        setCanvasAudioUrl("");
+        setCanvasAudioTitle("");
+        setSpotifyError("");
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleRemoveCanvasVideo = () => {
+    setCanvasVideoUrl("");
   };
 
   return (
@@ -481,11 +597,13 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
           </div>
 
           <button
-            onClick={() => setIsCanvasModalOpen(true)}
+            onClick={openCanvasModal}
             className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-3 px-4 rounded-full flex items-center justify-center gap-2 transition-colors mb-4 border border-zinc-700"
           >
             <span>
-              {song.canvasVideo ? "Edit Canvas Studio" : "Add Canvas Video"}
+              {song.canvasVideo || song.canvasSpotifyUrl || song.canvasAudioUrl
+                ? "Edit Canvas Studio"
+                : "Add Canvas Video"}
             </span>
           </button>
 
@@ -502,18 +620,28 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
 
       {isCanvasModalOpen && (
         <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 w-full max-w-md">
-            <h2 className="text-2xl font-black mb-4">Canvas Studio</h2>
-            <p className="text-sm text-zinc-400 mb-6">
-              Upload a short 3-8 second looping video (MP4) and add up to 3
-              hashtags.
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <h2 className="text-2xl font-black mb-2">Canvas Studio</h2>
+            <p className="text-sm text-zinc-400 mb-5">
+              Upload a short 3-8 second looping video (MP4), or paste a Spotify song link to hear the track while viewing the Canvas (only available when no canvas video is added).
             </p>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">
-                  Canvas Video (optional)
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-sm font-medium">
+                    Canvas Video (optional)
+                  </label>
+                  {canvasVideoUrl && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveCanvasVideo}
+                      className="text-xs text-red-400 hover:text-red-300 font-semibold"
+                    >
+                      Remove Video
+                    </button>
+                  )}
+                </div>
                 <input
                   type="file"
                   accept="video/mp4,video/quicktime,image/gif"
@@ -534,6 +662,68 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
                 )}
               </div>
 
+              <div className="border-t border-zinc-800 pt-4">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-sm font-medium">
+                    Spotify Song Link (audio only)
+                  </label>
+                  {!canvasVideoUrl && (canvasAudioUrl || canvasSpotifyUrl) && (
+                    <button
+                      type="button"
+                      onClick={handleClearSpotifyLink}
+                      className="text-xs text-red-400 hover:text-red-300 font-semibold"
+                    >
+                      Remove Link
+                    </button>
+                  )}
+                </div>
+                {canvasVideoUrl ? (
+                  <div className="bg-zinc-950/70 border border-zinc-800 rounded-md p-3 text-xs text-zinc-400">
+                    Spotify song link is disabled because a Canvas video is added. Remove the Canvas video above to paste a Spotify song link.
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="https://open.spotify.com/track/..."
+                        value={canvasSpotifyInput}
+                        onChange={(e) => {
+                          setCanvasSpotifyInput(e.target.value);
+                          if (spotifyError) setSpotifyError("");
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleAttachSpotifyLink();
+                          }
+                        }}
+                        className="flex-1 bg-zinc-800 border border-zinc-700 rounded-md p-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-green-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAttachSpotifyLink}
+                        disabled={!canvasSpotifyInput.trim() || isFetchingSpotify}
+                        className="bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white text-xs font-bold px-3.5 py-2 rounded-md transition"
+                      >
+                        {isFetchingSpotify ? "Loading..." : "Attach"}
+                      </button>
+                    </div>
+                    {spotifyError && (
+                      <p className="text-xs text-red-400 mt-1.5">{spotifyError}</p>
+                    )}
+                    {canvasAudioUrl && !spotifyError && (
+                      <p className="text-xs text-green-400 mt-1.5 font-medium">
+                        Song audio ready: {canvasAudioTitle || "Spotify Track"}
+                      </p>
+                    )}
+                    <p className="text-xs text-zinc-500 mt-1">
+                      Paste a Spotify track URL to play its audio when viewing this Canvas.
+                    </p>
+                  </>
+                )}
+              </div>
+
               <div>
                 <label className="block text-sm font-medium mb-1">
                   Hashtags (comma separated)
@@ -550,16 +740,19 @@ const S4ASongDetailView: React.FC<{ song: Song; onBack: () => void }> = ({
 
             <div className="mt-8 flex gap-3">
               <button
+                type="button"
                 onClick={() => setIsCanvasModalOpen(false)}
                 className="flex-1 bg-zinc-800 font-bold py-3 rounded-full hover:bg-zinc-700 transition"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleUploadCanvas}
-                className="flex-1 bg-white text-black font-bold py-3 rounded-full hover:bg-gray-200 transition"
+                disabled={isFetchingSpotify}
+                className="flex-1 bg-white text-black font-bold py-3 rounded-full hover:bg-gray-200 disabled:opacity-60 transition"
               >
-                Save Canvas
+                {isFetchingSpotify ? "Saving..." : "Save Canvas"}
               </button>
             </div>
           </div>

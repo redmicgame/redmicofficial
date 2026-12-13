@@ -155,6 +155,25 @@ app.get('/api/spotify/track', async (req, res) => {
             }
         }
 
+        if (!previewUrl && title) {
+            try {
+                const searchTerm = `${title} ${artist}`.trim();
+                const itunesRes = await fetch(
+                    `https://itunes.apple.com/search?term=${encodeURIComponent(searchTerm)}&entity=song&limit=1`,
+                    { signal: AbortSignal.timeout(3500) }
+                );
+                if (itunesRes.ok) {
+                    const itunesData = await itunesRes.json();
+                    const firstTrack = itunesData?.results?.[0];
+                    if (firstTrack?.previewUrl) {
+                        previewUrl = firstTrack.previewUrl;
+                    }
+                }
+            } catch {
+                // ignore fallback error
+            }
+        }
+
         if (!title && !previewUrl) {
             return res.status(404).json({ error: 'Track not found on Spotify. Please verify the URL or Track ID.' });
         }

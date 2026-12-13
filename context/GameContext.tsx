@@ -24027,10 +24027,14 @@ We wish you the best in your future endeavors.
       );
       if (songIndex >= 0) {
         const updatedSongs = [...activeData.songs];
+        const hasVideo = Boolean(action.payload.videoUrl && action.payload.videoUrl.trim());
         updatedSongs[songIndex] = {
           ...updatedSongs[songIndex],
-          canvasVideo: action.payload.videoUrl,
+          canvasVideo: hasVideo ? action.payload.videoUrl : "",
           canvasHashtags: action.payload.hashtags,
+          canvasSpotifyUrl: hasVideo ? undefined : (action.payload.spotifyUrl || undefined),
+          canvasAudioUrl: hasVideo ? undefined : (action.payload.audioUrl || undefined),
+          canvasAudioTitle: hasVideo ? undefined : (action.payload.audioTitle || undefined),
         };
         activeData.songs = updatedSongs;
         updatedArtistsData[state.activeArtistId] = activeData;
@@ -24049,6 +24053,7 @@ We wish you the best in your future endeavors.
       const release = activeData.releases.find(r => r.id === action.payload.releaseId);
       if (release) {
         const updatedSongs = [...activeData.songs];
+        const hasVideo = Boolean(action.payload.videoUrl && action.payload.videoUrl.trim());
         release.songIds.forEach(songId => {
           const songIndex = updatedSongs.findIndex((s) => s.id === songId);
           if (songIndex >= 0) {
@@ -24056,6 +24061,13 @@ We wish you the best in your future endeavors.
               ...updatedSongs[songIndex],
               canvasVideo: action.payload.videoUrl,
               canvasHashtags: action.payload.hashtags,
+              ...(hasVideo
+                ? {
+                    canvasSpotifyUrl: undefined,
+                    canvasAudioUrl: undefined,
+                    canvasAudioTitle: undefined,
+                  }
+                : {}),
             };
           }
         });

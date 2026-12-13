@@ -230,6 +230,9 @@ export interface Song {
   itunesPrice?: string;
   canvasVideo?: string;
   canvasHashtags?: string[];
+  canvasSpotifyUrl?: string;
+  canvasAudioUrl?: string;
+  canvasAudioTitle?: string;
   producers?: string[];
   songwriters?: string[];
   engineers?: string[];
@@ -4272,7 +4275,14 @@ export type GameAction =
     }
   | {
       type: "UPLOAD_CANVAS";
-      payload: { songId: string; videoUrl: string; hashtags: string[] };
+      payload: {
+        songId: string;
+        videoUrl: string;
+        hashtags: string[];
+        spotifyUrl?: string;
+        audioUrl?: string;
+        audioTitle?: string;
+      };
     }
   | {
       type: "UPLOAD_ALBUM_CANVAS";

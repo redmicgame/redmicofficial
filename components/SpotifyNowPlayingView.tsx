@@ -1,20 +1,93 @@
 import { getArtistImage } from "../constants";
-import React, { useState, useRef } from 'react';
-import { useGame, formatNumber } from '../context/GameContext';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { useGame } from '../context/GameContext';
 import type { Song } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import VolumeUpIcon from './icons/VolumeUpIcon';
 import PlusCircleIcon from './icons/PlusCircleIcon';
 import DotsHorizontalIcon from './icons/DotsHorizontalIcon';
-import ShareIcon from './icons/ShareIcon';
 
 const SpotifyNowPlayingView: React.FC<{ songs: Song[]; initialSongIndex: number; onBack: () => void; }> = ({ songs, initialSongIndex, onBack }) => {
     const { activeArtist, activeArtistData, allPlayerArtists } = useGame();
     const [isMuted, setIsMuted] = useState(false);
     const [currentIndex, setCurrentIndex] = useState(initialSongIndex);
+    const [autoplayBlocked, setAutoplayBlocked] = useState(false);
 
+    const audioRef = useRef<HTMLAudioElement | null>(null);
     const touchStartY = useRef(0);
     const touchEndY = useRef(0);
+
+    const barConfigs = useMemo(
+        () =>
+            Array.from({ length: 30 }, (_, i) => ({
+                height: `${((i * 19 + 23) % 40) + 20}%`,
+                duration: `${0.8 + ((i * 7) % 10) / 10}s`,
+                delay: `${i * 0.03}s`,
+            })),
+        []
+    );
+
+    const safeSongs = songs || [];
+    const safeIndex = safeSongs.length > 0 ? Math.max(0, Math.min(currentIndex, safeSongs.length - 1)) : 0;
+    const currentSong = safeSongs[safeIndex];
+    const canvasAudioSrc = currentSong && !currentSong.canvasVideo ? (currentSong.canvasAudioUrl || '') : '';
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        audio.muted = isMuted;
+    }, [isMuted]);
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        if (!canvasAudioSrc) {
+            audio.pause();
+            audio.removeAttribute('src');
+            setAutoplayBlocked(false);
+            return;
+        }
+
+        audio.src = canvasAudioSrc;
+        audio.currentTime = 0;
+        audio.muted = isMuted;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+                .then(() => {
+                    setAutoplayBlocked(false);
+                })
+                .catch(() => {
+                    setAutoplayBlocked(true);
+                });
+        }
+
+        return () => {
+            audio.pause();
+        };
+    }, [canvasAudioSrc, currentSong?.id]);
+
+    const handleToggleMute = () => {
+        const nextMuted = !isMuted;
+        setIsMuted(nextMuted);
+        const audio = audioRef.current;
+        if (audio && canvasAudioSrc) {
+            audio.muted = nextMuted;
+            if (!nextMuted && audio.paused) {
+                audio.play().then(() => setAutoplayBlocked(false)).catch(() => {});
+            }
+        }
+    };
+
+    const handleResumeAudio = () => {
+        const audio = audioRef.current;
+        if (audio && canvasAudioSrc) {
+            setIsMuted(false);
+            audio.muted = false;
+            audio.play().then(() => setAutoplayBlocked(false)).catch(() => {});
+        }
+    };
 
     const handleTouchStart = (e: React.TouchEvent) => {
         touchStartY.current = e.targetTouches[0].clientY;
@@ -48,12 +121,12 @@ const SpotifyNowPlayingView: React.FC<{ songs: Song[]; initialSongIndex: number;
         }
     };
 
-    if (!activeArtist || !activeArtistData || !songs || songs.length === 0) {
+    if (!activeArtist || !activeArtistData || !songs || songs.length === 0 || !currentSong) {
         onBack();
         return null;
     }
 
-    const song = songs[currentIndex];
+    const song = currentSong;
 
     const artistsToDisplay = [{ name: activeArtist.name, image: activeArtist.image }];
     
@@ -89,6 +162,8 @@ const SpotifyNowPlayingView: React.FC<{ songs: Song[]; initialSongIndex: number;
             onTouchEnd={handleTouchEnd}
             onWheel={handleWheel}
         >
+            <audio ref={audioRef} loop playsInline muted={isMuted} />
+
             {/* Background */}
             <div className="absolute inset-0">
                 {song.canvasVideo ? (
@@ -116,7 +191,7 @@ const SpotifyNowPlayingView: React.FC<{ songs: Song[]; initialSongIndex: number;
                         <ArrowLeftIcon className="w-6 h-6 shadow-black drop-shadow-md" />
                     </button>
                     {!song.canvasVideo && <p className="font-bold text-sm shadow-black drop-shadow-md">{artistNamesStr}</p>}
-                    <button onClick={() => setIsMuted(m => !m)} className="p-2 -m-2">
+                    <button onClick={handleToggleMute} className="p-2 -m-2">
                         {isMuted ? (
                             <svg className="w-6 h-6 shadow-black drop-shadow-md" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" clipRule="evenodd" />
@@ -128,29 +203,38 @@ const SpotifyNowPlayingView: React.FC<{ songs: Song[]; initialSongIndex: number;
                     </button>
                 </header>
 
-                <main className="flex-grow flex flex-col items-center justify-center space-y-8 py-8 overflow-hidden pointer-events-none">
+                <main className="flex-grow flex flex-col items-center justify-center space-y-6 py-8 overflow-hidden pointer-events-none">
                     {!song.canvasVideo && (
                         <div className="relative w-64 h-64 sm:w-80 sm:h-80 flex-shrink-0">
                              {/* Animated Bars */}
                             <div className="absolute inset-0 flex items-center justify-center gap-1.5 opacity-30">
-                                {[...Array(30)].map((_, i) => (
+                                {barConfigs.map((bar, i) => (
                                     <span
                                         key={i}
                                         className="bar w-1.5 bg-white/70 rounded-full"
                                         style={{
-                                            height: `${Math.random() * 40 + 20}%`,
+                                            height: bar.height,
                                             animationName: 'wave',
-                                            animationDuration: `${Math.random() * 1 + 0.8}s`,
+                                            animationDuration: bar.duration,
                                             animationTimingFunction: 'ease-in-out',
                                             animationIterationCount: 'infinite',
                                             animationDirection: 'alternate',
-                                            animationDelay: `${i * 0.03}s`
+                                            animationDelay: bar.delay
                                         }}
                                     />
                                 ))}
                             </div>
                             <img src={song.coverArt} alt={song.title} className="relative w-full h-full object-cover rounded-lg shadow-2xl shadow-black/50" />
                         </div>
+                    )}
+                    {canvasAudioSrc && autoplayBlocked && (
+                        <button
+                            type="button"
+                            onClick={handleResumeAudio}
+                            className="pointer-events-auto bg-black/70 hover:bg-black/90 border border-white/25 text-white text-xs font-bold px-4 py-2 rounded-full backdrop-blur-md transition"
+                        >
+                            Tap to play song audio
+                        </button>
                     )}
                 </main>
 
