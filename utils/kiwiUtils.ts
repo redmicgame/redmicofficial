@@ -209,7 +209,6 @@ export function transliterateToHangul(text: string): string {
           continue;
         }
 
-        // Check for silent trailing e
         if (matchedOnset && !matchedVowel && i >= clean.length) {
           vowel = "ㅡ";
         }
@@ -253,7 +252,6 @@ export function formatKiwiArtistLabel(englishName: string, customKoreanName?: st
 
 export function getKiwiDisplaySongTitle(title: string, songId: string, isKpop: boolean): string {
   if (!isKpop || /[\uac00-\ud7a3]/.test(title)) return title;
-  // Deterministic ~35% Korean translation presentation for K-Pop titles
   let hash = 0;
   for (let i = 0; i < (songId || title).length; i++) {
     hash = (hash * 31 + (songId || title).charCodeAt(i)) | 0;
@@ -272,10 +270,38 @@ export function isSongReleasedOnKiwi(song: Song, release?: Release): boolean {
   if (!song.isReleased || song.isTakenDown || song.isFeatureToNpc) return false;
   if (song.genre !== "K-Pop") return false;
   if (release?.isTakenDown) return false;
-  // Exclude if explicitly exclusive to another platform and not Spotify/Apple/Kiwi
   const excl = song.exclusiveTo || release?.exclusiveTo;
   if (excl && excl === "iTunes") return false;
   return true;
+}
+
+/**
+ * Calibrates raw weekly Asia streams into realistic Kiwi Weekly TOP 100 streams
+ * where the #1 smash sits around ~10M streams/week (never billions/trillions).
+ */
+export function normalizeKiwiWeeklyStreams(rawWeeklyAsiaStreams: number): number {
+  if (!Number.isFinite(rawWeeklyAsiaStreams) || rawWeeklyAsiaStreams <= 0) return 0;
+  const kiwiShare = rawWeeklyAsiaStreams * 0.52;
+  if (kiwiShare <= 7_200_000) {
+    return Math.max(100, Math.floor(kiwiShare));
+  }
+  const extra = Math.log10(kiwiShare / 7_200_000) * 2_400_000;
+  return Math.min(13_200_000, Math.floor(7_200_000 + extra));
+}
+
+/**
+ * Calibrates raw weekly Asia digital sales into realistic Kiwi Weekly HOT 100 sales
+ * where the #1 hit sits around ~100K sales/week (never millions/billions/trillions).
+ */
+export function normalizeKiwiWeeklySales(rawWeeklyAsiaSales: number, kiwiStreams = 0): number {
+  const base = rawWeeklyAsiaSales > 0 ? rawWeeklyAsiaSales : Math.floor(kiwiStreams / 112);
+  if (!Number.isFinite(base) || base <= 0) return 0;
+  const scaled = base * 0.52;
+  if (scaled <= 74_000) {
+    return Math.max(10, Math.floor(scaled));
+  }
+  const extra = Math.log10(scaled / 74_000) * 24_000;
+  return Math.min(132_000, Math.floor(74_000 + extra));
 }
 
 export interface KiwiNpcTemplate {
@@ -386,6 +412,7 @@ export function computeKiwiCharts(params: {
   const contenders: Contender[] = [];
 
   // 1. Player K-Pop songs ONLY ("Only k-pop songs get released on Kiwi")
+  // Strictly use THIS WEEK'S Asia streams & digital sales (never cumulative totals!)
   Object.entries(artistsData || {}).forEach(([artistId, aData]) => {
     if (!aData) return;
     const prof = playerArtists.find((a) => a.id === artistId);
@@ -397,16 +424,19 @@ export function computeKiwiCharts(params: {
       const rel = releases.find((r) => r.id === song.releaseId);
       if (!isSongReleasedOnKiwi(song, rel)) return;
 
-      const asiaStreams = Math.max(
+      const rawWeeklyAsiaStreams = Math.max(
         0,
-        song.regionalStreams?.Asia ?? song.lastWeekRegionalStreams?.Asia ?? Math.floor((song.lastWeekStreams || 0) * 0.48),
+        song.lastWeekRegionalStreams?.Asia ?? Math.floor((song.lastWeekStreams || 0) * 0.35),
       );
-      const asiaSales = Math.max(
-        0,
-        song.asiaDigitalSales ?? song.lastWeekAsiaDigitalSales ?? Math.floor(asiaStreams / 185),
-      );
+      const kiwiStreams = normalizeKiwiWeeklyStreams(rawWeeklyAsiaStreams);
 
-      if (asiaStreams > 0 || asiaSales > 0) {
+      const rawWeeklyAsiaSales = Math.max(
+        0,
+        song.lastWeekAsiaDigitalSales ?? Math.floor(rawWeeklyAsiaStreams / 145),
+      );
+      const kiwiSales = normalizeKiwiWeeklySales(rawWeeklyAsiaSales, kiwiStreams);
+
+      if (kiwiStreams > 0 || kiwiSales > 0) {
         contenders.push({
           uniqueId: song.id,
           songId: song.id,
@@ -415,15 +445,15 @@ export function computeKiwiCharts(params: {
           koreanArtist: krArtist,
           coverArt: song.coverArt,
           isPlayerSong: true,
-          asiaStreams: Math.max(100, asiaStreams),
-          asiaDigitalSales: Math.max(10, asiaSales),
+          asiaStreams: Math.max(100, kiwiStreams),
+          asiaDigitalSales: Math.max(10, kiwiSales),
           genre: "K-Pop",
         });
       }
     });
   });
 
-  // 2. K-Pop NPC tracks from in-game NPCs (K-Pop dominated!)
+  // 2. K-Pop NPC tracks from in-game NPCs (calibrated to ~10M #1 streams & ~100K #1 sales)
   const seed = year * 53 + week * 17;
   const pseudoRand = (idx: number) => {
     const x = Math.sin(seed + idx * 97.3) * 10000;
@@ -434,7 +464,6 @@ export function computeKiwiCharts(params: {
   (npcs || []).forEach((npc, idx) => {
     const isKpopNpc = npc.genre === "K-Pop" || Boolean(KNOWN_KOREAN_ARTISTS[npc.artist]);
     if (!isKpopNpc && contenders.length >= 90) return;
-    // Allow predominantly K-Pop plus a handful of mega-pop Asia hits
     if (!isKpopNpc && idx % 6 !== 0) return;
 
     const key = `${npc.artist}:${npc.title}`;
@@ -442,10 +471,12 @@ export function computeKiwiCharts(params: {
     seenNpcTitles.add(key);
 
     const basePop = npc.basePopularity || 75;
-    const wave = 0.72 + pseudoRand(idx) * 0.56;
-    const kpopBoost = isKpopNpc ? 2.4 : 0.65;
-    const asiaStreams = Math.floor(basePop * 42000 * wave * kpopBoost);
-    const asiaSales = Math.floor((asiaStreams / (isKpopNpc ? 150 : 280)) * (0.85 + pseudoRand(idx + 500) * 0.45));
+    const wave = 0.72 + pseudoRand(idx) * 0.52;
+    const kpopBoost = isKpopNpc ? 2.1 : 0.55;
+    const rawNpcAsia = Math.floor(basePop * 85000 * wave * kpopBoost);
+    const asiaStreams = normalizeKiwiWeeklyStreams(rawNpcAsia);
+    const rawNpcSales = Math.floor((asiaStreams / (isKpopNpc ? 52 : 110)) * (0.88 + pseudoRand(idx + 500) * 0.35));
+    const asiaSales = normalizeKiwiWeeklySales(rawNpcSales, asiaStreams);
 
     const baseArtist = npc.artist.split(",")[0].trim();
     const krArtist = getKiwiKoreanArtistName(baseArtist);
@@ -462,15 +493,17 @@ export function computeKiwiCharts(params: {
     });
   });
 
-  // 3. Dedicated K-Pop Melon/Kiwi pool so Top 100 & Hot 100 always feel deeply K-Pop dominated (100 rows)
+  // 3. Dedicated K-Pop Kiwi pool so Top 100 & Hot 100 sit naturally around ~10M #1 streams and ~100K #1 sales
   KIWI_DOMINANT_KPOP_TRACKS.forEach((trk, idx) => {
     const key = `${trk.artist}:${trk.title}`;
     if (seenNpcTitles.has(key)) return;
     seenNpcTitles.add(key);
 
-    const wave = 0.78 + pseudoRand(idx + 900) * 0.48;
-    const asiaStreams = Math.floor(4200000 * trk.weight * wave);
-    const asiaSales = Math.floor((asiaStreams / 145) * (0.82 + pseudoRand(idx + 1200) * 0.4));
+    const wave = 0.82 + pseudoRand(idx + 900) * 0.38;
+    const rawPoolStreams = Math.floor(17_500_000 * Math.pow(trk.weight, 1.35) * wave);
+    const asiaStreams = normalizeKiwiWeeklyStreams(rawPoolStreams);
+    const rawPoolSales = Math.floor(175_000 * Math.pow(trk.weight, 1.35) * (0.85 + pseudoRand(idx + 1200) * 0.35));
+    const asiaSales = normalizeKiwiWeeklySales(rawPoolSales, asiaStreams);
     const baseArtist = trk.artist.split(",")[0].trim();
     contenders.push({
       uniqueId: trk.id,
@@ -491,10 +524,10 @@ export function computeKiwiCharts(params: {
   while (contenders.length < 100) {
     const act = KIWI_DOMINANT_KPOP_TRACKS[padIdx % KIWI_DOMINANT_KPOP_TRACKS.length];
     const uid = `kiwi_extra_${padIdx}`;
-    const decay = Math.max(0.18, 0.75 - padIdx * 0.012);
+    const decay = Math.max(0.18, 0.72 - padIdx * 0.012);
     const wave = 0.8 + pseudoRand(padIdx + 2000) * 0.35;
-    const asiaStreams = Math.floor(2100000 * decay * wave);
-    const asiaSales = Math.floor(asiaStreams / 170);
+    const asiaStreams = Math.floor(1_450_000 * decay * wave);
+    const asiaSales = Math.max(120, Math.floor(14_500 * decay * wave));
     const baseArtist = act.artist.split(",")[0].trim();
     contenders.push({
       uniqueId: uid,
@@ -510,7 +543,7 @@ export function computeKiwiCharts(params: {
     padIdx++;
   }
 
-  // TOP 100 = Asia only streams chart
+  // TOP 100 = Asia only weekly streams chart (max 100 positions)
   const prevTopMap = new Map((prevTop100 || []).map((e) => [e.uniqueId, e.rank]));
   const top100Sorted = [...contenders]
     .sort((a, b) => b.asiaStreams - a.asiaStreams)
@@ -550,7 +583,7 @@ export function computeKiwiCharts(params: {
     };
   });
 
-  // HOT 100 = Asia only digital sales chart
+  // HOT 100 = Asia only weekly digital sales chart (max 100 positions)
   const prevHotMap = new Map((prevHot100 || []).map((e) => [e.uniqueId, e.rank]));
   const hot100Sorted = [...contenders]
     .sort((a, b) => b.asiaDigitalSales - a.asiaDigitalSales)

@@ -1,4 +1,4 @@
-import { getArtistColorAvatar } from "../constants";
+import { getArtistColorAvatar, getArtistImage } from "../constants";
 import {
   Artist,
   ArtistData,
@@ -18,6 +18,7 @@ import {
   XPost,
   XUser,
 } from "../types";
+import { kpopChartsXUser, getDadaAwardsPosterImage } from "./kpopChartsUtils";
 
 export const DADA_CATEGORIES: DadaCategoryName[] = [
   "Artist Of The Year",
@@ -680,6 +681,9 @@ export function processDadaWeek28And30(params: {
       if (!d.xUsers.some((u) => u.id === "dadaawards")) {
         d.xUsers.push(dadaAwardsXUser);
       }
+      if (!d.xUsers.some((u) => u.id === "kpopcharts")) {
+        d.xUsers.push(kpopChartsXUser);
+      }
       d.xPosts.unshift(...revealTweets);
     });
 
@@ -746,6 +750,23 @@ export function processDadaWeek28And30(params: {
           isRead: false,
           offer: { type: "dadaRedCarpet", emailId: redCarpetEmailId },
         });
+
+        const nomPhoto =
+          (artistProfile as any)?.image ||
+          artistData.artistImages?.[0] ||
+          artistData.image ||
+          getArtistImage(artistProfile.name);
+        artistData.xPosts.unshift({
+          id: crypto.randomUUID(),
+          authorId: "kpopcharts",
+          content: `${artistProfile.name} earns ${artistNominations.length} nomination${artistNominations.length > 1 ? "s" : ""} at the ${newDate.year} DADA Awards, including '${artistNominations[0].category}'.`,
+          image: nomPhoto,
+          image2: getDadaAwardsPosterImage(newDate.year),
+          likes: Math.floor(Math.random() * 26000) + 7500,
+          retweets: Math.floor(Math.random() * 7200) + 1900,
+          views: Math.floor(Math.random() * 480000) + 120000,
+          date: newDate,
+        });
       }
     }
   }
@@ -778,15 +799,34 @@ export function processDadaWeek28And30(params: {
       if (!d.xUsers.some((u) => u.id === "dadaawards")) {
         d.xUsers.push(dadaAwardsXUser);
       }
+      if (!d.xUsers.some((u) => u.id === "kpopcharts")) {
+        d.xUsers.push(kpopChartsXUser);
+      }
       d.xPosts.unshift(...ceremonyPosts);
     });
+
+    const daesangSet = new Set<string>([
+      "Artist Of The Year",
+      "Best Album",
+      "Best Song",
+      "Fan's Choice",
+    ]);
+    const dadaPosterImg = getDadaAwardsPosterImage(newDate.year);
 
     for (const artistId in updatedArtistsData) {
       const artistData = updatedArtistsData[artistId];
       const artistProfile = allPlayerArtistsAndGroups.find((a) => a.id === artistId);
       if (!artistProfile) continue;
 
+      const isSoloArtist = !Array.isArray((artistProfile as any).members) || (artistProfile as any).members.length === 0;
+      const artistPhoto =
+        (artistProfile as any)?.image ||
+        artistData.artistImages?.[0] ||
+        artistData.image ||
+        getArtistImage(artistProfile.name);
+
       let winsThisYear = 0;
+      const wonCategories: string[] = [];
       for (const category of state.dadaCurrentYearNominations) {
         const nomination = category.nominees.find(
           (n) => n.artistName === artistProfile.name,
@@ -797,6 +837,7 @@ export function processDadaWeek28And30(params: {
             category.winner?.itemName === nomination.itemName;
           if (isWinner) {
             winsThisYear++;
+            wonCategories.push(category.name);
             artistData.popularity = Math.min(100, artistData.popularity + 6);
             artistData.hype = Math.min(100, artistData.hype + 8);
             if (category.name === "K-Pop Music Visionary") {
@@ -817,6 +858,38 @@ export function processDadaWeek28And30(params: {
       }
 
       if (winsThisYear > 0) {
+        const topWinCategory =
+          wonCategories.find((c) => daesangSet.has(c)) || wonCategories[0];
+        const isDaesang = daesangSet.has(topWinCategory);
+        const totalDadaWins = (artistData.dadaHistory || []).filter((h) => h.isWinner).length;
+
+        // Kpop Charts congratulatory post (matching Screenshot 4 with DADA Awards)
+        artistData.xPosts.unshift({
+          id: crypto.randomUUID(),
+          authorId: "kpopcharts",
+          content: `🏆 Congratulations ${artistProfile.name} for winning "${topWinCategory}${isDaesang ? " (Daesang)" : ""}" at the ${newDate.year} DADA Awards.`,
+          likes: Math.floor(Math.random() * 42000) + 14000,
+          retweets: Math.floor(Math.random() * 14000) + 4500,
+          views: Math.floor(Math.random() * 750000) + 220000,
+          date: newDate,
+        });
+
+        // Kpop Charts solo/group history card post (matching Screenshot 3 with DADA Awards)
+        const historyHeadline = isSoloArtist
+          ? `${artistProfile.name} makes history as a solo artist winning ${isDaesang ? "the Daesang for " : ""}'${topWinCategory}' at the ${newDate.year} DADA Awards.`
+          : `${artistProfile.name} wins ${winsThisYear} trophy${winsThisYear > 1 ? "ies" : ""} at the ${newDate.year} DADA Awards, bringing their career total to ${totalDadaWins} DADA Awards.`;
+        artistData.xPosts.unshift({
+          id: crypto.randomUUID(),
+          authorId: "kpopcharts",
+          content: historyHeadline,
+          image: artistPhoto,
+          image2: dadaPosterImg,
+          likes: Math.floor(Math.random() * 35000) + 11000,
+          retweets: Math.floor(Math.random() * 11000) + 3200,
+          views: Math.floor(Math.random() * 620000) + 180000,
+          date: newDate,
+        });
+
         artistData.xPosts.unshift({
           id: crypto.randomUUID(),
           authorId: "popbase",

@@ -8,6 +8,8 @@ import {
   getKiwiDisplaySongTitle,
   getKiwiKoreanArtistName,
   isSongReleasedOnKiwi,
+  normalizeKiwiWeeklySales,
+  normalizeKiwiWeeklyStreams,
 } from "../utils/kiwiUtils";
 import ArrowLeftIcon from "./icons/ArrowLeftIcon";
 import SearchIcon from "./icons/SearchIcon";
@@ -42,9 +44,14 @@ const KiwiView: React.FC = () => {
     [artistName, activeArtistData?.kiwiKoreanName],
   );
 
-  // Fallback live computation if an older save or week-1 start hasn't populated Kiwi charts yet
+  const hasInflatedKiwiData =
+    (gameState.kiwiTop100?.[0]?.weeklyStreams || 0) > 25_000_000 ||
+    (gameState.kiwiHot100?.[0]?.asiaDigitalSales || gameState.kiwiHot100?.[0]?.digitalSales || 0) > 250_000;
+
+  // Fallback live computation if an older save or inflated cache hasn't refreshed to weekly Kiwi scale yet
   const fallbackCharts = useMemo(() => {
     if (
+      !hasInflatedKiwiData &&
       (gameState.kiwiTop100 && gameState.kiwiTop100.length > 0) &&
       (gameState.kiwiHot100 && gameState.kiwiHot100.length > 0)
     ) {
@@ -57,11 +64,12 @@ const KiwiView: React.FC = () => {
       playerArtists: allPlayerArtists.map((a) => ({ id: a.id, name: a.name })),
       npcs: gameState.npcs || [],
       npcImages: gameState.npcImages || {},
-      prevTop100: gameState.kiwiTop100 || [],
-      prevHot100: gameState.kiwiHot100 || [],
-      prevHistory: gameState.kiwiChartHistory || {},
+      prevTop100: hasInflatedKiwiData ? [] : (gameState.kiwiTop100 || []),
+      prevHot100: hasInflatedKiwiData ? [] : (gameState.kiwiHot100 || []),
+      prevHistory: hasInflatedKiwiData ? {} : (gameState.kiwiChartHistory || {}),
     });
   }, [
+    hasInflatedKiwiData,
     gameState.kiwiTop100,
     gameState.kiwiHot100,
     gameState.date?.year,
@@ -73,10 +81,10 @@ const KiwiView: React.FC = () => {
     gameState.kiwiChartHistory,
   ]);
 
-  const top100 = (gameState.kiwiTop100 && gameState.kiwiTop100.length > 0)
+  const top100 = !hasInflatedKiwiData && gameState.kiwiTop100 && gameState.kiwiTop100.length > 0
     ? gameState.kiwiTop100
     : fallbackCharts?.top100 || [];
-  const hot100 = (gameState.kiwiHot100 && gameState.kiwiHot100.length > 0)
+  const hot100 = !hasInflatedKiwiData && gameState.kiwiHot100 && gameState.kiwiHot100.length > 0
     ? gameState.kiwiHot100
     : fallbackCharts?.hot100 || [];
 
@@ -171,10 +179,21 @@ const KiwiView: React.FC = () => {
   };
 
   const openSongStats = (song: Song) => {
-    const asiaStreams = song.regionalStreams?.Asia ?? Math.floor((song.streams || 0) * 0.45);
-    const asiaSales = song.asiaDigitalSales ?? Math.floor(asiaStreams / 185);
     const chartRow =
       top100.find((c) => c.songId === song.id) || hot100.find((c) => c.songId === song.id);
+    const rawWeeklyAsiaStreams = Math.max(
+      0,
+      song.lastWeekRegionalStreams?.Asia ?? Math.floor((song.lastWeekStreams || 0) * 0.35),
+    );
+    const weeklyKiwiStreams =
+      chartRow?.weeklyStreams ?? normalizeKiwiWeeklyStreams(rawWeeklyAsiaStreams);
+    const weeklyKiwiSales =
+      chartRow?.asiaDigitalSales ??
+      chartRow?.digitalSales ??
+      normalizeKiwiWeeklySales(
+        song.lastWeekAsiaDigitalSales ?? Math.floor(rawWeeklyAsiaStreams / 145),
+        weeklyKiwiStreams,
+      );
     setSelectedEntry({
       rank: chartRow?.rank || 0,
       lastWeek: chartRow?.lastWeek ?? null,
@@ -187,9 +206,9 @@ const KiwiView: React.FC = () => {
       isPlayerSong: true,
       songId: song.id,
       uniqueId: song.id,
-      weeklyStreams: asiaStreams,
-      asiaDigitalSales: asiaSales,
-      digitalSales: asiaSales,
+      weeklyStreams: weeklyKiwiStreams,
+      asiaDigitalSales: weeklyKiwiSales,
+      digitalSales: weeklyKiwiSales,
       genre: "K-Pop",
     });
   };
@@ -338,10 +357,10 @@ const KiwiView: React.FC = () => {
             <div className="px-4 pb-2.5 flex items-center justify-between text-xs text-zinc-500 border-b border-zinc-100">
               <span className="font-medium">
                 {chartType === "top100"
-                  ? "TOP 100 · Asia Streams Chart (아시아 스트리밍)"
-                  : "HOT 100 · Asia Digital Sales Chart (아시아 디지털 판매)"}
+                  ? "TOP 100 Weekly · Asia Streams Chart (주간 스트리밍)"
+                  : "HOT 100 Weekly · Asia Digital Sales Chart (주간 디지털 판매)"}
               </span>
-              <span className="text-[#00CD3C] font-semibold">K-Pop Focused</span>
+              <span className="text-[#00CD3C] font-semibold">Weekly Chart</span>
             </div>
 
             {/* Chart List */}

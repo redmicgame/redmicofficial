@@ -2823,8 +2823,9 @@ export interface ArtistData {
   hasSubmittedForDadaVisionary?: boolean;
   hasSubmittedForDadaNewArtist?: boolean;
   dadaBanner?: string;
-  // Kiwi
+  // Kiwi & Kpop Charts
   kiwiKoreanName?: string;
+  kpopChartsPostedKeys?: string[];
   // GRAMMYs
   grammyHistory: GrammyAward[];
   hasSubmittedForBestNewArtist: boolean;

@@ -112,6 +112,7 @@ import {
   handleDadaAndKiwiAction,
 } from "../utils/dadaUtils";
 import { computeKiwiCharts } from "../utils/kiwiUtils";
+import { kpopChartsXUser, processKpopChartsWeeklyPosts } from "../utils/kpopChartsUtils";
 import { calculateEstimatedDemand, BUSINESS_CATEGORIES } from "../utils/businessSimulation";
 import { generateInstagramChannelReactions, calculateReactionGrowthDuration } from "../utils/instagramChannel";
 import { formatMarriageDuration, calculateRelationshipDurations, formatDurationFromWeeks } from "../utils/relationshipUtils";
@@ -2634,6 +2635,7 @@ The Red Mic Team`,
         theGrammyGuruUser,
         grammysXUser,
         dadaAwardsXUser,
+        kpopChartsXUser,
         tmzUser,
         cvmNewsXUser,
         addictionUser,
@@ -2932,6 +2934,7 @@ The Red Mic Team`,
         theGrammyGuruUser,
         grammysXUser,
         dadaAwardsXUser,
+        kpopChartsXUser,
         tmzUser,
         cvmNewsXUser,
         addictionUser,
@@ -20186,6 +20189,20 @@ Congratulations on your chart success!
         }
       }
 
+      // --- KPOP CHARTS (@kchartsmaster) WEEKLY POSTS ---
+      processKpopChartsWeeklyPosts({
+        newDate,
+        updatedArtistsData,
+        allPlayerArtistsAndGroups,
+        kiwiTop100: newKiwiTop100,
+        kiwiHot100: newKiwiHot100,
+        youViewGlobalMusicVideos: newYouViewGlobalMusicVideos,
+        prevKiwiTop100: state.kiwiTop100 || [],
+        prevKiwiHot100: state.kiwiHot100 || [],
+        prevKiwiHistory: state.kiwiChartHistory || {},
+        groupId: state.group?.id,
+      });
+
       // --- PERFORMANCE & SAVE COMPACTION ---
       // 1. Compact historical chart runs for inactive NPC songs (off-chart for > 12 weeks)
       // All player songs and releases are 100% PRESERVED with full history forever
@@ -20238,7 +20255,15 @@ Congratulations on your chart success!
         };
 
         const isRecentChartDataPost = (post: XPost) => {
-          if ((post.authorId !== "chartdata" && !post.popBaseAlbumCard) || !post.date) return false;
+          if (
+            (post.authorId !== "chartdata" &&
+              post.authorId !== "kpopcharts" &&
+              post.authorId !== "dadaawards" &&
+              !post.popBaseAlbumCard) ||
+            !post.date
+          ) {
+            return false;
+          }
           const postWeeks = post.date.year * 52 + post.date.week;
           const currentWeeks = newDate.year * 52 + newDate.week;
           return currentWeeks - postWeeks <= 8;
@@ -27769,7 +27794,17 @@ Let us know if you accept.`,
         newState.youViewVideoChartHistory = seeded.history;
       }
 
-      if (!newState.kiwiTop100 || newState.kiwiTop100.length === 0 || !newState.kiwiHot100 || newState.kiwiHot100.length === 0) {
+      const hasInflatedKiwi =
+        (newState.kiwiTop100?.[0]?.weeklyStreams || 0) > 25_000_000 ||
+        (newState.kiwiHot100?.[0]?.asiaDigitalSales || newState.kiwiHot100?.[0]?.digitalSales || 0) > 250_000;
+
+      if (
+        !newState.kiwiTop100 ||
+        newState.kiwiTop100.length === 0 ||
+        !newState.kiwiHot100 ||
+        newState.kiwiHot100.length === 0 ||
+        hasInflatedKiwi
+      ) {
         const allLoadedArtists = [
           newState.soloArtist,
           newState.group,
@@ -27783,9 +27818,9 @@ Let us know if you accept.`,
           playerArtists: allLoadedArtists,
           npcs: newState.npcs || [],
           npcImages: newState.npcImages || {},
-          prevTop100: newState.kiwiTop100 || [],
-          prevHot100: newState.kiwiHot100 || [],
-          prevHistory: newState.kiwiChartHistory || {},
+          prevTop100: hasInflatedKiwi ? [] : (newState.kiwiTop100 || []),
+          prevHot100: hasInflatedKiwi ? [] : (newState.kiwiHot100 || []),
+          prevHistory: hasInflatedKiwi ? {} : (newState.kiwiChartHistory || {}),
         });
         newState.kiwiTop100 = seededKiwi.top100;
         newState.kiwiHot100 = seededKiwi.hot100;
