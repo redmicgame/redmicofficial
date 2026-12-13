@@ -62,7 +62,7 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
         } else if (result.rateLimited) {
             setError('Too many attempts. Please wait a bit and try again.');
         } else {
-            setError('Invalid code. Pro access is currently disabled ahead of the RED MIC+ launch.');
+            setError('Invalid code.');
         }
     };
 

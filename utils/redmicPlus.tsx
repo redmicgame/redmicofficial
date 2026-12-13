@@ -76,8 +76,21 @@ const EMPTY_STATUS: RedMicPlusStatus = {
   expiresAt: null,
 };
 
+function clearCachedStatus(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(CACHE_KEY);
+  } catch {
+    // Ignore storage failures in private browsing
+  }
+}
+
 function readCache(): RedMicPlusStatus {
   if (typeof window === "undefined") return EMPTY_STATUS;
+  if (!window.__redmicPlusNative) {
+    clearCachedStatus();
+    return EMPTY_STATUS;
+  }
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return EMPTY_STATUS;
@@ -103,10 +116,18 @@ function fresh(s: RedMicPlusStatus): RedMicPlusStatus {
 }
 
 export function getStatus(): RedMicPlusStatus {
+  if (typeof window === "undefined" || !window.__redmicPlusNative) {
+    clearCachedStatus();
+    return EMPTY_STATUS;
+  }
   return fresh(status);
 }
 
 export function getTier(): PlusTier {
+  if (typeof window === "undefined" || !window.__redmicPlusNative) {
+    clearCachedStatus();
+    return "none";
+  }
   const s = getStatus();
   if (!s.active || !s.productId) return "none";
   if (s.productId === PLUS_ID) return "plus";
@@ -216,6 +237,11 @@ export const cachedProducts = (): Record<string, ProductInfo> => products;
 
 if (typeof window !== "undefined") {
   window.onRedMicPlusStatus = (s) => {
+    if (!window.__redmicPlusNative) {
+      status = EMPTY_STATUS;
+      clearCachedStatus();
+      return;
+    }
     status = {
       active: !!s?.active,
       productId: s?.productId || null,

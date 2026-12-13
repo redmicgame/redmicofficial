@@ -27452,12 +27452,20 @@ Let us know if you accept.`,
       if (newState.ukAlbumsChart) newState.ukAlbumsChart = remapChartEntries(newState.ukAlbumsChart);
       if (newState.spotifyGlobal) newState.spotifyGlobal = remapChartEntries(newState.spotifyGlobal);
 
+      if ("redMicPro" in newState) {
+        (newState as any).redMicPro = { unlocked: false, subscriptionType: null };
+      }
+
       if (newState.artistsData) {
         for (const id in newState.artistsData) {
           const data = newState.artistsData[id];
           newState.artistsData[id] = {
             ...initialArtistData,
             ...data,
+            redMicPro: {
+              unlocked: false,
+              subscriptionType: null,
+            },
           };
           newState.artistsData[id].songs = (newState.artistsData[id].songs || []).map(song => {
             let updatedSong = { ...song };
