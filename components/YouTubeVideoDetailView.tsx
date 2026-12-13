@@ -12,7 +12,12 @@ import DotsHorizontalIcon from './icons/DotsHorizontalIcon';
 import { Video, Song, Release } from '../types';
 import ShoppingBagIcon from './icons/ShoppingBagIcon';
 import { LABELS, SUBSCRIBER_THRESHOLD_VERIFIED, VIEWS_THRESHOLD_VERIFIED, getArtistColorAvatar } from '../constants';
-import { calculateYouTubeLikes, getYouTubeLikeRatio, getYouTubeEngagementPerformance } from '../utils/youtubeViews';
+import {
+    calculateYouTubeLikes,
+    calculateYouTubeDislikes,
+    getYouTubeDislikeSentiment,
+    getYouTubeEngagementPerformance,
+} from '../utils/youtubeViews';
 import { formatPremiereDateShort } from '../utils/youtubePremierePosts';
 
 const CancelIcon = ({ className }: { className?: string }) => (
@@ -54,8 +59,12 @@ const DescriptionOverlay: React.FC<{ video: Video; onClose: () => void }> = ({ v
     
     const storeItems = merch.slice(0, 3);
     const hype = song?.hype ?? activeArtistData?.hype ?? 50;
+    const songQuality = song?.quality ?? 70;
+    const publicImage = activeArtistData?.publicImage ?? 80;
     const likes = video.likes ?? calculateYouTubeLikes(video.views, hype);
+    const dislikes = video.dislikes ?? calculateYouTubeDislikes(video.views, publicImage, songQuality);
     const engagement = getYouTubeEngagementPerformance(hype);
+    const sentiment = getYouTubeDislikeSentiment(likes, dislikes);
     
     return (
         <>
@@ -67,13 +76,17 @@ const DescriptionOverlay: React.FC<{ video: Video; onClose: () => void }> = ({ v
             <div className="p-4 space-y-6">
                 <div className="bg-zinc-800 rounded-xl p-4">
                     <h3 className="text-lg font-bold">{video.title}</h3>
-                    <div className="grid grid-cols-3 gap-4 text-zinc-300 mt-4 text-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-zinc-300 mt-4 text-center">
                         <div title={`${engagement.tier} (${engagement.ratioPercent} like ratio)`}>
-                            <p className="font-bold text-lg">{formatNumber(likes)}</p>
+                            <p className="font-bold text-lg tabular-nums">{formatNumber(likes)}</p>
                             <p className="text-xs text-zinc-400">Likes ({engagement.ratioPercent})</p>
                         </div>
+                        <div title={sentiment}>
+                            <p className="font-bold text-lg tabular-nums">{formatNumber(dislikes)}</p>
+                            <p className="text-xs text-zinc-400">Dislikes</p>
+                        </div>
                         <div>
-                            <p className="font-bold text-lg">
+                            <p className="font-bold text-lg tabular-nums">
                                 {video.isLivePremiere && !video.isScheduled
                                     ? formatNumber(video.liveViewers ?? 0)
                                     : video.isScheduled
@@ -185,67 +198,154 @@ const DescriptionOverlay: React.FC<{ video: Video; onClose: () => void }> = ({ v
 };
 
 
-const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: number }> = ({ video, onClose, likes }) => {
+const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: number; dislikes: number }> = ({ video, onClose, likes, dislikes }) => {
     const commentsCount = Math.floor(video.views * 0.005);
-    
-    const comments = [
-        {
-            user: "@alessiobertarelli",
-            avatar: getArtistColorAvatar("alessiobertarelli"),
-            text: "VIDEO OF THE YEAR",
-            likes: "11K",
-            time: "7d ago",
-            replies: 125
-        },
-        {
-            user: "@evolvinali",
-            avatar: getArtistColorAvatar("evolvinali"),
-            text: "A music video? Nah, a short film full of art, emotion, expression, symbolism and music. This is great",
-            likes: "37K",
-            time: "6d ago",
-            replies: 92,
-            verified: true
-        },
-        {
-            user: "@mansi-j2b",
-            avatar: getArtistColorAvatar("mansi-j2b"),
-            text: "I love it when singers are actual ACTORS 😭",
-            likes: "15K",
-            time: "6d ago",
-            replies: 45
-        },
-        {
-            user: "@positionswt6395",
-            avatar: getArtistColorAvatar("positionswt6395"),
-            text: "❤️",
-            likes: "2",
-            time: "40s ago",
-            replies: 0
-        },
-        {
-            user: "@lararodriguez.mp3",
-            avatar: getArtistColorAvatar("lararodriguez.mp3"),
-            text: "this is sooooo good love it",
-            likes: "450",
-            time: "4 min ago",
-            replies: 1
-        },
-        {
-            user: "@Jayden_mlbb",
-            avatar: getArtistColorAvatar("Jayden_mlbb"),
-            text: "Love it. 😭 😭 🩷",
-            likes: "12",
-            time: "9 min ago",
-            replies: 0
-        }
-    ];
+    const isPolarizing = dislikes > Math.max(100, likes * 0.45);
+    const isMixed = !isPolarizing && dislikes > Math.max(100, likes * 0.22);
 
-    const aiTopics = [
-        { title: "Fans anticipate the release", comment: "TEAM HERE BEFORE RELEASE 👇" },
-        { title: "Viewers praise artistic depth", comment: "i love how they used their lower register for this song. its completes the melancholy, cinematic..." },
-        { title: "Viewers admire her attire", comment: "The visual contrast of the bright yellow dress against the dark, gritty, raining background is a..." },
-        { title: "Fans praise her artistry", comment: "Deep vocals, powerful belts, insane lyrics," }
-    ];
+    const comments = isPolarizing
+        ? [
+            {
+                user: "@popchartwatcher",
+                avatar: getArtistColorAvatar("popchartwatcher"),
+                text: "wtf is this mess",
+                likes: "24K",
+                time: "2d ago",
+                replies: 318
+            },
+            {
+                user: "@musiccritic99",
+                avatar: getArtistColorAvatar("musiccritic99"),
+                text: "the like to dislike ratio says everything right now 😭",
+                likes: "18K",
+                time: "3d ago",
+                replies: 142
+            },
+            {
+                user: "@dayonefan_xo",
+                avatar: getArtistColorAvatar("dayonefan_xo"),
+                text: "y'all are being way too harsh, the production actually goes hard",
+                likes: "4.2K",
+                time: "1d ago",
+                replies: 87,
+                verified: true
+            },
+            {
+                user: "@vibescheck",
+                avatar: getArtistColorAvatar("vibescheck"),
+                text: "who cleared this for release?? we need the old era back asap",
+                likes: "9.8K",
+                time: "4d ago",
+                replies: 64
+            },
+            {
+                user: "@lararodriguez.mp3",
+                avatar: getArtistColorAvatar("lararodriguez.mp3"),
+                text: "came here just to read the comments 💀",
+                likes: "3.1K",
+                time: "6h ago",
+                replies: 19
+            }
+        ]
+        : isMixed
+        ? [
+            {
+                user: "@evolvinali",
+                avatar: getArtistColorAvatar("evolvinali"),
+                text: "visually interesting even if people are split on the track",
+                likes: "12K",
+                time: "5d ago",
+                replies: 74,
+                verified: true
+            },
+            {
+                user: "@chartalert_hq",
+                avatar: getArtistColorAvatar("chartalert_hq"),
+                text: "definitely sparked a debate online this week",
+                likes: "6.4K",
+                time: "4d ago",
+                replies: 51
+            },
+            {
+                user: "@mansi-j2b",
+                avatar: getArtistColorAvatar("mansi-j2b"),
+                text: "grew on me after the second watch tbh",
+                likes: "3.9K",
+                time: "2d ago",
+                replies: 22
+            },
+            {
+                user: "@Jayden_mlbb",
+                avatar: getArtistColorAvatar("Jayden_mlbb"),
+                text: "not my favorite from them but the visuals look clean",
+                likes: "890",
+                time: "1d ago",
+                replies: 6
+            }
+        ]
+        : [
+            {
+                user: "@alessiobertarelli",
+                avatar: getArtistColorAvatar("alessiobertarelli"),
+                text: "VIDEO OF THE YEAR",
+                likes: "11K",
+                time: "7d ago",
+                replies: 125
+            },
+            {
+                user: "@evolvinali",
+                avatar: getArtistColorAvatar("evolvinali"),
+                text: "A music video? Nah, a short film full of art, emotion, expression, symbolism and music. This is great",
+                likes: "37K",
+                time: "6d ago",
+                replies: 92,
+                verified: true
+            },
+            {
+                user: "@mansi-j2b",
+                avatar: getArtistColorAvatar("mansi-j2b"),
+                text: "I love it when singers are actual ACTORS 😭",
+                likes: "15K",
+                time: "6d ago",
+                replies: 45
+            },
+            {
+                user: "@positionswt6395",
+                avatar: getArtistColorAvatar("positionswt6395"),
+                text: "❤️",
+                likes: "2",
+                time: "40s ago",
+                replies: 0
+            },
+            {
+                user: "@lararodriguez.mp3",
+                avatar: getArtistColorAvatar("lararodriguez.mp3"),
+                text: "this is sooooo good love it",
+                likes: "450",
+                time: "4 min ago",
+                replies: 1
+            },
+            {
+                user: "@Jayden_mlbb",
+                avatar: getArtistColorAvatar("Jayden_mlbb"),
+                text: "Love it. 😭 😭 🩷",
+                likes: "12",
+                time: "9 min ago",
+                replies: 0
+            }
+        ];
+
+    const aiTopics = isPolarizing
+        ? [
+            { title: "Viewers debate the direction", comment: "Mixed reactions across the comment section regarding the release..." },
+            { title: "Fans defend the artist", comment: "Core supporters continue praising the visual style and effort..." }
+        ]
+        : [
+            { title: "Fans anticipate the release", comment: "TEAM HERE BEFORE RELEASE 👇" },
+            { title: "Viewers praise artistic depth", comment: "i love how they used their lower register for this song. its completes the melancholy, cinematic..." },
+            { title: "Viewers admire her attire", comment: "The visual contrast of the bright yellow dress against the dark, gritty, raining background is a..." },
+            { title: "Fans praise her artistry", comment: "Deep vocals, powerful belts, insane lyrics," }
+        ];
 
     return (
         <div className="flex flex-col h-full bg-[#0f0f0f] rounded-t-2xl text-white">
@@ -335,18 +435,33 @@ const CommentsOverlay: React.FC<{ video: Video; onClose: () => void; likes: numb
 };
 
 const YouTubeVideoDetailView: React.FC = () => {
-    const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
+    const { gameState, dispatch, activeArtist, activeArtistData, allPlayerArtists } = useGame();
     const { selectedVideoId, date } = gameState;
     const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
     const [isCommentsExpanded, setIsCommentsExpanded] = useState(false);
 
-    const videos = activeArtistData?.videos || [];
-    const youtubeSubscribers = activeArtistData?.youtubeSubscribers ?? 0;
+    const resolvedOwnerData = useMemo(() => {
+        const directMatch = (activeArtistData?.videos || []).find(v => v.id === selectedVideoId);
+        if (directMatch && activeArtistData) {
+            return { video: directMatch, ownerData: activeArtistData, ownerArtist: activeArtist };
+        }
+        for (const [aId, aData] of Object.entries(gameState.artistsData || {})) {
+            const found = (aData?.videos || []).find(v => v.id === selectedVideoId);
+            if (found) {
+                const ownerArtist = allPlayerArtists.find(a => a.id === aId) || activeArtist;
+                return { video: found, ownerData: aData, ownerArtist };
+            }
+        }
+        return { video: undefined, ownerData: activeArtistData, ownerArtist: activeArtist };
+    }, [activeArtistData, activeArtist, allPlayerArtists, gameState.artistsData, selectedVideoId]);
 
-    const video = videos.find(v => v.id === selectedVideoId);
+    const video = resolvedOwnerData.video;
+    const ownerData = resolvedOwnerData.ownerData;
+    const ownerArtist = resolvedOwnerData.ownerArtist;
+    const youtubeSubscribers = ownerData?.youtubeSubscribers ?? 0;
 
     const channelData = useMemo(() => {
-        const isLabelVideo = video && activeArtist && video.channelId !== activeArtist.id;
+        const isLabelVideo = video && ownerArtist && video.channelId !== ownerArtist.id;
         if (isLabelVideo) {
             const label = LABELS.find(l => l.id === video.channelId);
             if (label && label.youtubeChannel) {
@@ -360,12 +475,12 @@ const YouTubeVideoDetailView: React.FC = () => {
         }
         // Fallback to personal channel
         return {
-            name: activeArtist?.name || '',
-            avatar: activeArtist?.image || '',
+            name: ownerArtist?.name || '',
+            avatar: ownerArtist?.image || '',
             subscribers: youtubeSubscribers,
             isPersonal: true,
         };
-    }, [video, activeArtist, youtubeSubscribers]);
+    }, [video, ownerArtist, youtubeSubscribers]);
 
     if (!activeArtist || !activeArtistData) return null;
 
@@ -384,10 +499,18 @@ const YouTubeVideoDetailView: React.FC = () => {
         );
     }
 
-    const song = activeArtistData?.songs.find(s => s.id === video.songId);
-    const hype = song?.hype ?? activeArtistData?.hype ?? 50;
+    const song = ownerData?.songs.find(s => s.id === video.songId);
+    const hype = song?.hype ?? ownerData?.hype ?? 50;
+    const songQuality = song?.quality ?? 70;
+    const publicImage = ownerData?.publicImage ?? 80;
     const likes = video.likes ?? calculateYouTubeLikes(video.views, hype);
+    const dislikes = video.dislikes ?? calculateYouTubeDislikes(video.views, publicImage, songQuality);
     const engagement = getYouTubeEngagementPerformance(hype);
+    const dislikeSentiment = getYouTubeDislikeSentiment(likes, dislikes);
+    const globalChartEntry = (gameState.youViewGlobalMusicVideos || []).find(
+        (entry) => entry.isPlayerVideo && (entry.videoId === video.id || entry.uniqueId === video.id)
+    );
+    const isPolarizing = dislikes > Math.max(100, likes * 0.45);
     const timeAgo = (releaseDate: { week: number, year: number }, currentDate: { week: number, year: number }): string => {
         const weeksAgo = (currentDate.year * 52 + currentDate.week) - (releaseDate.year * 52 + releaseDate.week);
     
@@ -437,7 +560,24 @@ const YouTubeVideoDetailView: React.FC = () => {
             </div>
 
             <main className="p-3 space-y-4">
-                <h1 className="text-xl font-semibold leading-tight">{video.title}</h1>
+                <div>
+                    {globalChartEntry && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                dispatch({ type: 'SELECT_VIDEO', payload: null });
+                                dispatch({
+                                    type: 'UPDATE_GAME_STATE',
+                                    payload: { youViewTab: 'charts', currentView: 'youtube' },
+                                });
+                            }}
+                            className="text-sm font-semibold text-[#3ea6ff] hover:underline mb-1 block text-left"
+                        >
+                            #{globalChartEntry.rank} Top Global Music Video
+                        </button>
+                    )}
+                    <h1 className="text-xl font-semibold leading-tight">{video.title}</h1>
+                </div>
 
                 <div className="flex items-center gap-3 text-sm text-zinc-400 flex-wrap">
                     {isUpcoming ? (
@@ -505,15 +645,21 @@ const YouTubeVideoDetailView: React.FC = () => {
                 <div className="flex gap-2 overflow-x-auto pb-2">
                     <div className="flex items-center bg-zinc-800 rounded-full flex-shrink-0">
                         <button
-                            className="flex items-center gap-2 p-2 px-4 hover:bg-zinc-700 rounded-l-full"
+                            type="button"
+                            className="flex items-center gap-2 p-2 px-4 hover:bg-zinc-700 rounded-l-full min-h-[40px]"
                             title={`${likes.toLocaleString()} likes (${engagement.ratioPercent} engagement ratio • ${engagement.tier})`}
                         >
                             <ThumbUpIcon className="w-5 h-5"/>
-                            <span className="text-sm font-semibold">{formatNumber(likes)}</span>
+                            <span className="text-sm font-semibold tabular-nums">{formatNumber(likes)}</span>
                         </button>
                         <div className="w-px h-6 bg-zinc-600"></div>
-                        <button className="p-2 px-4 hover:bg-zinc-700 rounded-r-full">
+                        <button
+                            type="button"
+                            className="flex items-center gap-2 p-2 px-4 hover:bg-zinc-700 rounded-r-full min-h-[40px]"
+                            title={`${dislikes.toLocaleString()} dislikes (${dislikeSentiment})`}
+                        >
                             <ThumbDownIcon className="w-5 h-5"/>
+                            <span className="text-sm font-semibold tabular-nums">{formatNumber(dislikes)}</span>
                         </button>
                     </div>
                     <ActionButton icon={<ShareIcon className="w-5 h-5"/>} label="Share" />
@@ -527,8 +673,16 @@ const YouTubeVideoDetailView: React.FC = () => {
                         <DotsHorizontalIcon className="w-5 h-5 text-zinc-400" />
                     </div>
                     <div className="flex items-center gap-3 mt-3 overflow-hidden">
-                        <img src={getArtistColorAvatar("evolvinali")} alt="user" className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
-                        <p className="text-sm truncate">A music video? Nah, a short film full of art, emotion, expression, symbolism and music. This is great</p>
+                        <img
+                            src={getArtistColorAvatar(isPolarizing ? "popchartwatcher" : "evolvinali")}
+                            alt="user"
+                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                        />
+                        <p className="text-sm truncate">
+                            {isPolarizing
+                                ? "wtf is this mess"
+                                : "A music video? Nah, a short film full of art, emotion, expression, symbolism and music. This is great"}
+                        </p>
                     </div>
                 </div>
             </main>
@@ -547,7 +701,7 @@ const YouTubeVideoDetailView: React.FC = () => {
                     className={`absolute bottom-0 left-0 right-0 bg-[#0f0f0f] rounded-t-2xl h-[85vh] transition-transform duration-300 ease-in-out ${isCommentsExpanded ? 'translate-y-0' : 'translate-y-full'}`}
                     onClick={e => e.stopPropagation()}
                 >
-                    {isCommentsExpanded && <CommentsOverlay video={video} likes={likes} onClose={() => setIsCommentsExpanded(false)} />}
+                    {isCommentsExpanded && <CommentsOverlay video={video} likes={likes} dislikes={dislikes} onClose={() => setIsCommentsExpanded(false)} />}
                 </div>
             </div>
         </div>

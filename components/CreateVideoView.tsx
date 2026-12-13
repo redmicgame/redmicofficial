@@ -209,6 +209,7 @@ const CreateVideoView: React.FC = () => {
             type: videoType,
             views: 0,
             likes: 0,
+            dislikes: 0,
             thumbnail: thumbnail,
             releaseDate: effectiveReleaseDate,
             isScheduled: isScheduled,

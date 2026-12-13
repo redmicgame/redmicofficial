@@ -156,7 +156,13 @@ import { generateWeeklyXContent, formatChartDataHot100Post } from "../utils/xCon
 import { REAL_WORLD_DISCOGRAPHIES } from "../realWorldDiscographies";
 import { ActiveEncounter, EncounterChoice } from "../types";
 import { createDefaultContract } from "../utils/contractUtils";
-import { calculateYouTubeViews, calculateYouTubeLikes, calculatePremiereLiveViewers } from "../utils/youtubeViews";
+import {
+  calculateYouTubeViews,
+  calculateYouTubeLikes,
+  calculateYouTubeDislikes,
+  calculatePremiereLiveViewers,
+  computeYouViewGlobalVideoChart,
+} from "../utils/youtubeViews";
 import {
   ensureYouTubePremiereXAccounts,
   buildScheduledPremiereFanTweet,
@@ -1948,6 +1954,8 @@ const initialState: GameState = {
   videoChartHistory: {},
   spotifyGlobal: [],
   spotifyGlobalMusicVideos: [],
+  youViewGlobalMusicVideos: [],
+  youViewVideoChartHistory: {},
   ukSinglesChart: [],
   ukSinglesChartHistory: {},
   ukAlbumsChart: [],
@@ -3044,6 +3052,11 @@ The Red Mic Team`,
       return {
         ...state,
         activeTab: action.payload,
+      };
+    case "UPDATE_GAME_STATE":
+      return {
+        ...state,
+        ...action.payload,
       };
     case "SUBMIT_TO_RADIO": {
       if (!state.activeArtistId) return state;
@@ -4580,12 +4593,19 @@ The Red Mic Team`,
             const totalDailyViews = baseVideo.views + dayViews;
             const song = artistData.songs?.find((s) => s.id === baseVideo.songId);
             const hype = song?.hype ?? artistData.hype ?? 50;
+            const songQuality = song?.quality ?? 70;
+            const publicImg = artistData.publicImage ?? 80;
             const likes = calculateYouTubeLikes(totalDailyViews, hype);
+            const dailyDislikes = calculateYouTubeDislikes(dayViews, publicImg, songQuality);
+            const dislikes = baseVideo.dislikes === undefined
+              ? calculateYouTubeDislikes(totalDailyViews, publicImg, songQuality)
+              : baseVideo.dislikes + dailyDislikes;
 
             return {
               ...baseVideo,
               views: totalDailyViews,
               likes,
+              dislikes,
               ...spotifyViewsData,
             };
           });
@@ -8495,12 +8515,19 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
           
           const totalNewViews = video.views + weeklyViews + initialArchiveBoost;
           const hype = song?.hype ?? artistData.hype ?? 50;
+          const songQuality = song?.quality ?? 70;
+          const publicImg = artistData.publicImage ?? 80;
           const likes = calculateYouTubeLikes(totalNewViews, hype);
+          const weeklyDislikes = calculateYouTubeDislikes(weeklyViews + initialArchiveBoost, publicImg, songQuality);
+          const dislikes = video.dislikes === undefined
+            ? calculateYouTubeDislikes(totalNewViews, publicImg, songQuality)
+            : video.dislikes + weeklyDislikes;
           
           return {
             ...video,
             views: totalNewViews,
             likes,
+            dislikes,
             lastWeekViews: weeklyViews,
             ...firstWeekViewsData,
             ...spotifyViewsData,
@@ -13549,6 +13576,39 @@ It is now available on your Greenify profile.
           chartRun: [...(newVideoChartHistory[vid.uniqueId]?.chartRun || []), rank],
         };
       });
+
+      // --- YOUVIEW TOP 100 GLOBAL MUSIC VIDEOS (Music Video, Lyric Video, Visualizer) ---
+      const youViewPlayerSources = Object.entries(updatedArtistsData).map(([artistId, aData]) => {
+        const playerArtist = allPlayerArtistsAndGroups.find((a) => a.id === artistId);
+        return {
+          artistId,
+          artistName: playerArtist ? playerArtist.name : "Unknown Artist",
+          artistPublicImage: aData?.publicImage ?? 80,
+          artistHype: aData?.hype ?? 50,
+          songs: aData?.songs || [],
+          videos: aData?.videos || [],
+        };
+      });
+      const youViewNpcSongs = allContenders
+        .filter((s) => !s.isPlayerSong)
+        .map((s) => ({
+          uniqueId: s.uniqueId,
+          title: s.title,
+          artist: s.artist,
+          coverArt: s.coverArt,
+          weeklyStreams: s.weeklyStreams || 0,
+          genre: (s as any).genre,
+        }));
+      const youViewChartResult = computeYouViewGlobalVideoChart({
+        year: newDate.year,
+        week: newDate.week,
+        playerSources: youViewPlayerSources,
+        npcSongs: youViewNpcSongs,
+        prevChart: state.youViewGlobalMusicVideos || [],
+        prevHistory: (state.youViewVideoChartHistory || {}) as any,
+      });
+      const newYouViewGlobalMusicVideos = youViewChartResult.chart;
+      const newYouViewVideoChartHistory = youViewChartResult.history;
 
 
       // --- UK OFFICIAL SINGLES CHART ---
@@ -20119,6 +20179,8 @@ Congratulations on your chart success!
           spotifyGlobal: newSpotifyGlobal,
           spotifyGlobalMusicVideos: newSpotifyGlobalMusicVideos,
           videoChartHistory: newVideoChartHistory,
+          youViewGlobalMusicVideos: newYouViewGlobalMusicVideos,
+          youViewVideoChartHistory: newYouViewVideoChartHistory,
           spotifyUS: newSpotifyUS,
           spotifyCanada: newSpotifyCanada,
           spotifyUK: newSpotifyUK,
@@ -20911,6 +20973,8 @@ Congratulations on your chart success!
         spotifyGlobal: newSpotifyGlobal,
           spotifyGlobalMusicVideos: newSpotifyGlobalMusicVideos,
           videoChartHistory: newVideoChartHistory,
+          youViewGlobalMusicVideos: newYouViewGlobalMusicVideos,
+          youViewVideoChartHistory: newYouViewVideoChartHistory,
         spotifyUS: newSpotifyUS,
         spotifyCanada: newSpotifyCanada,
         spotifyUK: newSpotifyUK,
@@ -27542,6 +27606,61 @@ Let us know if you accept.`,
             album.coverArt = getArtistImage(baseArtist);
           }
         });
+      }
+
+      if (
+        (!newState.youViewGlobalMusicVideos || newState.youViewGlobalMusicVideos.length === 0) &&
+        (newState.date?.year || 2024) >= 2005
+      ) {
+        const allLoadedArtists = [
+          newState.soloArtist,
+          newState.group,
+          ...(newState.group?.members || []),
+          ...(newState.extraPlayableArtists || []),
+        ].filter(Boolean) as Array<{ id: string; name: string }>;
+        const playerSources = Object.entries(newState.artistsData || {}).map(([artistId, aData]: [string, any]) => {
+          const prof = allLoadedArtists.find((a) => a.id === artistId);
+          return {
+            artistId,
+            artistName: prof ? prof.name : "Artist",
+            artistPublicImage: aData?.publicImage ?? 80,
+            artistHype: aData?.hype ?? 50,
+            songs: aData?.songs || [],
+            videos: aData?.videos || [],
+          };
+        });
+        const npcSourceFromGlobal = (newState.spotifyGlobal || [])
+          .filter((c: any) => !c.isPlayerSong && (c.weeklyStreams || 0) > 0)
+          .map((c: any) => ({
+            uniqueId: c.uniqueId,
+            title: c.title,
+            artist: c.artist,
+            coverArt: c.coverArt,
+            weeklyStreams: c.weeklyStreams || 0,
+            genre: c.genre,
+          }));
+        const npcSourceFallback =
+          npcSourceFromGlobal.length >= 25
+            ? npcSourceFromGlobal
+            : (newState.npcs || []).map((n: any) => ({
+                uniqueId: n.uniqueId,
+                title: n.title,
+                artist: n.artist,
+                coverArt: n.coverArt || getArtistImage(n.artist, newState.npcImages?.[n.artist]),
+                weeklyStreams: Math.max(50000, Math.floor((n.basePopularity || 10000000) * 0.25)),
+                genre: n.genre,
+              }));
+        const seeded = computeYouViewGlobalVideoChart({
+          year: newState.date?.year || 2024,
+          week: newState.date?.week || 1,
+          playerSources,
+          npcSongs: npcSourceFallback,
+          prevChart: [],
+          prevHistory: (newState.youViewVideoChartHistory || {}) as any,
+          useTotalViewFallback: true,
+        });
+        newState.youViewGlobalMusicVideos = seeded.chart;
+        newState.youViewVideoChartHistory = seeded.history;
       }
 
       return newState;

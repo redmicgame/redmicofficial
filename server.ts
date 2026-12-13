@@ -1,7 +1,6 @@
 import express from 'express';
 import path from 'path';
 import crypto from 'crypto';
-import { createServer as createViteServer } from 'vite';
 
 const adminAttemptBuckets = new Map<string, { count: number; resetAt: number }>();
 
@@ -34,7 +33,7 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '16kb' }));
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
@@ -188,6 +187,7 @@ async function startServer() {
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
@@ -196,7 +196,10 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath, { dotfiles: 'allow' }));
-    app.get('*', (req, res) => {
+    app.get('/{*splat}', (req, res) => {
+      if (req.path.startsWith('/api/')) {
+        return res.status(404).json({ error: 'Not found' });
+      }
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

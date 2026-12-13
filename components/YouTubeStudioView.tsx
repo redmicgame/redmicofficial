@@ -4,10 +4,15 @@ import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
 import { VIEW_INCOME_MULTIPLIER } from '../constants';
 import { Video } from '../types';
-import { calculateYouTubeLikes, getYouTubeLikeRatio, getYouTubeEngagementPerformance } from '../utils/youtubeViews';
+import {
+    calculateYouTubeLikes,
+    calculateYouTubeDislikes,
+    getYouTubeEngagementPerformance,
+} from '../utils/youtubeViews';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ChartBarIcon from './icons/ChartBarIcon';
 import ThumbUpIcon from './icons/ThumbUpIcon';
+import ThumbDownIcon from './icons/ThumbDownIcon';
 import CommentIcon from './icons/CommentIcon';
 import SearchIcon from './icons/SearchIcon';
 import ArrowUpTrayIcon from './icons/ArrowUpTrayIcon';
@@ -196,6 +201,7 @@ const YouTubeStudioView: React.FC = () => {
                                     const song = activeArtistData?.songs.find(s => s.id === video.songId);
                                     const hype = song?.hype ?? activeArtistData?.hype ?? 50;
                                     const likes = video.likes ?? calculateYouTubeLikes(video.views, hype);
+                                    const dislikes = video.dislikes ?? calculateYouTubeDislikes(video.views, activeArtistData?.publicImage ?? 80, song?.quality ?? 70);
                                     const engagement = getYouTubeEngagementPerformance(hype);
                                     const comments = Math.floor(video.views / (Math.random() * 500 + 400));
                                     const weeksSinceRelease = weeksAgo(video.releaseDate);
@@ -223,6 +229,10 @@ const YouTubeStudioView: React.FC = () => {
                                                 <div className="flex items-center gap-1.5" title={`${likes.toLocaleString()} likes (${engagement.ratioPercent} • ${engagement.tier})`}>
                                                     <ThumbUpIcon className="w-4 h-4 text-zinc-400" />
                                                     <span>{formatNumber(likes)}</span>
+                                                </div>
+                                                <div className="flex items-center gap-1.5" title={`${dislikes.toLocaleString()} dislikes`}>
+                                                    <ThumbDownIcon className="w-4 h-4 text-zinc-400" />
+                                                    <span>{formatNumber(dislikes)}</span>
                                                 </div>
                                                 <div className="flex items-center gap-1.5">
                                                     <CommentIcon className="w-4 h-4 text-zinc-400" />
@@ -487,10 +497,11 @@ const YouTubeStudioView: React.FC = () => {
                                 const editSong = activeArtistData?.songs.find(s => s.id === editingVideo.songId);
                                 const editHype = editSong?.hype ?? activeArtistData?.hype ?? 50;
                                 const editLikes = editingVideo.likes ?? calculateYouTubeLikes(editingVideo.views, editHype);
+                                const editDislikes = editingVideo.dislikes ?? calculateYouTubeDislikes(editingVideo.views, activeArtistData?.publicImage ?? 80, editSong?.quality ?? 70);
                                 const editEngagement = getYouTubeEngagementPerformance(editHype);
 
                                 return (
-                                    <div className="grid grid-cols-3 gap-3">
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                         <div className="bg-[#282828] p-3 rounded-xl border border-white/5 space-y-1">
                                             <p className="text-xs text-zinc-400">Total Views</p>
                                             <p className="text-lg font-bold text-white">{formatNumber(editingVideo.views)}</p>
@@ -502,11 +513,16 @@ const YouTubeStudioView: React.FC = () => {
                                         </div>
 
                                         <div className="bg-[#282828] p-3 rounded-xl border border-white/5 space-y-1">
+                                            <p className="text-xs text-zinc-400">Dislikes</p>
+                                            <p className="text-lg font-bold text-rose-300">{formatNumber(editDislikes)}</p>
+                                        </div>
+
+                                        <div className="bg-[#282828] p-3 rounded-xl border border-white/5 space-y-1">
                                             <p className="text-xs text-zinc-400">Last Week Views</p>
                                             <p className="text-lg font-bold text-sky-400">+{formatNumber(editingVideo.lastWeekViews || 0)}</p>
                                         </div>
 
-                                        <div className="bg-[#282828] p-3 rounded-xl border border-white/5 space-y-1 col-span-3">
+                                        <div className="bg-[#282828] p-3 rounded-xl border border-white/5 space-y-1 col-span-2 sm:col-span-4">
                                             <div className="flex justify-between items-center">
                                                 <p className="text-xs text-zinc-400">Last Week Earnings</p>
                                                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${yppActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}`}>

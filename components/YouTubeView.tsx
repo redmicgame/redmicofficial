@@ -3,19 +3,23 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
-import type { Video } from '../types';
-import { SUBSCRIBER_THRESHOLD_VERIFIED, VIEWS_THRESHOLD_VERIFIED, SUBSCRIBER_THRESHOLD_STORE, LABELS } from '../constants';
+import type { Video, VideoChartEntry } from '../types';
+import { SUBSCRIBER_THRESHOLD_VERIFIED, VIEWS_THRESHOLD_VERIFIED, SUBSCRIBER_THRESHOLD_STORE, LABELS, getArtistImage } from '../constants';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import CheckCircleIcon from './icons/CheckCircleIcon';
 import DotsVerticalIcon from './icons/DotsVerticalIcon';
 import GeniusIcon from './icons/GeniusIcon';
 import CameraIcon from './icons/CameraIcon';
 import HomeIcon from './icons/HomeIcon';
+import ChartBarIcon from './icons/ChartBarIcon';
 import UserGroupIcon from './icons/UserGroupIcon';
 import YouTubeIcon from './icons/YouTubeIcon';
 import ShoppingBagIcon from './icons/ShoppingBagIcon';
+import ThumbUpIcon from './icons/ThumbUpIcon';
+import ThumbDownIcon from './icons/ThumbDownIcon';
 
 import { formatPremiereDateShort } from '../utils/youtubePremierePosts';
+import { computeYouViewGlobalVideoChart, calculateYouTubeLikes, calculateYouTubeDislikes } from '../utils/youtubeViews';
 
 const LiveBroadcastIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -183,7 +187,7 @@ const VideoItem: React.FC<{
 };
 
 const YouTubeHome: React.FC = () => {
-    const { gameState, allPlayerArtists } = useGame();
+    const { gameState, dispatch, allPlayerArtists } = useGame();
     const { artistsData, group, careerMode, date } = gameState;
     const [activeFilter, setActiveFilter] = useState('All');
 
@@ -228,7 +232,7 @@ const YouTubeHome: React.FC = () => {
             return sortedByDate;
         }
         if (activeFilter === 'Music Videos') {
-            return sortedByDate.filter(v => v.type === 'Music Video');
+            return sortedByDate.filter(v => v.type === 'Music Video' || v.type === 'Lyric Video' || v.type === 'Visualizer');
         }
         if (activeFilter === 'Live') {
             return sortedByDate.filter(v => v.isLivePremiere || v.type === 'Live Performance');
@@ -256,6 +260,14 @@ const YouTubeHome: React.FC = () => {
             <div className="sticky top-0 z-10">
                 <header className="p-3 flex items-center justify-between bg-[#0f0f0f]/80 backdrop-blur-sm">
                     <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}
+                            className="p-2 -ml-1 rounded-full hover:bg-white/10 transition-colors"
+                            aria-label="Back to game"
+                        >
+                            <ArrowLeftIcon className="w-5 h-5" />
+                        </button>
                         <YouTubeIcon className="w-8 h-8 text-red-500" />
                         <h1 className="text-2xl font-bold tracking-tighter">YouView</h1>
                     </div>
@@ -617,30 +629,413 @@ const YouTubeChannelView: React.FC = () => {
     );
 };
 
-const YouTubeBottomNav: React.FC<{ activeTab: 'home' | 'channels'; onTabChange: (tab: 'home' | 'channels') => void }> = ({ activeTab, onTabChange }) => {
+const formatDuration = (seconds?: number): string => {
+    const safe = Math.max(60, Math.round(seconds || 215));
+    const mins = Math.floor(safe / 60);
+    const secs = safe % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+};
+
+const YouTubeChartsView: React.FC = () => {
+    const { gameState, dispatch, allPlayerArtists } = useGame();
+    const { date, youViewGlobalMusicVideos, artistsData, spotifyGlobal, npcs, npcImages } = gameState;
+    const [chartFilter, setChartFilter] = useState<'all' | 'mine'>('all');
+    const [selectedNpcEntry, setSelectedNpcEntry] = useState<VideoChartEntry | null>(null);
+
+    const chartEntries = useMemo<VideoChartEntry[]>(() => {
+        if (youViewGlobalMusicVideos && youViewGlobalMusicVideos.length > 0) {
+            return youViewGlobalMusicVideos;
+        }
+        if (date.year < 2005) return [];
+
+        const playerSources = Object.entries(artistsData || {}).map(([artistId, aData]) => {
+            const prof = allPlayerArtists.find((a) => a.id === artistId);
+            return {
+                artistId,
+                artistName: prof ? prof.name : 'Artist',
+                artistPublicImage: aData?.publicImage ?? 80,
+                artistHype: aData?.hype ?? 50,
+                songs: aData?.songs || [],
+                videos: aData?.videos || [],
+            };
+        });
+        const npcFromGlobal = (spotifyGlobal || [])
+            .filter((c) => !c.isPlayerSong && (c.weeklyStreams || 0) > 0)
+            .map((c) => ({
+                uniqueId: c.uniqueId,
+                title: c.title,
+                artist: c.artist,
+                coverArt: c.coverArt,
+                weeklyStreams: c.weeklyStreams || 0,
+                genre: c.genre,
+            }));
+        const npcFallback =
+            npcFromGlobal.length >= 25
+                ? npcFromGlobal
+                : (npcs || []).map((n) => ({
+                      uniqueId: n.uniqueId,
+                      title: n.title,
+                      artist: n.artist,
+                      coverArt: n.coverArt || getArtistImage(n.artist, npcImages?.[n.artist]),
+                      weeklyStreams: Math.max(50000, Math.floor((n.basePopularity || 10000000) * 0.25)),
+                      genre: n.genre,
+                  }));
+        return computeYouViewGlobalVideoChart({
+            year: date.year,
+            week: date.week,
+            playerSources,
+            npcSongs: npcFallback,
+            useTotalViewFallback: true,
+        }).chart;
+    }, [youViewGlobalMusicVideos, date.year, date.week, artistsData, allPlayerArtists, spotifyGlobal, npcs, npcImages]);
+
+    const displayedEntries = useMemo(() => {
+        if (chartFilter === 'mine') {
+            return chartEntries.filter((e) => e.isPlayerVideo);
+        }
+        return chartEntries;
+    }, [chartEntries, chartFilter]);
+
+    const totalChartViews = useMemo(
+        () => chartEntries.reduce((sum, item) => sum + (item.weeklyViews || 0), 0),
+        [chartEntries],
+    );
+
+    const playerChartCount = useMemo(
+        () => chartEntries.filter((item) => item.isPlayerVideo).length,
+        [chartEntries],
+    );
+
+    const topEntry = chartEntries[0];
+
+    const handleOpenEntry = (entry: VideoChartEntry) => {
+        if (entry.isPlayerVideo && entry.videoId) {
+            dispatch({ type: 'SELECT_VIDEO', payload: entry.videoId });
+            dispatch({ type: 'CHANGE_VIEW', payload: 'youtubeVideoDetail' });
+            return;
+        }
+        setSelectedNpcEntry(entry);
+    };
+
+    const parseDisplayMeta = (entry: VideoChartEntry) => {
+        let displayTitle = entry.title;
+        const displayArtist = entry.artist;
+        if (displayTitle.includes(' - ')) {
+            const parts = displayTitle.split(' - ');
+            const afterDash = parts.slice(1).join(' - ').trim();
+            if (afterDash) displayTitle = afterDash;
+        }
+        return { displayTitle, displayArtist };
+    };
+
     return (
-        <nav className="fixed bottom-0 left-0 right-0 h-16 bg-black border-t border-zinc-800 flex justify-around items-center z-30">
-            <button onClick={() => onTabChange('home')} className={`flex flex-col items-center gap-1 ${activeTab === 'home' ? 'text-white' : 'text-zinc-400'}`}>
+        <div className="bg-[#0f0f0f] text-white min-h-full">
+            <header className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between bg-[#0f0f0f]/90 backdrop-blur-md border-b border-white/10">
+                <div className="flex items-center gap-2 min-w-0">
+                    <button
+                        type="button"
+                        onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}
+                        className="p-2 -ml-2 rounded-full hover:bg-white/10 transition-colors shrink-0"
+                        aria-label="Back to game"
+                    >
+                        <ArrowLeftIcon className="w-5 h-5" />
+                    </button>
+                    <YouTubeIcon className="w-7 h-7 text-red-500 shrink-0" />
+                    <h1 className="text-xl font-bold tracking-tight truncate">Global Charts</h1>
+                </div>
+                <div className="flex items-center gap-1 p-1 bg-zinc-900 rounded-lg border border-white/10 shrink-0">
+                    <button
+                        type="button"
+                        onClick={() => setChartFilter('all')}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors min-h-[36px] ${
+                            chartFilter === 'all' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
+                        }`}
+                    >
+                        Top 100
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setChartFilter('mine')}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors min-h-[36px] ${
+                            chartFilter === 'mine' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
+                        }`}
+                    >
+                        My Videos ({playerChartCount})
+                    </button>
+                </div>
+            </header>
+
+            {date.year < 2005 ? (
+                <div className="px-6 py-20 text-center space-y-2">
+                    <ChartBarIcon className="w-12 h-12 text-zinc-600 mx-auto" />
+                    <p className="text-base font-bold text-zinc-200">Charts Launch in 2005</p>
+                    <p className="text-sm text-zinc-400 max-w-sm mx-auto">
+                        YouView Global Music Video Charts begin tracking music videos, lyric videos, and visualizers starting in 2005.
+                    </p>
+                </div>
+            ) : (
+                <div className="max-w-4xl mx-auto px-4 pt-4 pb-8 space-y-5">
+                    {/* Hero Playlist Card inspired by YouView Music Global Charts */}
+                    <section className="space-y-4">
+                        <div className="w-full aspect-video rounded-2xl overflow-hidden bg-gradient-to-br from-rose-900/50 via-zinc-900 to-black relative shadow-xl border border-white/10">
+                            {topEntry?.thumbnail ? (
+                                <img
+                                    src={topEntry.thumbnail}
+                                    alt={topEntry.title}
+                                    referrerPolicy="no-referrer"
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : null}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
+                            {topEntry && (
+                                <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-rose-400">
+                                            #1 This Week
+                                        </p>
+                                        <p className="text-sm sm:text-base font-bold text-white truncate">
+                                            {topEntry.title}
+                                        </p>
+                                    </div>
+                                    <span className="text-xs font-bold text-white/90 bg-black/70 px-2 py-1 rounded tabular-nums shrink-0">
+                                        {formatNumber(topEntry.weeklyViews)} views
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-white">
+                                Top {chartEntries.length || 100} Music Videos Global
+                            </h2>
+                            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                                <span className="w-6 h-6 rounded-full bg-red-600 flex items-center justify-center shrink-0">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5 text-white ml-0.5">
+                                        <path d="M8 5v14l11-7z" />
+                                    </svg>
+                                </span>
+                                <span>by YouView Music Global Charts</span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-zinc-400 tabular-nums">
+                                Chart · {chartEntries.length} videos · {formatNumber(totalChartViews)} weekly views
+                            </p>
+                            <p className="text-sm text-zinc-300 leading-relaxed">
+                                This week&apos;s ranking of the most popular Music Videos, Lyric Videos, and Visualizers on YouView.
+                            </p>
+                        </div>
+
+                        {topEntry && (
+                            <div className="pt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => handleOpenEntry(topEntry)}
+                                    className="w-full sm:w-auto min-w-[200px] min-h-[44px] bg-white hover:bg-zinc-200 text-black font-bold text-sm rounded-full px-6 py-2.5 flex items-center justify-center gap-2 transition-colors"
+                                >
+                                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+                                        <path d="M8 5v14l11-7z" />
+                                    </svg>
+                                    <span>Play all</span>
+                                </button>
+                            </div>
+                        )}
+                    </section>
+
+                    {/* Ranked Chart Rows */}
+                    <section className="divide-y divide-white/5">
+                        {displayedEntries.length === 0 ? (
+                            <div className="py-12 text-center text-zinc-400 space-y-1">
+                                <p className="font-semibold text-zinc-200">
+                                    {chartFilter === 'mine'
+                                        ? 'None of your videos are in the Global Top 100 yet.'
+                                        : 'No chart entries available yet.'}
+                                </p>
+                                <p className="text-xs text-zinc-500">
+                                    Release a Music Video, Lyric Video, or Visualizer and advance a week to compete on the global chart.
+                                </p>
+                            </div>
+                        ) : (
+                            displayedEntries.map((entry) => {
+                                const { displayTitle, displayArtist } = parseDisplayMeta(entry);
+                                const totalViews = entry.totalViews ?? entry.weeklyViews;
+                                const isUp = entry.lastWeek !== null && entry.lastWeek > entry.rank;
+                                const isDown = entry.lastWeek !== null && entry.lastWeek < entry.rank;
+                                const isSame = entry.lastWeek !== null && entry.lastWeek === entry.rank;
+                                const isNew = entry.lastWeek === null;
+
+                                return (
+                                    <button
+                                        key={entry.uniqueId}
+                                        type="button"
+                                        onClick={() => handleOpenEntry(entry)}
+                                        className={`w-full text-left py-2.5 px-2 -mx-2 rounded-xl flex items-center gap-3 hover:bg-white/5 transition-colors min-h-[68px] ${
+                                            entry.isPlayerVideo ? 'bg-red-500/10' : ''
+                                        }`}
+                                    >
+                                        <div className="w-8 shrink-0 flex flex-col items-center justify-center tabular-nums">
+                                            <span className={`text-sm font-bold ${entry.isPlayerVideo ? 'text-red-400' : 'text-zinc-200'}`}>
+                                                {entry.rank}
+                                            </span>
+                                            {isUp && <span className="text-[10px] font-bold text-emerald-400">▲ {entry.lastWeek! - entry.rank}</span>}
+                                            {isDown && <span className="text-[10px] font-bold text-rose-400">▼ {entry.rank - entry.lastWeek!}</span>}
+                                            {isSame && <span className="text-[10px] text-zinc-500">—</span>}
+                                            {isNew && <span className="text-[9px] font-bold text-amber-400">NEW</span>}
+                                        </div>
+
+                                        <div className="w-28 sm:w-32 aspect-video rounded-lg overflow-hidden bg-zinc-800 relative shrink-0">
+                                            <img
+                                                src={entry.thumbnail}
+                                                alt={entry.title}
+                                                referrerPolicy="no-referrer"
+                                                className="w-full h-full object-cover"
+                                            />
+                                            <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded tabular-nums flex items-center gap-1">
+                                                <span>♪</span>
+                                                <span>{formatDuration(entry.durationSeconds)}</span>
+                                            </span>
+                                        </div>
+
+                                        <div className="flex-1 min-w-0">
+                                            <p className="font-semibold text-sm sm:text-base text-white leading-snug line-clamp-2">
+                                                {displayTitle}
+                                            </p>
+                                            <p className="text-xs text-zinc-400 truncate mt-0.5">
+                                                {displayArtist}
+                                                {entry.videoType && entry.videoType !== 'Music Video' ? ` · ${entry.videoType}` : ''}
+                                                {entry.isPlayerVideo ? ' · Your video' : ''}
+                                            </p>
+                                            <p className="text-xs text-zinc-400 tabular-nums mt-0.5 truncate">
+                                                ▷ {formatNumber(totalViews)} · {formatNumber(entry.weeklyViews)} weekly · {entry.weeksOnChart}w
+                                            </p>
+                                        </div>
+
+                                        <DotsVerticalIcon className="w-5 h-5 text-zinc-500 shrink-0" />
+                                    </button>
+                                );
+                            })
+                        )}
+                    </section>
+                </div>
+            )}
+
+            {/* NPC Chart Video Quick Preview Sheet */}
+            {selectedNpcEntry && (
+                <div
+                    className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+                    onClick={() => setSelectedNpcEntry(null)}
+                >
+                    <div
+                        className="w-full max-w-md bg-[#181818] border border-white/10 rounded-t-3xl sm:rounded-2xl overflow-hidden text-white"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="aspect-video bg-black relative">
+                            <img
+                                src={selectedNpcEntry.thumbnail}
+                                alt={selectedNpcEntry.title}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setSelectedNpcEntry(null)}
+                                aria-label="Close preview"
+                                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center text-lg font-bold"
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <div className="p-5 space-y-4">
+                            <div>
+                                <p className="text-sm font-semibold text-[#3ea6ff]">
+                                    #{selectedNpcEntry.rank} Top Global Music Video
+                                </p>
+                                <h3 className="text-lg font-bold text-white mt-0.5">
+                                    {selectedNpcEntry.title}
+                                </h3>
+                                <p className="text-xs text-zinc-400 mt-1 tabular-nums">
+                                    {formatNumber(selectedNpcEntry.totalViews ?? selectedNpcEntry.weeklyViews)} views · Peak #{selectedNpcEntry.peak} · {selectedNpcEntry.weeksOnChart}w on chart
+                                </p>
+                            </div>
+
+                            {(() => {
+                                const previewTotal = selectedNpcEntry.totalViews ?? selectedNpcEntry.weeklyViews;
+                                const likes = selectedNpcEntry.likes ?? calculateYouTubeLikes(previewTotal, 65);
+                                const dislikes = selectedNpcEntry.dislikes ?? calculateYouTubeDislikes(previewTotal, 75, 75);
+                                return (
+                                    <div className="flex items-center gap-3">
+                                        <div className="inline-flex items-center bg-zinc-800 rounded-full">
+                                            <span className="flex items-center gap-2 py-2 px-4 text-sm font-semibold tabular-nums">
+                                                <ThumbUpIcon className="w-4 h-4" />
+                                                {formatNumber(likes)}
+                                            </span>
+                                            <span className="w-px h-5 bg-zinc-600" />
+                                            <span className="flex items-center gap-2 py-2 px-4 text-sm font-semibold tabular-nums">
+                                                <ThumbDownIcon className="w-4 h-4" />
+                                                {formatNumber(dislikes)}
+                                            </span>
+                                        </div>
+                                        <span className="text-xs text-zinc-400 tabular-nums ml-auto">
+                                            +{formatNumber(selectedNpcEntry.weeklyViews)} this wk
+                                        </span>
+                                    </div>
+                                );
+                            })()}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+type YouViewTab = 'home' | 'charts' | 'channels';
+
+const YouTubeBottomNav: React.FC<{ activeTab: YouViewTab; onTabChange: (tab: YouViewTab) => void }> = ({ activeTab, onTabChange }) => {
+    return (
+        <nav className="fixed bottom-0 left-0 right-0 h-16 bg-black border-t border-zinc-800 grid grid-cols-3 items-center z-40">
+            <button
+                type="button"
+                onClick={() => onTabChange('home')}
+                className={`flex flex-col items-center justify-center gap-1 min-h-[44px] h-full transition-colors ${activeTab === 'home' ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+            >
                 <HomeIcon className="w-6 h-6" />
-                <span className="text-xs">Home</span>
+                <span className="text-xs font-medium whitespace-nowrap">Home</span>
             </button>
-            <button onClick={() => onTabChange('channels')} className={`flex flex-col items-center gap-1 ${activeTab === 'channels' ? 'text-white' : 'text-zinc-400'}`}>
+            <button
+                type="button"
+                onClick={() => onTabChange('charts')}
+                className={`flex flex-col items-center justify-center gap-1 min-h-[44px] h-full transition-colors ${activeTab === 'charts' ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+            >
+                <ChartBarIcon className="w-6 h-6" />
+                <span className="text-xs font-medium whitespace-nowrap">Charts</span>
+            </button>
+            <button
+                type="button"
+                onClick={() => onTabChange('channels')}
+                className={`flex flex-col items-center justify-center gap-1 min-h-[44px] h-full transition-colors ${activeTab === 'channels' ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+            >
                 <UserGroupIcon className="w-6 h-6" />
-                <span className="text-xs">Channels</span>
+                <span className="text-xs font-medium whitespace-nowrap">Channels</span>
             </button>
         </nav>
     );
 };
 
 const YouTubeView: React.FC = () => {
-    const [activeTab, setActiveTab] = useState<'home' | 'channels'>('home');
+    const { gameState, dispatch } = useGame();
+    const activeTab: YouViewTab = gameState.youViewTab || 'home';
+
+    const handleTabChange = (tab: YouViewTab) => {
+        dispatch({ type: 'UPDATE_GAME_STATE', payload: { youViewTab: tab } });
+    };
 
     return (
         <div className="bg-[#0f0f0f] text-white h-full overflow-y-auto">
             <div className="pb-16"> {/* Padding for bottom nav */}
-                {activeTab === 'home' ? <YouTubeHome /> : <YouTubeChannelView />}
+                {activeTab === 'home' && <YouTubeHome />}
+                {activeTab === 'charts' && <YouTubeChartsView />}
+                {activeTab === 'channels' && <YouTubeChannelView />}
             </div>
-            <YouTubeBottomNav activeTab={activeTab} onTabChange={setActiveTab} />
+            <YouTubeBottomNav activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
     );
 };

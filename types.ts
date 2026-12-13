@@ -468,6 +468,7 @@ export interface Video {
     | "Custom";
   views: number;
   likes?: number;
+  dislikes?: number;
   thumbnail: string;
   releaseDate: GameDate;
   isScheduled?: boolean;
@@ -1151,6 +1152,13 @@ export interface VideoChartEntry {
   videoId?: string;
   uniqueId: string;
   weeklyViews: number;
+  videoType?: Video["type"];
+  totalViews?: number;
+  likes?: number;
+  dislikes?: number;
+  durationSeconds?: number;
+  releaseDate?: GameDate;
+  artistId?: string;
 }
 
 export interface AlbumChartEntry {
@@ -3041,6 +3049,9 @@ export interface GameState {
   spotifyGlobal: ChartEntry[];
   prevItunesChart?: { uniqueId: string; rank: number }[];
   spotifyGlobalMusicVideos: VideoChartEntry[];
+  youViewGlobalMusicVideos?: VideoChartEntry[];
+  youViewVideoChartHistory?: ChartHistory;
+  youViewTab?: "home" | "charts" | "channels";
   spotifyUS?: ChartEntry[];
   spotifyCanada?: ChartEntry[];
   spotifyUK?: ChartEntry[];
