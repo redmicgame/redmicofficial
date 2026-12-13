@@ -8,6 +8,7 @@ import { REVIEW_COST, REVIEWER_NAMES } from '../constants';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import MenuIcon from './icons/MenuIcon';
 import SearchIcon from './icons/SearchIcon';
+import { canUsePlus } from '../utils/redmicPlus';
 
 const getAI = () => {
     const key = process.env.API_KEY;
@@ -140,7 +141,7 @@ const PitchforkView: React.FC = () => {
             finalScore = Math.round(finalScore * 10) / 10;
             
             let reviewText = '';
-            if (gameState.offlineMode || !activeArtistData?.redMicPro?.unlocked) {
+            if (gameState.offlineMode || !canUsePlus(activeArtistData)) {
                 if (finalScore >= 8) {
                     reviewText = `A stunning and bold effort from ${activeArtist.name}. The production is crisp and the artistic vision is fully realized, cementing this release as one of the standout moments of the year.`;
                 } else if (finalScore >= 5) {

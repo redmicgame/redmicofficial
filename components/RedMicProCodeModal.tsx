@@ -84,7 +84,7 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
                         <div>
                             <h3 className="text-2xl font-black text-white">Admin Verified</h3>
                             <p className="text-sm font-semibold text-rose-100/80 mt-2">
-                                Access granted. You can now open the Red Mic Pro Dashboard.
+                                Access granted. You can now open the Red Mic+ Dashboard.
                             </p>
                         </div>
                         <div className="pt-2 flex flex-col gap-3">
@@ -114,7 +114,7 @@ export const RedMicProCodeModal: React.FC<RedMicProCodeModalProps> = ({ isOpen, 
                             Are you an admin?
                         </h2>
                         <p className="text-xs sm:text-sm font-semibold text-rose-100/75 mt-1.5">
-                            Enter your admin code to unlock dashboard access while Pro is disabled.
+                            Enter your admin code to unlock Red Mic+ dashboard access.
                         </p>
 
                         <form onSubmit={handleUnlock} className="mt-5 space-y-4">

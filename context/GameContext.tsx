@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { db, getActiveSaveId, separateMediaFromState, injectMediaIntoState } from "../db/db";
 import { useFirebase } from "./FirebaseContext";
+import { canUseLite, canUsePlus } from "../utils/redmicPlus";
 
 import type {
   GameState,
@@ -2303,10 +2304,8 @@ export const generateUkChartEmail = (
 };
 
 const getHypeCap = (artistData: ArtistData): number => {
-  if (artistData.redMicPro && artistData.redMicPro.unlocked) {
-    if (artistData.redMicPro.hypeMode === "locked") {
-      return 1000;
-    }
+  if (canUsePlus(artistData) && artistData.redMicPro?.hypeMode === "locked") {
+    return 1000;
   }
   return 100;
 };
@@ -6595,7 +6594,7 @@ ${npcArtistName}`,
         else if (difficulty === "hard") hypeDecay = 3;
         else if (difficulty === "extreme") hypeDecay = 5;
 
-        if (artistData.redMicPro.unlocked && hypeMode === "locked") {
+        if (canUsePlus(artistData) && hypeMode === "locked") {
           newHype = 1000;
         } else {
           newHype = Math.max(0, Math.min(getHypeCap(artistData), artistData.hype - hypeDecay));
@@ -8058,7 +8057,7 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
           return release;
         });
 
-        const hasPro = Boolean(artistData.redMicPro && artistData.redMicPro.unlocked);
+        const hasPro = canUsePlus(artistData);
         let newCareerStage = artistData.careerStage || "neutral";
 
         if (hasPro && (artistData.eraLock || artistData.stuckOnEra)) {
@@ -8596,7 +8595,7 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
               );
             }
 
-            if (artistData.redMicPro.unlocked && artistData.salesBoost > 0) {
+            if (canUseLite(artistData) && artistData.salesBoost > 0) {
               weeklySales = Math.floor(
                 weeklySales * (1 + artistData.salesBoost / 100),
               );
@@ -24577,6 +24576,7 @@ Watch: youtu.be/sIdlL8V83Cc`;
     case "SET_APP_ORDER": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -24594,6 +24594,7 @@ Watch: youtu.be/sIdlL8V83Cc`;
     case "UPDATE_CUSTOM_APP": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       const { view, name, logoUrl } = action.payload;
       const existingCustomApps = activeData.redMicPro?.customApps || {};
       const currentEntry = existingCustomApps[view] || {};
@@ -24622,6 +24623,7 @@ Watch: youtu.be/sIdlL8V83Cc`;
     case "RESET_CUSTOM_APP": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       const existingCustomApps = { ...(activeData.redMicPro?.customApps || {}) };
       delete existingCustomApps[action.payload.view];
       return {
@@ -24641,6 +24643,7 @@ Watch: youtu.be/sIdlL8V83Cc`;
     case "RESET_ALL_CUSTOM_APPS": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -27538,6 +27541,7 @@ Let us know if you accept.`,
     case "UNLOCK_RED_MIC_PRO": {
       if (!state.activeArtistId) return state;
       const { type, cost } = action.payload;
+      if (type !== "code") return state;
       const activeData = state.artistsData[state.activeArtistId];
 
       const newRedMicProState: RedMicProState = {
@@ -27545,13 +27549,6 @@ Let us know if you accept.`,
         subscriptionType: type,
         hypeMode: "locked",
       };
-
-      if (type === "yearly") {
-        newRedMicProState.subscriptionEndDate = {
-          week: state.date.week,
-          year: state.date.year + 1,
-        };
-      }
 
       const updatedData: ArtistData = {
         ...activeData,
@@ -27572,6 +27569,7 @@ Let us know if you accept.`,
       if (!state.activeArtistId) return state;
       const { songId, newQuality } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUsePlus(activeData)) return state;
 
       const clampedQuality = Math.max(0, Math.min(100, newQuality));
 
@@ -27590,6 +27588,7 @@ Let us know if you accept.`,
       if (!state.activeArtistId) return state;
       const { songId, newTrait } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUsePlus(activeData)) return state;
 
       const updatedSongs = activeData.songs.map((song) =>
         song.id === songId ? { ...song, trait: newTrait as any } : song,
@@ -27604,9 +27603,22 @@ Let us know if you accept.`,
     }
     case "UPDATE_RELEASE_REVIEW_SCORE": {
       if (!state.activeArtistId) return state;
-      const { releaseId, score } = action.payload;
+      const { releaseId, score, text, reviewer } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
-      const updatedReleases = activeData.releases.map(r => r.id === releaseId && r.review ? { ...r, review: { ...r.review, score } } : r);
+      if (!canUsePlus(activeData)) return state;
+      const updatedReleases = activeData.releases.map((r) =>
+        r.id === releaseId && r.review
+          ? {
+              ...r,
+              review: {
+                ...r.review,
+                score: Math.max(0, Math.min(10, score)),
+                ...(text !== undefined ? { text } : {}),
+                ...(reviewer !== undefined ? { reviewer } : {}),
+              },
+            }
+          : r,
+      );
       return {
         ...state,
         artistsData: {
@@ -27618,6 +27630,7 @@ Let us know if you accept.`,
     case "SHRED_CONTRACT": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUsePlus(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -27631,8 +27644,8 @@ Let us know if you accept.`,
       if (!targetId) return state;
       const activeData = state.artistsData[targetId];
       if (!activeData) return state;
-      const hasPro = Boolean(activeData.redMicPro && activeData.redMicPro.unlocked);
-      // Non-pro users can NEVER switch to smash era
+      const hasPro = canUsePlus(activeData);
+      // Non-plus users can NEVER switch to smash era
       if (action.payload.stage === "smash" && !hasPro) {
         return state;
       }
@@ -27649,8 +27662,7 @@ Let us know if you accept.`,
       if (!targetId) return state;
       const activeData = state.artistsData[targetId];
       if (!activeData) return state;
-      const hasPro = Boolean(activeData.redMicPro && activeData.redMicPro.unlocked);
-      if (!hasPro) return state; // Pro users only
+      if (!canUsePlus(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -27664,8 +27676,7 @@ Let us know if you accept.`,
       if (!targetId) return state;
       const activeData = state.artistsData[targetId];
       if (!activeData) return state;
-      const hasPro = Boolean(activeData.redMicPro && activeData.redMicPro.unlocked);
-      if (!hasPro) return state; // Pro users only
+      if (!canUsePlus(activeData)) return state;
       const currentLock = Boolean(activeData.eraLock || activeData.stuckOnEra);
       return {
         ...state,
@@ -27680,6 +27691,8 @@ Let us know if you accept.`,
       };
     }
     case "ADD_CUSTOM_FEATURE": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
       const { name, cost } = action.payload;
       const currentFeatures = state.customFeatures || [];
       return {
@@ -27688,6 +27701,8 @@ Let us know if you accept.`,
       };
     }
     case "REMOVE_CUSTOM_FEATURE": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
       const { name } = action.payload;
       const currentFeatures = state.customFeatures || [];
       return {
@@ -27696,6 +27711,8 @@ Let us know if you accept.`,
       };
     }
     case "CREATE_CUSTOM_AWARD_SHOW": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
       return {
         ...state,
         customAwardShow: action.payload.customAwardShow,
@@ -27710,6 +27727,8 @@ Let us know if you accept.`,
       };
     }
     case "JUDGE_CUSTOM_AWARDS": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
       return {
         ...state,
         customAwardNominations: action.payload.nominations,
@@ -27719,6 +27738,7 @@ Let us know if you accept.`,
       if (!state.activeArtistId) return state;
       const { newAmount } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUsePlus(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -27731,6 +27751,7 @@ Let us know if you accept.`,
       if (!state.activeArtistId) return state;
       const { newAmount } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -27743,6 +27764,7 @@ Let us know if you accept.`,
       if (!state.activeArtistId) return state;
       const { newAmount } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -27755,6 +27777,7 @@ Let us know if you accept.`,
       if (!state.activeArtistId) return state;
       const { newAmount } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -27766,7 +27789,7 @@ Let us know if you accept.`,
     case "SEND_NPC_FEATURE_REQUEST": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
-      if (!activeData) return state;
+      if (!activeData || !canUsePlus(activeData)) return state;
 
       const artistProfile =
         state.careerMode === "solo" && state.soloArtist
@@ -27843,6 +27866,7 @@ ${npcArtistName}`,
       if (!state.activeArtistId) return state;
       const { enabled } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -27855,6 +27879,7 @@ ${npcArtistName}`,
       if (!state.activeArtistId) return state;
       const { newBoost } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       return {
         ...state,
         artistsData: {
@@ -27867,6 +27892,7 @@ ${npcArtistName}`,
       if (!state.activeArtistId) return state;
       const { labelId } = action.payload;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUsePlus(activeData)) return state;
       const artist = allPlayerArtistsAndGroups.find(
         (a) => a.id === state.activeArtistId,
       );
@@ -29846,7 +29872,8 @@ ${npcArtistName}`,
     case "SET_PRO_HYPE_MODE": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
-      if (!activeData.redMicPro.unlocked) return state;
+      if (!canUseLite(activeData)) return state;
+      if (action.payload === "locked" && !canUsePlus(activeData)) return state;
 
       const newHype = action.payload === "locked" ? 1000 : Math.min(100, activeData.hype);
 
@@ -29869,9 +29896,10 @@ ${npcArtistName}`,
     case "SET_HYPE": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
+      if (!canUseLite(activeData)) return state;
       if (
-        !activeData.redMicPro.unlocked ||
-        (activeData.redMicPro.hypeMode || "locked") !== "manual"
+        canUsePlus(activeData) &&
+        (activeData.redMicPro?.hypeMode || "locked") !== "manual"
       )
         return state;
 
@@ -29890,7 +29918,7 @@ ${npcArtistName}`,
     case "SET_PUBLIC_IMAGE": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
-      if (!activeData.redMicPro.unlocked) return state;
+      if (!canUseLite(activeData)) return state;
 
       const updatedData: ArtistData = {
         ...activeData,
@@ -29967,7 +29995,7 @@ ${npcArtistName}`,
     case "SET_REGIONAL_POPULARITY": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
-      if (!activeData.redMicPro.unlocked) return state;
+      if (!canUseLite(activeData)) return state;
 
       const updatedData: ArtistData = {
         ...activeData,
@@ -29994,7 +30022,7 @@ ${npcArtistName}`,
     case "SET_POPULARITY": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
-      if (!activeData.redMicPro.unlocked) return state;
+      if (!canUseLite(activeData)) return state;
 
       const updatedData: ArtistData = {
         ...activeData,
@@ -31287,6 +31315,8 @@ ${npcArtistName}`,
       };
     }
     case "UPDATE_NPC_X_USER": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
       const { userId, newName, newUsername } = action.payload;
       const updatedArtistsData = { ...state.artistsData };
 
@@ -31317,6 +31347,8 @@ ${npcArtistName}`,
       };
     }
     case "UPDATE_NPC_COVER": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
       const { artistName, newCover } = action.payload;
       const npcImages = { ...(state.npcImages || {}), [artistName]: newCover };
 
@@ -31362,6 +31394,113 @@ ${npcArtistName}`,
         ),
       };
     }
+    case "ADD_CUSTOM_NPC": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const { name, genre, coverArt, debutSongTitle, basePopularity, featureCost } = action.payload;
+      const trimmedName = name.trim();
+      if (!trimmedName) return state;
+
+      const existingFeatures = state.customFeatures || [];
+      const hasFeature = existingFeatures.some((f: any) => f.name?.toLowerCase() === trimmedName.toLowerCase());
+      const nextCustomFeatures = hasFeature
+        ? existingFeatures
+        : [...existingFeatures, { name: trimmedName, cost: featureCost ?? 50000 }];
+
+      const nextNpcImages = coverArt
+        ? { ...(state.npcImages || {}), [trimmedName]: coverArt }
+        : state.npcImages;
+
+      const nextNpcs = [...state.npcs];
+      if (debutSongTitle && debutSongTitle.trim()) {
+        const popVal = Math.max(10_000_000, Math.min(200_000_000, (basePopularity ?? 65) * 1_500_000));
+        nextNpcs.unshift({
+          uniqueId: `custom-npc-${crypto.randomUUID()}`,
+          title: debutSongTitle.trim(),
+          artist: trimmedName,
+          genre: genre || "Pop",
+          basePopularity: popVal,
+          coverArt: coverArt || undefined,
+          isReleased: true,
+          releaseDate: state.date,
+        });
+      }
+
+      return {
+        ...state,
+        customFeatures: nextCustomFeatures,
+        npcImages: nextNpcImages,
+        npcs: nextNpcs,
+      };
+    }
+    case "UPDATE_NPC_SONG": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const { uniqueId, title, basePopularity, coverArt } = action.payload;
+      const updatedNpcs = state.npcs.map((npc) =>
+        npc.uniqueId === uniqueId
+          ? {
+              ...npc,
+              ...(title !== undefined ? { title } : {}),
+              ...(basePopularity !== undefined ? { basePopularity } : {}),
+              ...(coverArt !== undefined ? { coverArt } : {}),
+            }
+          : npc,
+      );
+      const mapChart = (entries: ChartEntry[]) =>
+        entries.map((e) =>
+          e.uniqueId === uniqueId && !e.isPlayerSong
+            ? {
+                ...e,
+                ...(title !== undefined ? { title } : {}),
+                ...(coverArt !== undefined ? { coverArt } : {}),
+              }
+            : e,
+        );
+      return {
+        ...state,
+        npcs: updatedNpcs,
+        billboardHot100: mapChart(state.billboardHot100),
+        spotifyGlobal: mapChart(state.spotifyGlobal),
+        spotifyUS: mapChart(state.spotifyUS || []),
+        spotifyCanada: mapChart(state.spotifyCanada || []),
+        spotifyUK: mapChart(state.spotifyUK || []),
+        spotifyLatin: mapChart(state.spotifyLatin || []),
+        spotifyAsia: mapChart(state.spotifyAsia || []),
+        spotifyAfrica: mapChart(state.spotifyAfrica || []),
+        hotPopSongs: mapChart(state.hotPopSongs || []),
+        hotRapRnb: mapChart(state.hotRapRnb || []),
+        electronicChart: mapChart(state.electronicChart || []),
+        countryChart: mapChart(state.countryChart || []),
+      };
+    }
+    case "UPDATE_NPC_ALBUM": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const { uniqueId, title, salesPotential, coverArt } = action.payload;
+      return {
+        ...state,
+        npcAlbums: state.npcAlbums.map((album) =>
+          album.uniqueId === uniqueId
+            ? {
+                ...album,
+                ...(title !== undefined ? { title } : {}),
+                ...(salesPotential !== undefined ? { salesPotential } : {}),
+                ...(coverArt !== undefined ? { coverArt } : {}),
+              }
+            : album,
+        ),
+        billboardTopAlbums: (state.billboardTopAlbums || []).map((entry) =>
+          entry.uniqueId === uniqueId && !entry.isPlayerAlbum
+            ? {
+                ...entry,
+                ...(title !== undefined ? { title } : {}),
+                ...(coverArt !== undefined ? { coverArt } : {}),
+              }
+            : entry,
+        ),
+      };
+    }
     case "EDIT_X_PROFILE": {
       if (!state.activeArtistId) return state;
       const { userId, name, bio, headerImage, avatar } = action.payload;
@@ -31386,6 +31525,8 @@ ${npcArtistName}`,
       };
     }
     case "UPDATE_NPC_AVATAR": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
       const { userId, newAvatar } = action.payload;
       const updatedArtistsData = { ...state.artistsData };
 

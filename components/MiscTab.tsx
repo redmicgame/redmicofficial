@@ -7,9 +7,11 @@ import { db, getActiveSaveId, injectMediaIntoState, storeUploadedImageInVault, s
 import BookOpenIcon from './icons/BookOpenIcon';
 import PWAInstallButton from './PWAInstallButton';
 import { ZoomSize, ZOOM_OPTIONS, getSavedZoomSize, applyZoomSize } from '../utils/zoomSettings';
+import { usePlus, canUseLite, canUsePlus, hasAdminAccess } from '../utils/redmicPlus';
 
 const MiscTab: React.FC = () => {
     const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
+    const { tier } = usePlus();
     const { user, login, logout } = useFirebase();
     const { date } = gameState;
     const [showEndCareerConfirm, setShowEndCareerConfirm] = useState(false);
@@ -360,36 +362,51 @@ const MiscTab: React.FC = () => {
                         <h3 className="font-black text-xl tracking-tight text-white">
                             RED MIC<span className="text-rose-400">+</span>
                         </h3>
-                        <span className="text-xs font-extrabold text-rose-200/75">
-                            {activeArtistData.redMicPro.unlocked ? 'Admin Active' : 'Launching Soon'}
+                        <span className="text-xs font-extrabold text-rose-200/80">
+                            {tier === 'plus'
+                                ? 'Red Mic+ Active'
+                                : tier === 'lite'
+                                    ? 'Lite Active'
+                                    : hasAdminAccess(activeArtistData)
+                                        ? 'Admin Active'
+                                        : 'Lite & Plus'}
                         </span>
                     </div>
-                    {activeArtistData.redMicPro.unlocked ? (
-                        <>
-                            <p className="text-sm text-emerald-300 mb-4 font-bold">
-                                Pro dashboard access is active for your artist.
+                    {canUseLite(activeArtistData) ? (
+                        <div className="space-y-2.5">
+                            <p className="text-sm text-emerald-300 mb-3 font-bold">
+                                {canUsePlus(activeArtistData)
+                                    ? 'Full Red Mic+ creator controls are active for your artist.'
+                                    : 'Red Mic+ Lite tools are active. Upgrade anytime for full Red Mic+ controls.'}
                             </p>
                             <button
                                 onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'redMicProDashboard' })}
-                                className="rm-bubble-btn w-full bg-gradient-to-r from-rose-500 to-pink-500 text-white px-5 py-3.5 font-black text-sm flex justify-between items-center"
+                                className="rm-bubble-btn w-full bg-gradient-to-r from-rose-500 to-pink-500 text-white px-5 py-3.5 font-black text-sm flex justify-between items-center min-h-[44px]"
                             >
-                                <span>Open Pro Dashboard</span>
+                                <span>Open Red Mic+ Dashboard</span>
                                 <ChevronRightIcon className="w-5 h-5" />
                             </button>
-                        </>
+                            <button
+                                onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'redMicProUnlock' })}
+                                className="rm-bubble-btn-soft w-full bg-[#2e1627] hover:bg-[#3a1c31] text-rose-100 px-5 py-3 font-extrabold text-xs flex justify-between items-center min-h-[44px]"
+                            >
+                                <span>{tier === 'lite' ? 'Upgrade to Red Mic+' : 'Manage Red Mic+ Plans'}</span>
+                                <ChevronRightIcon className="w-4 h-4" />
+                            </button>
+                        </div>
                     ) : (
                         <>
                             <p className="text-sm text-rose-100 font-extrabold mb-1">
-                                Same Features As Pro. Just Better
+                                Red Mic+ Lite &amp; Red Mic+
                             </p>
-                            <p className="text-xs text-rose-200/70 mb-4 font-semibold">
-                                Pro is currently disabled ahead of the RED MIC+ launch.
+                            <p className="text-xs text-rose-200/75 mb-4 font-semibold">
+                                Unlock Gold Theme, stat editors, custom NPCs, label shortcuts, and early access perks.
                             </p>
                             <button
                                 onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'redMicProUnlock' })}
-                                className="rm-bubble-btn w-full bg-gradient-to-r from-rose-500 to-pink-500 text-white px-5 py-3.5 font-black text-sm flex justify-between items-center"
+                                className="rm-bubble-btn w-full bg-gradient-to-r from-rose-500 to-pink-500 text-white px-5 py-3.5 font-black text-sm flex justify-between items-center min-h-[44px]"
                             >
-                                <span>Learn About RED MIC+</span>
+                                <span>Explore Red Mic+ Plans</span>
                                 <ChevronRightIcon className="w-5 h-5" />
                             </button>
                         </>
@@ -735,19 +752,19 @@ const MiscTab: React.FC = () => {
                         <div>
                             <p className="font-bold flex items-center gap-2">
                                 AI Features
-                                {(!activeArtistData?.redMicPro?.unlocked) && <span className="text-[10px] bg-red-900 border border-red-700 text-red-100 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold">PRO</span>}
+                                {!canUsePlus(activeArtistData) && <span className="text-[10px] bg-red-900 border border-red-700 text-red-100 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold">RM+</span>}
                             </p>
                             <p className="text-xs text-zinc-400">Generate creative text using AI depending on your status.</p>
                         </div>
                         <button 
                             onClick={() => {
-                                if (!activeArtistData?.redMicPro?.unlocked) {
+                                if (!canUsePlus(activeArtistData)) {
                                     dispatch({ type: 'CHANGE_VIEW', payload: 'redMicProUnlock' });
                                 } else {
                                     dispatch({ type: 'TOGGLE_OFFLINE_MODE' });
                                 }
                             }}
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${!gameState.offlineMode ? 'bg-red-500' : 'bg-zinc-600'} ${!activeArtistData?.redMicPro?.unlocked ? 'opacity-50' : ''}`}
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${!gameState.offlineMode ? 'bg-red-500' : 'bg-zinc-600'} ${!canUsePlus(activeArtistData) ? 'opacity-50' : ''}`}
                         >
                             <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${!gameState.offlineMode ? 'translate-x-6' : 'translate-x-1'}`} />
                         </button>

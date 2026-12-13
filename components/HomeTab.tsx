@@ -5,6 +5,7 @@ import { Artist, Group, LabelSubmission, Song } from "../types";
 import ChevronRightIcon from "./icons/ChevronRightIcon";
 import ConfirmationModal from "./ConfirmationModal";
 import { DelayReleaseModal } from "./DelayReleaseModal";
+import { canUsePlus, usePlus } from "../utils/redmicPlus";
 
 const QualityBadge: React.FC<{ quality: number; showNumber: boolean }> = ({
   quality,
@@ -258,9 +259,8 @@ const HomeTab: React.FC = () => {
   const songs = activeArtistData?.songs ?? [];
   const labelSubmissions = activeArtistData?.labelSubmissions ?? [];
   const contract = activeArtistData?.contract ?? null;
-  const redMicPro = activeArtistData?.redMicPro;
-
-  const isPro = Boolean(redMicPro && redMicPro.unlocked);
+  usePlus();
+  const isPro = canUsePlus(activeArtistData);
 
   const hasNo1Hit = useMemo(() => {
     return (
@@ -797,7 +797,7 @@ const HomeTab: React.FC = () => {
                     <span className="text-xl">🚀</span>
                     <span>Smash Era</span>
                     {!isPro && (
-                      <span className="text-[10px] text-red-400 font-semibold">PRO Only</span>
+                      <span className="text-[10px] text-red-400 font-semibold">RM+ Only</span>
                     )}
                   </button>
 
@@ -1103,7 +1103,7 @@ const HomeTab: React.FC = () => {
               <UnreleasedSongItem
                 key={song.id}
                 song={song}
-                showQualityNumber={redMicPro.unlocked}
+                showQualityNumber={isPro}
                 onToggleVault={(id) =>
                   dispatch({
                     type: "TOGGLE_VAULT_SONG",

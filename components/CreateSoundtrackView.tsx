@@ -4,6 +4,7 @@ import { useGame } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
 import { Song } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
+import { canUsePlus, usePlus } from '../utils/redmicPlus';
 
 const QualityBadge: React.FC<{ quality: number; showNumber: boolean }> = ({ quality, showNumber }) => {
     const getQualityColor = () => {
@@ -22,7 +23,9 @@ const QualityBadge: React.FC<{ quality: number; showNumber: boolean }> = ({ qual
 const CreateSoundtrackView: React.FC = () => {
     const { gameState, dispatch, activeArtistData } = useGame();
     const { activeSoundtrackOffer } = gameState;
-    const { songs, redMicPro } = activeArtistData!;
+    usePlus();
+    const { songs } = activeArtistData!;
+    const canSeeQuality = canUsePlus(activeArtistData);
 
     const [coverArt, setCoverArt] = useState<string | null>(null);
     const [selectedSongIds, setSelectedSongIds] = useState<Set<string>>(new Set());
@@ -109,8 +112,8 @@ const CreateSoundtrackView: React.FC = () => {
                                     <p className="font-semibold">{song.title}</p>
                                 </div>
                                 <div className="flex flex-col items-center">
-                                    <QualityBadge quality={song.quality} showNumber={redMicPro.unlocked} />
-                                    {redMicPro.unlocked && (song as any).trait && (
+                                    <QualityBadge quality={song.quality} showNumber={canSeeQuality} />
+                                    {canSeeQuality && (song as any).trait && (
                                         <span className="text-[9px] text-zinc-400 mt-1 uppercase font-bold text-center leading-tight max-w-[60px]">{(song as any).trait === 'TikTok Hit' ? 'TocTic Hit' : (song as any).trait}</span>
                                     )}
                                 </div>

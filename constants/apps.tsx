@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArtistData, GameView } from '../types';
+import { canUseLite } from '../utils/redmicPlus';
 import SpotifyIcon from '../components/icons/SpotifyIcon';
 import YouTubeIcon from '../components/icons/YouTubeIcon';
 import XIcon from '../components/icons/XIcon';
@@ -215,8 +216,10 @@ export const getAppDisplayName = (
     activeArtistData?: ArtistData | null,
     fallbackName?: string
 ): string => {
-    const customName = activeArtistData?.redMicPro?.customApps?.[view]?.name?.trim();
-    if (customName) return customName;
+    if (canUseLite(activeArtistData)) {
+        const customName = activeArtistData?.redMicPro?.customApps?.[view]?.name?.trim();
+        if (customName) return customName;
+    }
     if (fallbackName) return fallbackName;
     const found = ALL_DEFAULT_APPS.find(app => app.view === view);
     return found?.name || view;
@@ -226,5 +229,6 @@ export const getAppCustomLogo = (
     view: GameView | string,
     activeArtistData?: ArtistData | null
 ): string | undefined => {
+    if (!canUseLite(activeArtistData)) return undefined;
     return activeArtistData?.redMicPro?.customApps?.[view]?.logoUrl;
 };

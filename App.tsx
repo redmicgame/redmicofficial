@@ -5,6 +5,7 @@ import KaiStreamSetupView from "./components/KaiStreamSetupView";
 import { ScreenshotOverlay } from './components/ScreenshotOverlay';
 
 import React, { useEffect } from 'react';
+import { canUseLite, usePlus } from './utils/redmicPlus';
 import { GameProvider, useGame } from './context/GameContext';
 import { applyZoomSize, getSavedZoomSize } from './utils/zoomSettings';
 import StartScreen from './components/StartScreen';
@@ -146,8 +147,9 @@ import { BusinessStoreView } from './components/BusinessStoreView';
 
 const AppContent: React.FC = () => {
     const { gameState, activeArtistData, dispatch } = useGame();
+    usePlus();
     const { careerMode, currentView } = gameState;
-    const isGoldTheme = activeArtistData?.isGoldTheme ?? false;
+    const isGoldTheme = canUseLite(activeArtistData) && (activeArtistData?.isGoldTheme ?? false);
     
     const eraConfig = getEraConfiguration(gameState.date.year);
     const playerRegion = getPlayerRegion(activeArtistData, gameState.soloArtist, gameState.group);

@@ -9,6 +9,7 @@ import {
     getAppDisplayName,
     getAppCustomLogo,
 } from '../constants/apps';
+import { canUseLite, usePlus } from '../utils/redmicPlus';
 
 const AppItem: React.FC<{ app: AppInfo; onMoveUp?: () => void; onMoveDown?: () => void; isEditing?: boolean }> = ({
     app,
@@ -119,8 +120,9 @@ const AppsTab: React.FC = () => {
         essentialViews.includes(app.view)
     );
 
-    const customOrder = (activeArtistData?.redMicPro?.appOrder || []).map(normalizeOrderKey);
-    const hasRedMicPro = activeArtistData?.redMicPro?.unlocked;
+    usePlus();
+    const hasRedMicPro = canUseLite(activeArtistData);
+    const customOrder = hasRedMicPro ? (activeArtistData?.redMicPro?.appOrder || []).map(normalizeOrderKey) : [];
 
     const moveApp = (list: AppInfo[], index: number, direction: -1 | 1) => {
         if (index + direction < 0 || index + direction >= list.length) return;

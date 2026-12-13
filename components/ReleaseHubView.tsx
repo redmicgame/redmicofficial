@@ -6,6 +6,7 @@ import ChevronRightIcon from "./icons/ChevronRightIcon";
 import ChartBarIcon from "./icons/ChartBarIcon";
 import DownloadIconSimple from "./icons/DownloadIconSimple";
 import ConfirmationModal from "./ConfirmationModal";
+import { canUsePlus, usePlus } from "../utils/redmicPlus";
 
 const QualityBadge: React.FC<{ quality: number; showNumber: boolean }> = ({
   quality,
@@ -97,7 +98,9 @@ const ReleaseHubView: React.FC = () => {
 
   if (!activeArtistData) return null;
 
-  const { songs, contract, redMicPro } = activeArtistData;
+  usePlus();
+  const { songs, contract } = activeArtistData;
+  const canSeeQuality = canUsePlus(activeArtistData);
 
   const unreleasedSongs = songs.filter((s) => !s.isReleased && !s.releaseId);
 
@@ -146,7 +149,7 @@ const ReleaseHubView: React.FC = () => {
               <UnreleasedSongItem
                 key={song.id}
                 song={song}
-                showQuality={redMicPro.unlocked}
+                showQuality={canSeeQuality}
                 onToggleVault={(id) =>
                   dispatch({
                     type: "TOGGLE_VAULT_SONG",

@@ -2,11 +2,50 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
 import { Song, XUser } from '../types';
-import { LABELS, NPC_ARTIST_NAMES, getArtistImage } from '../constants';
+import { LABELS, NPC_ARTIST_NAMES, GENRES, getArtistImage } from '../constants';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import StarIcon from './icons/StarIcon';
 import { CustomAwardShowBuilder } from './CustomAwardShowBuilder';
 import { ALL_DEFAULT_APPS, getAppCustomLogo, getAppDisplayName } from '../constants/apps';
+import {
+    usePlus,
+    canUseLite,
+    canUsePlus,
+    hasAdminAccess,
+    FEATURES,
+    featureEnabled,
+} from '../utils/redmicPlus';
+
+const PlusSectionGate: React.FC<{
+    allowed: boolean;
+    title: string;
+    description: string;
+    onUpgrade: () => void;
+    children: React.ReactNode;
+}> = ({ allowed, title, description, onUpgrade, children }) => {
+    if (allowed) return <>{children}</>;
+    return (
+        <div className="rm-bubble-card p-5 space-y-3 border border-amber-400/30">
+            <div className="flex items-start justify-between gap-3">
+                <div>
+                    <h2 className="text-lg font-black text-white">{title}</h2>
+                    <p className="text-xs sm:text-sm font-semibold text-rose-100/70 mt-0.5">{description}</p>
+                </div>
+                <span className="text-[11px] font-black uppercase tracking-wider text-amber-300 shrink-0">
+                    Red Mic+
+                </span>
+            </div>
+            <button
+                type="button"
+                onClick={onUpgrade}
+                className="rm-bubble-btn-soft w-full py-3 px-4 bg-[#2e1627] hover:bg-[#3b1c32] border border-amber-400/35 text-amber-200 font-black text-sm flex items-center justify-center gap-2 min-h-[44px]"
+            >
+                <span>🔒</span>
+                <span>Requires Red Mic+ — Upgrade Plan</span>
+            </button>
+        </div>
+    );
+};
 
 const QualityEditor: React.FC<{ song: Song }> = ({ song }) => {
     const { dispatch } = useGame();
@@ -50,7 +89,7 @@ const QualityEditor: React.FC<{ song: Song }> = ({ song }) => {
             />
             <button
                 onClick={handleUpdate}
-                className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black py-1.5 px-4 text-xs"
+                className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black py-1.5 px-4 text-xs min-h-[38px]"
             >
                 Confirm
             </button>
@@ -141,7 +180,7 @@ const CustomFeatureBuilder: React.FC = () => {
                 />
                 <button
                     onClick={handleAdd}
-                    className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black py-2.5 px-5 text-sm shrink-0"
+                    className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black py-2.5 px-5 text-sm shrink-0 min-h-[44px]"
                 >
                     Add
                 </button>
@@ -149,7 +188,7 @@ const CustomFeatureBuilder: React.FC = () => {
 
             {gameState.customFeatures && gameState.customFeatures.length > 0 && (
                 <div className="pt-2 space-y-2">
-                    {gameState.customFeatures.map(f => (
+                    {gameState.customFeatures.map((f: any) => (
                         <div key={f.name} className="rm-bubble-subcard flex items-center justify-between px-4 py-2.5">
                             <div>
                                 <p className="font-extrabold text-sm text-white">{f.name}</p>
@@ -157,12 +196,227 @@ const CustomFeatureBuilder: React.FC = () => {
                             </div>
                             <button
                                 onClick={() => handleRemove(f.name)}
-                                className="rm-bubble-btn-soft bg-rose-950/80 hover:bg-rose-900 text-rose-200 px-3.5 py-1.5 text-xs font-extrabold"
+                                className="rm-bubble-btn-soft bg-rose-950/80 hover:bg-rose-900 text-rose-200 px-3.5 py-1.5 text-xs font-extrabold min-h-[36px]"
                             >
                                 Remove
                             </button>
                         </div>
                     ))}
+                </div>
+            )}
+        </div>
+    );
+};
+
+const CustomNpcBuilder: React.FC = () => {
+    const { dispatch } = useGame();
+    const [npcName, setNpcName] = useState('');
+    const [genre, setGenre] = useState(GENRES[0] || 'Pop');
+    const [debutSongTitle, setDebutSongTitle] = useState('');
+    const [popularity, setPopularity] = useState(65);
+    const [featureCost, setFeatureCost] = useState(50000);
+    const [coverArt, setCoverArt] = useState<string>('');
+    const [savedMsg, setSavedMsg] = useState('');
+
+    const handleCreate = () => {
+        if (!npcName.trim()) return;
+        dispatch({
+            type: 'ADD_CUSTOM_NPC',
+            payload: {
+                name: npcName.trim(),
+                genre,
+                coverArt: coverArt || undefined,
+                debutSongTitle: debutSongTitle.trim() || undefined,
+                basePopularity: popularity,
+                featureCost,
+            },
+        });
+        setSavedMsg(`Added custom NPC "${npcName.trim()}"!`);
+        setNpcName('');
+        setDebutSongTitle('');
+        setCoverArt('');
+    };
+
+    return (
+        <div className="rm-bubble-card p-5 space-y-3.5">
+            <div>
+                <h2 className="text-lg font-black text-white">Add Custom NPCs</h2>
+                <p className="text-sm font-semibold text-rose-100/70">Create custom NPC artists with optional debut songs, custom artwork, and feature pricing.</p>
+            </div>
+
+            {savedMsg && (
+                <div className="rm-bubble-subcard px-4 py-2.5 border-emerald-400/40 bg-emerald-950/40 text-emerald-200 text-xs font-extrabold">
+                    {savedMsg}
+                </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                    type="text"
+                    value={npcName}
+                    onChange={e => { setNpcName(e.target.value); setSavedMsg(''); }}
+                    placeholder="NPC Artist Name"
+                    className="rm-bubble-input px-3.5 py-2.5 text-sm font-bold text-white placeholder-rose-200/35"
+                />
+                <select
+                    value={genre}
+                    onChange={e => setGenre(e.target.value)}
+                    className="rm-bubble-input px-3.5 py-2.5 text-sm font-bold text-white"
+                >
+                    {GENRES.map(g => (
+                        <option key={g} value={g}>{g}</option>
+                    ))}
+                </select>
+                <input
+                    type="text"
+                    value={debutSongTitle}
+                    onChange={e => setDebutSongTitle(e.target.value)}
+                    placeholder="Debut Song Title (Optional)"
+                    className="rm-bubble-input px-3.5 py-2.5 text-sm font-bold text-white placeholder-rose-200/35"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                    <input
+                        type="number"
+                        min="1"
+                        max="100"
+                        value={popularity || ''}
+                        onChange={e => setPopularity(parseInt(e.target.value) || 0)}
+                        placeholder="Pop (1-100)"
+                        className="rm-bubble-input px-3 py-2.5 text-sm font-bold text-white"
+                    />
+                    <input
+                        type="number"
+                        min="0"
+                        value={featureCost ?? ''}
+                        onChange={e => setFeatureCost(parseInt(e.target.value) || 0)}
+                        placeholder="Fee ($)"
+                        className="rm-bubble-input px-3 py-2.5 text-sm font-bold text-white"
+                    />
+                </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label className="rm-bubble-btn-soft px-4 py-2.5 bg-[#2e1627] hover:bg-[#3a1c31] text-xs font-extrabold text-rose-100 cursor-pointer flex items-center gap-2 min-h-[44px]">
+                    <span>{coverArt ? 'Artwork Uploaded ✓' : 'Upload Artist/Cover Image'}</span>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                            if (e.target.files?.[0]) {
+                                const url = await storeUploadedImageInVault(e.target.files[0], { maxWidth: 512, maxHeight: 512 });
+                                setCoverArt(url);
+                            }
+                        }}
+                    />
+                </label>
+                <button
+                    type="button"
+                    onClick={handleCreate}
+                    disabled={!npcName.trim()}
+                    className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 py-2.5 text-sm disabled:opacity-50 min-h-[44px]"
+                >
+                    Add Custom NPC
+                </button>
+            </div>
+        </div>
+    );
+};
+
+const NpcReleasesEditor: React.FC<{ uniqueNpcArtists: string[] }> = ({ uniqueNpcArtists }) => {
+    const { gameState, dispatch } = useGame();
+    const [selectedNpc, setSelectedNpc] = useState<string>('');
+    const [draftSongTitles, setDraftSongTitles] = useState<Record<string, string>>({});
+    const [draftAlbumTitles, setDraftAlbumTitles] = useState<Record<string, string>>({});
+
+    const npcSongs = useMemo(
+        () => (selectedNpc ? gameState.npcs.filter((n: any) => n.artist === selectedNpc).slice(0, 15) : []),
+        [gameState.npcs, selectedNpc],
+    );
+    const npcAlbums = useMemo(
+        () => (selectedNpc ? gameState.npcAlbums.filter((a: any) => a.artist === selectedNpc).slice(0, 10) : []),
+        [gameState.npcAlbums, selectedNpc],
+    );
+
+    return (
+        <div className="rm-bubble-card p-5 space-y-3.5">
+            <div>
+                <h2 className="text-lg font-black text-white">Edit NPC Releases</h2>
+                <p className="text-sm font-semibold text-rose-100/70">Edit song titles, album titles, and commercial strength for NPC artists.</p>
+            </div>
+
+            <select
+                value={selectedNpc}
+                onChange={e => setSelectedNpc(e.target.value)}
+                className="rm-bubble-input w-full px-3.5 py-2.5 text-sm font-bold text-white"
+            >
+                <option value="">-- Select an NPC Artist --</option>
+                {uniqueNpcArtists.map(name => (
+                    <option key={name} value={name}>{name}</option>
+                ))}
+            </select>
+
+            {selectedNpc && (
+                <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+                    {npcAlbums.length > 0 && (
+                        <div className="space-y-2">
+                            <p className="text-xs font-black uppercase tracking-wider text-rose-300/80">Albums</p>
+                            {npcAlbums.map((album: any) => (
+                                <div key={album.uniqueId} className="rm-bubble-subcard p-3 flex flex-wrap items-center gap-2">
+                                    <input
+                                        type="text"
+                                        value={draftAlbumTitles[album.uniqueId] ?? album.title}
+                                        onChange={e => setDraftAlbumTitles(prev => ({ ...prev, [album.uniqueId]: e.target.value }))}
+                                        className="rm-bubble-input flex-grow min-w-[140px] px-3 py-1.5 text-sm font-bold text-white"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const title = (draftAlbumTitles[album.uniqueId] ?? album.title).trim();
+                                            if (title) {
+                                                dispatch({ type: 'UPDATE_NPC_ALBUM', payload: { uniqueId: album.uniqueId, title } });
+                                            }
+                                        }}
+                                        className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-3.5 py-1.5 text-xs min-h-[36px]"
+                                    >
+                                        Save
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {npcSongs.length > 0 && (
+                        <div className="space-y-2">
+                            <p className="text-xs font-black uppercase tracking-wider text-rose-300/80">Songs</p>
+                            {npcSongs.map((song: any) => (
+                                <div key={song.uniqueId} className="rm-bubble-subcard p-3 flex flex-wrap items-center gap-2">
+                                    <input
+                                        type="text"
+                                        value={draftSongTitles[song.uniqueId] ?? song.title}
+                                        onChange={e => setDraftSongTitles(prev => ({ ...prev, [song.uniqueId]: e.target.value }))}
+                                        className="rm-bubble-input flex-grow min-w-[140px] px-3 py-1.5 text-sm font-bold text-white"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const title = (draftSongTitles[song.uniqueId] ?? song.title).trim();
+                                            if (title) {
+                                                dispatch({ type: 'UPDATE_NPC_SONG', payload: { uniqueId: song.uniqueId, title } });
+                                            }
+                                        }}
+                                        className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-3.5 py-1.5 text-xs min-h-[36px]"
+                                    >
+                                        Save
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {npcAlbums.length === 0 && npcSongs.length === 0 && (
+                        <p className="text-sm font-semibold text-rose-200/50 text-center py-3">No songs or albums found for {selectedNpc}.</p>
+                    )}
                 </div>
             )}
         </div>
@@ -297,7 +551,7 @@ const NpcFeatureRequestSender: React.FC = () => {
 
                         <button
                             onClick={handleSendRequest}
-                            className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-4 py-2.5 text-xs flex items-center gap-1.5 shrink-0"
+                            className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-4 py-2.5 text-xs flex items-center gap-1.5 shrink-0 min-h-[44px]"
                         >
                             <span>📨</span>
                             <span>Send Request</span>
@@ -468,6 +722,7 @@ const AppBrandingEditor: React.FC = () => {
 
 const RedMicProDashboardView: React.FC = () => {
     const { dispatch, activeArtistData, gameState } = useGame();
+    const { tier, earlyAccess } = usePlus();
     const activeArtistId = gameState.activeArtistId || '';
     const [newMoney, setNewMoney] = useState(activeArtistData?.money ?? 0);
     const [newBoost, setNewBoost] = useState(activeArtistData?.salesBoost ?? 1);
@@ -487,15 +742,60 @@ const RedMicProDashboardView: React.FC = () => {
 
     if (!activeArtistData) return null;
 
+    const hasLiteAccess = canUseLite(activeArtistData);
+    const hasPlusAccess = canUsePlus(activeArtistData);
+    const adminActive = hasAdminAccess(activeArtistData);
+    const openPaywall = () => dispatch({ type: 'CHANGE_VIEW', payload: 'redMicProUnlock' });
+
+    if (!hasLiteAccess) {
+        return (
+            <div className="rm-bubbly-ui h-full w-full overflow-y-auto relative bg-gradient-to-b from-[#1f0e1a] via-[#150a13] to-[#0f080e] text-white flex flex-col">
+                <header className="relative z-10 px-4 py-3.5 flex items-center justify-between sticky top-0 bg-[#1a0b15]/85 backdrop-blur-xl border-b-2 border-rose-300/10">
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}
+                            className="rm-bubble-btn-soft w-11 h-11 bg-[#2c1626] hover:bg-[#3a1d32] border-2 border-white/10 flex items-center justify-center text-rose-100"
+                            aria-label="Back to game"
+                        >
+                            <ArrowLeftIcon className="w-5 h-5" />
+                        </button>
+                        <h1 className="text-xl font-black tracking-tight text-white">
+                            RED MIC<span className="text-rose-400">+</span> Dashboard
+                        </h1>
+                    </div>
+                </header>
+                <main className="flex-1 flex items-center justify-center p-6">
+                    <div className="rm-bubble-card p-7 max-w-md w-full text-center space-y-4">
+                        <div className="w-16 h-16 mx-auto rounded-[1.5rem] bg-gradient-to-br from-rose-400 to-pink-600 flex items-center justify-center">
+                            <StarIcon className="w-8 h-8 text-white" />
+                        </div>
+                        <h2 className="text-2xl font-black text-white">Subscription Required</h2>
+                        <p className="text-sm font-semibold text-rose-100/75">
+                            Subscribe to Red Mic+ Lite or Red Mic+ in the Red Mic iPhone app to unlock the dashboard.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={openPaywall}
+                            className="rm-bubble-btn w-full py-3.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black text-sm min-h-[48px]"
+                        >
+                            View Red Mic+ Plans
+                        </button>
+                    </div>
+                </main>
+            </div>
+        );
+    }
+
     const { songs, isGoldTheme, contract, redMicPro, tiktokFollowers, instagramFollowers, youtubeSubscribers } = activeArtistData;
-    const hypeMode = redMicPro.hypeMode || 'locked';
+    const effectiveHypeMode = hasPlusAccess ? (redMicPro.hypeMode || 'locked') : 'manual';
 
     const unreleasedSongs = songs.filter(s => !s.isReleased);
 
     const uniqueNpcArtists = Array.from(new Set([
         ...gameState.npcs.map((n: any) => n.artist),
-        ...gameState.npcAlbums.map((a: any) => a.artist)
-    ])).sort();
+        ...gameState.npcAlbums.map((a: any) => a.artist),
+        ...Object.keys(gameState.npcImages || {}),
+    ])).filter(Boolean).sort();
 
     const editableFanAccounts = activeArtistData.xUsers.filter(user =>
         !user.isPlayer &&
@@ -510,6 +810,14 @@ const RedMicProDashboardView: React.FC = () => {
             setIsAdminUnlocked(true);
         }
     };
+
+    const planLabel = tier === 'plus'
+        ? 'Red Mic+'
+        : tier === 'lite'
+            ? 'Red Mic+ Lite'
+            : adminActive
+                ? 'Admin Active'
+                : 'Active';
 
     return (
         <div className="rm-bubbly-ui h-full w-full overflow-y-auto relative bg-gradient-to-b from-[#1f0e1a] via-[#150a13] to-[#0f080e] text-white">
@@ -532,65 +840,90 @@ const RedMicProDashboardView: React.FC = () => {
                         <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
                             RED MIC<span className="text-rose-400">+</span> Dashboard
                         </h1>
-                        <p className="text-xs font-bold text-rose-200/70">Same Features As Pro. Just Better</p>
+                        <p className="text-xs font-bold text-rose-200/70">{planLabel}</p>
                     </div>
                 </div>
-                <span className="text-xs font-extrabold text-emerald-300 tracking-wide">
-                    RM+ Preview
-                </span>
+                <button
+                    type="button"
+                    onClick={openPaywall}
+                    className="rm-bubble-btn-soft px-3.5 py-2 bg-[#2e1627] hover:bg-[#3b1c32] border border-white/15 text-xs font-extrabold text-rose-100 min-h-[44px]"
+                >
+                    {tier === 'lite' ? 'Upgrade' : 'Plans'}
+                </button>
             </header>
 
             <main className="relative z-10 p-4 sm:p-5 max-w-2xl mx-auto space-y-5 pb-12">
-                {/* Required RM+ Transition Banner */}
-                <div className="rm-bubble-card p-5 bg-gradient-to-br from-[#3b152b] via-[#2a1021] to-[#1e0c18] border-2 border-rose-400/40">
-                    <div className="flex items-start gap-3.5">
-                        <div className="w-11 h-11 rounded-[1.15rem] bg-gradient-to-br from-rose-400 to-pink-600 border-2 border-white/25 shadow-[0_4px_0_#9f1239] flex items-center justify-center shrink-0">
-                            <StarIcon className="w-6 h-6 text-white" />
+                {/* Plan Status & Upgrade Banner */}
+                {!hasPlusAccess ? (
+                    <div className="rm-bubble-card p-5 bg-gradient-to-br from-[#3b152b] via-[#2a1021] to-[#1e0c18] border-2 border-amber-400/45 space-y-3">
+                        <div className="flex items-start gap-3.5">
+                            <div className="w-11 h-11 rounded-[1.15rem] bg-gradient-to-br from-rose-400 to-amber-400 border-2 border-white/25 flex items-center justify-center shrink-0">
+                                <StarIcon className="w-6 h-6 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <h2 className="text-base sm:text-lg font-black text-white leading-snug">
+                                    Red Mic+ Lite Active
+                                </h2>
+                                <p className="text-xs sm:text-sm font-bold text-rose-200/80 mt-1">
+                                    You have access to Gold Theme, Manual Hype, Public Image, Social Followers, Popularity, Merch Boost, and App Branding. Upgrade to Red Mic+ for all creator and NPC tools.
+                                </p>
+                            </div>
                         </div>
-                        <div className="flex-1 min-w-0">
-                            <h2 className="text-base sm:text-lg font-black text-white leading-snug">
-                                Red Mic Pro is being discounted as RM+ is launching January.
-                            </h2>
-                            <p className="text-xs sm:text-sm font-bold text-rose-200/80 mt-1">
-                                Same Features As Pro. Just Better
+                        <button
+                            type="button"
+                            onClick={openPaywall}
+                            className="rm-bubble-btn w-full py-3 bg-gradient-to-r from-amber-400 to-rose-400 text-zinc-950 font-black text-sm min-h-[44px]"
+                        >
+                            Upgrade to Red Mic+
+                        </button>
+                    </div>
+                ) : (
+                    <div className="rm-bubble-card p-5 flex items-center justify-between gap-4 border border-emerald-400/35">
+                        <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <h2 className="text-lg font-black text-white">Control Center Active</h2>
+                                <span className="text-xs font-extrabold text-emerald-300">
+                                    · {planLabel}
+                                </span>
+                            </div>
+                            <p className="text-sm font-bold text-rose-100/80 mt-1">
+                                {effectiveHypeMode === 'locked' ? 'Hype is permanently locked at 1000.' : 'Manual hype control is active.'}
                             </p>
                         </div>
                     </div>
-                </div>
+                )}
 
-                {/* Active Control Status */}
-                <div className="rm-bubble-card p-5 flex items-center justify-between gap-4">
-                    <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="text-lg font-black text-white">Control Center Active</h2>
-                            <span className="text-xs font-extrabold text-emerald-300">
-                                · Admin Access
-                            </span>
-                        </div>
-                        <p className="text-sm font-bold text-rose-100/80 mt-1">
-                            {hypeMode === 'locked' ? 'Hype is permanently locked at 1000.' : 'Manual hype control is active.'}
-                        </p>
-                    </div>
-                </div>
-
-                {/* Hype Management */}
+                {/* Hype Management (Manual = Lite, Locked 1000 = Plus) */}
                 <div className="rm-bubble-card p-5 space-y-3.5">
-                    <h2 className="text-lg font-black text-white">Hype Management</h2>
+                    <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-lg font-black text-white">Hype Management</h2>
+                        {!hasPlusAccess && (
+                            <span className="text-[11px] font-bold text-rose-200/75">Locked 1000 requires Red Mic+</span>
+                        )}
+                    </div>
                     <div className="grid grid-cols-2 gap-3">
                         <button
-                            onClick={() => dispatch({ type: 'SET_PRO_HYPE_MODE', payload: 'locked' })}
-                            className={`py-3 px-4 font-black text-sm ${
-                                hypeMode === 'locked'
-                                    ? 'rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white'
-                                    : 'rm-bubble-btn-soft bg-[#2e1627] text-rose-100/80 hover:bg-[#3a1c31]'
+                            onClick={() => {
+                                if (!hasPlusAccess) {
+                                    openPaywall();
+                                    return;
+                                }
+                                dispatch({ type: 'SET_PRO_HYPE_MODE', payload: 'locked' });
+                            }}
+                            className={`py-3 px-4 font-black text-sm min-h-[44px] ${
+                                !hasPlusAccess
+                                    ? 'rm-bubble-btn-soft bg-[#261221] text-amber-200/75 border border-amber-400/25'
+                                    : effectiveHypeMode === 'locked'
+                                        ? 'rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white'
+                                        : 'rm-bubble-btn-soft bg-[#2e1627] text-rose-100/80 hover:bg-[#3a1c31]'
                             }`}
                         >
-                            Locked Hype (1000)
+                            {!hasPlusAccess ? '🔒 Locked Hype (1000)' : 'Locked Hype (1000)'}
                         </button>
                         <button
                             onClick={() => dispatch({ type: 'SET_PRO_HYPE_MODE', payload: 'manual' })}
-                            className={`py-3 px-4 font-black text-sm ${
-                                hypeMode === 'manual'
+                            className={`py-3 px-4 font-black text-sm min-h-[44px] ${
+                                effectiveHypeMode === 'manual'
                                     ? 'rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white'
                                     : 'rm-bubble-btn-soft bg-[#2e1627] text-rose-100/80 hover:bg-[#3a1c31]'
                             }`}
@@ -598,7 +931,7 @@ const RedMicProDashboardView: React.FC = () => {
                             Manual Hype
                         </button>
                     </div>
-                    {hypeMode === 'manual' && (
+                    {effectiveHypeMode === 'manual' && (
                         <div className="space-y-1.5 pt-1">
                             <div className="flex gap-2.5">
                                 <input
@@ -615,7 +948,7 @@ const RedMicProDashboardView: React.FC = () => {
                                 />
                                 <button
                                     onClick={() => dispatch({ type: 'SET_HYPE', payload: Math.max(0, Math.min(100, newHype)) })}
-                                    className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm"
+                                    className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm min-h-[44px]"
                                 >
                                     Set
                                 </button>
@@ -625,7 +958,7 @@ const RedMicProDashboardView: React.FC = () => {
                     )}
                 </div>
 
-                {/* Public Image Management */}
+                {/* Public Image Management (Lite) */}
                 <div className="rm-bubble-card p-5 space-y-3">
                     <h2 className="text-lg font-black text-white">Public Image Management</h2>
                     <p className="text-sm font-semibold text-rose-100/70">Change your public image level instantly. Lower values cause controversy and backlash.</p>
@@ -638,17 +971,17 @@ const RedMicProDashboardView: React.FC = () => {
                             onChange={(e) => dispatch({ type: 'SET_PUBLIC_IMAGE', payload: parseInt(e.target.value) })}
                             className="w-full accent-rose-400 cursor-pointer"
                         />
-                        <span className="rm-bubble-subcard px-3.5 py-1.5 text-sm font-black text-white min-w-[52px] text-center">
+                        <span className="rm-bubble-subcard px-3.5 py-1.5 text-sm font-black text-white min-w-[52px] text-center tabular-nums">
                             {activeArtistData.publicImage ?? 80}
                         </span>
                     </div>
                 </div>
 
-                {/* Theme */}
+                {/* Exclusive Gold Theme (Lite) */}
                 <div className="rm-bubble-card p-5 space-y-3">
                     <h2 className="text-lg font-black text-white">Theme</h2>
                     <div className="flex items-center justify-between">
-                        <label htmlFor="gold-theme-toggle" className="font-extrabold text-sm text-rose-100">Enable Gold Theme</label>
+                        <label htmlFor="gold-theme-toggle" className="font-extrabold text-sm text-rose-100">Enable Exclusive Gold Theme</label>
                         <button
                             onClick={() => dispatch({ type: 'TOGGLE_GOLD_THEME', payload: { enabled: !isGoldTheme } })}
                             className={`w-16 h-9 rounded-full p-1 transition-colors border-2 border-white/15 shadow-inner ${isGoldTheme ? 'bg-amber-400' : 'bg-[#2e1627]'}`}
@@ -659,33 +992,14 @@ const RedMicProDashboardView: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Edit Money */}
-                <div className="rm-bubble-card p-5 space-y-3">
-                    <h2 className="text-lg font-black text-white">Edit Money</h2>
-                    <div className="flex gap-2.5">
-                        <input
-                            type="number"
-                            value={newMoney || ''}
-                            onChange={e => setNewMoney(parseInt(e.target.value) || 0)}
-                            className="rm-bubble-input w-full px-3.5 py-2.5 text-sm font-bold text-white"
-                        />
-                        <button
-                            onClick={() => dispatch({ type: 'SET_MONEY', payload: { newAmount: newMoney } })}
-                            className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm"
-                        >
-                            Set
-                        </button>
-                    </div>
-                </div>
-
-                {/* Edit Social Followers & Subscribers */}
+                {/* Edit Social Followers & Subscribers (Lite) */}
                 <div className="rm-bubble-card p-5 space-y-4">
                     <h2 className="text-lg font-black text-white">Edit Social Followers & Subscribers</h2>
 
                     <div className="space-y-2">
                         <label className="text-sm font-extrabold text-rose-100 flex items-center gap-2">
                             <span>TocTic Followers</span>
-                            <span className="text-xs font-bold text-rose-200/60">({formatNumber(tiktokFollowers || 0)})</span>
+                            <span className="text-xs font-bold text-rose-200/60 tabular-nums">({formatNumber(tiktokFollowers || 0)})</span>
                         </label>
                         <div className="flex gap-2.5">
                             <input
@@ -697,7 +1011,7 @@ const RedMicProDashboardView: React.FC = () => {
                             />
                             <button
                                 onClick={() => dispatch({ type: 'SET_TIKTOK_FOLLOWERS', payload: { newAmount: newTikTokFollowers } })}
-                                className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm"
+                                className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm min-h-[44px]"
                             >
                                 Set
                             </button>
@@ -707,7 +1021,7 @@ const RedMicProDashboardView: React.FC = () => {
                     <div className="space-y-2 pt-3 border-t border-white/10">
                         <label className="text-sm font-extrabold text-rose-100 flex items-center gap-2">
                             <span>IG Followers</span>
-                            <span className="text-xs font-bold text-rose-200/60">({formatNumber(instagramFollowers || 0)})</span>
+                            <span className="text-xs font-bold text-rose-200/60 tabular-nums">({formatNumber(instagramFollowers || 0)})</span>
                         </label>
                         <div className="flex gap-2.5">
                             <input
@@ -719,7 +1033,7 @@ const RedMicProDashboardView: React.FC = () => {
                             />
                             <button
                                 onClick={() => dispatch({ type: 'SET_INSTAGRAM_FOLLOWERS', payload: { newAmount: newInstagramFollowers } })}
-                                className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm"
+                                className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm min-h-[44px]"
                             >
                                 Set
                             </button>
@@ -729,7 +1043,7 @@ const RedMicProDashboardView: React.FC = () => {
                     <div className="space-y-2 pt-3 border-t border-white/10">
                         <label className="text-sm font-extrabold text-rose-100 flex items-center gap-2">
                             <span>YouView Subscribers</span>
-                            <span className="text-xs font-bold text-rose-200/60">({formatNumber(youtubeSubscribers || 0)})</span>
+                            <span className="text-xs font-bold text-rose-200/60 tabular-nums">({formatNumber(youtubeSubscribers || 0)})</span>
                         </label>
                         <div className="flex gap-2.5">
                             <input
@@ -741,7 +1055,7 @@ const RedMicProDashboardView: React.FC = () => {
                             />
                             <button
                                 onClick={() => dispatch({ type: 'SET_YOUTUBE_SUBSCRIBERS', payload: { newAmount: newYouTubeSubscribers } })}
-                                className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm"
+                                className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm min-h-[44px]"
                             >
                                 Set
                             </button>
@@ -749,7 +1063,7 @@ const RedMicProDashboardView: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Edit Popularity */}
+                {/* Edit Popularity (Lite) */}
                 <div className="rm-bubble-card p-5 space-y-3.5">
                     <h2 className="text-lg font-black text-white">Edit Popularity (1-100)</h2>
                     <div className="flex gap-2.5">
@@ -763,7 +1077,7 @@ const RedMicProDashboardView: React.FC = () => {
                         />
                         <button
                             onClick={() => dispatch({ type: 'SET_POPULARITY', payload: newPopularity })}
-                            className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm"
+                            className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm min-h-[44px]"
                         >
                             Set
                         </button>
@@ -787,7 +1101,7 @@ const RedMicProDashboardView: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Edit Merch Sales Boost */}
+                {/* Edit Merch Sales Boost (Lite) */}
                 <div className="rm-bubble-card p-5 space-y-3">
                     <h2 className="text-lg font-black text-white">Edit Merch Sales Boost (%)</h2>
                     <div className="flex gap-2.5">
@@ -799,281 +1113,437 @@ const RedMicProDashboardView: React.FC = () => {
                         />
                         <button
                             onClick={() => dispatch({ type: 'SET_SALES_BOOST', payload: { newBoost: newBoost } })}
-                            className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm"
+                            className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm min-h-[44px]"
                         >
                             Set
                         </button>
                     </div>
                 </div>
 
-                {/* Career Stage & Lock */}
-                <div className="rm-bubble-card p-5 space-y-3.5">
-                    <h2 className="text-lg font-black text-white">Career Stage & Lock</h2>
-                    <div className="grid grid-cols-3 gap-2.5">
-                        <button
-                            onClick={() => dispatch({ type: 'SET_CAREER_STAGE', payload: { stage: 'smash', artistId: activeArtistId } })}
-                            className={`font-black px-3 py-2.5 text-xs sm:text-sm ${
-                                activeArtistData.careerStage === 'smash'
-                                    ? 'rm-bubble-btn bg-gradient-to-r from-emerald-500 to-green-500 text-white'
-                                    : 'rm-bubble-btn-soft bg-[#2e1627] hover:bg-[#3a1c31] text-rose-100/80'
-                            }`}
-                        >
-                            Smash Era
-                        </button>
-                        <button
-                            onClick={() => dispatch({ type: 'SET_CAREER_STAGE', payload: { stage: 'neutral', artistId: activeArtistId } })}
-                            className={`font-black px-3 py-2.5 text-xs sm:text-sm ${
-                                !activeArtistData.careerStage || activeArtistData.careerStage === 'neutral'
-                                    ? 'rm-bubble-btn bg-gradient-to-r from-rose-400 to-pink-500 text-white'
-                                    : 'rm-bubble-btn-soft bg-[#2e1627] hover:bg-[#3a1c31] text-rose-100/80'
-                            }`}
-                        >
-                            Neutral Era
-                        </button>
-                        <button
-                            onClick={() => dispatch({ type: 'SET_CAREER_STAGE', payload: { stage: 'flop', artistId: activeArtistId } })}
-                            className={`font-black px-3 py-2.5 text-xs sm:text-sm ${
-                                activeArtistData.careerStage === 'flop'
-                                    ? 'rm-bubble-btn bg-gradient-to-r from-rose-600 to-red-600 text-white'
-                                    : 'rm-bubble-btn-soft bg-[#2e1627] hover:bg-[#3a1c31] text-rose-100/80'
-                            }`}
-                        >
-                            Flop Era
-                        </button>
-                    </div>
-                    <div className="rm-bubble-subcard flex items-center justify-between p-3.5 gap-3">
-                        <div>
-                            <p className="font-extrabold text-sm text-white">Flop Era Lock</p>
-                            <p className="text-xs font-semibold text-rose-100/65">Prevent ever entering a flop era.</p>
-                        </div>
-                        <button
-                            onClick={() => dispatch({ type: 'TOGGLE_FLOP_ERA_LOCK', payload: { artistId: activeArtistId } })}
-                            className={`w-16 h-9 rounded-full p-1 transition-colors border-2 border-white/15 shrink-0 ${activeArtistData.flopEraLock ? 'bg-rose-500' : 'bg-[#2e1627]'}`}
-                        >
-                            <span className={`block w-6 h-6 rounded-full bg-white shadow-md transform transition-transform ${activeArtistData.flopEraLock ? 'translate-x-7' : ''}`} />
-                        </button>
-                    </div>
-                    <div className="rm-bubble-subcard flex items-center justify-between p-3.5 gap-3">
-                        <div>
-                            <p className="font-extrabold text-sm text-white">Stuck on Era (Era Lock)</p>
-                            <p className="text-xs font-semibold text-rose-100/65">Freeze your current era so it never changes automatically during weekly progression.</p>
-                        </div>
-                        <button
-                            onClick={() => dispatch({ type: 'TOGGLE_ERA_LOCK', payload: { artistId: activeArtistId } })}
-                            className={`w-16 h-9 rounded-full p-1 transition-colors border-2 border-white/15 shrink-0 ${activeArtistData.eraLock || activeArtistData.stuckOnEra ? 'bg-amber-400' : 'bg-[#2e1627]'}`}
-                        >
-                            <span className={`block w-6 h-6 rounded-full bg-white shadow-md transform transition-transform ${activeArtistData.eraLock || activeArtistData.stuckOnEra ? 'translate-x-7' : ''}`} />
-                        </button>
-                    </div>
-                </div>
-
-                {/* Contract Shredder */}
-                <div className="rm-bubble-card p-5 space-y-3">
-                    <h2 className="text-lg font-black text-rose-300">Contract Shredder</h2>
-                    <p className="text-sm font-semibold text-rose-100/70">Instantly get out of your current label contract without paying breach penalties.</p>
-                    <button
-                        onClick={() => dispatch({ type: 'SHRED_CONTRACT' })}
-                        disabled={!activeArtistData.contract}
-                        className={`w-full py-3.5 font-black text-sm ${
-                            activeArtistData.contract
-                                ? 'rm-bubble-btn bg-gradient-to-r from-rose-500 to-red-500 text-white'
-                                : 'rm-bubble-btn-soft bg-[#261421] text-rose-200/35 cursor-not-allowed'
-                        }`}
-                    >
-                        {activeArtistData.contract ? 'SHRED CONTRACT' : 'NO ACTIVE CONTRACT'}
-                    </button>
-                </div>
-
-                {/* Fork n' Pitch Score Editor */}
-                <div className="rm-bubble-card p-5 space-y-3">
-                    <h2 className="text-lg font-black text-white">Fork n’ Pitch Score Editor</h2>
-                    <p className="text-sm font-semibold text-rose-100/70">Edit the Fork n’ Pitch review score for your releases.</p>
-                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                        {activeArtistData.releases.filter(r => r.review).map(release => (
-                            <div key={release.id} className="rm-bubble-subcard flex items-center justify-between p-3 gap-2">
-                                <span className="font-extrabold text-sm text-white truncate w-1/2">{release.title}</span>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="number"
-                                        step="0.1"
-                                        min="0"
-                                        max="10"
-                                        defaultValue={release.review?.score || 0}
-                                        onBlur={(e) => {
-                                            const val = parseFloat(e.target.value);
-                                            if (!isNaN(val)) {
-                                                dispatch({ type: 'UPDATE_RELEASE_REVIEW_SCORE', payload: { releaseId: release.id, score: val } });
-                                            }
-                                        }}
-                                        className="rm-bubble-input w-16 px-2 py-1.5 text-center font-mono font-bold text-sm text-white"
-                                    />
-                                    <span className="text-rose-200/65 text-xs font-bold">/ 10</span>
-                                </div>
-                            </div>
-                        ))}
-                        {activeArtistData.releases.filter(r => r.review).length === 0 && (
-                            <p className="text-sm font-semibold text-rose-200/50">No reviewed releases yet.</p>
-                        )}
-                    </div>
-                </div>
-
-                {/* Edit NPC Album/Song Covers */}
-                <div className="rm-bubble-card p-5 space-y-3">
-                    <h2 className="text-lg font-black text-white">Edit NPC Album/Song Covers</h2>
-                    <p className="text-sm font-semibold text-rose-100/70">Change the cover art for NPC artists. This will apply to their new releases and some charts.</p>
-                    <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                        {uniqueNpcArtists.map(artistName => (
-                            <div key={artistName} className="rm-bubble-subcard p-2.5 flex items-center gap-3.5">
-                                <label htmlFor={`npc-cover-upload-${artistName}`} className="cursor-pointer group relative shrink-0">
-                                    <img src={getArtistImage(artistName, gameState.npcImages?.[artistName], false)} alt={artistName} className="w-12 h-12 rounded-2xl object-cover border-2 border-white/15" />
-                                    <div className="absolute inset-0 bg-black/60 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        </svg>
-                                    </div>
-                                </label>
-                                <input
-                                    id={`npc-cover-upload-${artistName}`}
-                                    type="file"
-                                    accept="image/*"
-                                    className="hidden"
-                                    onChange={async (e) => {
-                                        if (e.target.files && e.target.files[0]) {
-                                            const file = e.target.files[0];
-                                            const url = await storeUploadedImageInVault(file, { maxWidth: 512, maxHeight: 512 });
-                                            dispatch({ type: 'UPDATE_NPC_COVER', payload: { artistName, newCover: url } });
-                                        }
-                                    }}
-                                />
-                                <div className="flex-grow">
-                                    <p className="font-extrabold text-sm text-white">{artistName}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Edit NPC Avatars */}
-                <div className="rm-bubble-card p-5 space-y-3">
-                    <h2 className="text-lg font-black text-white">Edit NPC Avatars</h2>
-                    <p className="text-sm font-semibold text-rose-100/70">Change the profile pictures for fan accounts, media, and haters.</p>
-                    <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                        {activeArtistData.xUsers
-                            .filter(user => !user.isPlayer)
-                            .map(user => (
-                                <div key={user.id} className="rm-bubble-subcard p-2.5 flex items-center gap-3.5">
-                                    <label htmlFor={`avatar-upload-${user.id}`} className="cursor-pointer group relative shrink-0">
-                                        <img src={user.avatar} alt={user.name} className="w-12 h-12 rounded-full object-cover border-2 border-white/15" />
-                                        <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            </svg>
-                                        </div>
-                                    </label>
-                                    <input
-                                        id={`avatar-upload-${user.id}`}
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={async (e) => {
-                                            if (e.target.files && e.target.files[0]) {
-                                                const file = e.target.files[0];
-                                                const url = await storeUploadedImageInVault(file, { maxWidth: 512, maxHeight: 512 });
-                                                dispatch({ type: 'UPDATE_NPC_AVATAR', payload: { userId: user.id, newAvatar: url } });
-                                            }
-                                        }}
-                                    />
-                                    <div className="flex-grow min-w-0">
-                                        <p className="font-extrabold text-sm text-white truncate">{user.name}</p>
-                                        <p className="text-xs font-semibold text-rose-200/60 truncate">@{user.username}</p>
-                                    </div>
-                                </div>
-                            ))
-                        }
-                    </div>
-                </div>
-
-                {/* Edit Fan Account Names */}
-                <div className="rm-bubble-card p-5 space-y-3">
-                    <h2 className="text-lg font-black text-white">Edit Fan Account Names</h2>
-                    <p className="text-sm font-semibold text-rose-100/70">Change the display names and usernames for generic fan and hater accounts.</p>
-                    <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
-                        {editableFanAccounts.map(user => (
-                            <NpcUserEditor key={user.id} user={user} />
-                        ))}
-                    </div>
-                </div>
-
-                {/* Edit Unreleased Song Quality */}
-                <div className="rm-bubble-card p-5 space-y-3">
-                    <h2 className="text-lg font-black text-white">Edit Unreleased Song Quality</h2>
-                    {unreleasedSongs.length > 0 ? (
-                        <div className="space-y-2.5">
-                            {unreleasedSongs.map(song => (
-                                <QualityEditor key={song.id} song={song} />
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-sm font-semibold text-rose-200/50">No unreleased songs to edit.</p>
-                    )}
-                </div>
-
-                {/* Sign With Any Label */}
-                <div className="rm-bubble-card p-5 space-y-3">
-                    <h2 className="text-lg font-black text-white">Sign With Any Label</h2>
-                    <p className="text-sm font-semibold text-rose-100/70">Instantly sign a 3-year, 3-album deal with any label, regardless of requirements.</p>
-                    <div className="grid grid-cols-2 gap-3 pt-1">
-                        {LABELS.map(label => (
-                            <button
-                                key={label.id}
-                                onClick={() => dispatch({ type: 'PRO_SIGN_LABEL', payload: { labelId: label.id } })}
-                                className="rm-bubble-subcard p-3 hover:bg-white/10 disabled:opacity-50 flex flex-col items-center justify-center text-center transition-all active:scale-95"
-                                disabled={contract?.labelId === label.id && !contract.isCustom}
-                            >
-                                <div className="w-full py-2 px-2.5 rounded-2xl bg-white flex items-center justify-center mb-1.5 shadow-sm">
-                                    <span className="text-zinc-900 font-black text-xs leading-tight text-center">{label.name}</span>
-                                </div>
-                                <p className="font-extrabold text-xs text-rose-100">{label.name}</p>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                <NpcFeatureRequestSender />
-
-                <CustomFeatureBuilder />
-
-                <CustomAwardShowBuilder />
-
+                {/* Edit App Names & Logos (Lite) */}
                 <AppBrandingEditor />
 
-                {/* Admin Panel */}
-                <div className="rm-bubble-card p-5 space-y-3 border-2 border-pink-400/30">
-                    <h2 className="text-lg font-black text-pink-300">Admin Panel</h2>
-                    {isAdminUnlocked ? (
-                        <div className="text-center py-4">
-                            <p className="font-bold text-rose-100">Admin features coming soon.</p>
+                {/* ================= PLUS-ONLY FEATURES ================= */}
+
+                {/* Early Access Features */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Early Access Features"
+                    description="Preview and use upcoming features early as a Red Mic+ subscriber."
+                    onUpgrade={openPaywall}
+                >
+                    <div className="rm-bubble-card p-5 space-y-3 border border-amber-400/35">
+                        <div className="flex items-center justify-between gap-2">
+                            <h2 className="text-lg font-black text-amber-200">Early Access Features</h2>
+                            <span className="text-xs font-extrabold text-emerald-300">
+                                {earlyAccess || adminActive ? 'Enabled' : 'Preview'}
+                            </span>
                         </div>
-                    ) : (
+                        <div className="space-y-2">
+                            {Object.entries(FEATURES).map(([key, feat]) => {
+                                const enabled = featureEnabled(key, activeArtistData);
+                                return (
+                                    <div key={key} className="rm-bubble-subcard p-3.5 flex items-center justify-between gap-3">
+                                        <div>
+                                            <p className="font-extrabold text-sm text-white">{feat.label}</p>
+                                            <p className="text-xs font-semibold text-rose-100/65">{feat.description}</p>
+                                        </div>
+                                        <span className={`text-xs font-black shrink-0 ${enabled ? 'text-emerald-300' : 'text-rose-200/60'}`}>
+                                            {feat.earlyAccess ? (enabled ? 'Early Access Active' : 'Plus Only') : 'Live for All'}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </PlusSectionGate>
+
+                {/* Edit Money (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Edit Money"
+                    description="Set your artist bank balance directly."
+                    onUpgrade={openPaywall}
+                >
+                    <div className="rm-bubble-card p-5 space-y-3">
+                        <h2 className="text-lg font-black text-white">Edit Money</h2>
                         <div className="flex gap-2.5">
                             <input
-                                type="password"
-                                value={adminCode}
-                                onChange={e => setAdminCode(e.target.value)}
-                                placeholder="Enter secret code..."
-                                className="rm-bubble-input w-full px-3.5 py-2.5 text-sm font-bold text-white placeholder-rose-200/35"
+                                type="number"
+                                value={newMoney || ''}
+                                onChange={e => setNewMoney(parseInt(e.target.value) || 0)}
+                                className="rm-bubble-input w-full px-3.5 py-2.5 text-sm font-bold text-white"
                             />
                             <button
-                                onClick={handleAdminUnlock}
-                                className="rm-bubble-btn bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white font-black px-5 text-sm shrink-0"
+                                onClick={() => dispatch({ type: 'SET_MONEY', payload: { newAmount: newMoney } })}
+                                className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-5 text-sm min-h-[44px]"
                             >
-                                Unlock
+                                Set
                             </button>
                         </div>
-                    )}
-                </div>
+                    </div>
+                </PlusSectionGate>
+
+                {/* Career Stage & Lock (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Career Stage & Lock"
+                    description="Switch between Smash, Neutral, and Flop eras or lock your current era."
+                    onUpgrade={openPaywall}
+                >
+                    <div className="rm-bubble-card p-5 space-y-3.5">
+                        <h2 className="text-lg font-black text-white">Career Stage & Lock</h2>
+                        <div className="grid grid-cols-3 gap-2.5">
+                            <button
+                                onClick={() => dispatch({ type: 'SET_CAREER_STAGE', payload: { stage: 'smash', artistId: activeArtistId } })}
+                                className={`font-black px-3 py-2.5 text-xs sm:text-sm min-h-[44px] ${
+                                    activeArtistData.careerStage === 'smash'
+                                        ? 'rm-bubble-btn bg-gradient-to-r from-emerald-500 to-green-500 text-white'
+                                        : 'rm-bubble-btn-soft bg-[#2e1627] hover:bg-[#3a1c31] text-rose-100/80'
+                                }`}
+                            >
+                                Smash Era
+                            </button>
+                            <button
+                                onClick={() => dispatch({ type: 'SET_CAREER_STAGE', payload: { stage: 'neutral', artistId: activeArtistId } })}
+                                className={`font-black px-3 py-2.5 text-xs sm:text-sm min-h-[44px] ${
+                                    !activeArtistData.careerStage || activeArtistData.careerStage === 'neutral'
+                                        ? 'rm-bubble-btn bg-gradient-to-r from-rose-400 to-pink-500 text-white'
+                                        : 'rm-bubble-btn-soft bg-[#2e1627] hover:bg-[#3a1c31] text-rose-100/80'
+                                }`}
+                            >
+                                Neutral Era
+                            </button>
+                            <button
+                                onClick={() => dispatch({ type: 'SET_CAREER_STAGE', payload: { stage: 'flop', artistId: activeArtistId } })}
+                                className={`font-black px-3 py-2.5 text-xs sm:text-sm min-h-[44px] ${
+                                    activeArtistData.careerStage === 'flop'
+                                        ? 'rm-bubble-btn bg-gradient-to-r from-rose-600 to-red-600 text-white'
+                                        : 'rm-bubble-btn-soft bg-[#2e1627] hover:bg-[#3a1c31] text-rose-100/80'
+                                }`}
+                            >
+                                Flop Era
+                            </button>
+                        </div>
+                        <div className="rm-bubble-subcard flex items-center justify-between p-3.5 gap-3">
+                            <div>
+                                <p className="font-extrabold text-sm text-white">Flop Era Lock</p>
+                                <p className="text-xs font-semibold text-rose-100/65">Prevent ever entering a flop era.</p>
+                            </div>
+                            <button
+                                onClick={() => dispatch({ type: 'TOGGLE_FLOP_ERA_LOCK', payload: { artistId: activeArtistId } })}
+                                className={`w-16 h-9 rounded-full p-1 transition-colors border-2 border-white/15 shrink-0 ${activeArtistData.flopEraLock ? 'bg-rose-500' : 'bg-[#2e1627]'}`}
+                            >
+                                <span className={`block w-6 h-6 rounded-full bg-white shadow-md transform transition-transform ${activeArtistData.flopEraLock ? 'translate-x-7' : ''}`} />
+                            </button>
+                        </div>
+                        <div className="rm-bubble-subcard flex items-center justify-between p-3.5 gap-3">
+                            <div>
+                                <p className="font-extrabold text-sm text-white">Stuck on Era (Era Lock)</p>
+                                <p className="text-xs font-semibold text-rose-100/65">Freeze your current era so it never changes automatically during weekly progression.</p>
+                            </div>
+                            <button
+                                onClick={() => dispatch({ type: 'TOGGLE_ERA_LOCK', payload: { artistId: activeArtistId } })}
+                                className={`w-16 h-9 rounded-full p-1 transition-colors border-2 border-white/15 shrink-0 ${activeArtistData.eraLock || activeArtistData.stuckOnEra ? 'bg-amber-400' : 'bg-[#2e1627]'}`}
+                            >
+                                <span className={`block w-6 h-6 rounded-full bg-white shadow-md transform transition-transform ${activeArtistData.eraLock || activeArtistData.stuckOnEra ? 'translate-x-7' : ''}`} />
+                            </button>
+                        </div>
+                    </div>
+                </PlusSectionGate>
+
+                {/* Contract Shredder (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Contract Shredder"
+                    description="Instantly get out of your current label contract without paying breach penalties."
+                    onUpgrade={openPaywall}
+                >
+                    <div className="rm-bubble-card p-5 space-y-3">
+                        <h2 className="text-lg font-black text-rose-300">Contract Shredder</h2>
+                        <p className="text-sm font-semibold text-rose-100/70">Instantly get out of your current label contract without paying breach penalties.</p>
+                        <button
+                            onClick={() => dispatch({ type: 'SHRED_CONTRACT' })}
+                            disabled={!activeArtistData.contract}
+                            className={`w-full py-3.5 font-black text-sm min-h-[44px] ${
+                                activeArtistData.contract
+                                    ? 'rm-bubble-btn bg-gradient-to-r from-rose-500 to-red-500 text-white'
+                                    : 'rm-bubble-btn-soft bg-[#261421] text-rose-200/35 cursor-not-allowed'
+                            }`}
+                        >
+                            {activeArtistData.contract ? 'SHRED CONTRACT' : 'NO ACTIVE CONTRACT'}
+                        </button>
+                    </div>
+                </PlusSectionGate>
+
+                {/* Fork n' Pitch Review Editor (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Fork n’ Pitch Review Editor"
+                    description="Edit Fork n’ Pitch review scores and review write-ups for your releases."
+                    onUpgrade={openPaywall}
+                >
+                    <div className="rm-bubble-card p-5 space-y-3">
+                        <h2 className="text-lg font-black text-white">Fork n’ Pitch Review Editor</h2>
+                        <p className="text-sm font-semibold text-rose-100/70">Edit the Fork n’ Pitch review score and summary for your releases.</p>
+                        <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+                            {activeArtistData.releases.filter(r => r.review).map(release => (
+                                <div key={release.id} className="rm-bubble-subcard p-3.5 space-y-2.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-extrabold text-sm text-white truncate">{release.title}</span>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <input
+                                                type="number"
+                                                step="0.1"
+                                                min="0"
+                                                max="10"
+                                                defaultValue={release.review?.score || 0}
+                                                onBlur={(e) => {
+                                                    const val = parseFloat(e.target.value);
+                                                    if (!isNaN(val)) {
+                                                        dispatch({ type: 'UPDATE_RELEASE_REVIEW_SCORE', payload: { releaseId: release.id, score: val } });
+                                                    }
+                                                }}
+                                                className="rm-bubble-input w-16 px-2 py-1.5 text-center font-mono font-bold text-sm text-white"
+                                            />
+                                            <span className="text-rose-200/65 text-xs font-bold">/ 10</span>
+                                        </div>
+                                    </div>
+                                    <textarea
+                                        rows={2}
+                                        defaultValue={release.review?.text || ''}
+                                        onBlur={(e) => {
+                                            dispatch({
+                                                type: 'UPDATE_RELEASE_REVIEW_SCORE',
+                                                payload: {
+                                                    releaseId: release.id,
+                                                    score: release.review?.score ?? 0,
+                                                    text: e.target.value,
+                                                },
+                                            });
+                                        }}
+                                        placeholder="Edit Fork n’ Pitch review text..."
+                                        className="rm-bubble-input w-full px-3 py-2 text-xs font-semibold text-rose-50 placeholder-rose-200/35"
+                                    />
+                                </div>
+                            ))}
+                            {activeArtistData.releases.filter(r => r.review).length === 0 && (
+                                <p className="text-sm font-semibold text-rose-200/50">No reviewed releases yet.</p>
+                            )}
+                        </div>
+                    </div>
+                </PlusSectionGate>
+
+                {/* Edit Unreleased Song Quality (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Edit Unreleased Song Quality"
+                    description="Adjust quality and traits for unreleased tracks."
+                    onUpgrade={openPaywall}
+                >
+                    <div className="rm-bubble-card p-5 space-y-3">
+                        <h2 className="text-lg font-black text-white">Edit Unreleased Song Quality</h2>
+                        {unreleasedSongs.length > 0 ? (
+                            <div className="space-y-2.5">
+                                {unreleasedSongs.map(song => (
+                                    <QualityEditor key={song.id} song={song} />
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-sm font-semibold text-rose-200/50">No unreleased songs to edit.</p>
+                        )}
+                    </div>
+                </PlusSectionGate>
+
+                {/* Sign With Any Label (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Sign With Any Label"
+                    description="Instantly sign a 3-year, 3-album deal with any label, regardless of requirements."
+                    onUpgrade={openPaywall}
+                >
+                    <div className="rm-bubble-card p-5 space-y-3">
+                        <h2 className="text-lg font-black text-white">Sign With Any Label</h2>
+                        <p className="text-sm font-semibold text-rose-100/70">Instantly sign a 3-year, 3-album deal with any label, regardless of requirements.</p>
+                        <div className="grid grid-cols-2 gap-3 pt-1">
+                            {LABELS.map(label => (
+                                <button
+                                    key={label.id}
+                                    onClick={() => dispatch({ type: 'PRO_SIGN_LABEL', payload: { labelId: label.id } })}
+                                    className="rm-bubble-subcard p-3 hover:bg-white/10 disabled:opacity-50 flex flex-col items-center justify-center text-center transition-all active:scale-95 min-h-[44px]"
+                                    disabled={contract?.labelId === label.id && !contract.isCustom}
+                                >
+                                    <div className="w-full py-2 px-2.5 rounded-2xl bg-white flex items-center justify-center mb-1.5 shadow-sm">
+                                        <span className="text-zinc-900 font-black text-xs leading-tight text-center">{label.name}</span>
+                                    </div>
+                                    <p className="font-extrabold text-xs text-rose-100">{label.name}</p>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </PlusSectionGate>
+
+                {/* Choose Feature Requests (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Choose Feature Requests"
+                    description="Send feature requests to any NPC artist or add custom feature collaborators."
+                    onUpgrade={openPaywall}
+                >
+                    <div className="space-y-5">
+                        <NpcFeatureRequestSender />
+                        <CustomFeatureBuilder />
+                    </div>
+                </PlusSectionGate>
+
+                {/* Add Custom NPCs (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Add Custom NPCs"
+                    description="Create custom NPC artists with custom artwork and debut singles."
+                    onUpgrade={openPaywall}
+                >
+                    <CustomNpcBuilder />
+                </PlusSectionGate>
+
+                {/* Edit NPCs and Their Releases (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Edit NPCs and Their Releases"
+                    description="Customize NPC release titles, album/song artwork, avatars, and fan account names."
+                    onUpgrade={openPaywall}
+                >
+                    <div className="space-y-5">
+                        <NpcReleasesEditor uniqueNpcArtists={uniqueNpcArtists} />
+
+                        {/* Edit NPC Album/Song Covers */}
+                        <div className="rm-bubble-card p-5 space-y-3">
+                            <h2 className="text-lg font-black text-white">Edit NPC Album/Song Covers</h2>
+                            <p className="text-sm font-semibold text-rose-100/70">Change the cover art for NPC artists. This will apply to their new releases and some charts.</p>
+                            <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                                {uniqueNpcArtists.map(artistName => (
+                                    <div key={artistName} className="rm-bubble-subcard p-2.5 flex items-center gap-3.5">
+                                        <label htmlFor={`npc-cover-upload-${artistName}`} className="cursor-pointer group relative shrink-0">
+                                            <img src={getArtistImage(artistName, gameState.npcImages?.[artistName], false)} alt={artistName} className="w-12 h-12 rounded-2xl object-cover border-2 border-white/15" />
+                                            <div className="absolute inset-0 bg-black/60 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                            </div>
+                                        </label>
+                                        <input
+                                            id={`npc-cover-upload-${artistName}`}
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={async (e) => {
+                                                if (e.target.files && e.target.files[0]) {
+                                                    const file = e.target.files[0];
+                                                    const url = await storeUploadedImageInVault(file, { maxWidth: 512, maxHeight: 512 });
+                                                    dispatch({ type: 'UPDATE_NPC_COVER', payload: { artistName, newCover: url } });
+                                                }
+                                            }}
+                                        />
+                                        <div className="flex-grow">
+                                            <p className="font-extrabold text-sm text-white">{artistName}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Edit NPC Avatars */}
+                        <div className="rm-bubble-card p-5 space-y-3">
+                            <h2 className="text-lg font-black text-white">Edit NPC Avatars</h2>
+                            <p className="text-sm font-semibold text-rose-100/70">Change the profile pictures for fan accounts, media, and haters.</p>
+                            <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                                {activeArtistData.xUsers
+                                    .filter(user => !user.isPlayer)
+                                    .map(user => (
+                                        <div key={user.id} className="rm-bubble-subcard p-2.5 flex items-center gap-3.5">
+                                            <label htmlFor={`avatar-upload-${user.id}`} className="cursor-pointer group relative shrink-0">
+                                                <img src={user.avatar} alt={user.name} className="w-12 h-12 rounded-full object-cover border-2 border-white/15" />
+                                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    </svg>
+                                                </div>
+                                            </label>
+                                            <input
+                                                id={`avatar-upload-${user.id}`}
+                                                type="file"
+                                                accept="image/*"
+                                                className="hidden"
+                                                onChange={async (e) => {
+                                                    if (e.target.files && e.target.files[0]) {
+                                                        const file = e.target.files[0];
+                                                        const url = await storeUploadedImageInVault(file, { maxWidth: 512, maxHeight: 512 });
+                                                        dispatch({ type: 'UPDATE_NPC_AVATAR', payload: { userId: user.id, newAvatar: url } });
+                                                    }
+                                                }}
+                                            />
+                                            <div className="flex-grow min-w-0">
+                                                <p className="font-extrabold text-sm text-white truncate">{user.name}</p>
+                                                <p className="text-xs font-semibold text-rose-200/60 truncate">@{user.username}</p>
+                                            </div>
+                                        </div>
+                                    ))
+                                }
+                            </div>
+                        </div>
+
+                        {/* Edit Fan Account Names */}
+                        <div className="rm-bubble-card p-5 space-y-3">
+                            <h2 className="text-lg font-black text-white">Edit Fan Account Names</h2>
+                            <p className="text-sm font-semibold text-rose-100/70">Change the display names and usernames for generic fan and hater accounts.</p>
+                            <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+                                {editableFanAccounts.map(user => (
+                                    <NpcUserEditor key={user.id} user={user} />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </PlusSectionGate>
+
+                {/* Custom Award Show Builder (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Custom Award Show Builder"
+                    description="Create your own award show, define categories, and pick the winners."
+                    onUpgrade={openPaywall}
+                >
+                    <CustomAwardShowBuilder />
+                </PlusSectionGate>
+
+                {/* Admin Panel */}
+                {adminActive && (
+                    <div className="rm-bubble-card p-5 space-y-3 border-2 border-pink-400/30">
+                        <h2 className="text-lg font-black text-pink-300">Admin Panel</h2>
+                        {isAdminUnlocked ? (
+                            <div className="text-center py-4">
+                                <p className="font-bold text-rose-100">Admin features coming soon.</p>
+                            </div>
+                        ) : (
+                            <div className="flex gap-2.5">
+                                <input
+                                    type="password"
+                                    value={adminCode}
+                                    onChange={e => setAdminCode(e.target.value)}
+                                    placeholder="Enter secret code..."
+                                    className="rm-bubble-input w-full px-3.5 py-2.5 text-sm font-bold text-white placeholder-rose-200/35"
+                                />
+                                <button
+                                    onClick={handleAdminUnlock}
+                                    className="rm-bubble-btn bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white font-black px-5 text-sm shrink-0 min-h-[44px]"
+                                >
+                                    Unlock
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                )}
             </main>
         </div>
     );

@@ -20,6 +20,7 @@ import {
 import { getBillboardFormula, getEraConfiguration } from "./eraUtils";
 import { computeFeatureToNpcWeeklyStreams } from "./npcStreamingTiers";
 import { calculateYouTubeViews } from "./youtubeViews";
+import { canUsePlus } from "./redmicPlus";
 
 export interface Hot100PredictionEntry {
   rank: number;
@@ -52,7 +53,7 @@ const SUPERSTAR_KEYS = [
 ] as const;
 
 const getHypeCapForPrediction = (artistData: ArtistData): number => {
-  if (artistData.redMicPro?.unlocked && artistData.redMicPro.hypeMode === "locked") {
+  if (canUsePlus(artistData) && artistData.redMicPro?.hypeMode === "locked") {
     return 1000;
   }
   return 100;
@@ -293,7 +294,7 @@ export function predictNextHot100(
     else if (difficulty === "extreme") hypeDecay = 5;
 
     const newHype =
-      artistData.redMicPro?.unlocked && artistData.redMicPro.hypeMode === "locked"
+      canUsePlus(artistData) && artistData.redMicPro?.hypeMode === "locked"
         ? 1000
         : Math.max(0, Math.min(getHypeCapForPrediction(artistData), (artistData.hype || 0) - hypeDecay));
 

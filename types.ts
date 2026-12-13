@@ -3287,7 +3287,7 @@ export type GameAction =
   | { type: "TOGGLE_CRYPTO_UTILITY"; payload: { utility: "merch" | "tickets" | "fanClub" | "voting" } }
   | { type: "RUGPULL_CRYPTO" }
   | { type: "UPDATE_CUSTOM_IMAGES"; payload: Record<string, string> }
-  | { type: "UPDATE_RELEASE_REVIEW_SCORE"; payload: { releaseId: string; score: number } }
+  | { type: "UPDATE_RELEASE_REVIEW_SCORE"; payload: { releaseId: string; score: number; text?: string; reviewer?: string } }
   | { type: "SHRED_CONTRACT" }
   | { type: "SET_CAREER_STAGE"; payload: { stage: 'neutral' | 'flop' | 'smash'; artistId?: string } }
   | { type: "TOGGLE_FLOP_ERA_LOCK"; payload?: { artistId?: string } }
@@ -4266,6 +4266,35 @@ export type GameAction =
       payload: {
         relationshipId: string;
         requestedCustody: "player_primary" | "joint_50_50" | "partner_primary";
+      };
+    }
+  | {
+      type: "ADD_CUSTOM_NPC";
+      payload: {
+        name: string;
+        genre: string;
+        coverArt?: string;
+        debutSongTitle?: string;
+        basePopularity?: number;
+        featureCost?: number;
+      };
+    }
+  | {
+      type: "UPDATE_NPC_SONG";
+      payload: {
+        uniqueId: string;
+        title?: string;
+        basePopularity?: number;
+        coverArt?: string;
+      };
+    }
+  | {
+      type: "UPDATE_NPC_ALBUM";
+      payload: {
+        uniqueId: string;
+        title?: string;
+        salesPotential?: number;
+        coverArt?: string;
       };
     };
 export interface PodcastEpisode {

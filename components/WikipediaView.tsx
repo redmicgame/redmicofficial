@@ -4,6 +4,7 @@ import { LABELS } from '../constants';
 import { GoogleGenAI } from '@google/genai';
 import { Release, GameDate, Song, Video } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
+import { canUsePlus } from '../utils/redmicPlus';
 
 const getAI = () => {
   const key = process.env.API_KEY;
@@ -282,7 +283,7 @@ export const WikipediaView: React.FC = () => {
         let finalSections = autoSections;
 
         // Optionally refine with Gemini if online and unlocked
-        if (!gameState.offlineMode && activeArtistData?.redMicPro?.unlocked) {
+        if (!gameState.offlineMode && canUsePlus(activeArtistData)) {
           try {
             const prompt = `Write a clean Wikipedia lead section for the album "${release.title}" by "${artistName}".
 Information:

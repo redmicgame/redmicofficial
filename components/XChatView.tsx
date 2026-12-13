@@ -6,6 +6,7 @@ import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import PlusCircleIcon from './icons/PlusCircleIcon';
 import HeartIcon from './icons/HeartIcon';
 import { GoogleGenAI } from '@google/genai';
+import { canUsePlus } from '../utils/redmicPlus';
 
 const getAI = () => {
     const key = process.env.API_KEY;
@@ -98,7 +99,7 @@ const XChatView: React.FC = () => {
                 : `You are a die-hard fan of the music artist ${activeArtist?.name}. Your username is ${replier.name}. You are direct messaging them. Be respectful but very excited. Use casual, lowercase internet slang.`;
     
             let aiReplyText = '';
-            if (gameState.offlineMode || !activeArtistData?.redMicPro?.unlocked) {
+            if (gameState.offlineMode || !canUsePlus(activeArtistData)) {
                 const genericReplies = [
                     "Interesting...", 
                     "Wow!", 

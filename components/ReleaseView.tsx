@@ -6,6 +6,7 @@ import { storeUploadedImageInVault } from '../db/db';
 import type { Release, ReleaseType, Song, LabelSubmission } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import { LABELS } from '../constants';
+import { canUsePlus, usePlus } from '../utils/redmicPlus';
 
 const QualityBadge: React.FC<{ quality: number; showNumber: boolean }> = ({ quality, showNumber }) => {
     const getQualityColor = () => {
@@ -140,7 +141,9 @@ const ReleaseView: React.FC = () => {
     }, [baseAlbum, songs]);
 
     if (!activeArtistData || !activeArtist) return null;
-    const { contract, customLabels, redMicPro } = activeArtistData;
+    usePlus();
+    const { contract, customLabels } = activeArtistData;
+    const canSeeQuality = canUsePlus(activeArtistData);
 
     const handleToggleSong = (songId: string) => {
         if (leadSingles.find(s => s.id === songId)) {
@@ -416,8 +419,8 @@ const ReleaseView: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="flex flex-col items-center">
-                                        <QualityBadge quality={song.quality} showNumber={redMicPro.unlocked} />
-                                        {redMicPro.unlocked && (song as any).trait && (
+                                        <QualityBadge quality={song.quality} showNumber={canSeeQuality} />
+                                        {canSeeQuality && (song as any).trait && (
                                             <span className="text-[9px] text-zinc-400 mt-1 uppercase font-bold text-center leading-tight max-w-[60px]">{(song as any).trait === 'TikTok Hit' ? 'TocTic Hit' : (song as any).trait}</span>
                                         )}
                                     </div>

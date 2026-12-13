@@ -8,6 +8,7 @@ import type { Song } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import { AutoWriteTracklistPreview, type AutoWriteTrack } from './AutoWriteTracklistPreview';
 import { Camera, Upload } from 'lucide-react';
+import { canUsePlus, usePlus } from '../utils/redmicPlus';
 
 const MultiSelect = ({ options, selected, onChange, placeholder, max = 5 }: { options: string[], selected: string[], onChange: (val: string[]) => void, placeholder: string, max?: number }) => {
     const [isOpen, setIsOpen] = React.useState(false);
@@ -46,6 +47,7 @@ const MultiSelect = ({ options, selected, onChange, placeholder, max = 5 }: { op
 
 const StudioView: React.FC = () => {
     const { gameState, dispatch, activeArtist, activeArtistData, group, allPlayerArtists } = useGame();
+    usePlus();
     
     const [mode, setMode] = useState<'single' | 'remixPack' | 'rerecord' | 'remaster' | 'autoWrite' | 'liveAlbum'>('single');
     const [liveAlbumTourId, setLiveAlbumTourId] = useState('');
@@ -624,7 +626,7 @@ const StudioView: React.FC = () => {
                                 <option key={name} value={name}>{name}</option>
                             ))}
                         </select>
-                        {activeArtistData.redMicPro?.unlocked && (
+                        {canUsePlus(activeArtistData) && (
                             <div className="flex gap-2 w-full sm:w-auto">
                                 <input 
                                     type="text" 
@@ -644,7 +646,7 @@ const StudioView: React.FC = () => {
                         )}
                     </div>
                 )}
-                {activeArtistData.redMicPro?.unlocked && state.length > 0 && (
+                {canUsePlus(activeArtistData) && state.length > 0 && (
                     <div className="mt-2 text-xs text-zinc-400">
                         <div className="flex flex-wrap gap-2 mt-1">
                             {state.filter(item => !options.includes(item)).map(item => (
