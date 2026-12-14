@@ -409,7 +409,7 @@ const SpotifyView: React.FC = () => {
     const popularSongsToShow = is2016_2017 ? top5Songs : (isPopularExpanded ? topSongs : top5Songs);
 
     const popularReleases = (() => {
-        const isFeature = (r: Release) => r.type !== 'Live Album' && (r.isFeatureToNpc || r.songIds.some(id => songs.find(s => s.id === id)?.isFeatureToNpc));
+        const isFeature = (r: Release) => Boolean(r.isFeatureToNpc) || (r.type === 'Single' && r.songIds.some(id => songs.find(s => s.id === id)?.isFeatureToNpc));
         const isExclusiveToOther = (r: Release) => r.isExclusive && r.exclusiveTo && r.exclusiveTo !== 'Spotify' && !r.exclusivePlatforms?.includes('Spotify');
         const availableReleases = releases.filter(r => !r.isTakenDown && !r.soundtrackInfo && !isFeature(r) && !isExclusiveToOther(r) && r.songIds.some(id => songs.find(s => s.id === id)?.isAvailableOnStreaming === true));
 

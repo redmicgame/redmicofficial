@@ -574,16 +574,28 @@ const CatalogView: React.FC = () => {
     const releasedSingles = useMemo(() => {
         const merch = activeArtistData?.merch ?? [];
         return songsForArtist
-            .filter(s => {
-                const release = allReleases.find(r => r.id === s.releaseId);
-                return s.isReleased && release?.type === 'Single';
-            })
             .map(s => {
+                const release = allReleases.find(r => r.id === s.releaseId);
+                const postAlbumSingleRel = allReleases.find(
+                    r => r.type === 'Single' && r.isPostAlbumSingle && r.songIds.includes(s.id)
+                );
+                const isDirectSingle = release?.type === 'Single';
+                if (!s.isReleased || (!isDirectSingle && !postAlbumSingleRel)) {
+                    return null;
+                }
+                const singleReleaseId = isDirectSingle ? s.releaseId : postAlbumSingleRel?.id;
                 const merchUnits = merch
-                    .filter(m => m.releaseId === s.releaseId)
+                    .filter(m => m.releaseId === singleReleaseId)
                     .reduce((sum, m) => sum + (m.unitsSold || 0), 0);
-                return { ...s, streams: s.streams, sales: (s.sales || 0) + merchUnits };
+                return {
+                    ...s,
+                    streams: s.streams,
+                    sales: (s.sales || 0) + merchUnits,
+                    _singleReleaseId: singleReleaseId,
+                    _singleCoverArt: postAlbumSingleRel?.coverArt || s.coverArt,
+                };
             })
+            .filter((s): s is NonNullable<typeof s> => s !== null)
             .sort((a, b) => ((b.streams || 0) + (b.sales || 0) * 150) - ((a.streams || 0) + (a.sales || 0) * 150));
     }, [songsForArtist, allReleases, activeArtistData?.merch]);
     
@@ -940,7 +952,7 @@ const CatalogView: React.FC = () => {
                                         <div className="flex flex-col gap-2">
                                             <div className="flex items-center gap-4">
                                                 <div onClick={() => document.getElementById(`cover-upload-single-${song.id}`)?.click()} className="cursor-pointer group relative flex-shrink-0">
-                                                    <img src={song.coverArt} alt={song.title} loading="lazy" decoding="async" className="w-20 h-20 rounded-md object-cover"/>
+                                                    <img src={song._singleCoverArt || song.coverArt} alt={song.title} loading="lazy" decoding="async" className="w-20 h-20 rounded-md object-cover"/>
                                                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-md">
                                                         <span className="text-white text-xs font-bold">Change</span>
                                                     </div>
@@ -950,8 +962,8 @@ const CatalogView: React.FC = () => {
                                                         className="hidden"
                                                         accept="image/*"
                                                         onChange={(e) => {
-                                                            if (song.releaseId) {
-                                                                handleCoverArtChange(e, song.releaseId);
+                                                            if (song._singleReleaseId) {
+                                                                handleCoverArtChange(e, song._singleReleaseId);
                                                             } else {
                                                                 handleSongCoverArtChange(song.id, e);
                                                             }

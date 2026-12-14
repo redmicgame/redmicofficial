@@ -390,6 +390,8 @@ export interface Release {
   hasTweetedFirstWeekSalesLeaderboard?: boolean;
   hasTweetedPopBaseAlbumCard?: boolean;
   albumCritic?: AlbumCriticData;
+  isPostAlbumSingle?: boolean;
+  parentReleaseId?: string;
 }
 
 export interface AlbumCriticPublicationReview {

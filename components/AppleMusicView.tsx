@@ -605,7 +605,7 @@ const AppleMusicView: React.FC = () => {
         }
 
         const { songs, releases, videos } = activeArtistData;
-        const isFeature = (r: Release) => r.type !== 'Live Album' && (r.isFeatureToNpc || r.songIds.some(id => songs.find(s => s.id === id)?.isFeatureToNpc));
+        const isFeature = (r: Release) => Boolean(r.isFeatureToNpc) || (r.type === 'Single' && r.songIds.some(id => songs.find(s => s.id === id)?.isFeatureToNpc));
         const isExclusiveToOther = (r: Release) => r.isExclusive && r.exclusiveTo && r.exclusiveTo !== 'Apple Music' && !r.exclusivePlatforms?.includes('Apple Music');
         const availableReleases = releases.filter(r => !r.isTakenDown && !r.soundtrackInfo && !isFeature(r) && !isExclusiveToOther(r) && r.songIds.some(id => songs.find(s => s.id === id)?.isAvailableOnStreaming === true));
 

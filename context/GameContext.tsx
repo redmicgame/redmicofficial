@@ -3910,6 +3910,16 @@ The Red Mic Team`,
                     if (sub.release.isWaterfall && sub.release.waterfallOldSongId && s.id === sub.release.waterfallOldSongId && s.id !== sub.release.songIds[0]) {
                       return s;
                     }
+                    const existingParentRelease =
+                      sub.release.type === "Single" && (sub.release.isPostAlbumSingle || s.isReleased)
+                        ? artistData.releases.find(
+                            (r) =>
+                              r.id !== sub.release.id &&
+                              (r.type === "Album" || r.type === "Album (Deluxe)" || r.type === "EP") &&
+                              (r.id === (sub.release.parentReleaseId || s.releaseId) || r.songIds.includes(s.id)),
+                          )
+                        : undefined;
+                    const isPostAlbumSingleDrop = Boolean(sub.release.isPostAlbumSingle || existingParentRelease);
                     const isNewDeluxeTrack = sub.release.standardEditionId
                       ? !baseAlbumSongs.includes(s.id)
                       : true;
@@ -3921,13 +3931,19 @@ The Red Mic Team`,
                     return {
                       ...s,
                       isReleased: true,
-                      releaseId: sub.release.type === "Compilation" ? s.releaseId : sub.release.id,
-                      isExclusive: isExcl,
-                      exclusiveTo: exclTo,
-                      exclusivePlatforms: isTrackItunesExcl ? ['iTunes'] : (isNewDeluxeTrack ? (sub.release.exclusivePlatforms ?? s.exclusivePlatforms) : s.exclusivePlatforms),
-                      isAvailableOnStreaming: isTrackItunesExcl || isTrackOtherExcl
-                        ? false
-                        : s.isAvailableOnStreaming !== undefined ? s.isAvailableOnStreaming : true,
+                      releaseId: (sub.release.type === "Compilation" || isPostAlbumSingleDrop)
+                        ? (existingParentRelease?.id || s.releaseId)
+                        : sub.release.id,
+                      isExclusive: isPostAlbumSingleDrop ? s.isExclusive : isExcl,
+                      exclusiveTo: isPostAlbumSingleDrop ? s.exclusiveTo : exclTo,
+                      exclusivePlatforms: isPostAlbumSingleDrop
+                        ? s.exclusivePlatforms
+                        : (isTrackItunesExcl ? ['iTunes'] : (isNewDeluxeTrack ? (sub.release.exclusivePlatforms ?? s.exclusivePlatforms) : s.exclusivePlatforms)),
+                      isAvailableOnStreaming: isPostAlbumSingleDrop
+                        ? (s.isAvailableOnStreaming !== undefined ? s.isAvailableOnStreaming : true)
+                        : (isTrackItunesExcl || isTrackOtherExcl
+                          ? false
+                          : s.isAvailableOnStreaming !== undefined ? s.isAvailableOnStreaming : true),
                       streams: isTrackItunesExcl ? 0 : s.streams,
                       lastWeekStreams: isTrackItunesExcl ? 0 : s.lastWeekStreams,
                       actualLastWeekStreams: isTrackItunesExcl ? 0 : s.actualLastWeekStreams,
@@ -9694,17 +9710,37 @@ The Jeenius Team`,
                   if (release.isWaterfall && release.waterfallOldSongId && s.id === release.waterfallOldSongId && s.id !== release.songIds[0]) {
                     return s;
                   }
+                  const existingParentRelease =
+                    release.type === "Single" && (release.isPostAlbumSingle || s.isReleased)
+                      ? artistData.releases.find(
+                          (r) =>
+                            r.id !== release.id &&
+                            (r.type === "Album" || r.type === "Album (Deluxe)" || r.type === "EP") &&
+                            (r.id === (release.parentReleaseId || s.releaseId) || r.songIds.includes(s.id)),
+                        )
+                      : undefined;
+                  const isPostAlbumSingleDrop = Boolean(release.isPostAlbumSingle || existingParentRelease);
                   return {
                     ...s,
                     isReleased: true,
                     isVaulted: false,
-                    releaseId: release.type === "Compilation" ? s.releaseId : release.id,
+                    releaseId: (release.type === "Compilation" || isPostAlbumSingleDrop)
+                      ? (existingParentRelease?.id || s.releaseId)
+                      : release.id,
                     coverArt:
-                      release.type === "Single" ? release.coverArt : s.coverArt,
-                    isExclusive: isRelItunesExcl || isRelOtherExcl ? true : (release.isExclusive ?? s.isExclusive),
-                    exclusiveTo: isRelItunesExcl ? 'iTunes' : (release.exclusiveTo ?? s.exclusiveTo),
-                    exclusivePlatforms: isRelItunesExcl ? ['iTunes'] : (release.exclusivePlatforms ?? s.exclusivePlatforms),
-                    isAvailableOnStreaming: isRelItunesExcl || isRelOtherExcl ? false : (s.isAvailableOnStreaming !== undefined ? s.isAvailableOnStreaming : true),
+                      (release.type === "Single" && !isPostAlbumSingleDrop) ? release.coverArt : s.coverArt,
+                    isExclusive: isPostAlbumSingleDrop
+                      ? s.isExclusive
+                      : (isRelItunesExcl || isRelOtherExcl ? true : (release.isExclusive ?? s.isExclusive)),
+                    exclusiveTo: isPostAlbumSingleDrop
+                      ? s.exclusiveTo
+                      : (isRelItunesExcl ? 'iTunes' : (release.exclusiveTo ?? s.exclusiveTo)),
+                    exclusivePlatforms: isPostAlbumSingleDrop
+                      ? s.exclusivePlatforms
+                      : (isRelItunesExcl ? ['iTunes'] : (release.exclusivePlatforms ?? s.exclusivePlatforms)),
+                    isAvailableOnStreaming: isPostAlbumSingleDrop
+                      ? (s.isAvailableOnStreaming !== undefined ? s.isAvailableOnStreaming : true)
+                      : (isRelItunesExcl || isRelOtherExcl ? false : (s.isAvailableOnStreaming !== undefined ? s.isAvailableOnStreaming : true)),
                     streams: isRelItunesExcl ? 0 : s.streams,
                     lastWeekStreams: isRelItunesExcl ? 0 : s.lastWeekStreams,
                     actualLastWeekStreams: isRelItunesExcl ? 0 : s.actualLastWeekStreams,
@@ -9712,9 +9748,12 @@ The Jeenius Team`,
                       release.type === "Single"
                         ? (s.promoBoostWeeks || 0) + 4
                         : s.promoBoostWeeks,
-                    rightsSoldPercent:
-                      rightsSoldPercent > 0 ? rightsSoldPercent : undefined,
-                    rightsOwnerLabelId: rightsOwnerLabelId,
+                    rightsSoldPercent: isPostAlbumSingleDrop
+                      ? (s.rightsSoldPercent ?? (rightsSoldPercent > 0 ? rightsSoldPercent : undefined))
+                      : (rightsSoldPercent > 0 ? rightsSoldPercent : undefined),
+                    rightsOwnerLabelId: isPostAlbumSingleDrop
+                      ? (s.rightsOwnerLabelId ?? rightsOwnerLabelId)
+                      : rightsOwnerLabelId,
                     waterfallSource: (wfOldSongRel && s.id === release.songIds[0])
                       ? {
                           oldSongId: wfOldSongRel.id,
@@ -10623,7 +10662,14 @@ Nominations will be revealed in Week 13.
               currentCertString &&
               currentCertString !== song.lastCertification
             ) {
-              if (song.releaseId) albumsWithNewCerts.add(song.releaseId);
+              const parentProject = artistData.releases.find(
+                (r) => r.type !== "Single" && (r.id === song.releaseId || r.songIds.includes(song.id)),
+              );
+              if (parentProject) {
+                albumsWithNewCerts.add(parentProject.id);
+              } else if (song.releaseId) {
+                albumsWithNewCerts.add(song.releaseId);
+              }
               const country = Math.random() > 0.5 ? "UK" : "US";
               const postContent = `${artistProfile.name}'s "${song.title}" is now certified ${currentCertString} in the ${country}.`;
 
@@ -10794,7 +10840,7 @@ We would like to invite you to perform at a special Greenify Billions Club conce
               albumsWithNewCerts.forEach(releaseId => {
                   const release = artistData.releases.find(r => r.id === releaseId);
                   if (release) {
-                      const albumTracks = artistData.songs.filter(s => s.releaseId === releaseId).sort((a, b) => b.streams - a.streams);
+                      const albumTracks = artistData.songs.filter(s => release.songIds.includes(s.id) || s.releaseId === releaseId).sort((a, b) => b.streams - a.streams);
                       const rawAlbumStreams = albumTracks.reduce((sum, s) => sum + s.streams, 0);
                       const rawAlbumSales = albumTracks.reduce((sum, s) => sum + (s.sales || 0), 0);
                       const albumEffectiveStreams = Math.max(0, rawAlbumStreams - (release.preReleaseStreams || 0));
@@ -22654,17 +22700,20 @@ The Tonight Show Team`;
                   }
                 : r,
             ),
-            songs: activeData.songs.map((s) =>
-              s.releaseId === action.payload.releaseId
-                ? {
-                    ...s,
-                    isTakenDown: false,
-                    isAvailableOnStreaming: true,
-                    rightsSoldPercent: 0,
-                    rightsOwnerLabelId: undefined,
-                  }
-                : s,
-            ),
+            songs: (() => {
+              const targetRel = activeData.releases.find((r) => r.id === action.payload.releaseId);
+              return activeData.songs.map((s) =>
+                s.releaseId === action.payload.releaseId || targetRel?.songIds.includes(s.id)
+                  ? {
+                      ...s,
+                      isTakenDown: false,
+                      isAvailableOnStreaming: true,
+                      rightsSoldPercent: 0,
+                      rightsOwnerLabelId: undefined,
+                    }
+                  : s,
+              );
+            })(),
           },
         },
       };
@@ -23049,16 +23098,18 @@ The Tonight Show Team`;
         activeData.money -= fine;
 
         const takenDownReleaseIds = new Set<string>();
+        const takenDownSongIds = new Set<string>();
         activeData.releases = activeData.releases.map((release) => {
           if (release.releasingLabel?.name === label.name) {
             takenDownReleaseIds.add(release.id);
+            release.songIds.forEach((sid) => takenDownSongIds.add(sid));
             return { ...release, isTakenDown: true };
           }
           return release;
         });
 
         activeData.songs = activeData.songs.map((song) => {
-          if (song.releaseId && takenDownReleaseIds.has(song.releaseId)) {
+          if ((song.releaseId && takenDownReleaseIds.has(song.releaseId)) || takenDownSongIds.has(song.id)) {
             return { ...song, isTakenDown: true };
           }
           return song;
@@ -26601,6 +26652,8 @@ Thank you for trusting Y.`,
         releasingLabel: project.releasingLabel,
         rightsSoldPercent: project.rightsSoldPercent,
         rightsOwnerLabelId: project.rightsOwnerLabelId,
+        isPostAlbumSingle: true,
+        parentReleaseId: projectId,
       };
 
       const newLabelSubmission: LabelSubmission = {
