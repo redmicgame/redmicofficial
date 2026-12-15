@@ -10,6 +10,7 @@ import PlusIcon from "./icons/PlusIcon";
 import { XPost, XUser, XTrend, XChat } from "../types";
 import { formatNumber } from "../context/GameContext";
 import { getDateFromGameWeek } from "./CalendarDatePicker";
+import { getMediaUrl } from "../utils/artistAgeUtils";
 import CommentIcon from "./icons/CommentIcon";
 import RetweetIcon from "./icons/RetweetIcon";
 import HeartIcon from "./icons/HeartIcon";
@@ -285,7 +286,10 @@ const YearEndChart: React.FC<{ dataString: string }> = ({ dataString }) => {
 };
 
 const renderContentWithHighlights = (text: string) => {
-    return text.split(/(\$[a-zA-Z0-9]+|@[a-zA-Z0-9_]+|#[a-zA-Z0-9_]+)/g).map((part, i) => {
+    return text.split(/(\*\*[^*]+\*\*|\$[a-zA-Z0-9]+|@[a-zA-Z0-9_]+|#[a-zA-Z0-9_]+)/g).map((part, i) => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+            return <strong key={i} className="font-bold text-white">{part.slice(2, -2)}</strong>;
+        }
         if (part.startsWith('$')) {
             return <span key={i} className="text-purple-500 font-semibold">{part}</span>;
         }
@@ -905,7 +909,7 @@ export const Post: React.FC<{
     const contentLower = (post.content || "").toLowerCase();
     const playerImg =
       activeArtist?.image ||
-      activeArtistData.artistImages?.[0] ||
+      getMediaUrl(activeArtistData.artistImages?.[0]) ||
       getArtistColorAvatar(activeArtist?.name || "Artist");
 
     // 1. Check kids

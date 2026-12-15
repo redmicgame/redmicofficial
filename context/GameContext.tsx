@@ -9,7 +9,7 @@ import React, {
 import { db, getActiveSaveId, separateMediaFromState, injectMediaIntoState } from "../db/db";
 import { useFirebase } from "./FirebaseContext";
 import { canUseLite, canUsePlus } from "../utils/redmicPlus";
-import { ageUpArtistForStep, ageUpGroupForStep, getMediaUrl, getMediaYear } from "../utils/artistAgeUtils";
+import { ageUpArtistForStep, ageUpGroupForStep, applyBirthdayPopBaseTweets, getMediaUrl, getMediaYear } from "../utils/artistAgeUtils";
 
 import type {
   GameState,
@@ -4825,6 +4825,18 @@ The Red Mic Team`,
         const agedExtraArtistsDaily = state.extraPlayableArtists
           ? state.extraPlayableArtists.map((a) => ageUpArtistForStep(a, state.date, newDate))
           : undefined;
+
+        applyBirthdayPopBaseTweets({
+          prevSolo: state.soloArtist,
+          nextSolo: agedSoloArtistDaily,
+          prevGroup: state.group,
+          nextGroup: agedGroupDaily,
+          prevExtra: state.extraPlayableArtists,
+          nextExtra: agedExtraArtistsDaily,
+          artistsData: updatedArtistsData,
+          gameState: state,
+          newDate,
+        });
 
         return {
           ...state,
@@ -21156,6 +21168,22 @@ Congratulations on your chart success!
       const agedExtraArtistsWeekly = finalState.extraPlayableArtists
         ? finalState.extraPlayableArtists.map((a) => ageUpArtistForStep(a, state.date, newDate))
         : undefined;
+
+      applyBirthdayPopBaseTweets({
+        prevSolo: finalState.soloArtist,
+        nextSolo: agedSoloArtistWeekly,
+        prevGroup: finalState.group,
+        nextGroup: agedGroupWeekly,
+        prevExtra: finalState.extraPlayableArtists,
+        nextExtra: agedExtraArtistsWeekly,
+        artistsData: updatedArtistsData,
+        gameState: {
+          ...finalState,
+          chartHistory: newChartHistory,
+          albumChartHistory: newAlbumChartHistory,
+        },
+        newDate,
+      });
 
       return {
         ...finalState,

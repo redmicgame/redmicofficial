@@ -13,31 +13,39 @@ interface MemberState {
     birthMonth: number;
     birthDay: number;
     birthYear: number;
+    birthYearInput: string;
     image: string | null;
 }
 
-const createDefaultMember = (startYear: number, index: number): MemberState => ({
-    name: '',
-    legalName: '',
-    birthMonth: ((index * 3) % 12) + 1,
-    birthDay: ((index * 7) % 27) + 1,
-    birthYear: startYear - (18 + (index % 4)),
-    image: null,
-});
+const createDefaultMember = (startYear: number, index: number): MemberState => {
+    const by = startYear - (18 + (index % 4));
+    return {
+        name: '',
+        legalName: '',
+        birthMonth: ((index * 3) % 12) + 1,
+        birthDay: ((index * 7) % 27) + 1,
+        birthYear: by,
+        birthYearInput: String(by),
+        image: null,
+    };
+};
 
 const StartScreen: React.FC = () => {
     const { dispatch } = useGame();
     useFirebase();
     const currentCalendarYear = new Date().getFullYear();
+    const maxStartYear = Math.max(2026, currentCalendarYear + 5);
     const [mode, setMode] = useState<Mode>('solo');
     
     // Solo state
     const [soloName, setSoloName] = useState('');
     const [soloLegalName, setSoloLegalName] = useState('');
     const [startYear, setStartYear] = useState(currentCalendarYear);
+    const [startYearInput, setStartYearInput] = useState(String(currentCalendarYear));
     const [birthMonth, setBirthMonth] = useState<number>(1);
     const [birthDay, setBirthDay] = useState<number>(1);
     const [birthYear, setBirthYear] = useState<number>(currentCalendarYear - 18);
+    const [birthYearInput, setBirthYearInput] = useState(String(currentCalendarYear - 18));
     const [birthYearTouched, setBirthYearTouched] = useState(false);
     const [soloCountry, setSoloCountry] = useState<string>('US');
     const [soloImage, setSoloImage] = useState<string | null>(null);
@@ -69,20 +77,61 @@ const StartScreen: React.FC = () => {
     const startingAge = computeAgeOnGameDate(soloBirthDate, { year: startYear, week: 1, day: 1 });
     const yearTurningAge = startYear - birthYear;
 
-    const handleStartYearChange = (rawVal: string) => {
-        const parsed = parseInt(rawVal, 10);
-        const nextYear = Number.isNaN(parsed) ? currentCalendarYear : Math.max(1980, Math.min(Math.max(2026, currentCalendarYear + 5), parsed));
+    const applyStartYearUpdate = (nextYear: number) => {
         setStartYear(nextYear);
         if (!birthYearTouched) {
-            setBirthYear(nextYear - 18);
+            const nextBirth = nextYear - 18;
+            setBirthYear(nextBirth);
+            setBirthYearInput(String(nextBirth));
         }
         setMembers(prev =>
-            prev.map((m, i) =>
-                m.birthYear >= nextYear - 15
-                    ? { ...m, birthYear: nextYear - (18 + (i % 4)) }
-                    : m
-            )
+            prev.map((m, i) => {
+                if (m.birthYear >= nextYear - 15) {
+                    const nextB = nextYear - (18 + (i % 4));
+                    return { ...m, birthYear: nextB, birthYearInput: String(nextB) };
+                }
+                return m;
+            })
         );
+    };
+
+    const handleStartYearChange = (rawVal: string) => {
+        setStartYearInput(rawVal);
+        const trimmed = rawVal.trim();
+        if (!/^\d{4}$/.test(trimmed)) return;
+        const parsed = parseInt(trimmed, 10);
+        if (parsed >= 1980 && parsed <= maxStartYear) {
+            applyStartYearUpdate(parsed);
+        }
+    };
+
+    const handleStartYearBlur = () => {
+        const parsed = parseInt(startYearInput.trim(), 10);
+        const clamped = Number.isNaN(parsed)
+            ? currentCalendarYear
+            : Math.max(1980, Math.min(maxStartYear, parsed));
+        setStartYearInput(String(clamped));
+        applyStartYearUpdate(clamped);
+    };
+
+    const handleSoloBirthYearChange = (rawVal: string) => {
+        setBirthYearTouched(true);
+        setBirthYearInput(rawVal);
+        const trimmed = rawVal.trim();
+        if (!/^\d{4}$/.test(trimmed)) return;
+        const parsed = parseInt(trimmed, 10);
+        if (parsed >= 1940 && parsed <= startYear) {
+            setBirthYear(parsed);
+        }
+    };
+
+    const handleSoloBirthYearBlur = () => {
+        const parsed = parseInt(birthYearInput.trim(), 10);
+        const clamped = Number.isNaN(parsed)
+            ? startYear - 18
+            : Math.max(1940, Math.min(startYear - 16, parsed));
+        setBirthYear(clamped);
+        setBirthYearInput(String(clamped));
     };
 
     const handleMemberCountChange = (count: number) => {
@@ -104,6 +153,41 @@ const StartScreen: React.FC = () => {
         setMembers(newMembers);
     };
 
+    const handleMemberBirthYearChange = (index: number, rawVal: string) => {
+        setMembers(prev => prev.map((m, idx) => {
+            if (idx !== index) return m;
+            const trimmed = rawVal.trim();
+            const parsed = parseInt(trimmed, 10);
+            const nextBirthYear = /^\d{4}$/.test(trimmed) && parsed >= 1940 && parsed <= startYear
+                ? parsed
+                : m.birthYear;
+            const maxD = getDaysInMonth(nextBirthYear, m.birthMonth);
+            return {
+                ...m,
+                birthYearInput: rawVal,
+                birthYear: nextBirthYear,
+                birthDay: Math.min(m.birthDay, maxD),
+            };
+        }));
+    };
+
+    const handleMemberBirthYearBlur = (index: number) => {
+        setMembers(prev => prev.map((m, idx) => {
+            if (idx !== index) return m;
+            const parsed = parseInt(m.birthYearInput.trim(), 10);
+            const clamped = Number.isNaN(parsed)
+                ? startYear - 18
+                : Math.max(1940, Math.min(startYear - 16, parsed));
+            const maxD = getDaysInMonth(clamped, m.birthMonth);
+            return {
+                ...m,
+                birthYear: clamped,
+                birthYearInput: String(clamped),
+                birthDay: Math.min(m.birthDay, maxD),
+            };
+        }));
+    };
+
     const handleImageUpload = (setter: (value: string | null) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             const file = e.target.files[0];
@@ -115,26 +199,42 @@ const StartScreen: React.FC = () => {
         e.preventDefault();
         setError('');
 
+        const parsedStart = parseInt(startYearInput.trim(), 10);
+        if (Number.isNaN(parsedStart) || parsedStart < 1980 || parsedStart > maxStartYear) {
+            setError(`Start year must be between 1980 and ${maxStartYear}.`); return;
+        }
+        const effectiveStartYear = parsedStart;
+
         if (mode === 'solo') {
             if (!soloName.trim() || !soloImage || !soloFandomName.trim()) {
                 setError('Artist name, image, and fandom name are required.'); return;
             }
-            if (startingAge < 16) {
-                setError(`Artist must be at least 16 years old when starting in ${startYear} (currently ${startingAge}).`); return;
+            const parsedBirth = parseInt(birthYearInput.trim(), 10);
+            if (Number.isNaN(parsedBirth) || parsedBirth < 1940 || parsedBirth > effectiveStartYear) {
+                setError('Please enter a valid 4-digit birth year.'); return;
+            }
+            const effectiveBirthDate: ArtistBirthDate = {
+                year: parsedBirth,
+                month: birthMonth,
+                day: Math.min(clampedBirthDay, getDaysInMonth(parsedBirth, birthMonth)),
+            };
+            const effectiveStartingAge = computeAgeOnGameDate(effectiveBirthDate, { year: effectiveStartYear, week: 1, day: 1 });
+            if (effectiveStartingAge < 16) {
+                setError(`Artist must be at least 16 years old when starting in ${effectiveStartYear} (currently ${effectiveStartingAge}).`); return;
             }
             const newArtist: Artist = {
                 id: crypto.randomUUID(),
                 name: soloName.trim(),
                 legalName: soloLegalName.trim() || soloName.trim(),
-                birthDate: soloBirthDate,
-                debutYear: startYear,
-                age: startingAge,
+                birthDate: effectiveBirthDate,
+                debutYear: effectiveStartYear,
+                age: effectiveStartingAge,
                 country: soloCountry,
                 image: soloImage,
                 pronouns: soloPronouns,
                 fandomName: soloFandomName.trim()
             };
-            dispatch({ type: 'START_SOLO_GAME', payload: { artist: newArtist, startYear, difficultyMode: difficulty, timeMode } });
+            dispatch({ type: 'START_SOLO_GAME', payload: { artist: newArtist, startYear: effectiveStartYear, difficultyMode: difficulty, timeMode } });
         } else {
             if (!groupName.trim() || !groupImage || !groupFandomName.trim()) {
                 setError('Group name, image, and fandom name are required.'); return;
@@ -143,40 +243,43 @@ const StartScreen: React.FC = () => {
                 setError('All group members must have a name and image.'); return;
             }
             const invalidMember = members.find(m => {
-                const mAge = computeAgeOnGameDate({ year: m.birthYear, month: m.birthMonth, day: m.birthDay }, { year: startYear, week: 1, day: 1 });
+                const parsedMB = parseInt(m.birthYearInput.trim(), 10);
+                if (Number.isNaN(parsedMB) || parsedMB < 1940) return true;
+                const mAge = computeAgeOnGameDate({ year: parsedMB, month: m.birthMonth, day: m.birthDay }, { year: effectiveStartYear, week: 1, day: 1 });
                 return mAge < 16;
             });
             if (invalidMember) {
-                setError(`${invalidMember.name.trim() || 'Every member'} must be at least 16 years old at start year ${startYear}.`); return;
+                setError(`${invalidMember.name.trim() || 'Every member'} must be at least 16 years old at start year ${effectiveStartYear}.`); return;
             }
 
             const newGroup: Group = {
                 id: crypto.randomUUID(),
                 name: groupName.trim(),
-                debutYear: startYear,
+                debutYear: effectiveStartYear,
                 image: groupImage,
                 fandomName: groupFandomName.trim(),
                 members: members.map(m => {
+                    const parsedMB = parseInt(m.birthYearInput.trim(), 10) || m.birthYear;
                     const memberBirth: ArtistBirthDate = {
-                        year: m.birthYear,
+                        year: parsedMB,
                         month: m.birthMonth,
-                        day: Math.min(m.birthDay, getDaysInMonth(m.birthYear, m.birthMonth)),
+                        day: Math.min(m.birthDay, getDaysInMonth(parsedMB, m.birthMonth)),
                     };
                     return {
                         id: crypto.randomUUID(),
                         name: m.name.trim(),
                         legalName: m.legalName.trim() || m.name.trim(),
                         birthDate: memberBirth,
-                        debutYear: startYear,
+                        debutYear: effectiveStartYear,
                         image: m.image!,
-                        age: computeAgeOnGameDate(memberBirth, { year: startYear, week: 1, day: 1 }),
+                        age: computeAgeOnGameDate(memberBirth, { year: effectiveStartYear, week: 1, day: 1 }),
                         country: Math.random() > 0.5 ? 'US' : 'UK',
                         pronouns: 'they/them',
                         fandomName: groupFandomName.trim()
                     };
                 })
             };
-            dispatch({ type: 'START_GROUP_GAME', payload: { group: newGroup, startYear, difficultyMode: difficulty, timeMode } });
+            dispatch({ type: 'START_GROUP_GAME', payload: { group: newGroup, startYear: effectiveStartYear, difficultyMode: difficulty, timeMode } });
         }
     };
 
@@ -257,11 +360,11 @@ const StartScreen: React.FC = () => {
                                 </div>
                                 <div>
                                     <label htmlFor="artist-name" className="block text-sm font-medium text-zinc-300">Artist Name</label>
-                                    <input type="text" id="artist-name" value={soloName} onChange={e => setSoloName(e.target.value)} placeholder="Stage name (e.g. Cardi B)" className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
+                                    <input type="text" id="artist-name" value={soloName} onChange={e => setSoloName(e.target.value)} placeholder="Stage name (e.g. Johnny)" className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
                                 </div>
                                 <div>
                                     <label htmlFor="legal-name" className="block text-sm font-medium text-zinc-300">Legal Name</label>
-                                    <input type="text" id="legal-name" value={soloLegalName} onChange={e => setSoloLegalName(e.target.value)} placeholder="e.g. Belcalis Marlenis Almánzar" className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
+                                    <input type="text" id="legal-name" value={soloLegalName} onChange={e => setSoloLegalName(e.target.value)} placeholder="e.g. John Doe" className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
                                 </div>
                                 <div>
                                     <label htmlFor="fandom-name" className="block text-sm font-medium text-zinc-300">Fandom Name</label>
@@ -295,11 +398,9 @@ const StartScreen: React.FC = () => {
                                             aria-label="Birth Year"
                                             min={1940}
                                             max={startYear - 16}
-                                            value={birthYear || ''}
-                                            onChange={e => {
-                                                setBirthYearTouched(true);
-                                                setBirthYear(parseInt(e.target.value, 10) || (startYear - 18));
-                                            }}
+                                            value={birthYearInput}
+                                            onChange={e => handleSoloBirthYearChange(e.target.value)}
+                                            onBlur={handleSoloBirthYearBlur}
                                             className="block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"
                                         />
                                     </div>
@@ -407,8 +508,9 @@ const StartScreen: React.FC = () => {
                                                         type="number"
                                                         min={1940}
                                                         max={startYear - 16}
-                                                        value={member.birthYear || ''}
-                                                        onChange={e => handleMemberChange(index, 'birthYear', parseInt(e.target.value, 10) || (startYear - 18))}
+                                                        value={member.birthYearInput}
+                                                        onChange={e => handleMemberBirthYearChange(index, e.target.value)}
+                                                        onBlur={() => handleMemberBirthYearBlur(index)}
                                                         className="bg-zinc-700 border-zinc-600 rounded text-xs h-8 px-2"
                                                     />
                                                 </div>
@@ -421,7 +523,7 @@ const StartScreen: React.FC = () => {
                         )}
                         <div>
                              <label htmlFor="start-year" className="block text-sm font-medium text-zinc-300">Start Year</label>
-                             <input type="number" id="start-year" min="1980" max={Math.max(2026, currentCalendarYear + 5)} value={startYear || ''} onChange={e => handleStartYearChange(e.target.value)} className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
+                             <input type="number" id="start-year" min="1980" max={maxStartYear} value={startYearInput} onChange={e => handleStartYearChange(e.target.value)} onBlur={handleStartYearBlur} className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
                         </div>
                         <div className="bg-zinc-900/50 p-3 rounded-lg border border-zinc-700/50">
                             <p className="text-xs text-zinc-400 font-semibold mb-1">

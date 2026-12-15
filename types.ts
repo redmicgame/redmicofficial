@@ -2732,6 +2732,7 @@ export interface ArtistData {
   artistImages: any[]; // legacy string[], now XMedia[]
   wikipediaImageUrl?: string;
   wikipediaImageYear?: number;
+  lastBirthdayTweetYear?: number;
   coachella?: {
     year: number;
     status:
