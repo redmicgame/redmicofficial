@@ -1,30 +1,48 @@
-import React, {  useState, useRef , useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { useGame } from '../context/GameContext';
 import { useFirebase } from '../context/FirebaseContext';
-import ConfirmationModal from './ConfirmationModal';
 import { storeUploadedImageInVault } from '../db/db';
-import type { Artist, Group } from '../types';
+import type { Artist, ArtistBirthDate, Group } from '../types';
+import { MONTH_NAMES, getDaysInMonth, computeAgeOnGameDate } from '../utils/artistAgeUtils';
 
 type Mode = 'solo' | 'group';
 
 interface MemberState {
     name: string;
+    legalName: string;
+    birthMonth: number;
+    birthDay: number;
+    birthYear: number;
     image: string | null;
 }
 
+const createDefaultMember = (startYear: number, index: number): MemberState => ({
+    name: '',
+    legalName: '',
+    birthMonth: ((index * 3) % 12) + 1,
+    birthDay: ((index * 7) % 27) + 1,
+    birthYear: startYear - (18 + (index % 4)),
+    image: null,
+});
+
 const StartScreen: React.FC = () => {
     const { dispatch } = useGame();
-    const { user, login } = useFirebase();
+    useFirebase();
+    const currentCalendarYear = new Date().getFullYear();
     const [mode, setMode] = useState<Mode>('solo');
     
     // Solo state
     const [soloName, setSoloName] = useState('');
-    const [soloAge, setSoloAge] = useState(18);
+    const [soloLegalName, setSoloLegalName] = useState('');
+    const [startYear, setStartYear] = useState(currentCalendarYear);
+    const [birthMonth, setBirthMonth] = useState<number>(1);
+    const [birthDay, setBirthDay] = useState<number>(1);
+    const [birthYear, setBirthYear] = useState<number>(currentCalendarYear - 18);
+    const [birthYearTouched, setBirthYearTouched] = useState(false);
     const [soloCountry, setSoloCountry] = useState<string>('US');
     const [soloImage, setSoloImage] = useState<string | null>(null);
     const [soloFandomName, setSoloFandomName] = useState('');
     const [soloPronouns, setSoloPronouns] = useState<'he/him' | 'she/her' | 'they/them'>('they/them');
-    const [startYear, setStartYear] = useState(new Date().getFullYear());
     const [difficulty, setDifficulty] = useState<'easy' | 'original' | 'normal' | 'hard' | 'extreme'>('normal');
     const [timeMode, setTimeMode] = useState<'weekly' | 'daily'>('weekly');
     
@@ -33,24 +51,56 @@ const StartScreen: React.FC = () => {
     const [groupFandomName, setGroupFandomName] = useState('');
     const [groupImage, setGroupImage] = useState<string | null>(null);
     const [memberCount, setMemberCount] = useState(2);
-    const [members, setMembers] = useState<MemberState[]>(Array(2).fill({ name: '', image: null }));
+    const [members, setMembers] = useState<MemberState[]>([
+        createDefaultMember(currentCalendarYear, 0),
+        createDefaultMember(currentCalendarYear, 1),
+    ]);
 
     const [error, setError] = useState('');
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const maxDaysInSoloMonth = getDaysInMonth(birthYear || startYear - 18, birthMonth);
+    const clampedBirthDay = Math.min(birthDay, maxDaysInSoloMonth);
+    const soloBirthDate: ArtistBirthDate = {
+        year: birthYear,
+        month: birthMonth,
+        day: clampedBirthDay,
+    };
+    const startingAge = computeAgeOnGameDate(soloBirthDate, { year: startYear, week: 1, day: 1 });
+    const yearTurningAge = startYear - birthYear;
+
+    const handleStartYearChange = (rawVal: string) => {
+        const parsed = parseInt(rawVal, 10);
+        const nextYear = Number.isNaN(parsed) ? currentCalendarYear : Math.max(1980, Math.min(Math.max(2026, currentCalendarYear + 5), parsed));
+        setStartYear(nextYear);
+        if (!birthYearTouched) {
+            setBirthYear(nextYear - 18);
+        }
+        setMembers(prev =>
+            prev.map((m, i) =>
+                m.birthYear >= nextYear - 15
+                    ? { ...m, birthYear: nextYear - (18 + (i % 4)) }
+                    : m
+            )
+        );
+    };
 
     const handleMemberCountChange = (count: number) => {
         const newCount = Math.max(2, Math.min(6, count));
         setMemberCount(newCount);
         const newMembers = [...members];
         while (newMembers.length < newCount) {
-            newMembers.push({ name: '', image: null });
+            newMembers.push(createDefaultMember(startYear, newMembers.length));
         }
         setMembers(newMembers.slice(0, newCount));
     };
 
-    const handleMemberChange = (index: number, field: keyof MemberState, value: string | null) => {
+    const handleMemberChange = <K extends keyof MemberState>(index: number, field: K, value: MemberState[K]) => {
         const newMembers = [...members];
-        newMembers[index] = { ...newMembers[index], [field]: value };
+        const updated = { ...newMembers[index], [field]: value };
+        const maxD = getDaysInMonth(updated.birthYear, updated.birthMonth);
+        if (updated.birthDay > maxD) updated.birthDay = maxD;
+        newMembers[index] = updated;
         setMembers(newMembers);
     };
 
@@ -69,13 +119,16 @@ const StartScreen: React.FC = () => {
             if (!soloName.trim() || !soloImage || !soloFandomName.trim()) {
                 setError('Artist name, image, and fandom name are required.'); return;
             }
-            if (soloAge < 16) {
-                setError('Artist must be at least 16 years old.'); return;
+            if (startingAge < 16) {
+                setError(`Artist must be at least 16 years old when starting in ${startYear} (currently ${startingAge}).`); return;
             }
             const newArtist: Artist = {
                 id: crypto.randomUUID(),
                 name: soloName.trim(),
-                age: soloAge,
+                legalName: soloLegalName.trim() || soloName.trim(),
+                birthDate: soloBirthDate,
+                debutYear: startYear,
+                age: startingAge,
                 country: soloCountry,
                 image: soloImage,
                 pronouns: soloPronouns,
@@ -89,21 +142,39 @@ const StartScreen: React.FC = () => {
             if (members.some(m => !m.name.trim() || !m.image)) {
                 setError('All group members must have a name and image.'); return;
             }
+            const invalidMember = members.find(m => {
+                const mAge = computeAgeOnGameDate({ year: m.birthYear, month: m.birthMonth, day: m.birthDay }, { year: startYear, week: 1, day: 1 });
+                return mAge < 16;
+            });
+            if (invalidMember) {
+                setError(`${invalidMember.name.trim() || 'Every member'} must be at least 16 years old at start year ${startYear}.`); return;
+            }
 
             const newGroup: Group = {
                 id: crypto.randomUUID(),
                 name: groupName.trim(),
+                debutYear: startYear,
                 image: groupImage,
                 fandomName: groupFandomName.trim(),
-                members: members.map(m => ({
-                    id: crypto.randomUUID(),
-                    name: m.name.trim(),
-                    image: m.image!,
-                    age: Math.floor(Math.random() * 5) + 18,
-                    country: Math.random() > 0.5 ? 'US' : 'UK',
-                    pronouns: 'they/them', // Group members get default pronouns
-                    fandomName: groupFandomName.trim()
-                }))
+                members: members.map(m => {
+                    const memberBirth: ArtistBirthDate = {
+                        year: m.birthYear,
+                        month: m.birthMonth,
+                        day: Math.min(m.birthDay, getDaysInMonth(m.birthYear, m.birthMonth)),
+                    };
+                    return {
+                        id: crypto.randomUUID(),
+                        name: m.name.trim(),
+                        legalName: m.legalName.trim() || m.name.trim(),
+                        birthDate: memberBirth,
+                        debutYear: startYear,
+                        image: m.image!,
+                        age: computeAgeOnGameDate(memberBirth, { year: startYear, week: 1, day: 1 }),
+                        country: Math.random() > 0.5 ? 'US' : 'UK',
+                        pronouns: 'they/them',
+                        fandomName: groupFandomName.trim()
+                    };
+                })
             };
             dispatch({ type: 'START_GROUP_GAME', payload: { group: newGroup, startYear, difficultyMode: difficulty, timeMode } });
         }
@@ -186,27 +257,69 @@ const StartScreen: React.FC = () => {
                                 </div>
                                 <div>
                                     <label htmlFor="artist-name" className="block text-sm font-medium text-zinc-300">Artist Name</label>
-                                    <input type="text" id="artist-name" value={soloName} onChange={e => setSoloName(e.target.value)} className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
+                                    <input type="text" id="artist-name" value={soloName} onChange={e => setSoloName(e.target.value)} placeholder="Stage name (e.g. Cardi B)" className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
+                                </div>
+                                <div>
+                                    <label htmlFor="legal-name" className="block text-sm font-medium text-zinc-300">Legal Name</label>
+                                    <input type="text" id="legal-name" value={soloLegalName} onChange={e => setSoloLegalName(e.target.value)} placeholder="e.g. Belcalis Marlenis Almánzar" className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
                                 </div>
                                 <div>
                                     <label htmlFor="fandom-name" className="block text-sm font-medium text-zinc-300">Fandom Name</label>
                                     <input type="text" id="fandom-name" value={soloFandomName} onChange={e => setSoloFandomName(e.target.value)} placeholder="e.g. Swiftees, The Hyve" className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
                                 </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-zinc-300 mb-1">Birthday</label>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <select
+                                            aria-label="Birth Month"
+                                            value={birthMonth}
+                                            onChange={e => setBirthMonth(parseInt(e.target.value, 10))}
+                                            className="block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-2"
+                                        >
+                                            {MONTH_NAMES.map((m, idx) => (
+                                                <option key={m} value={idx + 1}>{m}</option>
+                                            ))}
+                                        </select>
+                                        <select
+                                            aria-label="Birth Day"
+                                            value={clampedBirthDay}
+                                            onChange={e => setBirthDay(parseInt(e.target.value, 10))}
+                                            className="block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-2"
+                                        >
+                                            {Array.from({ length: maxDaysInSoloMonth }, (_, i) => i + 1).map(d => (
+                                                <option key={d} value={d}>{d}</option>
+                                            ))}
+                                        </select>
+                                        <input
+                                            type="number"
+                                            aria-label="Birth Year"
+                                            min={1940}
+                                            max={startYear - 16}
+                                            value={birthYear || ''}
+                                            onChange={e => {
+                                                setBirthYearTouched(true);
+                                                setBirthYear(parseInt(e.target.value, 10) || (startYear - 18));
+                                            }}
+                                            className="block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"
+                                        />
+                                    </div>
+                                    <p className={`text-xs mt-1 ${startingAge < 16 ? 'text-red-400' : 'text-zinc-400'}`}>
+                                        {startingAge < 16
+                                            ? `Starting age (${startingAge}) must be at least 16 in ${startYear}.`
+                                            : birthMonth === 1 && clampedBirthDay === 1
+                                                ? `Starting age: ${startingAge} years old (ages up every Jan 1)`
+                                                : `Starting age: ${startingAge} — turns ${yearTurningAge} on ${MONTH_NAMES[birthMonth - 1]} ${clampedBirthDay}, ${startYear}`}
+                                    </p>
+                                </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label htmlFor="artist-age" className="block text-sm font-medium text-zinc-300">Age</label>
-                                        <input type="number" id="artist-age" value={soloAge || ''} onChange={e => setSoloAge(parseInt(e.target.value) || 0)} className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
-                                    </div>
-                                    <div>
-                                    <label htmlFor="pronouns" className="block text-sm font-medium text-zinc-300">Pronouns</label>
+                                        <label htmlFor="pronouns" className="block text-sm font-medium text-zinc-300">Pronouns</label>
                                         <select id="pronouns" value={soloPronouns} onChange={e => setSoloPronouns(e.target.value as any)} className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3">
                                             <option>they/them</option>
                                             <option>she/her</option>
                                             <option>he/him</option>
                                         </select>
                                     </div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <label htmlFor="country" className="block text-sm font-medium text-zinc-300">Country</label>
                                         <select id="country" value={soloCountry} onChange={e => setSoloCountry(e.target.value as any)} className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3">
@@ -252,27 +365,63 @@ const StartScreen: React.FC = () => {
                                         ))}
                                     </div>
                                 </div>
-                                <div className="space-y-4 max-h-48 overflow-y-auto pr-2">
-                                    {members.map((member, index) => (
-                                        <div key={index} className="flex items-center gap-3">
-                                            <label htmlFor={`member-image-${index}`} className="cursor-pointer">
-                                                <div className="w-12 h-12 rounded-full bg-zinc-700 border-2 border-dashed border-zinc-600 flex items-center justify-center hover:border-red-500 transition-colors flex-shrink-0">
-                                                    {member.image ? (
-                                                        <img src={member.image} alt={`Member ${index + 1}`} className="w-full h-full rounded-full object-cover" />
-                                                    ) : <span className="text-zinc-400 text-[10px] text-center">Img</span>}
+                                <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
+                                    {members.map((member, index) => {
+                                        const maxD = getDaysInMonth(member.birthYear, member.birthMonth);
+                                        return (
+                                            <div key={index} className="bg-zinc-800/70 border border-zinc-700/60 rounded-lg p-2.5 space-y-2">
+                                                <div className="flex items-center gap-3">
+                                                    <label htmlFor={`member-image-${index}`} className="cursor-pointer">
+                                                        <div className="w-12 h-12 rounded-full bg-zinc-700 border-2 border-dashed border-zinc-600 flex items-center justify-center hover:border-red-500 transition-colors flex-shrink-0">
+                                                            {member.image ? (
+                                                                <img src={member.image} alt={`Member ${index + 1}`} className="w-full h-full rounded-full object-cover" />
+                                                            ) : <span className="text-zinc-400 text-[10px] text-center">Img</span>}
+                                                        </div>
+                                                    </label>
+                                                    <input id={`member-image-${index}`} type="file" accept="image/*" className="hidden" onChange={handleImageUpload((val) => handleMemberChange(index, 'image', val))} />
+                                                    <div className="flex-1 space-y-1.5">
+                                                        <input type="text" placeholder={`Member ${index + 1} Stage Name`} value={member.name} onChange={e => handleMemberChange(index, 'name', e.target.value)} className="block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 text-xs h-8 px-2.5"/>
+                                                        <input type="text" placeholder={`Legal Name (optional)`} value={member.legalName} onChange={e => handleMemberChange(index, 'legalName', e.target.value)} className="block w-full bg-zinc-700/70 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 text-xs h-8 px-2.5"/>
+                                                    </div>
                                                 </div>
-                                            </label>
-                                            <input id={`member-image-${index}`} type="file" accept="image/*" className="hidden" onChange={handleImageUpload((val) => handleMemberChange(index, 'image', val))} />
-                                            <input type="text" placeholder={`Member ${index + 1} Name`} value={member.name} onChange={e => handleMemberChange(index, 'name', e.target.value)} className="block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
-                                        </div>
-                                    ))}
+                                                <div className="grid grid-cols-3 gap-1.5">
+                                                    <select
+                                                        value={member.birthMonth}
+                                                        onChange={e => handleMemberChange(index, 'birthMonth', parseInt(e.target.value, 10))}
+                                                        className="bg-zinc-700 border-zinc-600 rounded text-xs h-8 px-1.5"
+                                                    >
+                                                        {MONTH_NAMES.map((m, mi) => (
+                                                            <option key={m} value={mi + 1}>{m.slice(0, 3)}</option>
+                                                        ))}
+                                                    </select>
+                                                    <select
+                                                        value={Math.min(member.birthDay, maxD)}
+                                                        onChange={e => handleMemberChange(index, 'birthDay', parseInt(e.target.value, 10))}
+                                                        className="bg-zinc-700 border-zinc-600 rounded text-xs h-8 px-1.5"
+                                                    >
+                                                        {Array.from({ length: maxD }, (_, di) => di + 1).map(d => (
+                                                            <option key={d} value={d}>{d}</option>
+                                                        ))}
+                                                    </select>
+                                                    <input
+                                                        type="number"
+                                                        min={1940}
+                                                        max={startYear - 16}
+                                                        value={member.birthYear || ''}
+                                                        onChange={e => handleMemberChange(index, 'birthYear', parseInt(e.target.value, 10) || (startYear - 18))}
+                                                        className="bg-zinc-700 border-zinc-600 rounded text-xs h-8 px-2"
+                                                    />
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             
                             </>
                         )}
                         <div>
                              <label htmlFor="start-year" className="block text-sm font-medium text-zinc-300">Start Year</label>
-                             <input type="number" id="start-year" min="1980" max="2024" value={startYear || ''} onChange={e => setStartYear(parseInt(e.target.value) || 2024)} className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
+                             <input type="number" id="start-year" min="1980" max={Math.max(2026, currentCalendarYear + 5)} value={startYear || ''} onChange={e => handleStartYearChange(e.target.value)} className="mt-1 block w-full bg-zinc-700 border-zinc-600 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm h-10 px-3"/>
                         </div>
                         <div className="bg-zinc-900/50 p-3 rounded-lg border border-zinc-700/50">
                             <p className="text-xs text-zinc-400 font-semibold mb-1">

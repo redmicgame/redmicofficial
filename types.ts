@@ -74,10 +74,19 @@ export interface ImdbProfile {
   birthDate?: string;
 }
 
+export interface ArtistBirthDate {
+  year: number;
+  month: number; // 1-12
+  day: number; // 1-31
+}
+
 export interface Artist {
   skills?: any;
   id: string;
   name: string;
+  legalName?: string;
+  birthDate?: ArtistBirthDate;
+  debutYear?: number;
   imageUrl?: string;
   type?: string;
   genre?: string;
@@ -93,6 +102,7 @@ export interface Artist {
 export interface Group {
   id: string;
   name: string;
+  debutYear?: number;
   image: string;
   imageUrl?: string;
   pronouns?: any;
@@ -2720,6 +2730,8 @@ export interface ArtistData {
   labelSubmissions: LabelSubmission[];
   customLabels: CustomLabel[];
   artistImages: any[]; // legacy string[], now XMedia[]
+  wikipediaImageUrl?: string;
+  wikipediaImageYear?: number;
   coachella?: {
     year: number;
     status:

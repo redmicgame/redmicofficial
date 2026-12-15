@@ -478,7 +478,7 @@ const MiscTab: React.FC = () => {
 
                  <div className="bg-zinc-800 p-4 rounded-lg">
                     <h3 className="font-bold text-lg mb-2">Y Fan Content (Images)</h3>
-                    <p className="text-sm text-zinc-400 mb-4">Upload images of your artist here. Fan accounts on Y will randomly use them in their posts about you.</p>
+                    <p className="text-sm text-zinc-400 mb-4">Upload images of your artist here. Fan accounts on Y will randomly use them in their posts about you, and each new upload has a 50% chance to update your Wikipedya article photo.</p>
                     <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mb-4">
                         {activeArtistData.artistImages.map((img, index) => {
                             const url = typeof img === 'string' ? img : img.url;

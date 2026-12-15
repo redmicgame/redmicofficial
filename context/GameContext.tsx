@@ -9,6 +9,7 @@ import React, {
 import { db, getActiveSaveId, separateMediaFromState, injectMediaIntoState } from "../db/db";
 import { useFirebase } from "./FirebaseContext";
 import { canUseLite, canUsePlus } from "../utils/redmicPlus";
+import { ageUpArtistForStep, ageUpGroupForStep, getMediaUrl, getMediaYear } from "../utils/artistAgeUtils";
 
 import type {
   GameState,
@@ -2746,12 +2747,18 @@ The Red Mic Team`,
       const npcAlbums = generateNpcAlbums(60, npcs, undefined, undefined, action.payload.startYear);
       const billboardTopAlbums = generateInitialBillboardTopAlbums(npcAlbums, action.payload.startYear);
 
+      const soloArtistWithDebut: Artist = {
+        ...artist,
+        debutYear: artist.debutYear || startYear,
+      };
+
       return {
         ...initialState,
+        startYear,
         timeMode: timeMode || "weekly",
         difficultyMode: action.payload.difficultyMode || "normal",
         careerMode: "solo",
-        soloArtist: artist,
+        soloArtist: soloArtistWithDebut,
         activeArtistId: artist.id,
         artistsData: {
           [artist.id]: newArtistData,
@@ -3063,12 +3070,18 @@ The Red Mic Team`,
       const npcAlbums = generateNpcAlbums(60, npcs, undefined, undefined, action.payload.startYear);
       const billboardTopAlbums = generateInitialBillboardTopAlbums(npcAlbums, action.payload.startYear);
 
+      const groupWithDebut: Group = {
+        ...group,
+        debutYear: group.debutYear || startYear,
+      };
+
       return {
         ...initialState,
+        startYear,
         timeMode: timeMode || "weekly",
         difficultyMode: action.payload.difficultyMode || "normal",
         careerMode: "group",
-        group: group,
+        group: groupWithDebut,
         activeArtistId: group.id,
         artistsData: newArtistsData,
         date: startDate,
@@ -4805,9 +4818,20 @@ The Red Mic Team`,
           }
         }
 
+        const agedSoloArtistDaily = state.soloArtist
+          ? ageUpArtistForStep(state.soloArtist, state.date, newDate)
+          : null;
+        const agedGroupDaily = ageUpGroupForStep(state.group, state.date, newDate);
+        const agedExtraArtistsDaily = state.extraPlayableArtists
+          ? state.extraPlayableArtists.map((a) => ageUpArtistForStep(a, state.date, newDate))
+          : undefined;
+
         return {
           ...state,
           date: newDate,
+          soloArtist: agedSoloArtistDaily,
+          group: agedGroupDaily,
+          extraPlayableArtists: agedExtraArtistsDaily,
           artistsData: updatedArtistsData,
         };
       }
@@ -21125,8 +21149,19 @@ Congratulations on your chart success!
         }
       }
 
+      const agedSoloArtistWeekly = finalState.soloArtist
+        ? ageUpArtistForStep(finalState.soloArtist, state.date, newDate)
+        : null;
+      const agedGroupWeekly = ageUpGroupForStep(finalState.group, state.date, newDate);
+      const agedExtraArtistsWeekly = finalState.extraPlayableArtists
+        ? finalState.extraPlayableArtists.map((a) => ageUpArtistForStep(a, state.date, newDate))
+        : undefined;
+
       return {
         ...finalState,
+        soloArtist: agedSoloArtistWeekly,
+        group: agedGroupWeekly,
+        extraPlayableArtists: agedExtraArtistsWeekly,
         soundtrackAlbums: typeof updatedSoundtrackAlbums !== "undefined" ? updatedSoundtrackAlbums : state.soundtrackAlbums,
         fifaSingleScheduled: typeof newFifaScheduled !== "undefined" ? newFifaScheduled : undefined,
         podcasts: newPodcasts,
@@ -24730,6 +24765,8 @@ Watch: youtu.be/sIdlL8V83Cc`;
         year: state.date.year,
       };
 
+      const shouldUpdateWikipediaPhoto = Math.random() < 0.5;
+
       return {
         ...state,
         artistsData: {
@@ -24737,6 +24774,12 @@ Watch: youtu.be/sIdlL8V83Cc`;
           [state.activeArtistId]: {
             ...activeData,
             artistImages: [...activeData.artistImages, newMedia],
+            ...(shouldUpdateWikipediaPhoto
+              ? {
+                  wikipediaImageUrl: action.payload,
+                  wikipediaImageYear: state.date.year,
+                }
+              : {}),
           },
         },
       };
@@ -24919,13 +24962,27 @@ Watch: youtu.be/sIdlL8V83Cc`;
     case "DELETE_ARTIST_IMAGE": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
+      const deletedImg = activeData.artistImages.find(img => typeof img === 'string' ? img === action.payload : img.id === action.payload);
+      const deletedUrl = getMediaUrl(deletedImg);
+      const remainingImages = activeData.artistImages.filter(img => typeof img === 'string' ? img !== action.payload : img.id !== action.payload);
+
+      let nextWikiUrl = activeData.wikipediaImageUrl;
+      let nextWikiYear = activeData.wikipediaImageYear;
+      if (deletedUrl && activeData.wikipediaImageUrl === deletedUrl) {
+        const fallbackImg = remainingImages.length > 0 ? remainingImages[remainingImages.length - 1] : null;
+        nextWikiUrl = fallbackImg ? getMediaUrl(fallbackImg) : undefined;
+        nextWikiYear = fallbackImg ? (getMediaYear(fallbackImg) ?? state.date.year) : undefined;
+      }
+
       return {
         ...state,
         artistsData: {
           ...state.artistsData,
           [state.activeArtistId]: {
             ...activeData,
-            artistImages: activeData.artistImages.filter(img => typeof img === 'string' ? img !== action.payload : img.id !== action.payload),
+            artistImages: remainingImages,
+            wikipediaImageUrl: nextWikiUrl,
+            wikipediaImageYear: nextWikiYear,
           }
         }
       };
@@ -33810,6 +33867,9 @@ ${npcArtistName}`,
       const newKidArtist: Artist = {
         id: newKidArtistId,
         name: kid.name,
+        legalName: kid.name,
+        birthDate: { year: state.date.year - 18, month: 1, day: 1 },
+        debutYear: state.date.year,
         type: "artist",
         age: 18,
         country: "United States",

@@ -7,6 +7,8 @@ import { Artist, Group } from '../types';
 import VogueSiteView from './VogueSiteView';
 import RedditSiteView from './RedditSiteView';
 import BillboardSiteView from './BillboardSiteView';
+import ArtistWikipediaArticle from './ArtistWikipediaArticle';
+import { computeAgeOnGameDate, formatBirthDate, getMediaUrl } from '../utils/artistAgeUtils';
 
 export const GoogleView: React.FC = () => {
     const { gameState, activeArtistData, dispatch } = useGame();
@@ -33,7 +35,16 @@ export const GoogleView: React.FC = () => {
     };
 
     const lowerQuery = activeQuery.toLowerCase();
-    const isMatchArtist = lowerQuery === artistProfile.name.toLowerCase();
+    const matchedPlayerEntity = allPlayerArtistsAndGroups.find(
+        (a) =>
+            a.name.toLowerCase() === lowerQuery ||
+            (a.type !== 'group' && (a as Artist).legalName && (a as Artist).legalName!.toLowerCase() === lowerQuery) ||
+            (lowerQuery.includes(a.name.toLowerCase()) && lowerQuery.includes('wikipedia')) ||
+            (lowerQuery.includes(a.name.toLowerCase()) && lowerQuery.includes('wikipedya'))
+    );
+    const panelArtist = matchedPlayerEntity || artistProfile;
+    const panelArtistData = gameState.artistsData[panelArtist.id] || activeArtistData;
+    const isMatchArtist = !!matchedPlayerEntity || lowerQuery === artistProfile.name.toLowerCase();
     const isMatchTour = (lowerQuery.includes('tour') || lowerQuery.includes('tours')) && lowerQuery.includes(artistProfile.name.toLowerCase()) || lowerQuery === 'tour';
     const isMatchNetWorth = lowerQuery.includes('net worth') && lowerQuery.includes(artistProfile.name.toLowerCase());
     const isTmzQuery = lowerQuery.includes('tmi') || lowerQuery.includes('tmz') || lowerQuery.includes('paparazzi');
@@ -101,47 +112,45 @@ export const GoogleView: React.FC = () => {
 
     if (readingArticle) {
         if (readingArticle.type === 'wikipedia') {
+            const matchedForWiki =
+                (readingArticle.extraData?.artistId
+                    ? allPlayerArtistsAndGroups.find((a) => a.id === readingArticle.extraData.artistId)
+                    : undefined) ||
+                allPlayerArtistsAndGroups.find(
+                    (a) =>
+                        lowerQuery === a.name.toLowerCase() ||
+                        lowerQuery.includes(a.name.toLowerCase()) ||
+                        (a.type !== 'group' && (a as Artist).legalName && lowerQuery.includes((a as Artist).legalName!.toLowerCase()))
+                );
+
+            if (readingArticle.extraData?.isPlayerArticle || matchedForWiki) {
+                const wikiTarget = matchedForWiki || artistProfile;
+                const wikiTargetData = gameState.artistsData[wikiTarget.id] || activeArtistData;
+                return (
+                    <ArtistWikipediaArticle
+                        artist={wikiTarget}
+                        artistData={wikiTargetData}
+                        gameState={gameState}
+                        onClose={() => setReadingArticle(null)}
+                        allPlayerArtistsAndGroups={allPlayerArtistsAndGroups}
+                    />
+                );
+            }
+
             return (
-                <div className="bg-[#202124] text-black h-full overflow-y-auto font-sans relative pb-16">
-                    <header className="p-4 border-b border-zinc-200 sticky top-0 bg-[#202124] z-10 w-full flex items-center justify-between">
+                <div className="bg-white text-zinc-900 h-full overflow-y-auto font-sans relative pb-16">
+                    <header className="p-4 border-b border-zinc-200 sticky top-0 bg-white z-10 w-full flex items-center justify-between">
                         <button onClick={() => setReadingArticle(null)} className="flex items-center gap-2 text-zinc-600 hover:text-black transition-colors">
                             <ArrowLeftIcon className="w-5 h-5" />
                         </button>
-                        <div className="font-serif text-xl tracking-tight relative pr-4">
+                        <div className="font-serif text-xl tracking-tight relative pr-4 text-zinc-900">
                             WIKIPEDYA<span className="text-xs absolute -right-0 top-0">®</span>
                         </div>
                     </header>
-                    <main className="max-w-4xl mx-auto p-4 flex flex-col md:flex-row-reverse gap-8 mt-4">
-                        <div className="w-full md:w-[22em] flex-shrink-0 border border-zinc-300 bg-[#f8f9fa] p-2 text-sm self-start">
-                            <h2 className="text-center font-bold text-lg mb-2">{artistProfile.name}</h2>
-                            {activeArtistData.artistImages && activeArtistData.artistImages.length > 0 ? (
-                                <img src={activeArtistData.artistImages[0]} alt={artistProfile.name} className="w-full aspect-square object-cover border border-zinc-300" />
-                            ) : (
-                                <div className="w-full aspect-square border border-zinc-300 bg-zinc-700"></div>
-                            )}
-                            <table className="w-full my-2 infobox-table">
-                                <tbody>
-                                    <tr className="border-b border-zinc-200">
-                                        <th className="text-left py-1 pr-2 align-top text-gray-200">Born</th>
-                                        <td className="py-1 text-black">{artistProfile.age || 25} years old</td>
-                                    </tr>
-                                    <tr className="border-b border-zinc-200">
-                                        <th className="text-left py-1 pr-2 align-top text-gray-200">Occupations</th>
-                                        <td className="py-1 text-black">Singer, songwriter, record producer</td>
-                                    </tr>
-                                    <tr>
-                                        <th className="text-left py-1 pr-2 align-top text-gray-200">Labels</th>
-                                        <td className="py-1 text-black">{readingArticle.extraData?.releasesLength > 0 ? 'Multiple' : 'Independent'}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div className="w-full">
-                            <h1 className="text-3xl font-serif border-b border-zinc-300 pb-2 mb-4">{readingArticle.title}</h1>
-                            <div className="leading-relaxed space-y-4 text-black text-[15px] max-w-[65ch]">
-                                {readingArticle.content.split('\n').map((paragraph, i) => <p key={i}>{paragraph}</p>)}
-                            </div>
+                    <main className="max-w-3xl mx-auto p-4 mt-4">
+                        <h1 className="text-3xl font-serif border-b border-zinc-300 pb-2 mb-4 text-black">{readingArticle.title}</h1>
+                        <div className="leading-relaxed space-y-4 text-zinc-800 text-[15px] max-w-[65ch]">
+                            {readingArticle.content.split('\n').map((paragraph, i) => <p key={i}>{paragraph}</p>)}
                         </div>
                     </main>
                 </div>
@@ -162,7 +171,7 @@ export const GoogleView: React.FC = () => {
                         <h1 className="text-4xl sm:text-5xl font-black text-white mb-6 uppercase leading-none tracking-tight">{readingArticle.title}</h1>
                         {activeArtistData.artistImages && activeArtistData.artistImages.length > 0 && (
                             <div className="w-full h-64 md:h-96 relative border-4 border-red-600 rotate-[-1deg] mb-6">
-                                <img src={activeArtistData.artistImages[Math.floor(Math.random() * activeArtistData.artistImages.length)]} className="w-full h-full object-cover grayscale opacity-90 contrast-125" alt="Paparazzi shot" />
+                                <img src={getMediaUrl(activeArtistData.artistImages[Math.floor(Math.random() * activeArtistData.artistImages.length)])} className="w-full h-full object-cover grayscale opacity-90 contrast-125" alt="Paparazzi shot" />
                                 <div className="absolute inset-0 bg-red-600 mix-blend-color-burn opacity-20 pointer-events-none"></div>
                                 <div className="absolute right-2 bottom-2 bg-black text-white font-black text-xs px-2 py-1 opacity-70">TMI.COM</div>
                             </div>
@@ -199,7 +208,7 @@ export const GoogleView: React.FC = () => {
                         <p className="font-bold text-gray-400 mb-6 uppercase tracking-wider text-sm border-b pb-4">By Falling Rocks Staff</p>
                         
                         {activeArtistData.artistImages && activeArtistData.artistImages.length > 0 && (
-                            <img src={activeArtistData.artistImages[0]} className="w-full aspect-[16/9] object-cover mb-8 shadow-sm" alt="Artist performance" />
+                            <img src={getMediaUrl(activeArtistData.artistImages[0])} className="w-full aspect-[16/9] object-cover mb-8 shadow-sm" alt="Artist performance" />
                         )}
                         <div className="text-lg leading-relaxed text-gray-200 space-y-6">
                             {readingArticle.content.split('\n').filter(p => p.trim()).map((paragraph, i) => <p key={i}>{paragraph}</p>)}
@@ -246,7 +255,7 @@ export const GoogleView: React.FC = () => {
                                     </div>
                                     {activeArtistData.artistImages && activeArtistData.artistImages.length > 0 && (
                                         <div className="mt-3 rounded-2xl overflow-hidden border border-zinc-700">
-                                            <img src={activeArtistData.artistImages[0]} className="w-full aspect-[4/3] object-cover" alt="Post media" />
+                                            <img src={getMediaUrl(activeArtistData.artistImages[0])} className="w-full aspect-[4/3] object-cover" alt="Post media" />
                                         </div>
                                     )}
                                     <div className="flex justify-between items-center mt-3 text-gray-400 pr-8">
@@ -294,7 +303,7 @@ export const GoogleView: React.FC = () => {
 
                     {activeArtistData.artistImages && activeArtistData.artistImages.length > 0 && (
                         <figure className="mb-8 w-full">
-                            <img src={activeArtistData.artistImages[0]} className="w-full h-auto aspect-video object-cover rounded-xl shadow-sm" alt="Article representative" />
+                            <img src={getMediaUrl(activeArtistData.artistImages[0])} className="w-full h-auto aspect-video object-cover rounded-xl shadow-sm" alt="Article representative" />
                             <figcaption className="text-xs text-gray-400 mt-2 italic text-center">Images provided by official sources and press releases.</figcaption>
                         </figure>
                     )}
@@ -380,7 +389,7 @@ export const GoogleView: React.FC = () => {
                         <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
                             {(activeArtistData.artistImages || []).map((img, i) => (
                                 <div key={i} className="rounded-lg overflow-hidden relative shadow-sm hover:shadow-md transition-shadow cursor-pointer aspect-square bg-gray-100 flex items-center justify-center">
-                                    <img src={img} alt="Search result" className={`w-full h-full object-cover transition-all ${isMatchOnlyFans ? 'blur-xl scale-110' : ''}`} />
+                                    <img src={getMediaUrl(img)} alt="Search result" className={`w-full h-full object-cover transition-all ${isMatchOnlyFans ? 'blur-xl scale-110' : ''}`} />
                                     {isMatchOnlyFans && (
                                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/20">
                                             <span className="text-white font-black text-2xl border-4 border-white rounded-full w-14 h-14 flex items-center justify-center mb-1 drop-shadow-md">18+</span>
@@ -457,46 +466,74 @@ export const GoogleView: React.FC = () => {
                         </div>
                     )}
 
-                    {activeTab === 'All' && isMatchArtist && (
+                    {activeTab === 'All' && isMatchArtist && (() => {
+                        const isPanelGroup = panelArtist.type === 'group';
+                        const panelSolo = !isPanelGroup ? (panelArtist as Artist) : null;
+                        const panelAge = panelSolo
+                            ? (panelSolo.birthDate ? computeAgeOnGameDate(panelSolo.birthDate, gameState.date, panelSolo.age) : panelSolo.age)
+                            : undefined;
+                        const panelBirthday = panelSolo?.birthDate ? formatBirthDate(panelSolo.birthDate) : '';
+                        const panelLegalName = panelSolo?.legalName?.trim() || panelArtist.name;
+                        const panelGallery = [
+                            ...(panelArtistData.wikipediaImageUrl ? [panelArtistData.wikipediaImageUrl] : []),
+                            ...(panelArtistData.artistImages || []).map(getMediaUrl).filter((u) => u && u !== panelArtistData.wikipediaImageUrl),
+                        ];
+                        if (panelGallery.length === 0 && panelArtist.image) panelGallery.push(panelArtist.image);
+                        const panelPopularSongs = (panelArtistData.songs || [])
+                            .filter(s => s.isReleased && !s.remixOfSongId)
+                            .sort((a, b) => (b.streams || 0) - (a.streams || 0))
+                            .slice(0, 3);
+
+                        return (
                         <div className="border border-zinc-700 rounded-xl overflow-hidden shadow-sm">
-                            <div className="flex space-x-1 p-2 overflow-x-auto bg-gray-50">
-                                {(activeArtistData.artistImages || []).slice(0, 4).map((img, i) => (
+                            <div className="flex space-x-1 p-2 overflow-x-auto bg-zinc-900">
+                                {panelGallery.slice(0, 4).map((imgUrl, i) => (
                                     <div key={i} className="flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden relative">
-                                        <img src={img} alt="artist" className="w-full h-full object-cover" />
+                                        <img src={imgUrl} alt={panelArtist.name} className="w-full h-full object-cover" />
                                     </div>
                                 ))}
                             </div>
                             <div className="p-4 bg-[#202124]">
-                                <h1 className="text-2xl font-normal text-gray-100 mb-1">{artistProfile.name}</h1>
-                                <p className="text-sm text-gray-400 mb-4">{artistProfile.fandomName} fandom</p>
+                                <h1 className="text-2xl font-normal text-gray-100 mb-1">{panelArtist.name}</h1>
+                                <p className="text-sm text-gray-400 mb-4">
+                                    {panelLegalName !== panelArtist.name ? `${panelLegalName} · ` : ''}
+                                    {panelArtist.fandomName} fandom
+                                </p>
                                 
                                 <p className="text-sm text-gray-300 leading-relaxed line-clamp-3 mb-2">
-                                    {artistProfile.name} is a global recording artist known for breaking chart records and defining the current era of popular music.
+                                    {panelLegalName !== panelArtist.name
+                                        ? `${panelLegalName}, known professionally as ${panelArtist.name}, is a recording artist with ${(panelArtistData.releases || []).filter(r => r.isReleased && r.type !== 'Single').length} released projects and ${formatNumber(panelArtistData.monthlyListeners || 0)} monthly listeners.`
+                                        : `${panelArtist.name} is a recording artist with ${(panelArtistData.releases || []).filter(r => r.isReleased && r.type !== 'Single').length} released projects and ${formatNumber(panelArtistData.monthlyListeners || 0)} monthly listeners.`}
                                 </p>
                                 <a href="#" onClick={(e) => { e.preventDefault(); setReadingArticle({
-                                    title: artistProfile.name,
-                                    url: `https://en.wikipedya.org/wiki/${artistProfile.name.replace(/ /g, '_')}`,
-                                    content: `${artistProfile.name} (born ${(gameState.startYear || gameState.date.year) - (artistProfile.age || 25)}) is a widely recognized global recording artist. Known for a distinctive style and massive achievements on global charts.\n\nEarly Life and Career\nThe origins and early development of their career show a clear trajectory toward mainstream success. During the initial phases, ${artistProfile.name} established a core fanbase known as ${artistProfile.fandomName}.\n\nLegacy\nWith numerous albums under their belt, the cultural impact of ${artistProfile.name} is still being measured today, with numerous accolades and critical recognition across the music industry.`,
+                                    title: panelArtist.name,
+                                    url: `https://en.wikipedya.org/wiki/${panelArtist.name.replace(/ /g, '_')}`,
+                                    content: '',
                                     type: 'wikipedia',
-                                    extraData: { releasesLength: activeArtistData.releases?.length || 0 }
-                                }); }} className="text-sm text-[#8ab4f8] hover:underline text-[#8ab4f8]">Wikipedya</a>
+                                    extraData: { isPlayerArticle: true, artistId: panelArtist.id }
+                                }); }} className="text-sm text-[#8ab4f8] hover:underline">Wikipedya</a>
 
-                                <div className="mt-4 border-t border-gray-100 pt-4 space-y-2">
-                                    <div className="flex text-sm">
-                                        <span className="font-bold w-24 text-gray-100">Born:</span>
-                                        <span className="text-gray-400">{artistProfile.age || 25} years old</span>
-                                    </div>
+                                <div className="mt-4 border-t border-zinc-700 pt-4 space-y-2">
+                                    {!isPanelGroup && (
+                                        <div className="flex text-sm">
+                                            <span className="font-bold w-24 text-gray-100">Born:</span>
+                                            <span className="text-gray-400">
+                                                {panelBirthday ? `${panelBirthday} (age ${panelAge})` : `${panelAge || 25} years old`}
+                                            </span>
+                                        </div>
+                                    )}
                                     <div className="flex text-sm">
                                         <span className="font-bold w-24 text-gray-100">Albums:</span>
-                                        <span className="text-[#8ab4f8] hover:underline text-[#8ab4f8]">{(activeArtistData.releases || []).filter(r => r.type === 'Album').length}</span>
+                                        <span className="text-[#8ab4f8]">{(panelArtistData.releases || []).filter(r => r.isReleased && (r.type === 'Album' || r.type === 'Studio Album')).length}</span>
                                     </div>
                                 </div>
                             </div>
                             
-                            <div className="bg-[#202124] border-t border-gray-100 p-4">
+                            {panelPopularSongs.length > 0 && (
+                            <div className="bg-[#202124] border-t border-zinc-700 p-4">
                                 <h3 className="font-medium text-lg mb-3">Top Songs</h3>
                                 <div className="space-y-3">
-                                    {popularSongs.map((s, i) => (
+                                    {panelPopularSongs.map((s, i) => (
                                         <div key={i} className="flex items-center space-x-3">
                                             <div className="w-10 h-10 rounded bg-zinc-700 flex-shrink-0 overflow-hidden">
                                                 {s.coverArt && <img src={s.coverArt} alt="" className="w-full h-full object-cover"/>}
@@ -509,8 +546,10 @@ export const GoogleView: React.FC = () => {
                                     ))}
                                 </div>
                             </div>
+                            )}
                         </div>
-                    )}
+                        );
+                    })()}
 
                     {activeTab === 'All' && isTmzQuery && (
                         <div className="space-y-4">
@@ -1129,20 +1168,35 @@ export const GoogleView: React.FC = () => {
                                 </p>
                             </div>
 
-                            <div className="max-w-xl">
-                                <p className="text-sm text-gray-200 mb-1">https://en.wikipedya.org › wiki › {activeQuery.replace(/ /g, '_')}</p>
-                                <h3 className="text-xl text-[#8ab4f8] hover:underline text-[#8ab4f8] cursor-pointer leading-tight mb-1" onClick={() => setReadingArticle({
-                                    title: `${activeQuery} - Wikipedya`,
-                                    url: `https://en.wikipedya.org/wiki/${activeQuery.replace(/ /g, '_')}`,
-                                    content: `${activeQuery} is a broadly discussed topic in modern media. Content and cultural implications continue to evolve.\n\nEarly Life and Career\nThe origins and early development of ${activeQuery} show a clear trajectory toward mainstream success.\n\nLegacy\nThe cultural impact is still being measured today, with numerous accolades and critical recognition.`,
-                                    type: 'wikipedia'
-                                })}>
-                                    {activeQuery} - Wikipedya
-                                </h3>
-                                <p className="text-sm text-gray-400 line-clamp-2">
-                                    {activeQuery} is a broadly discussed topic in modern media. Content and cultural implications continue to evolve.
-                                </p>
-                            </div>
+                            {(() => {
+                                const wikiEntity = matchedPlayerEntity || (lowerQuery.includes(artistProfile.name.toLowerCase()) ? artistProfile : null);
+                                const wikiEntityName = wikiEntity ? wikiEntity.name : activeQuery;
+                                const wikiEntityLegal = wikiEntity && wikiEntity.type !== 'group' ? (wikiEntity as Artist).legalName : undefined;
+                                const wikiEntityBirthday = wikiEntity && wikiEntity.type !== 'group' && (wikiEntity as Artist).birthDate
+                                    ? formatBirthDate((wikiEntity as Artist).birthDate)
+                                    : '';
+                                const wikiSnippet = wikiEntity
+                                    ? `${wikiEntityLegal && wikiEntityLegal !== wikiEntity.name ? `${wikiEntityLegal} (${wikiEntityBirthday ? `born ${wikiEntityBirthday}` : ''}), known professionally as ${wikiEntity.name}, is a recording artist` : `${wikiEntity.name} is a recording artist`} with ${formatNumber((gameState.artistsData[wikiEntity.id] || activeArtistData).monthlyListeners || 0)} monthly listeners and a catalog of ${(gameState.artistsData[wikiEntity.id] || activeArtistData).songs?.filter(s => s.isReleased).length || 0} released tracks.`
+                                    : `${activeQuery} is a broadly discussed topic in modern media. Content and cultural implications continue to evolve.`;
+
+                                return (
+                                    <div className="max-w-xl">
+                                        <p className="text-sm text-gray-200 mb-1">https://en.wikipedya.org › wiki › {wikiEntityName.replace(/ /g, '_')}</p>
+                                        <h3 className="text-xl text-[#8ab4f8] hover:underline cursor-pointer leading-tight mb-1" onClick={() => setReadingArticle({
+                                            title: `${wikiEntityName} - Wikipedya`,
+                                            url: `https://en.wikipedya.org/wiki/${wikiEntityName.replace(/ /g, '_')}`,
+                                            content: wikiSnippet,
+                                            type: 'wikipedia',
+                                            extraData: wikiEntity ? { isPlayerArticle: true, artistId: wikiEntity.id } : undefined
+                                        })}>
+                                            {wikiEntityName} - Wikipedya
+                                        </h3>
+                                        <p className="text-sm text-gray-400 line-clamp-2">
+                                            {wikiSnippet}
+                                        </p>
+                                    </div>
+                                );
+                            })()}
 
                             <div className="max-w-xl">
                                 <p className="text-sm text-gray-200 mb-1">https://www.popcrave.com › latest › {activeQuery.replace(/ /g, '-')}</p>
