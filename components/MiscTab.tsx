@@ -1,13 +1,14 @@
-import React, { useState, ChangeEvent } from 'react';
+import React, { useState, useEffect, ChangeEvent } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { useFirebase } from '../context/FirebaseContext';
 import ChevronRightIcon from './icons/ChevronRightIcon';
-import { PaparazziPhoto, PaparazziPhotoCategory } from '../types';
+import { Artist, ArtistBirthDate, Group, PaparazziPhoto, PaparazziPhotoCategory } from '../types';
 import { db, getActiveSaveId, injectMediaIntoState, storeUploadedImageInVault, storeDataUrlInVault, garbageCollectOrphanedMedia } from '../db/db';
 import BookOpenIcon from './icons/BookOpenIcon';
 import PWAInstallButton from './PWAInstallButton';
 import { ZoomSize, ZOOM_OPTIONS, getSavedZoomSize, applyZoomSize } from '../utils/zoomSettings';
 import { usePlus, canUseLite, canUsePlus, hasAdminAccess } from '../utils/redmicPlus';
+import { MONTH_NAMES, getDaysInMonth, computeAgeOnGameDate } from '../utils/artistAgeUtils';
 
 const MiscTab: React.FC = () => {
     const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
@@ -23,6 +24,137 @@ const MiscTab: React.FC = () => {
     const [adLoading, setAdLoading] = useState(false);
     const [loadingData, setLoadingData] = useState<{ active: boolean, progress: number, text: string } | null>(null);
     const [zoomSize, setZoomSize] = useState<ZoomSize>(() => getSavedZoomSize());
+
+    // Legacy save one-time legal name & birthday prompt state
+    interface LegacyIdentityDraft {
+        artistId: string;
+        stageName: string;
+        legalName: string;
+        birthMonth: number;
+        birthDay: number;
+        birthYear: number;
+        birthYearInput: string;
+    }
+
+    const buildLegacyDrafts = (): LegacyIdentityDraft[] => {
+        if (!activeArtist) return [];
+        const targets: Artist[] =
+            activeArtist.type === 'group' || 'members' in activeArtist
+                ? ((activeArtist as Group).members || []).filter((m) => !m.birthDate)
+                : !(activeArtist as Artist).birthDate
+                ? [activeArtist as Artist]
+                : [];
+        return targets.map((a) => {
+            const estBirthYear = Math.max(1940, (gameState.date?.year || new Date().getFullYear()) - (a.age || 22));
+            return {
+                artistId: a.id,
+                stageName: a.name,
+                legalName: a.legalName || '',
+                birthMonth: 1,
+                birthDay: 1,
+                birthYear: estBirthYear,
+                birthYearInput: String(estBirthYear),
+            };
+        });
+    };
+
+    const [legacyDrafts, setLegacyDrafts] = useState<LegacyIdentityDraft[]>(() => buildLegacyDrafts());
+    const [legacyError, setLegacyError] = useState('');
+
+    useEffect(() => {
+        setLegacyDrafts(buildLegacyDrafts());
+        setLegacyError('');
+    }, [activeArtist?.id, activeArtistData?.hasCompletedLegacyIdentityPrompt]);
+
+    const showLegacyIdentityModal =
+        !!activeArtist &&
+        !!activeArtistData &&
+        !activeArtistData.hasCompletedLegacyIdentityPrompt &&
+        legacyDrafts.length > 0;
+
+    const updateLegacyDraft = (index: number, patch: Partial<LegacyIdentityDraft>) => {
+        setLegacyDrafts((prev) =>
+            prev.map((d, idx) => (idx === index ? { ...d, ...patch } : d))
+        );
+    };
+
+    const handleLegacyBirthYearChange = (index: number, rawVal: string) => {
+        const trimmed = rawVal.trim();
+        const parsed = parseInt(trimmed, 10);
+        setLegacyDrafts((prev) =>
+            prev.map((d, idx) => {
+                if (idx !== index) return d;
+                const nextYear =
+                    /^\d{4}$/.test(trimmed) && parsed >= 1920 && parsed <= (gameState.date?.year || 2026) - 10
+                        ? parsed
+                        : d.birthYear;
+                const maxD = getDaysInMonth(nextYear, d.birthMonth);
+                return {
+                    ...d,
+                    birthYearInput: rawVal,
+                    birthYear: nextYear,
+                    birthDay: Math.min(d.birthDay, maxD),
+                };
+            })
+        );
+    };
+
+    const handleLegacyBirthYearBlur = (index: number) => {
+        const maxBirthYear = (gameState.date?.year || new Date().getFullYear()) - 10;
+        setLegacyDrafts((prev) =>
+            prev.map((d, idx) => {
+                if (idx !== index) return d;
+                const parsed = parseInt(d.birthYearInput.trim(), 10);
+                const clamped = Number.isNaN(parsed)
+                    ? Math.max(1940, maxBirthYear - 10)
+                    : Math.max(1920, Math.min(maxBirthYear, parsed));
+                const maxD = getDaysInMonth(clamped, d.birthMonth);
+                return {
+                    ...d,
+                    birthYear: clamped,
+                    birthYearInput: String(clamped),
+                    birthDay: Math.min(d.birthDay, maxD),
+                };
+            })
+        );
+    };
+
+    const handleSaveLegacyIdentity = (e: React.FormEvent) => {
+        e.preventDefault();
+        setLegacyError('');
+        const currentYear = gameState.date?.year || new Date().getFullYear();
+        const updates: Array<{ artistId: string; legalName: string; birthDate: ArtistBirthDate }> = [];
+
+        for (const d of legacyDrafts) {
+            const parsedYear = parseInt(d.birthYearInput.trim(), 10);
+            if (Number.isNaN(parsedYear) || parsedYear < 1920 || parsedYear > currentYear - 10) {
+                setLegacyError(`Please enter a valid 4-digit birth year (1920–${currentYear - 10}) for ${d.stageName}.`);
+                return;
+            }
+            const maxD = getDaysInMonth(parsedYear, d.birthMonth);
+            updates.push({
+                artistId: d.artistId,
+                legalName: d.legalName.trim() || d.stageName,
+                birthDate: {
+                    year: parsedYear,
+                    month: d.birthMonth,
+                    day: Math.min(d.birthDay, maxD),
+                },
+            });
+        }
+
+        dispatch({
+            type: 'UPDATE_LEGACY_IDENTITY',
+            payload: { updates },
+        });
+    };
+
+    const handleSkipLegacyIdentity = () => {
+        dispatch({
+            type: 'UPDATE_LEGACY_IDENTITY',
+            payload: { updates: [], skipped: true },
+        });
+    };
 
     const handleZoomChange = (nextSize: ZoomSize) => {
         setZoomSize(nextSize);
@@ -245,6 +377,110 @@ const MiscTab: React.FC = () => {
                                 Export .json file
                             </button>
                         </div>
+                    </div>
+                </div>
+            )}
+            {showLegacyIdentityModal && (
+                <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <div className="w-full max-w-md bg-zinc-800 rounded-2xl shadow-2xl p-6 border border-red-500/50 max-h-[85vh] overflow-y-auto">
+                        <h2 className="text-2xl font-bold text-red-500 text-center">Set Legal Name &amp; Birthday</h2>
+                        <p className="text-zinc-300 text-sm text-center mt-2">
+                            This older save doesn&apos;t have a legal name or birthday yet. Add them once to enable accurate aging, Wikipedya details, and birthday posts.
+                        </p>
+                        <form onSubmit={handleSaveLegacyIdentity} className="mt-5 space-y-4">
+                            {legacyDrafts.map((draft, idx) => {
+                                const maxD = getDaysInMonth(draft.birthYear, draft.birthMonth);
+                                const clampedD = Math.min(draft.birthDay, maxD);
+                                const previewAge = computeAgeOnGameDate(
+                                    { year: draft.birthYear, month: draft.birthMonth, day: clampedD },
+                                    date
+                                );
+                                return (
+                                    <div key={draft.artistId} className="bg-zinc-900/70 border border-zinc-700 rounded-xl p-3.5 space-y-3">
+                                        {legacyDrafts.length > 1 && (
+                                            <div className="text-sm font-bold text-white">{draft.stageName}</div>
+                                        )}
+                                        <div>
+                                            <label className="block text-xs font-medium text-zinc-300 mb-1">
+                                                Legal Name {legacyDrafts.length === 1 ? '' : `(${draft.stageName})`}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={draft.legalName}
+                                                onChange={(e) => updateLegacyDraft(idx, { legalName: e.target.value })}
+                                                placeholder="e.g. John Doe"
+                                                className="w-full bg-zinc-700 border border-zinc-600 rounded-md h-10 px-3 text-sm text-white focus:ring-red-500 focus:border-red-500"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-zinc-300 mb-1">Birthday</label>
+                                            <div className="grid grid-cols-3 gap-2">
+                                                <select
+                                                    aria-label="Birth Month"
+                                                    value={draft.birthMonth}
+                                                    onChange={(e) => {
+                                                        const m = parseInt(e.target.value, 10);
+                                                        const nextMax = getDaysInMonth(draft.birthYear, m);
+                                                        updateLegacyDraft(idx, {
+                                                            birthMonth: m,
+                                                            birthDay: Math.min(draft.birthDay, nextMax),
+                                                        });
+                                                    }}
+                                                    className="bg-zinc-700 border border-zinc-600 rounded-md h-10 px-2 text-sm text-white"
+                                                >
+                                                    {MONTH_NAMES.map((m, mi) => (
+                                                        <option key={m} value={mi + 1}>{m}</option>
+                                                    ))}
+                                                </select>
+                                                <select
+                                                    aria-label="Birth Day"
+                                                    value={clampedD}
+                                                    onChange={(e) => updateLegacyDraft(idx, { birthDay: parseInt(e.target.value, 10) })}
+                                                    className="bg-zinc-700 border border-zinc-600 rounded-md h-10 px-2 text-sm text-white"
+                                                >
+                                                    {Array.from({ length: maxD }, (_, di) => di + 1).map((d) => (
+                                                        <option key={d} value={d}>{d}</option>
+                                                    ))}
+                                                </select>
+                                                <input
+                                                    type="number"
+                                                    aria-label="Birth Year"
+                                                    min={1920}
+                                                    max={(date?.year || new Date().getFullYear()) - 10}
+                                                    value={draft.birthYearInput}
+                                                    onChange={(e) => handleLegacyBirthYearChange(idx, e.target.value)}
+                                                    onBlur={() => handleLegacyBirthYearBlur(idx)}
+                                                    className="bg-zinc-700 border border-zinc-600 rounded-md h-10 px-2.5 text-sm text-white"
+                                                />
+                                            </div>
+                                            <p className="text-[11px] text-zinc-400 mt-1">
+                                                Current age in {date.year}: {previewAge} years old
+                                            </p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+
+                            {legacyError && (
+                                <p className="text-xs text-red-400 text-center">{legacyError}</p>
+                            )}
+
+                            <div className="space-y-2 pt-1">
+                                <button
+                                    type="submit"
+                                    className="w-full h-11 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
+                                >
+                                    Save Details
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleSkipLegacyIdentity}
+                                    className="w-full h-10 bg-zinc-700 hover:bg-zinc-600 text-zinc-200 font-semibold text-sm rounded-lg transition-colors"
+                                >
+                                    Skip
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             )}

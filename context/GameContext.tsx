@@ -9,7 +9,7 @@ import React, {
 import { db, getActiveSaveId, separateMediaFromState, injectMediaIntoState } from "../db/db";
 import { useFirebase } from "./FirebaseContext";
 import { canUseLite, canUsePlus } from "../utils/redmicPlus";
-import { ageUpArtistForStep, ageUpGroupForStep, applyBirthdayPopBaseTweets, getMediaUrl, getMediaYear } from "../utils/artistAgeUtils";
+import { ageUpArtistForStep, ageUpGroupForStep, applyBirthdayPopBaseTweets, computeAgeOnGameDate, getMediaUrl, getMediaYear } from "../utils/artistAgeUtils";
 
 import type {
   GameState,
@@ -21272,6 +21272,63 @@ Congratulations on your chart success!
           }
         }
       }
+    }
+    case "UPDATE_LEGACY_IDENTITY": {
+      if (!state.activeArtistId) return state;
+      const { updates, skipped } = action.payload;
+      const updatedArtistsData = { ...state.artistsData };
+      const currentActiveData = updatedArtistsData[state.activeArtistId];
+      if (currentActiveData) {
+        updatedArtistsData[state.activeArtistId] = {
+          ...currentActiveData,
+          hasCompletedLegacyIdentityPrompt: true,
+        };
+      }
+
+      if (skipped || !updates || updates.length === 0) {
+        return {
+          ...state,
+          artistsData: updatedArtistsData,
+        };
+      }
+
+      const updateMap = new Map(updates.map((u) => [u.artistId, u]));
+      for (const u of updates) {
+        if (updatedArtistsData[u.artistId]) {
+          updatedArtistsData[u.artistId] = {
+            ...updatedArtistsData[u.artistId],
+            hasCompletedLegacyIdentityPrompt: true,
+          };
+        }
+      }
+
+      const applyIdentity = <T extends Artist>(artistObj: T): T => {
+        const match = updateMap.get(artistObj.id);
+        if (!match) return artistObj;
+        const cleanLegal = match.legalName.trim() || artistObj.name;
+        const nextAge = computeAgeOnGameDate(match.birthDate, state.date, artistObj.age);
+        return {
+          ...artistObj,
+          legalName: cleanLegal,
+          birthDate: match.birthDate,
+          age: nextAge,
+        };
+      };
+
+      return {
+        ...state,
+        soloArtist: state.soloArtist ? applyIdentity(state.soloArtist) : null,
+        group: state.group
+          ? {
+              ...state.group,
+              members: state.group.members.map((m) => applyIdentity(m)),
+            }
+          : null,
+        extraPlayableArtists: state.extraPlayableArtists
+          ? state.extraPlayableArtists.map((a) => applyIdentity(a))
+          : undefined,
+        artistsData: updatedArtistsData,
+      };
     }
     case "RECORD_SONG": {
       if (!state.activeArtistId) return state;

@@ -2733,6 +2733,7 @@ export interface ArtistData {
   wikipediaImageUrl?: string;
   wikipediaImageYear?: number;
   lastBirthdayTweetYear?: number;
+  hasCompletedLegacyIdentityPrompt?: boolean;
   coachella?: {
     year: number;
     status:
@@ -3445,6 +3446,17 @@ export type GameAction =
         startYear: number;
         difficultyMode?: "easy" | "original" | "normal" | "hard" | "extreme";
         timeMode?: "weekly" | "daily";
+      };
+    }
+  | {
+      type: "UPDATE_LEGACY_IDENTITY";
+      payload: {
+        updates: Array<{
+          artistId: string;
+          legalName: string;
+          birthDate: ArtistBirthDate;
+        }>;
+        skipped?: boolean;
       };
     }
   | { type: "SUBSCRIBE_CHART_PREDICTIONS"; payload: { cost: number } }
