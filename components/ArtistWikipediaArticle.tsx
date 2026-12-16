@@ -677,7 +677,7 @@ export const ArtistWikipediaArticle: React.FC<ArtistWikipediaArticleProps> = ({
                 <ul className="list-disc pl-5 space-y-1">
                   {stats.businesses.map((b) => (
                     <li key={b.id}>
-                      <span className="font-medium">{b.name}</span> ({b.legalName}) — {b.categoryDisplayName || b.category || 'Consumer Brand'}, generating {formatCurrencyCompact(b.totalRevenue || 0)} in total revenue across {b.products?.length || 0} products.
+                      <span className="font-medium">{b.name}</span> ({b.legalName}) — {b.categoryDisplayName || b.category || 'Consumer Brand'}, generating {formatCurrencyCompact(b.totalRevenue || 0)} in total revenue across {b.products?.length || 0} products{b.acquiredBy ? `; acquired by ${b.acquiredBy.companyName} for ${formatCurrencyCompact(b.acquiredBy.price)} in ${b.acquiredBy.date.year}` : ''}.
                     </li>
                   ))}
                 </ul>

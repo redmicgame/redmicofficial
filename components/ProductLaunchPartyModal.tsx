@@ -62,7 +62,7 @@ export const ProductLaunchPartyModal: React.FC<ProductLaunchPartyModalProps> = (
   const allAvailableProducts = useMemo(() => {
     const list: Array<{ business: BusinessBrand; product: BusinessProduct }> = [];
     businesses.forEach((b) => {
-      if (b.llcStatus === 'approved' && b.products) {
+      if (b.llcStatus === 'approved' && !b.acquiredBy && b.products) {
         b.products.forEach((p) => {
           list.push({ business: b, product: p });
         });

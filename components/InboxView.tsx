@@ -28,6 +28,8 @@ import DadaAwardIcon from './icons/DadaAwardIcon';
 import VmaAwardIcon from './icons/VmaAwardIcon';
 import CheckCircleIcon from './icons/CheckCircleIcon';
 import TrashIcon from './icons/TrashIcon';
+import BriefcaseIcon from './icons/BriefcaseIcon';
+import { ACQUIRING_COMPANIES, buildAcquirerBlackLogoUrl } from '../utils/businessAcquisitionUtils';
 
 const SenderAvatar: React.FC<{ email: Email }> = ({ email }) => {
     const { sender, senderIcon } = email;
@@ -204,6 +206,13 @@ const SenderAvatar: React.FC<{ email: Email }> = ({ email }) => {
                     <path d="M6 4H18L21 9.5L12 20.5L3 9.5L6 4Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" fill="currentColor" fillOpacity="0.18" />
                     <path d="M3 9.5H21M8.5 4L12 20.5L15.5 4" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
                 </svg>
+            </div>
+        )
+    }
+    if (senderIcon === 'business') {
+        return (
+            <div className="w-10 h-10 rounded-full bg-zinc-900 border border-amber-400/50 flex items-center justify-center p-2 shadow-md">
+                <BriefcaseIcon className="w-full h-full text-amber-400" />
             </div>
         )
     }
@@ -740,6 +749,108 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                             }`}
                         >
                             {outcomeBanner}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        if (email.offer.type === 'businessAcquisitionOffer') {
+            const offer = email.offer;
+            const liveBrand = (activeArtistData?.businesses || []).find((b) => b.id === offer.businessId);
+            const alreadyAcquired = Boolean(liveBrand?.acquiredBy);
+            const companyMeta = ACQUIRING_COMPANIES.find((c) => c.id === offer.companyId);
+            const blackLogoUrl = buildAcquirerBlackLogoUrl(offer.companyName, companyMeta?.logoStyle);
+
+            return (
+                <div className="mt-6 pt-4 border-t border-zinc-700 space-y-3">
+                    <div className="bg-zinc-900/90 border border-zinc-700 rounded-xl p-4 space-y-3">
+                        <div className="flex items-center gap-3">
+                            <img
+                                src={blackLogoUrl}
+                                alt={offer.companyName}
+                                className="w-14 h-14 rounded-lg border border-zinc-700 bg-black shrink-0 object-cover"
+                            />
+                            <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                    <h3 className="font-black text-base text-white truncate">{offer.companyName}</h3>
+                                    <span className="px-2 py-0.5 rounded text-xs font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                                        +{offer.premiumPercent}% Premium
+                                    </span>
+                                </div>
+                                <p className="text-xs text-zinc-400">
+                                    Acquisition Offer for <strong className="text-white">{offer.businessName}</strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800 text-sm">
+                            <div>
+                                <span className="text-xs text-zinc-400 block">Estimated Brand Value</span>
+                                <span className="font-bold text-white">${offer.valuation.toLocaleString()}</span>
+                            </div>
+                            <div className="text-right">
+                                <span className="text-xs text-zinc-400 block">Total Cash Buyout</span>
+                                <span className="font-black text-emerald-400">${offer.offerAmount.toLocaleString()}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {offer.isAccepted ? (
+                        <div className="text-center font-semibold p-3 bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 rounded-lg">
+                            Acquisition Accepted &mdash; Sold to {offer.companyName} for ${offer.offerAmount.toLocaleString()}
+                        </div>
+                    ) : offer.isDeclined ? (
+                        <div className="text-center font-semibold p-3 bg-zinc-800/80 border border-zinc-700 text-zinc-400 rounded-lg">
+                            Offer Declined
+                        </div>
+                    ) : alreadyAcquired ? (
+                        <div className="text-center font-semibold p-3 bg-zinc-800/80 border border-zinc-700 text-zinc-300 rounded-lg">
+                            {offer.businessName} has already been acquired by {liveBrand?.acquiredBy?.companyName}.
+                        </div>
+                    ) : (
+                        <div className="space-y-2.5">
+                            <button
+                                onClick={() =>
+                                    dispatch({
+                                        type: 'ACCEPT_BUSINESS_ACQUISITION',
+                                        payload: {
+                                            businessId: offer.businessId,
+                                            offerId: offer.offerId,
+                                            emailId: email.id,
+                                        },
+                                    })
+                                }
+                                className="w-full h-12 font-black py-2 px-4 rounded-lg transition-colors shadow-lg bg-emerald-500 hover:bg-emerald-400 text-black"
+                            >
+                                Accept Acquisition (${offer.offerAmount.toLocaleString()})
+                            </button>
+                            <div className="grid grid-cols-2 gap-2.5">
+                                <button
+                                    onClick={() =>
+                                        dispatch({
+                                            type: 'DECLINE_BUSINESS_ACQUISITION',
+                                            payload: {
+                                                businessId: offer.businessId,
+                                                offerId: offer.offerId,
+                                                emailId: email.id,
+                                            },
+                                        })
+                                    }
+                                    className="h-10 font-bold py-2 px-3 rounded-lg transition-colors bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-300 text-sm"
+                                >
+                                    Decline Offer
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        dispatch({ type: 'CHANGE_TAB', payload: 'Business' });
+                                        dispatch({ type: 'CHANGE_VIEW', payload: 'game' });
+                                    }}
+                                    className="h-10 font-bold py-2 px-3 rounded-lg transition-colors bg-zinc-800 hover:bg-zinc-700 border border-amber-500/40 text-amber-300 text-sm"
+                                >
+                                    Compare in Business
+                                </button>
+                            </div>
                         </div>
                     )}
                 </div>

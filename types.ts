@@ -964,6 +964,21 @@ export interface LawsuitNoticeOffer {
   outcomeText?: string;
 }
 
+export interface BusinessAcquisitionEmailOffer {
+  type: "businessAcquisitionOffer";
+  businessId: string;
+  businessName: string;
+  category?: BusinessCategory;
+  companyId: 'fatha_dollaz' | 'genie_industries' | 'dpix' | 'eighties_beauty' | 'kisskin';
+  companyName: string;
+  offerId: string;
+  valuation: number;
+  premiumPercent: number;
+  offerAmount: number;
+  isAccepted?: boolean;
+  isDeclined?: boolean;
+}
+
 export interface Email {
   // Offer types
 
@@ -1070,7 +1085,8 @@ export interface Email {
     | ActingCoverUploadOffer
     | ActingPremiereOffer
     | SupportPaymentOffer
-    | LawsuitNoticeOffer;
+    | LawsuitNoticeOffer
+    | BusinessAcquisitionEmailOffer;
 }
 
 export interface GameDate {
@@ -2951,10 +2967,12 @@ export interface SupportObligation {
 export type BusinessCategory =
   | 'perfume'
   | 'beauty'
+  | 'makeup'
   | 'hair_care'
   | 'shoes'
   | 'fashion'
   | 'skincare'
+  | 'eyewear'
   | 'accessories';
 
 export type ProductQualityTier = 'standard' | 'premium' | 'luxury';
@@ -3009,7 +3027,30 @@ export interface BusinessBrand {
     launchedDate: GameDate;
   }>;
   products: BusinessProduct[];
+  acquisitionOffers?: BusinessAcquisitionOffer[];
+  acquiredBy?: BusinessAcquisitionRecord;
   createdAt: GameDate;
+}
+
+export interface BusinessAcquisitionOffer {
+  id: string;
+  companyId: 'fatha_dollaz' | 'genie_industries' | 'dpix' | 'eighties_beauty' | 'kisskin';
+  companyName: string;
+  valuation: number;
+  premiumPercent: number;
+  offerAmount: number;
+  offeredDate: GameDate;
+  expiresWeeksRemaining: number;
+  status: 'pending' | 'accepted' | 'declined' | 'expired';
+}
+
+export interface BusinessAcquisitionRecord {
+  companyId: 'fatha_dollaz' | 'genie_industries' | 'dpix' | 'eighties_beauty' | 'kisskin';
+  companyName: string;
+  price: number;
+  valuation: number;
+  premiumPercent: number;
+  date: GameDate;
 }
 
 export interface ProductLaunchParty {
@@ -3395,6 +3436,9 @@ export type GameAction =
   | { type: "UPDATE_BUSINESS_PRODUCT_PRICE"; payload: { businessId: string; productId: string; price: number } }
   | { type: "DELETE_BUSINESS_PRODUCT"; payload: { businessId: string; productId: string } }
   | { type: "HOST_PRODUCT_LAUNCH_PARTY"; payload: { businessId: string; productId: string; venue: { name: string; city: string; capacity: number; cost: number }; ticketPrice: number; performedSongId?: string } }
+  | { type: "ACCEPT_BUSINESS_ACQUISITION"; payload: { businessId: string; offerId: string; emailId?: string } }
+  | { type: "DECLINE_BUSINESS_ACQUISITION"; payload: { businessId: string; offerId: string; emailId?: string } }
+  | { type: "SOLICIT_BUSINESS_ACQUISITION_OFFERS"; payload?: { businessId?: string } }
   | { type: "TOGGLE_AUTO_CERTIFICATIONS"; payload?: { enabled?: boolean } }
   | { type: "MANUAL_CLAIM_CERTIFICATION"; payload: { itemId: string; isAlbum: boolean } }
   | { type: "DELAY_SCHEDULED_RELEASE"; payload: { submissionId: string; delayWeeks: number } }

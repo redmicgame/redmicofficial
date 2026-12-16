@@ -105,6 +105,44 @@ export const BUSINESS_CATEGORIES: Record<BusinessCategory, CategoryBenchmark> = 
       },
     ],
   },
+  makeup: {
+    label: 'Makeup Brands',
+    emoji: '💋',
+    description: 'High-impact lip glosses, foundation lines, setting powders, and editorial color palettes.',
+    defaultUnitCosts: {
+      standard: 3,
+      premium: 9,
+      luxury: 22,
+    },
+    recommendedPrices: {
+      standard: { min: 15, max: 28, standard: 22 },
+      premium: { min: 30, max: 54, standard: 40 },
+      luxury: { min: 58, max: 115, standard: 82 },
+    },
+    defaultProductIdeas: [
+      {
+        name: 'Velvet Matte Liquid Lip Trio',
+        category: 'Lipstick',
+        description: 'Transfer-proof velvet pigment with hyaluronic comfort.',
+        recommendedTier: 'premium',
+        image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600&h=600&fit=crop',
+      },
+      {
+        name: 'Second-Skin Soft Focus Foundation',
+        category: 'Complexion',
+        description: '40-shade breathable serum foundation with satin glow finish.',
+        recommendedTier: 'premium',
+        image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600&h=600&fit=crop',
+      },
+      {
+        name: 'Stardust Chrome Highlighter',
+        category: 'Glow',
+        description: 'Baked pearl micro-shimmer compact housed in mirrored metal.',
+        recommendedTier: 'luxury',
+        image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600&h=600&fit=crop',
+      },
+    ],
+  },
   hair_care: {
     label: 'Hair Care & Styling',
     emoji: '💇‍♀️',
@@ -257,10 +295,48 @@ export const BUSINESS_CATEGORIES: Record<BusinessCategory, CategoryBenchmark> = 
       },
     ],
   },
-  accessories: {
-    label: 'Eyewear & Accessories',
+  eyewear: {
+    label: 'Eyewear & Sunglasses',
     emoji: '🕶️',
-    description: 'Designer acetate sunglasses, fine leather goods, jewelry, and luxury bags.',
+    description: 'Sculptural acetate frames, titanium opticals, Y2K shield shades, and limited-run sunglasses.',
+    defaultUnitCosts: {
+      standard: 10,
+      premium: 24,
+      luxury: 65,
+    },
+    recommendedPrices: {
+      standard: { min: 45, max: 85, standard: 65 },
+      premium: { min: 110, max: 210, standard: 155 },
+      luxury: { min: 250, max: 580, standard: 360 },
+    },
+    defaultProductIdeas: [
+      {
+        name: 'Monolith Acetate Sunglasses',
+        category: 'Sunglasses',
+        description: 'Hand-beveled Italian Mazzucchelli acetate with UV400 tinted lenses.',
+        recommendedTier: 'premium',
+        image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600&h=600&fit=crop',
+      },
+      {
+        name: 'Rimless Cyber Shield Frame',
+        category: 'Eyewear',
+        description: 'Featherweight titanium wraparound shield shades with mirrored flash finish.',
+        recommendedTier: 'luxury',
+        image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&h=600&fit=crop',
+      },
+      {
+        name: 'Retro Oval Everyday Frames',
+        category: 'Optical',
+        description: '90s minimalist wire frames with blue-light filtering lenses.',
+        recommendedTier: 'standard',
+        image: 'https://images.unsplash.com/photo-1509695507497-903c140c43b0?w=600&h=600&fit=crop',
+      },
+    ],
+  },
+  accessories: {
+    label: 'Accessories & Leather Goods',
+    emoji: '👜',
+    description: 'Fine leather goods, jewelry, luxury bags, and designer accessories.',
     defaultUnitCosts: {
       standard: 6,
       premium: 15,

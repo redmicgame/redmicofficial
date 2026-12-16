@@ -13,20 +13,26 @@ import ShieldCheckIcon from './icons/CheckCircleIcon';
 import FireIcon from './icons/FireIcon';
 import ShoppingBagIcon from './icons/ShoppingBagIcon';
 import TicketIcon from './icons/TicketIcon';
+import SellBrandSection from './SellBrandSection';
 
 export const BusinessTab: React.FC = () => {
   const { gameState, dispatch } = useGame();
   const activeArtistId = gameState.activeArtistId;
   const artistData = activeArtistId ? gameState.artistsData[activeArtistId] : null;
 
+  const [activeTab, setActiveTab] = useState<'empire' | 'sell'>('empire');
   const [isFileLlcOpen, setIsFileLlcOpen] = useState(false);
   const [selectedBrandForSetup, setSelectedBrandForSetup] = useState<BusinessBrand | null>(null);
   const [selectedBrandForDetail, setSelectedBrandForDetail] = useState<BusinessBrand | null>(null);
   const [launchPartyBusiness, setLaunchPartyBusiness] = useState<BusinessBrand | null>(null);
 
   const businesses: BusinessBrand[] = artistData?.businesses || [];
-  const pendingBusinesses = businesses.filter((b) => b.llcStatus === 'pending');
-  const approvedBusinesses = businesses.filter((b) => b.llcStatus === 'approved');
+  const pendingBusinesses = businesses.filter((b) => b.llcStatus === 'pending' && !b.acquiredBy);
+  const approvedBusinesses = businesses.filter((b) => b.llcStatus === 'approved' && !b.acquiredBy);
+  const totalPendingOffers = approvedBusinesses.reduce(
+    (acc, b) => acc + (b.acquisitionOffers || []).filter((o) => o.status === 'pending').length,
+    0
+  );
 
   const artistMoney = artistData?.money || 0;
 
@@ -64,6 +70,48 @@ export const BusinessTab: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Business Navigation Tabs */}
+      <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab('empire')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer border ${
+            activeTab === 'empire'
+              ? 'bg-amber-500 text-black border-amber-400 shadow-md'
+              : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800'
+          }`}
+        >
+          Brands &amp; Empire
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('sell')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer border flex items-center gap-2 ${
+            activeTab === 'sell'
+              ? 'bg-emerald-500 text-black border-emerald-400 shadow-md'
+              : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800'
+          }`}
+        >
+          <span>Sell Brand</span>
+          {totalPendingOffers > 0 && (
+            <span
+              className={`px-1.5 py-0.5 rounded text-[10px] font-black ${
+                activeTab === 'sell'
+                  ? 'bg-black/20 text-black'
+                  : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+              }`}
+            >
+              {totalPendingOffers}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {activeTab === 'sell' ? (
+        <SellBrandSection />
+      ) : (
+        <>
 
       {/* Founder Financial Overview */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -424,6 +472,8 @@ export const BusinessTab: React.FC = () => {
           </button>
         </div>
       </div>
+        </>
+      )}
 
       {/* MODALS */}
       {isFileLlcOpen && (

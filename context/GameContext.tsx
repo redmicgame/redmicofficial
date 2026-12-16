@@ -115,6 +115,13 @@ import {
 import { computeKiwiCharts } from "../utils/kiwiUtils";
 import { kpopChartsXUser, processKpopChartsWeeklyPosts } from "../utils/kpopChartsUtils";
 import { calculateEstimatedDemand, BUSINESS_CATEGORIES } from "../utils/businessSimulation";
+import {
+  buildPopBaseAcquisitionPost,
+  calculateBrandTotalValue,
+  formatAcquisitionHeadlineAmount,
+  generateAcquisitionOffersForBrand,
+  getBrandIndustryNoun,
+} from "../utils/businessAcquisitionUtils";
 import { generateInstagramChannelReactions, calculateReactionGrowthDuration } from "../utils/instagramChannel";
 import { formatMarriageDuration, calculateRelationshipDurations, formatDurationFromWeeks } from "../utils/relationshipUtils";
 import {
@@ -11251,7 +11258,7 @@ We would like to invite you to perform at a special Greenify Billions Club conce
                     isRead: false,
                   });
                 }
-              } else if (business.llcStatus === "approved" && business.products && business.products.length > 0) {
+              } else if (business.llcStatus === "approved" && !business.acquiredBy && business.products && business.products.length > 0) {
                 // Active business weekly sales simulation
                 let weeklyBrandRevenue = 0;
                 let weeklyBrandProfit = 0;
@@ -11367,6 +11374,61 @@ We would like to invite you to perform at a special Greenify Billions Club conce
                 business.treasuryFunds += weeklyBrandRevenue;
                 business.totalRevenue += weeklyBrandRevenue;
                 business.totalNetProfit += weeklyBrandProfit;
+
+                // Refresh / expire pending acquisition offers & occasionally email an acquisition proposal
+                const prevOffers = Array.isArray(business.acquisitionOffers) ? business.acquisitionOffers : [];
+                let activePending = prevOffers
+                  .filter((o) => o.status === "pending")
+                  .map((o) => ({
+                    ...o,
+                    expiresWeeksRemaining: (o.expiresWeeksRemaining ?? 6) - 1,
+                  }))
+                  .filter((o) => o.expiresWeeksRemaining > 0);
+
+                if (activePending.length === 0) {
+                  activePending = generateAcquisitionOffersForBrand({
+                    business,
+                    artistData,
+                    date: newDate,
+                  });
+                }
+                business.acquisitionOffers = activePending;
+
+                const curAbsWeek = newDate.year * 52 + newDate.week;
+                const hasRecentUnansweredOfferEmail = (artistData.inbox || []).some((em) => {
+                  if (!em.offer || em.offer.type !== "businessAcquisitionOffer") return false;
+                  if (em.offer.businessId !== business.id) return false;
+                  if (em.offer.isAccepted || em.offer.isDeclined) return false;
+                  const emAbs = (em.date?.year || 0) * 52 + (em.date?.week || 1);
+                  return curAbsWeek - emAbs <= 6;
+                });
+
+                if (activePending.length > 0 && !hasRecentUnansweredOfferEmail && Math.random() < 0.18) {
+                  const chosenOffer = activePending[Math.floor(Math.random() * activePending.length)];
+                  const industryNoun = getBrandIndustryNoun(business);
+                  const headlineAmt = formatAcquisitionHeadlineAmount(chosenOffer.offerAmount);
+                  artistData.inbox.unshift({
+                    id: crypto.randomUUID(),
+                    sender: chosenOffer.companyName,
+                    senderIcon: "business",
+                    subject: `Acquisition Offer: ${chosenOffer.companyName} Bids ${headlineAmt} for ${business.name}`,
+                    body: `Dear ${currentArtistName},\n\nFollowing ${business.name}'s strong market momentum in the ${industryNoun} sector, the M&A board at ${chosenOffer.companyName} is formally extending a full corporate acquisition offer.\n\n• Estimated Total Brand Value: $${chosenOffer.valuation.toLocaleString()}\n• Acquisition Premium: +${chosenOffer.premiumPercent}% above valuation\n• Total All-Cash Buyout Offer: $${chosenOffer.offerAmount.toLocaleString()}\n\nUpon closing, ${chosenOffer.companyName} will acquire ${business.name} (including brand IP, inventory, and corporate treasury) and wire $${chosenOffer.offerAmount.toLocaleString()} directly to your personal account.\n\nYou can accept or decline this proposal below, or compare competing buyers anytime in Business → Sell Brand.`,
+                    date: newDate,
+                    isRead: false,
+                    offer: {
+                      type: "businessAcquisitionOffer",
+                      businessId: business.id,
+                      businessName: business.name,
+                      category: business.category,
+                      companyId: chosenOffer.companyId,
+                      companyName: chosenOffer.companyName,
+                      offerId: chosenOffer.id,
+                      valuation: chosenOffer.valuation,
+                      premiumPercent: chosenOffer.premiumPercent,
+                      offerAmount: chosenOffer.offerAmount,
+                    },
+                  });
+                }
               }
             }
           }
@@ -35015,7 +35077,7 @@ Statement Given: "${reason.toUpperCase()}"`,
       const categoryInfo = BUSINESS_CATEGORIES[category];
       const categoryDisplayName = categoryInfo ? categoryInfo.label : category;
 
-      const updatedBusiness: BusinessBrand = {
+      const baseUpdatedBusiness: BusinessBrand = {
         ...targetBusiness,
         logoUrl,
         category,
@@ -35023,6 +35085,16 @@ Statement Given: "${reason.toUpperCase()}"`,
         treasuryFunds: newTreasury,
         brandHype: (targetBusiness.brandHype || 25) + 35,
         products: initialProducts,
+      };
+      const updatedBusiness: BusinessBrand = {
+        ...baseUpdatedBusiness,
+        acquisitionOffers: targetBusiness.acquiredBy
+          ? targetBusiness.acquisitionOffers
+          : generateAcquisitionOffersForBrand({
+              business: baseUpdatedBusiness,
+              artistData: activeData,
+              date: state.date,
+            }),
       };
 
       const updatedBusinesses = [...activeData.businesses];
@@ -35582,6 +35654,207 @@ Statement Given: "${reason.toUpperCase()}"`,
             businesses: updatedBusinesses,
             launchParties: [launchPartyRecord, ...(activeData.launchParties || [])],
             xPosts: [partyPost, ...activeData.xPosts],
+          },
+        },
+      };
+    }
+    case "SOLICIT_BUSINESS_ACQUISITION_OFFERS": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData || !activeData.businesses) return state;
+
+      const targetBusinessId = action.payload?.businessId;
+      let changed = false;
+
+      const updatedBusinesses = activeData.businesses.map((b) => {
+        if (targetBusinessId && b.id !== targetBusinessId) return b;
+        if (b.llcStatus !== "approved" || b.acquiredBy || !b.products || b.products.length === 0) {
+          return b;
+        }
+        changed = true;
+        return {
+          ...b,
+          acquisitionOffers: generateAcquisitionOffersForBrand({
+            business: b,
+            artistData: activeData,
+            date: state.date,
+          }),
+        };
+      });
+
+      if (!changed) return state;
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            businesses: updatedBusinesses,
+          },
+        },
+      };
+    }
+    case "DECLINE_BUSINESS_ACQUISITION": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData || !activeData.businesses) return state;
+
+      const { businessId, offerId, emailId } = action.payload;
+      const bIndex = activeData.businesses.findIndex((b) => b.id === businessId);
+      if (bIndex === -1) return state;
+
+      const targetBiz = activeData.businesses[bIndex];
+      const updatedBusinesses = [...activeData.businesses];
+      updatedBusinesses[bIndex] = {
+        ...targetBiz,
+        acquisitionOffers: (targetBiz.acquisitionOffers || []).map((o) =>
+          o.id === offerId ? { ...o, status: "declined" as const } : o
+        ),
+      };
+
+      const updatedInbox = (activeData.inbox || []).map((em) => {
+        if (
+          em.offer?.type === "businessAcquisitionOffer" &&
+          (em.id === emailId || em.offer.offerId === offerId)
+        ) {
+          return {
+            ...em,
+            isRead: true,
+            offer: { ...em.offer, isDeclined: true },
+          };
+        }
+        return em;
+      });
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            businesses: updatedBusinesses,
+            inbox: updatedInbox,
+          },
+        },
+      };
+    }
+    case "ACCEPT_BUSINESS_ACQUISITION": {
+      if (!state.activeArtistId) return state;
+      const activeArtistId = state.activeArtistId;
+      const activeData = state.artistsData[activeArtistId];
+      if (!activeData || !activeData.businesses) return state;
+
+      const { businessId, offerId, emailId } = action.payload;
+      const bIndex = activeData.businesses.findIndex((b) => b.id === businessId);
+      if (bIndex === -1) return state;
+
+      const business = activeData.businesses[bIndex];
+      if (business.acquiredBy) return state;
+
+      let matchedOffer = (business.acquisitionOffers || []).find(
+        (o) => o.id === offerId && o.status === "pending"
+      );
+
+      if (!matchedOffer && emailId) {
+        const emailMatch = (activeData.inbox || []).find((em) => em.id === emailId);
+        if (
+          emailMatch?.offer?.type === "businessAcquisitionOffer" &&
+          !emailMatch.offer.isDeclined &&
+          !emailMatch.offer.isAccepted
+        ) {
+          const eo = emailMatch.offer;
+          matchedOffer = {
+            id: eo.offerId,
+            companyId: eo.companyId,
+            companyName: eo.companyName,
+            valuation: eo.valuation,
+            premiumPercent: eo.premiumPercent,
+            offerAmount: eo.offerAmount,
+            offeredDate: { ...emailMatch.date },
+            expiresWeeksRemaining: 1,
+            status: "pending",
+          };
+        }
+      }
+
+      if (!matchedOffer) return state;
+
+      const buyoutPrice = matchedOffer.offerAmount;
+      const currentValuation = calculateBrandTotalValue(business, activeData);
+
+      const acquiredBusiness: BusinessBrand = {
+        ...business,
+        treasuryFunds: 0,
+        acquisitionOffers: (business.acquisitionOffers || []).map((o) =>
+          o.id === matchedOffer!.id
+            ? { ...o, status: "accepted" as const }
+            : o.status === "pending"
+            ? { ...o, status: "declined" as const }
+            : o
+        ),
+        acquiredBy: {
+          companyId: matchedOffer.companyId,
+          companyName: matchedOffer.companyName,
+          price: buyoutPrice,
+          valuation: matchedOffer.valuation || currentValuation,
+          premiumPercent: matchedOffer.premiumPercent,
+          date: { ...state.date },
+        },
+      };
+
+      const updatedBusinesses = [...activeData.businesses];
+      updatedBusinesses[bIndex] = acquiredBusiness;
+
+      const popBasePost = buildPopBaseAcquisitionPost({
+        state,
+        artistId: activeArtistId,
+        artistData: activeData,
+        business: acquiredBusiness,
+        companyName: matchedOffer.companyName,
+        companyId: matchedOffer.companyId,
+        price: buyoutPrice,
+        date: state.date,
+      });
+
+      const confirmationEmail: Email = {
+        id: crypto.randomUUID(),
+        sender: "Sterling & Vance Corporate Counsel",
+        senderIcon: "business",
+        subject: `Acquisition Closed: ${business.name} Sold to ${matchedOffer.companyName}`,
+        body: `Congratulations!\n\nThe sale and full acquisition of ${business.name} (${business.legalName}) to ${matchedOffer.companyName} has officially closed.\n\n• Buyout Price: $${buyoutPrice.toLocaleString()} (+${matchedOffer.premiumPercent}% over valuation)\n• Wire Transfer Status: Deposited directly into your personal account.\n\nPop Base and major business outlets have already broken the acquisition news!`,
+        date: { ...state.date },
+        isRead: false,
+      };
+
+      const updatedInbox = (activeData.inbox || []).map((em) => {
+        if (em.offer?.type === "businessAcquisitionOffer" && em.offer.businessId === business.id) {
+          if (em.id === emailId || em.offer.offerId === matchedOffer!.id) {
+            return {
+              ...em,
+              isRead: true,
+              offer: { ...em.offer, isAccepted: true },
+            };
+          }
+          return {
+            ...em,
+            offer: { ...em.offer, isDeclined: true },
+          };
+        }
+        return em;
+      });
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [activeArtistId]: {
+            ...activeData,
+            money: (activeData.money || 0) + buyoutPrice,
+            hype: Math.min(100, (activeData.hype || 50) + 10),
+            businesses: updatedBusinesses,
+            xPosts: [popBasePost, ...activeData.xPosts],
+            inbox: [confirmationEmail, ...updatedInbox],
           },
         },
       };

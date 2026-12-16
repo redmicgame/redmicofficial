@@ -26,7 +26,7 @@ export const BusinessStoreView: React.FC<BusinessStoreViewProps> = ({
   const artistData = activeArtistId ? gameState.artistsData[activeArtistId] : null;
 
   const businesses: BusinessBrand[] = artistData?.businesses || [];
-  const approvedBusinesses = businesses.filter((b) => b.llcStatus === 'approved');
+  const approvedBusinesses = businesses.filter((b) => b.llcStatus === 'approved' && !b.acquiredBy);
 
   const [selectedBusinessId, setSelectedBusinessId] = useState<string>(
     propBusinessId || approvedBusinesses[0]?.id || ''
