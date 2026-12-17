@@ -9,6 +9,8 @@ import PWAInstallButton from './PWAInstallButton';
 import { ZoomSize, ZOOM_OPTIONS, getSavedZoomSize, applyZoomSize } from '../utils/zoomSettings';
 import { usePlus, canUseLite, canUsePlus, hasAdminAccess } from '../utils/redmicPlus';
 import { MONTH_NAMES, getDaysInMonth, computeAgeOnGameDate } from '../utils/artistAgeUtils';
+import { compressJsonToGzipBlob } from '../utils/saveCompression';
+import { compactGameStateOnLoad, fastClone } from '../utils/saveCompaction';
 
 const MiscTab: React.FC = () => {
     const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
@@ -197,32 +199,40 @@ const MiscTab: React.FC = () => {
         setShowEndCareerConfirm(false);
     };
     
-    const handleExport = async () => {
+    const handleExport = async (asLegacyJson = false) => {
         if (!activeArtist) {
             alert('Cannot export, no active artist.');
             return;
         }
         
         setShowExportOptions(false);
+
+        const triggerDownload = (blob: Blob, fileName: string) => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
         
         if (gameState.disableLoadingScreens) {
             try {
                 const artistName = activeArtist.name.replace(/\s/g, '_');
                 const dateStr = `${gameState.date.year}-W${gameState.date.week}`;
-                const portableState = await injectMediaIntoState(gameState);
-                const fileContent = JSON.stringify(portableState, null, 2);
-                const mimeType = 'application/json';
-                const fileName = `red-mic-save_${artistName}_${dateStr}.json`;
-                
-                const blob = new Blob([fileContent], { type: mimeType });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                const compacted = compactGameStateOnLoad(fastClone(gameState));
+                const portableState = await injectMediaIntoState(compacted);
+                if (asLegacyJson) {
+                    const fileContent = JSON.stringify(portableState);
+                    const blob = new Blob([fileContent], { type: 'application/json' });
+                    triggerDownload(blob, `red-mic-save_${artistName}_${dateStr}.json`);
+                } else {
+                    const { blob, isGzipped } = await compressJsonToGzipBlob(portableState);
+                    const ext = isGzipped ? 'redmic.gz' : 'json';
+                    triggerDownload(blob, `red-mic-save_${artistName}_${dateStr}.${ext}`);
+                }
             } catch (err) {
                 console.error("Failed to export save data:", err);
                 alert('Error exporting data. Please check the console.');
@@ -230,36 +240,38 @@ const MiscTab: React.FC = () => {
             return;
         }
 
-        setLoadingData({ active: true, progress: 0, text: 'Preparing save file...' });
+        setLoadingData({ active: true, progress: 0, text: 'Compacting & preparing save file...' });
         
         try {
             const artistName = activeArtist.name.replace(/\s/g, '_');
             const dateStr = `${gameState.date.year}-W${gameState.date.week}`;
-            const portableState = await injectMediaIntoState(gameState, (p, msg) => {
-                setLoadingData({ active: true, progress: Math.floor(p * 0.5), text: msg || 'Preparing media...' });
+            const compacted = compactGameStateOnLoad(fastClone(gameState));
+            const portableState = await injectMediaIntoState(compacted, (p, msg) => {
+                setLoadingData({ active: true, progress: Math.floor(p * 0.55), text: msg || 'Preparing media...' });
             });
             
-            const fileContent = JSON.stringify(portableState, null, 2);
-            const sizeMB = fileContent.length / (1024 * 1024);
-            const mimeType = 'application/json';
-            const fileName = `red-mic-save_${artistName}_${dateStr}.json`;
+            let blob: Blob;
+            let fileName: string;
+            if (asLegacyJson) {
+                setLoadingData({ active: true, progress: 80, text: 'Packaging compact .json save file...' });
+                const fileContent = JSON.stringify(portableState);
+                blob = new Blob([fileContent], { type: 'application/json' });
+                fileName = `red-mic-save_${artistName}_${dateStr}.json`;
+            } else {
+                setLoadingData({ active: true, progress: 75, text: 'Compressing save file...' });
+                const compressed = await compressJsonToGzipBlob(portableState);
+                blob = compressed.blob;
+                fileName = `red-mic-save_${artistName}_${dateStr}.${compressed.isGzipped ? 'redmic.gz' : 'json'}`;
+            }
 
-            setLoadingData({ active: true, progress: 75, text: `Packaging ${sizeMB.toFixed(1)}MB save file...` });
+            const sizeMB = blob.size / (1024 * 1024);
+            setLoadingData({ active: true, progress: 92, text: `Saving ${sizeMB.toFixed(1)}MB file...` });
             
             setTimeout(() => {
-                const blob = new Blob([fileContent], { type: mimeType });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                
+                triggerDownload(blob, fileName);
                 setLoadingData({ active: true, progress: 100, text: 'Download complete!' });
                 setTimeout(() => setLoadingData(null), 1000);
-            }, 200);
+            }, 150);
 
         } catch (err) {
             console.error("Failed to export save data:", err);
@@ -366,15 +378,21 @@ const MiscTab: React.FC = () => {
                 <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShowExportOptions(false)}>
                     <div className="w-full max-w-md bg-zinc-800 rounded-2xl shadow-lg p-8 border border-red-500/50" onClick={e => e.stopPropagation()}>
                         <h2 className="text-2xl font-bold text-red-500 text-center">Export Save Data</h2>
-                        <p className="text-zinc-300 text-center mt-4">
-                            Your game progress will be saved as a `.json` file.
+                        <p className="text-zinc-300 text-center mt-4 text-sm">
+                            Export a compressed save file (up to 90% smaller) or a compact `.json` save file.
                         </p>
-                        <div className="mt-8">
+                        <div className="mt-6 space-y-3">
                             <button
-                                onClick={handleExport}
+                                onClick={() => void handleExport(false)}
                                 className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
                             >
-                                Export .json file
+                                Export Compressed Save (.redmic.gz)
+                            </button>
+                            <button
+                                onClick={() => void handleExport(true)}
+                                className="w-full h-11 bg-zinc-700 hover:bg-zinc-600 text-zinc-100 font-semibold rounded-lg transition-colors text-sm"
+                            >
+                                Export Standard JSON (.json)
                             </button>
                         </div>
                     </div>

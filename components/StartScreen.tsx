@@ -1,9 +1,11 @@
 import React, { useState, useRef } from 'react';
 import { useGame } from '../context/GameContext';
 import { useFirebase } from '../context/FirebaseContext';
-import { storeUploadedImageInVault } from '../db/db';
+import { hydrateMediaForRuntime, storeUploadedImageInVault } from '../db/db';
 import type { Artist, ArtistBirthDate, Group } from '../types';
 import { MONTH_NAMES, getDaysInMonth, computeAgeOnGameDate } from '../utils/artistAgeUtils';
+import { readUploadedSaveFile } from '../utils/saveCompression';
+import { compactGameStateOnLoad } from '../utils/saveCompaction';
 
 type Mode = 'solo' | 'group';
 
@@ -287,40 +289,28 @@ const StartScreen: React.FC = () => {
         fileInputRef.current?.click();
     };
 
-    const handleFileImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
         setError('');
         const file = event.target.files?.[0];
+        event.target.value = '';
         if (!file) {
             return;
         }
-    
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const text = e.target?.result;
-                if (typeof text !== 'string') {
-                    throw new Error('Failed to read file content.');
-                }
-    
-                const loadedState = JSON.parse(text);
-                if (loadedState.careerMode && loadedState.artistsData) {
-                    dispatch({ type: 'LOAD_GAME', payload: loadedState });
-                } else {
-                    throw new Error('Invalid save data structure.');
-                }
-            } catch (err) {
-                const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred.';
-                console.error("Failed to import save data:", err);
-                setError(`Invalid or corrupted save file. ${errorMessage}`);
+
+        try {
+            const loadedState = await readUploadedSaveFile(file);
+            if (loadedState && loadedState.careerMode && loadedState.artistsData) {
+                const compacted = compactGameStateOnLoad(loadedState);
+                const hydrated = await hydrateMediaForRuntime(compacted);
+                dispatch({ type: 'LOAD_GAME', payload: hydrated });
+            } else {
+                throw new Error('Invalid save data structure.');
             }
-        };
-        reader.onerror = () => {
-             setError('Failed to read the save file.');
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred.';
+            console.error("Failed to import save data:", err);
+            setError(`Invalid or corrupted save file. ${errorMessage}`);
         }
-        reader.readAsText(file);
-    
-        // Reset file input value to allow re-uploading the same file
-        event.target.value = '';
     };
 
 
@@ -599,10 +589,10 @@ const StartScreen: React.FC = () => {
                             ref={fileInputRef}
                             onChange={handleFileImport}
                             className="hidden"
-                            accept=".json,application/json"
+                            accept=".json,.gz,.redmic,application/json,application/gzip"
                         />
                         <button onClick={handleFileUploadClick} className="text-sm text-zinc-400 hover:text-white hover:underline">
-                            Upload Save File (.json)
+                            Upload Save File (.json / .redmic.gz)
                         </button>
                                     </div>
             </div>

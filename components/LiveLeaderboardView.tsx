@@ -5,6 +5,7 @@ import { getLeaderboard, uploadLeaderboardStats } from '../firebase';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import TrophyIcon from './icons/TrophyIcon';
 import { db, injectMediaIntoState } from '../db/db';
+import { decompressSavedPayload } from '../utils/saveCompression';
 import { getArtistColorAvatar } from '../constants';
 
 const CATEGORIES = [
@@ -55,9 +56,10 @@ const LiveLeaderboardView: React.FC = () => {
                 const save = allSaves[i];
                 if (!save || !save.state) continue;
                 
-                let stateToAnalyze = save.state;
+                const rawUnwrapped = await decompressSavedPayload(save.state);
+                let stateToAnalyze = rawUnwrapped;
                 // Force inject media to get the actual cover arts instead of UUIDs
-                stateToAnalyze = await injectMediaIntoState(save.state);
+                stateToAnalyze = await injectMediaIntoState(rawUnwrapped);
                 
                 const mode = stateToAnalyze.difficultyMode || 'normal';
                 
@@ -164,11 +166,12 @@ const LiveLeaderboardView: React.FC = () => {
                 const save = allSaves[i];
                 if (!save || !save.state) continue;
                 
-                let stateToAnalyze = save.state;
+                const rawUnwrapped = await decompressSavedPayload(save.state);
+                let stateToAnalyze = rawUnwrapped;
 
                 // Simple check for media string references to skip inject overhead for simple stats if we don't care about image precision 
                 // But we need the image. So let's inject.
-                stateToAnalyze = await injectMediaIntoState(save.state);
+                stateToAnalyze = await injectMediaIntoState(rawUnwrapped);
                 
                 const mode = stateToAnalyze.difficultyMode || 'normal';
                 

@@ -6,10 +6,25 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { db, getActiveSaveId, separateMediaFromState, injectMediaIntoState } from "../db/db";
+import {
+  getActiveSaveId,
+  hydrateMediaForRuntime,
+  loadRawGameSaveFromDb,
+  saveGameStateToDb,
+} from "../db/db";
 import { useFirebase } from "./FirebaseContext";
 import { canUseLite, canUsePlus } from "../utils/redmicPlus";
 import { ageUpArtistForStep, ageUpGroupForStep, applyBirthdayPopBaseTweets, computeAgeOnGameDate, getMediaUrl, getMediaYear } from "../utils/artistAgeUtils";
+import {
+  fastClone,
+  compactAllChartHistories,
+  compactArtistXPosts,
+  compactGameStateOnLoad,
+  compactWeeklyChartArchive,
+  pruneOldInboxEmails,
+  MAX_CHAT_MESSAGES_PER_THREAD,
+  MAX_DAILY_STREAM_DAYS,
+} from "../utils/saveCompaction";
 
 import type {
   GameState,
@@ -3788,8 +3803,8 @@ The Red Mic Team`,
       const newDate = { ...(isDailyMode ? { day: newDay } : {}), week: newWeek, year: newYear };
 
       if (!isWeeklyUpdate) {
-        const updatedArtistsData: { [id: string]: ArtistData } = JSON.parse(
-          JSON.stringify(state.artistsData),
+        const updatedArtistsData: { [id: string]: ArtistData } = fastClone(
+          state.artistsData,
         );
 
         for (const artistId in updatedArtistsData) {
@@ -5058,8 +5073,8 @@ The Red Mic Team`,
 
       let contractRenewalForActivePlayer: GameState["contractRenewalOffer"] =
         null;
-      const updatedArtistsData: { [id: string]: ArtistData } = JSON.parse(
-        JSON.stringify(state.artistsData),
+      const updatedArtistsData: { [id: string]: ArtistData } = fastClone(
+        state.artistsData,
       );
 
       const allCustomLabels: CustomLabel[] = [];
@@ -7859,7 +7874,7 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
                 daily[0] = actualStreamsThisWeek;
               }
             }
-            const newDailyStreams = [...(song.dailyStreams || []), ...daily];
+            const newDailyStreams = [...(song.dailyStreams || []), ...daily].slice(-MAX_DAILY_STREAM_DAYS);
 
             totalWeeklyStreams += actualStreamsThisWeek;
 
@@ -7922,7 +7937,9 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
             let salesToAdd = pureSalesThisWeek;
             let netIncomeToAdd = generatedNet;
             let grossRevenueToAdd = generatedGross;
-            let finalDailyStreams = isItunesExcl ? [...(song.dailyStreams || []), ...new Array(7).fill(0)] : newDailyStreams;
+            let finalDailyStreams = isItunesExcl
+              ? [...(song.dailyStreams || []), ...new Array(7).fill(0)].slice(-MAX_DAILY_STREAM_DAYS)
+              : newDailyStreams;
 
             if (isDailyMode) {
               // In Daily Mode: add only 1 day of streams & income
@@ -9946,7 +9963,7 @@ The Tonight Show Team`;
             }
 
             if (subModified) {
-              submissionsToUpdate.push(JSON.parse(JSON.stringify(sub)));
+              submissionsToUpdate.push(fastClone(sub));
             }
           });
 
@@ -11533,33 +11550,28 @@ We would like to invite you to perform at a special Greenify Billions Club conce
             });
           }
 
-          // Cap NPC posts to prevent performance degradation, but preserve ALL user posts, replies, and reposts forever in natural order
-          const playerUserIds = new Set(
-            artistData.xUsers.filter((u) => u.isPlayer).map((u) => u.id)
+          // Cap NPC posts and DM thread history to prevent multi-year save bloat while preserving 100% of player content
+          const artistProfileForX = allPlayerArtistsAndGroups.find((a) => a.id === artistId);
+          artistData.xPosts = compactArtistXPosts(
+            artistData.xPosts,
+            artistData.xUsers,
+            artistId,
+            artistProfileForX?.name || artistData.name,
+            {
+              currentDate: newDate,
+              selectedPlayerXUserId: artistData.selectedPlayerXUserId,
+              activeArtistId: state.activeArtistId,
+              maxNpcPosts: 160,
+            }
           );
-          if (artistData.selectedPlayerXUserId) {
-            playerUserIds.add(artistData.selectedPlayerXUserId);
+          if (artistData.xChats && artistData.xChats.length > 0) {
+            for (let ci = 0; ci < artistData.xChats.length; ci++) {
+              const chat = artistData.xChats[ci];
+              if (chat?.messages && chat.messages.length > MAX_CHAT_MESSAGES_PER_THREAD) {
+                chat.messages = chat.messages.slice(-MAX_CHAT_MESSAGES_PER_THREAD);
+              }
+            }
           }
-          if (artistId) {
-            playerUserIds.add(artistId);
-          }
-          if (state.activeArtistId) {
-            playerUserIds.add(state.activeArtistId);
-          }
-
-          const isPlayerRelatedPost = (p: XPost) => {
-            if (playerUserIds.has(p.authorId)) return true;
-            if (p.repostedBy && playerUserIds.has(p.repostedBy)) return true;
-            if (p.isPinned || p.isHighlight || p.isRepost || p.replyToId || p.replyToPost) return true;
-            return false;
-          };
-
-          let npcPostCount = 0;
-          artistData.xPosts = artistData.xPosts.filter((p) => {
-            if (isPlayerRelatedPost(p)) return true;
-            npcPostCount++;
-            return npcPostCount <= 250;
-          });
 
           // Note: Reddit posts are now generated post-charts around line 18220 with full event awareness
         }
@@ -13551,14 +13563,17 @@ It is now available on your Greenify profile.
           rank: entry.rank,
         }));
 
-      const newBillboardHot100WeeklyArchive = [
-        ...(state.billboardHot100WeeklyArchive || []),
-        {
-          year: newDate.year,
-          week: newDate.week,
-          entries: playerHot100EntriesThisWeek,
-        },
-      ];
+      const newBillboardHot100WeeklyArchive = compactWeeklyChartArchive(
+        [
+          ...(state.billboardHot100WeeklyArchive || []),
+          {
+            year: newDate.year,
+            week: newDate.week,
+            entries: playerHot100EntriesThisWeek,
+          },
+        ],
+        newDate
+      );
 
       const artistsWithFirstChartEntry = new Set<string>();
 
@@ -13928,14 +13943,17 @@ It is now available on your Greenify profile.
             rank: entry.rank,
           }));
 
-        const newUkSinglesChartWeeklyArchive = [
-          ...(state.ukSinglesChartWeeklyArchive || []),
-          {
-            year: newDate.year,
-            week: newDate.week,
-            entries: playerUkSinglesEntriesThisWeek,
-          },
-        ];
+        const newUkSinglesChartWeeklyArchive = compactWeeklyChartArchive(
+          [
+            ...(state.ukSinglesChartWeeklyArchive || []),
+            {
+              year: newDate.year,
+              week: newDate.week,
+              entries: playerUkSinglesEntriesThisWeek,
+            },
+          ],
+          newDate
+        );
 
       // --- GENRE CHART CALCULATION (Billboard Formulas & Points) ---
       const { newChart: newHotPopSongs, newHistory: newHotPopSongsHistory } =
@@ -20348,79 +20366,66 @@ Congratulations on your chart success!
       });
 
       // --- PERFORMANCE & SAVE COMPACTION ---
-      // 1. Compact historical chart runs for inactive NPC songs (off-chart for > 12 weeks)
+      // 1. Compact historical chart runs for inactive NPC songs across ALL charts
       // All player songs and releases are 100% PRESERVED with full history forever
-      const activeHot100Ids = new Set(newBillboardHot100.map((s) => s.uniqueId));
-      const activeAlbumIds = new Set(newBillboardTopAlbums.map((a) => a.uniqueId));
       const allPlayerSongUniqueIds = new Set(allPlayerSongsFlat.map((s) => s.id));
       const allPlayerAlbumIds = new Set(allPlayerReleases.map((r) => r.id));
 
-      for (const uniqueId in newChartHistory) {
-        if (!allPlayerSongUniqueIds.has(uniqueId) && !activeHot100Ids.has(uniqueId)) {
-          const entry = newChartHistory[uniqueId];
-          if (entry && entry.chartRun && entry.chartRun.length > 12) {
-            delete entry.chartRun;
-            delete entry.chartRunEntries;
-          }
-        }
-      }
+      compactAllChartHistories(
+        {
+          billboardHot100: newBillboardHot100,
+          billboardTopAlbums: newBillboardTopAlbums,
+          billboardBubblingUnder25: newBillboardBubblingUnder25,
+          ukSinglesChart: newUkSinglesChart,
+          ukAlbumsChart: newUkAlbumsChart,
+          spotifyGlobalMusicVideos: newSpotifyGlobalMusicVideos,
+          youViewGlobalMusicVideos: newYouViewGlobalMusicVideos,
+          kiwiTop100: newKiwiTop100,
+          kiwiHot100: newKiwiHot100,
+          hotPopSongs: newHotPopSongs,
+          hotRapRnb: newHotRapRnb,
+          electronicChart: newElectronicChart,
+          countryChart: newCountryChart,
+          chartHistory: newChartHistory,
+          albumChartHistory: newAlbumChartHistory,
+          ukSinglesChartHistory: newUkSinglesChartHistory,
+          ukAlbumsChartHistory: newUkAlbumsChartHistory,
+          videoChartHistory: newVideoChartHistory,
+          youViewVideoChartHistory: newYouViewVideoChartHistory,
+          kiwiChartHistory: newKiwiChartHistory,
+          hotPopSongsHistory: newHotPopSongsHistory,
+          hotRapRnbHistory: newHotRapRnbHistory,
+          electronicChartHistory: newElectronicChartHistory,
+          countryChartHistory: newCountryChartHistory,
+          bubblingUnderHistory: newBubblingUnderHistory,
+        },
+        allPlayerSongUniqueIds,
+        allPlayerAlbumIds
+      );
 
-      for (const uniqueId in newAlbumChartHistory) {
-        if (!allPlayerAlbumIds.has(uniqueId) && !activeAlbumIds.has(uniqueId)) {
-          const entry = newAlbumChartHistory[uniqueId];
-          if (entry && entry.chartRun && entry.chartRun.length > 12) {
-            delete entry.chartRun;
-            delete entry.chartRunEntries;
-          }
-        }
-      }
-
-      // 2. Rolling window for non-player social media posts (Pop Base, stan accounts, haters, media)
-      // ALL user posts, replies, reposts, pinned posts, and highlights are 100% PRESERVED forever!
+      // 2. Rolling compaction for non-player social posts, DMs, and old read inbox items
+      // ALL user posts, replies, reposts, pinned posts, highlights, and unread emails are 100% PRESERVED forever!
       for (const aId in updatedArtistsData) {
         const aData = updatedArtistsData[aId];
         const aProfile = allPlayerArtistsAndGroups.find((a) => a.id === aId);
-        const playerHandle = aProfile ? aProfile.name.replace(/\s/g, "").toLowerCase() : "";
-        const playerXId = aData.xUsers.find((u) => u.username === playerHandle)?.id;
-
-        const isUserContent = (post: XPost) => {
-          return (
-            post.authorId === playerXId ||
-            post.authorId === "player" ||
-            post.authorId === aId ||
-            (post as any).isPlayerPost === true ||
-            post.isRepost === true ||
-            (post as any).repostedByPlayer === true ||
-            post.isPinned === true ||
-            post.isHighlight === true ||
-            (playerXId !== undefined && (post as any).replyToAuthorId === playerXId) ||
-            (post.replyToId !== undefined && post.authorId === playerXId)
-          );
-        };
-
-        const isRecentChartDataPost = (post: XPost) => {
-          if (
-            (post.authorId !== "chartdata" &&
-              post.authorId !== "kpopcharts" &&
-              post.authorId !== "dadaawards" &&
-              !post.popBaseAlbumCard) ||
-            !post.date
-          ) {
-            return false;
+        aData.xPosts = compactArtistXPosts(
+          aData.xPosts,
+          aData.xUsers,
+          aId,
+          aProfile?.name || aData.name,
+          {
+            currentDate: newDate,
+            selectedPlayerXUserId: aData.selectedPlayerXUserId,
+            activeArtistId: state.activeArtistId,
+            maxNpcPosts: 120,
           }
-          const postWeeks = post.date.year * 52 + post.date.week;
-          const currentWeeks = newDate.year * 52 + newDate.week;
-          return currentWeeks - postWeeks <= 8;
-        };
-
-        let nonPlayerCount = 0;
-        aData.xPosts = aData.xPosts.filter((post) => {
-          if (isUserContent(post) || isRecentChartDataPost(post)) {
-            return true; // Keep ALL user content and recent chartdata / Pop Base card posts
-          }
-          nonPlayerCount++;
-          return nonPlayerCount <= 160; // Keep rolling 160 latest media/NPC posts
-        });
+        );
+        if (aData.inbox && aData.inbox.length > 0) {
+          aData.inbox = pruneOldInboxEmails(aData.inbox, newDate);
+        }
+        if (Array.isArray(aData.followersHistory) && aData.followersHistory.length > 104) {
+          aData.followersHistory = aData.followersHistory.slice(-104);
+        }
       }
 
       if (contractRenewalForActivePlayer) {
@@ -36999,21 +37004,23 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
       try {
         let stateToLoad = null;
 
-        // Load local DB first (always local-first for fast startup)
-        const localSave = await db.saves.get(getActiveSaveId());
+        // Load local DB first (supports both gzip-compressed saves and legacy plain saves)
+        const rawLocalState = await loadRawGameSaveFromDb(getActiveSaveId());
         if (
-          localSave &&
-          localSave.state.careerMode &&
-          localSave.state.artistsData
+          rawLocalState &&
+          rawLocalState.careerMode &&
+          rawLocalState.artistsData
         ) {
-          stateToLoad = localSave.state;
+          stateToLoad = rawLocalState;
         }
 
         if (stateToLoad) {
-          const fullyLoadedState = await injectMediaIntoState(stateToLoad, (prog, msg) => { setLoadingProgress(prog); if (msg) setLoadingMessage(msg); });
-          
-          // Self-healing migration for existing heavy saves:
-          // Prune legacy accumulated non-player posts if bloated, preserving 100% of player content
+          const compactedState = compactGameStateOnLoad(stateToLoad);
+          const fullyLoadedState = await hydrateMediaForRuntime(compactedState, (prog, msg) => {
+            setLoadingProgress(prog);
+            if (msg) setLoadingMessage(msg);
+          });
+
           if (fullyLoadedState && fullyLoadedState.artistsData) {
             for (const aId in fullyLoadedState.artistsData) {
               const aData = fullyLoadedState.artistsData[aId];
@@ -37022,28 +37029,6 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
               }
               if (aData && aData.xUsers && !aData.xUsers.some((u: any) => u.id === "cvmnews")) {
                 aData.xUsers.push(cvmNewsXUser);
-              }
-              if (aData && aData.xPosts && aData.xPosts.length > 120) {
-                const playerHandle = aData.artistName ? aData.artistName.replace(/\s/g, "").toLowerCase() : "";
-                const playerXId = aData.xUsers?.find((u: any) => u.username === playerHandle)?.id;
-                const isUserPost = (p: any) => (
-                  p.authorId === playerXId ||
-                  p.authorId === "player" ||
-                  p.authorId === aId ||
-                  p.isPlayerPost === true ||
-                  p.isRepost === true ||
-                  p.repostedByPlayer === true ||
-                  p.isPinned === true ||
-                  p.isHighlight === true ||
-                  (playerXId && p.replyToAuthorId === playerXId) ||
-                  (p.replyToId && p.authorId === playerXId)
-                );
-                let npcCount = 0;
-                aData.xPosts = aData.xPosts.filter((p: any) => {
-                  if (isUserPost(p) || p.authorId === "chartdata" || p.popBaseAlbumCard) return true;
-                  npcCount++;
-                  return npcCount <= 160;
-                });
               }
             }
           }
@@ -37062,39 +37047,52 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
 
   const latestGameStateRef = React.useRef(gameState);
   latestGameStateRef.current = gameState;
+  const isSavingRef = React.useRef(false);
+  const needsResaveRef = React.useRef(false);
 
-  // Debounced background saving to IndexedDB (1200ms) to prevent UI freezes on rapid actions / Next Week
+  const flushSaveToDb = React.useCallback(async (stateToSave: GameState) => {
+    if (!stateToSave || !stateToSave.careerMode) return;
+    if (isSavingRef.current) {
+      needsResaveRef.current = true;
+      return;
+    }
+    isSavingRef.current = true;
+    try {
+      await saveGameStateToDb(getActiveSaveId(), stateToSave);
+    } catch (err) {
+      console.error("Could not save game state to local DB", err);
+    } finally {
+      isSavingRef.current = false;
+      if (needsResaveRef.current) {
+        needsResaveRef.current = false;
+        void flushSaveToDb(latestGameStateRef.current);
+      }
+    }
+  }, []);
+
+  // Debounced background saving to IndexedDB (1200ms) with serialized gzip compression to prevent overlapping saves/freezes
   useEffect(() => {
     if (!isLoading && !isAuthLoading && gameState.careerMode) {
-      const timeout = setTimeout(async () => {
-        try {
-          const processedState = await separateMediaFromState(gameState);
-          await db.saves.put({ id: getActiveSaveId(), state: processedState });
-        } catch (err) {
-          console.error("Could not save game state to local DB", err);
-        }
+      const timeout = setTimeout(() => {
+        void flushSaveToDb(gameState);
       }, 1200);
 
       return () => clearTimeout(timeout);
     }
-  }, [gameState, isLoading, isAuthLoading]);
+  }, [gameState, isLoading, isAuthLoading, flushSaveToDb]);
 
-  // Ensure any pending save is saved immediately when the page is unloaded or hidden
+  // Ensure any pending save is saved when the page is unloaded
   useEffect(() => {
     const handleBeforeUnload = () => {
       const stateToSave = latestGameStateRef.current;
       if (stateToSave && stateToSave.careerMode) {
-        separateMediaFromState(stateToSave)
-          .then((processedState) => {
-            db.saves.put({ id: getActiveSaveId(), state: processedState });
-          })
-          .catch(() => {});
+        void flushSaveToDb(stateToSave);
       }
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, []);
+  }, [flushSaveToDb]);
 
   // Effect for debouncing cloud saves (every 10 seconds of inactivity or periodically)
   useEffect(() => {

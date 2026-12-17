@@ -6,6 +6,10 @@ import {
   dataUrlToBlob,
   type ImageCompressionOptions,
 } from '../utils/imageUpload';
+import {
+  compressSavePayload,
+  decompressSavedPayload,
+} from '../utils/saveCompression';
 
 export interface GameSave {
   id?: number;
@@ -132,6 +136,59 @@ const NON_MEDIA_KEYS = new Set([
   'peakDate',
 ]);
 
+const CARD_JSON_PREFIXES = ['snapshot:', 'chart:', 'fyc:', 'grammyWinner:'] as const;
+
+const findCardJsonPrefix = (val: string): string | null => {
+  for (let i = 0; i < CARD_JSON_PREFIXES.length; i++) {
+    if (val.startsWith(CARD_JSON_PREFIXES[i])) return CARD_JSON_PREFIXES[i];
+  }
+  return null;
+};
+
+const walkEmbeddedCardMedia = (
+  prefixedStr: string,
+  transformString: (s: string) => string
+): string => {
+  const prefix = findCardJsonPrefix(prefixedStr);
+  if (!prefix) return prefixedStr;
+  if (
+    !prefixedStr.includes('data:') &&
+    !prefixedStr.includes('blob:') &&
+    !prefixedStr.includes('__media_')
+  ) {
+    return prefixedStr;
+  }
+  try {
+    const parsed = JSON.parse(prefixedStr.slice(prefix.length));
+    let changed = false;
+    const visit = (node: any): any => {
+      if (typeof node === 'string') {
+        const next = transformString(node);
+        if (next !== node) changed = true;
+        return next;
+      }
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) {
+          node[i] = visit(node[i]);
+        }
+        return node;
+      }
+      if (node && typeof node === 'object') {
+        for (const k in node) {
+          if (Object.prototype.hasOwnProperty.call(node, k)) {
+            node[k] = visit(node[k]);
+          }
+        }
+      }
+      return node;
+    };
+    visit(parsed);
+    return changed ? `${prefix}${JSON.stringify(parsed)}` : prefixedStr;
+  } catch {
+    return prefixedStr;
+  }
+};
+
 export const separateMediaFromState = async (
   state: GameState,
   onProgress?: (progress: number, msg?: string) => void
@@ -140,25 +197,30 @@ export const separateMediaFromState = async (
 
   if (onProgress) onProgress(0, 'Analyzing state structure...');
 
+  const replaceMediaUrl = (str: string): string => {
+    if (str.startsWith('blob:')) {
+      const mappedId = blobUrlToMediaId.get(str);
+      if (mappedId) {
+        return mappedId;
+      }
+      return str;
+    }
+    if (isExtractableDataUrl(str)) {
+      const id = computeMediaId(str);
+      if (!mediaIdToBlobUrl.has(id) || !mediaIdToDataUrlCache.has(id)) {
+        mediaToSave.push({ id, data: str });
+      }
+      return id;
+    }
+    return str;
+  };
+
   const traverseAndReplace = (obj: any): any => {
     if (obj === null || typeof obj !== 'object') {
       if (typeof obj === 'string') {
-        if (obj.startsWith('blob:')) {
-          const mappedId = blobUrlToMediaId.get(obj);
-          if (mappedId) {
-            return mappedId;
-          }
-          return obj;
-        }
-        if (isExtractableDataUrl(obj)) {
-          const id = computeMediaId(obj);
-          if (!mediaIdToBlobUrl.has(id)) {
-            mediaToSave.push({ id, data: obj });
-          } else if (!mediaIdToDataUrlCache.has(id)) {
-            mediaToSave.push({ id, data: obj });
-          }
-          return id;
-        }
+        const direct = replaceMediaUrl(obj);
+        if (direct !== obj) return direct;
+        return walkEmbeddedCardMedia(obj, replaceMediaUrl);
       }
       return obj;
     }
@@ -235,14 +297,27 @@ export const hydrateMediaForRuntime = async (
 
   if (onProgress) onProgress(0, 'Analyzing save file structure...');
 
+  const collectMediaFromString = (str: string) => {
+    if (str.startsWith('__media_')) {
+      mediaIds.add(str);
+    } else if (isExtractableDataUrl(str)) {
+      legacyDataUrls.add(str);
+    } else {
+      walkEmbeddedCardMedia(str, (nested) => {
+        if (nested.startsWith('__media_')) {
+          mediaIds.add(nested);
+        } else if (isExtractableDataUrl(nested)) {
+          legacyDataUrls.add(nested);
+        }
+        return nested;
+      });
+    }
+  };
+
   const collectMediaRefs = (obj: any) => {
     if (obj === null || typeof obj !== 'object') {
       if (typeof obj === 'string') {
-        if (obj.startsWith('__media_')) {
-          mediaIds.add(obj);
-        } else if (isExtractableDataUrl(obj)) {
-          legacyDataUrls.add(obj);
-        }
+        collectMediaFromString(obj);
       }
       return;
     }
@@ -334,12 +409,19 @@ export const hydrateMediaForRuntime = async (
 
   if (onProgress) onProgress(55, 'Constructing game state...');
 
+  const attachRuntimeUrl = (str: string): string => {
+    if (str.startsWith('__media_') || isExtractableDataUrl(str)) {
+      return runtimeUrlMap.get(str) || str;
+    }
+    return str;
+  };
+
   const traverseAndAttachUrls = (obj: any): any => {
     if (obj === null || typeof obj !== 'object') {
       if (typeof obj === 'string') {
-        if (obj.startsWith('__media_') || isExtractableDataUrl(obj)) {
-          return runtimeUrlMap.get(obj) || obj;
-        }
+        const direct = attachRuntimeUrl(obj);
+        if (direct !== obj) return direct;
+        return walkEmbeddedCardMedia(obj, attachRuntimeUrl);
       }
       return obj;
     }
@@ -391,15 +473,29 @@ export const injectMediaIntoState = async (
 
   if (onProgress) onProgress(0, 'Analyzing save file structure...');
 
+  const collectIdFromString = (str: string) => {
+    if (str.startsWith('__media_')) {
+      mediaIds.add(str);
+    } else if (str.startsWith('blob:')) {
+      const mappedId = blobUrlToMediaId.get(str);
+      if (mappedId) mediaIds.add(mappedId);
+    } else {
+      walkEmbeddedCardMedia(str, (nested) => {
+        if (nested.startsWith('__media_')) {
+          mediaIds.add(nested);
+        } else if (nested.startsWith('blob:')) {
+          const mappedId = blobUrlToMediaId.get(nested);
+          if (mappedId) mediaIds.add(mappedId);
+        }
+        return nested;
+      });
+    }
+  };
+
   const collectMediaIds = (obj: any) => {
     if (obj === null || typeof obj !== 'object') {
       if (typeof obj === 'string') {
-        if (obj.startsWith('__media_')) {
-          mediaIds.add(obj);
-        } else if (obj.startsWith('blob:')) {
-          const mappedId = blobUrlToMediaId.get(obj);
-          if (mappedId) mediaIds.add(mappedId);
-        }
+        collectIdFromString(obj);
       }
       return;
     }
@@ -448,18 +544,25 @@ export const injectMediaIntoState = async (
 
   if (onProgress) onProgress(50, 'Constructing game state...');
 
+  const injectUrlFromMap = (str: string): string => {
+    if (str.startsWith('__media_')) {
+      return mediaMap.get(str) || str;
+    }
+    if (str.startsWith('blob:')) {
+      const mappedId = blobUrlToMediaId.get(str);
+      if (mappedId && mediaMap.has(mappedId)) {
+        return mediaMap.get(mappedId)!;
+      }
+    }
+    return str;
+  };
+
   const traverseAndInject = (obj: any): any => {
     if (obj === null || typeof obj !== 'object') {
       if (typeof obj === 'string') {
-        if (obj.startsWith('__media_')) {
-          return mediaMap.get(obj) || obj;
-        }
-        if (obj.startsWith('blob:')) {
-          const mappedId = blobUrlToMediaId.get(obj);
-          if (mappedId && mediaMap.has(mappedId)) {
-            return mediaMap.get(mappedId)!;
-          }
-        }
+        const direct = injectUrlFromMap(obj);
+        if (direct !== obj) return direct;
+        return walkEmbeddedCardMedia(obj, injectUrlFromMap);
       }
       return obj;
     }
@@ -508,15 +611,29 @@ export const garbageCollectOrphanedMedia = async (): Promise<number> => {
     const allSaves = await db.saves.toArray();
     const referencedIds = new Set<string>();
 
+    const collectRefFromString = (str: string) => {
+      if (str.startsWith('__media_')) {
+        referencedIds.add(str);
+      } else if (str.startsWith('blob:')) {
+        const mapped = blobUrlToMediaId.get(str);
+        if (mapped) referencedIds.add(mapped);
+      } else {
+        walkEmbeddedCardMedia(str, (nested) => {
+          if (nested.startsWith('__media_')) {
+            referencedIds.add(nested);
+          } else if (nested.startsWith('blob:')) {
+            const mapped = blobUrlToMediaId.get(nested);
+            if (mapped) referencedIds.add(mapped);
+          }
+          return nested;
+        });
+      }
+    };
+
     const collectReferenced = (obj: any) => {
       if (obj === null || typeof obj !== 'object') {
         if (typeof obj === 'string') {
-          if (obj.startsWith('__media_')) {
-            referencedIds.add(obj);
-          } else if (obj.startsWith('blob:')) {
-            const mapped = blobUrlToMediaId.get(obj);
-            if (mapped) referencedIds.add(mapped);
-          }
+          collectRefFromString(obj);
         }
         return;
       }
@@ -534,7 +651,8 @@ export const garbageCollectOrphanedMedia = async (): Promise<number> => {
 
     for (const save of allSaves) {
       if (save?.state) {
-        collectReferenced(save.state);
+        const unwrappedState = await decompressSavedPayload(save.state);
+        collectReferenced(unwrappedState);
       }
     }
 
@@ -552,4 +670,35 @@ export const garbageCollectOrphanedMedia = async (): Promise<number> => {
     console.warn('Orphan media GC skipped:', err);
     return 0;
   }
+};
+
+export const saveGameStateToDb = async (
+  saveId: number,
+  state: GameState,
+  onProgress?: (progress: number, msg?: string) => void
+): Promise<void> => {
+  const separated = await separateMediaFromState(state, onProgress);
+  const compressed = await compressSavePayload(separated);
+  await db.saves.put({ id: saveId, state: compressed });
+};
+
+export const loadRawGameSaveFromDb = async (saveId: number): Promise<any | null> => {
+  const record = await db.saves.get(saveId);
+  if (!record?.state) return null;
+  return decompressSavedPayload(record.state);
+};
+
+export const loadAllGameSavesFromDb = async (): Promise<Record<number, any>> => {
+  const allSaves = await db.saves.toArray();
+  const result: Record<number, any> = {};
+  for (const save of allSaves) {
+    if (save.id !== undefined && save.state) {
+      if (save.state.__redmicCodec && save.state.meta) {
+        result[save.id] = save.state.meta;
+      } else {
+        result[save.id] = await decompressSavedPayload(save.state);
+      }
+    }
+  }
+  return result;
 };

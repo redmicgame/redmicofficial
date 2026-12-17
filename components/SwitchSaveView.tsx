@@ -1,8 +1,16 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
-import { db, getActiveSaveId, setActiveSaveId, separateMediaFromState, garbageCollectOrphanedMedia } from '../db/db';
+import {
+    db,
+    getActiveSaveId,
+    setActiveSaveId,
+    garbageCollectOrphanedMedia,
+    loadAllGameSavesFromDb,
+    saveGameStateToDb,
+} from '../db/db';
+import { readUploadedSaveFile } from '../utils/saveCompression';
+import { compactGameStateOnLoad } from '../utils/saveCompaction';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
-import TrashIcon from './icons/TrashIcon'; // need this? Or use button text
 
 const SwitchSaveView: React.FC = () => {
     const { gameState, dispatch } = useGame();
@@ -14,13 +22,7 @@ const SwitchSaveView: React.FC = () => {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const loadSaves = async () => {
-        const allSaves = await db.saves.toArray();
-        const savesMap: Record<number, any> = {};
-        allSaves.forEach(save => {
-            if (save.id !== undefined) {
-                savesMap[save.id] = save.state;
-            }
-        });
+        const savesMap = await loadAllGameSavesFromDb();
         setSaves(savesMap);
     };
 
@@ -47,53 +49,25 @@ const SwitchSaveView: React.FC = () => {
 
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>, slotId: number) => {
         const file = event.target.files?.[0];
+        event.target.value = '';
         if (!file) return;
 
         setIsUploading(true);
-        setUploadProgress(10);
-        setUploadMsg("Reading file...");
+        setUploadProgress(15);
+        setUploadMsg("Reading & decompressing save file...");
 
         try {
-            // Artificial delay based on file size to prevent UI freeze and give user feedback
-            if (file.size > 185 * 1024 * 1024) { // 185MB+
-                for (let i = 10; i < 30; i += 2) {
-                    setUploadProgress(i);
-                    await new Promise(r => setTimeout(r, 400));
-                }
-            } else if (file.size > 100 * 1024 * 1024) { // 100MB+
-                for (let i = 10; i < 30; i += 5) {
-                    setUploadProgress(i);
-                    await new Promise(r => setTimeout(r, 200));
-                }
-            } else {
-                await new Promise(r => setTimeout(r, 100));
-            }
-            
-            const content = await file.text();
-            
-            setUploadProgress(30);
-            setUploadMsg("Parsing save file...");
-            
-            if (file.size > 185 * 1024 * 1024) {
-                await new Promise(r => setTimeout(r, 2000));
-            } else if (file.size > 100 * 1024 * 1024) {
-                await new Promise(r => setTimeout(r, 1000));
-            } else {
-                await new Promise(r => setTimeout(r, 100));
-            }
-
-            const parsedState = JSON.parse(content);
+            const parsedState = await readUploadedSaveFile(file);
 
             if (parsedState && parsedState.date && parsedState.careerMode) {
-                setUploadProgress(50);
-                setUploadMsg("Extracting media and saving...");
+                setUploadProgress(40);
+                setUploadMsg("Compacting, extracting media & compressing save...");
 
-                const processedState = await separateMediaFromState(parsedState, (prog, msg) => {
-                    setUploadProgress(50 + Math.floor(prog / 2));
+                const compactedState = compactGameStateOnLoad(parsedState);
+                await saveGameStateToDb(slotId, compactedState, (prog, msg) => {
+                    setUploadProgress(40 + Math.floor(prog * 0.55));
                     if (msg) setUploadMsg(msg);
                 });
-
-                await db.saves.put({ id: slotId, state: processedState });
 
                 if (slotId === activeSaveId) {
                     window.location.reload();
@@ -101,7 +75,7 @@ const SwitchSaveView: React.FC = () => {
                     await loadSaves();
                     setUploadProgress(100);
                     setUploadMsg("Done!");
-                    await new Promise(r => setTimeout(r, 500));
+                    await new Promise(r => setTimeout(r, 300));
                 }
             } else {
                 alert('Invalid save file format.');
@@ -194,7 +168,7 @@ const SwitchSaveView: React.FC = () => {
                                                 Upload Save File
                                                 <input
                                                     type="file"
-                                                    accept=".json"
+                                                    accept=".json,.gz,.redmic,application/json,application/gzip"
                                                     className="hidden"
                                                     onChange={(e) => handleFileUpload(e, slotId)}
                                                 />

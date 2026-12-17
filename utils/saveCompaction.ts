@@ -2,9 +2,9 @@ import type { ArtistData, ChartHistory, Email, GameDate, GameState, XPost, XUser
 
 export const TWO_YEARS_IN_WEEKS = 104;
 export const MAX_DAILY_STREAM_DAYS = 56;
-export const MAX_NPC_POST_WINDOW = 80;
-export const MAX_WEEKLY_EMPTY_ARCHIVE_WEEKS = 52;
-export const MAX_CHAT_MESSAGES_PER_THREAD = 100;
+export const MAX_NPC_POST_WINDOW = 120;
+export const MAX_WEEKLY_EMPTY_ARCHIVE_WEEKS = 26;
+export const MAX_CHAT_MESSAGES_PER_THREAD = 80;
 
 export const toTotalWeeks = (d?: { year?: number; week?: number }): number => {
   if (!d) return 0;
@@ -50,7 +50,13 @@ const hasCriticalUnresolvedOffer = (email: Email): boolean => {
   const offer: any = email.offer;
   if (!offer) return false;
   if (offer.type === 'billionsClub' && !offer.hasUploadedImage) return true;
-  if ((offer.type === 'actingTrailerUpload' || offer.type === 'actingCoverUpload' || offer.type === 'giveBirth') && !offer.isAnswered) {
+  if (
+    (offer.type === 'actingTrailerUpload' ||
+      offer.type === 'actingCoverUpload' ||
+      offer.type === 'giveBirth' ||
+      offer.type === 'brandAcquisition') &&
+    !offer.isAnswered
+  ) {
     return true;
   }
   return false;
@@ -58,7 +64,7 @@ const hasCriticalUnresolvedOffer = (email: Email): boolean => {
 
 /**
  * Deletes READ emails older than 2 in-game years (104 weeks).
- * Always preserves ALL unread emails and critical unresolved story uploads.
+ * Always preserves ALL unread emails and critical unresolved story/offer emails.
  */
 export const pruneOldInboxEmails = (
   inbox: Email[] | undefined,
@@ -107,7 +113,7 @@ export interface WeeklyChartArchiveRow {
 
 /**
  * Preserves 100% of weekly archive snapshots where the player appeared on the chart.
- * Compacts old NPC-only weeks (>52 weeks old with 0 player entries).
+ * Compacts old NPC-only weeks (>26 weeks old with 0 player entries).
  */
 export const compactWeeklyChartArchive = (
   archive: WeeklyChartArchiveRow[] | undefined,
@@ -123,49 +129,101 @@ export const compactWeeklyChartArchive = (
   });
 };
 
+export const buildPlayerXIdSet = (
+  xUsers: XUser[] | undefined,
+  artistId: string,
+  artistName?: string,
+  selectedPlayerXUserId?: string,
+  activeArtistId?: string | null
+): Set<string> => {
+  const ids = new Set<string>(['player']);
+  if (artistId) ids.add(artistId);
+  if (selectedPlayerXUserId) ids.add(selectedPlayerXUserId);
+  if (activeArtistId) ids.add(activeArtistId);
+
+  const playerHandle = artistName ? artistName.replace(/\s/g, '').toLowerCase() : '';
+  if (xUsers) {
+    for (let i = 0; i < xUsers.length; i++) {
+      const u = xUsers[i];
+      if (!u) continue;
+      if (u.isPlayer || (playerHandle && u.username?.toLowerCase() === playerHandle)) {
+        ids.add(u.id);
+      }
+    }
+  }
+  return ids;
+};
+
 export const isUserXPost = (
   post: XPost,
-  artistId: string,
-  playerXId?: string
+  playerIds: Set<string>,
+  playerPostIds?: Set<string>
 ): boolean => {
   const anyPost = post as any;
-  return (
-    post.authorId === playerXId ||
-    post.authorId === 'player' ||
-    post.authorId === artistId ||
-    anyPost.isPlayerPost === true ||
-    post.isRepost === true ||
-    anyPost.repostedByPlayer === true ||
-    post.isPinned === true ||
-    post.isHighlight === true ||
-    (playerXId !== undefined && anyPost.replyToAuthorId === playerXId) ||
-    (post.replyToId !== undefined && post.authorId === playerXId)
-  );
+  if (playerIds.has(post.authorId)) return true;
+  if (post.repostedBy && playerIds.has(post.repostedBy)) return true;
+  if (anyPost.isPlayerPost === true || anyPost.repostedByPlayer === true) return true;
+  if (post.isPinned === true || post.isHighlight === true) return true;
+  if (anyPost.replyToAuthorId && playerIds.has(anyPost.replyToAuthorId)) return true;
+  if (post.replyToId && playerPostIds?.has(post.replyToId)) return true;
+  return false;
+};
+
+const isRecentMediaCardPost = (post: XPost, currentDate?: GameDate): boolean => {
+  if (
+    post.authorId !== 'chartdata' &&
+    post.authorId !== 'kpopcharts' &&
+    post.authorId !== 'dadaawards' &&
+    !post.popBaseAlbumCard
+  ) {
+    return false;
+  }
+  if (!post.date || !currentDate) return true;
+  return toTotalWeeks(currentDate) - toTotalWeeks(post.date) <= 8;
 };
 
 export const compactArtistXPosts = (
   xPosts: XPost[] | undefined,
   xUsers: XUser[] | undefined,
   artistId: string,
-  artistName?: string
+  artistName?: string,
+  options?: {
+    currentDate?: GameDate;
+    selectedPlayerXUserId?: string;
+    activeArtistId?: string | null;
+    maxNpcPosts?: number;
+  }
 ): XPost[] => {
   if (!xPosts || xPosts.length === 0) return [];
-  const playerHandle = artistName ? artistName.replace(/\s/g, '').toLowerCase() : '';
-  const playerXId =
-    xUsers?.find((u) => u.isPlayer)?.id ||
-    xUsers?.find((u) => playerHandle && u.username?.toLowerCase() === playerHandle)?.id;
+  const playerIds = buildPlayerXIdSet(
+    xUsers,
+    artistId,
+    artistName,
+    options?.selectedPlayerXUserId,
+    options?.activeArtistId
+  );
 
+  const playerPostIds = new Set<string>();
+  for (let i = 0; i < xPosts.length; i++) {
+    const p = xPosts[i];
+    if (p && (playerIds.has(p.authorId) || (p as any).isPlayerPost)) {
+      playerPostIds.add(p.id);
+    }
+  }
+
+  const maxNpc = options?.maxNpcPosts ?? MAX_NPC_POST_WINDOW;
   let npcCount = 0;
   const result: XPost[] = [];
+
   for (let i = 0; i < xPosts.length; i++) {
     const post = xPosts[i];
     if (!post) continue;
-    if (isUserXPost(post, artistId, playerXId)) {
+    if (isUserXPost(post, playerIds, playerPostIds) || isRecentMediaCardPost(post, options?.currentDate)) {
       result.push(post);
       continue;
     }
     npcCount++;
-    if (npcCount <= MAX_NPC_POST_WINDOW) {
+    if (npcCount <= maxNpc) {
       if (npcCount > 20 && post.comments && post.comments.length > 8) {
         result.push({ ...post, comments: post.comments.slice(0, 8) });
       } else {
@@ -174,6 +232,75 @@ export const compactArtistXPosts = (
     }
   }
   return result;
+};
+
+export const compactAllChartHistories = (
+  state: Pick<
+    GameState,
+    | 'billboardHot100'
+    | 'billboardTopAlbums'
+    | 'billboardBubblingUnder25'
+    | 'ukSinglesChart'
+    | 'ukAlbumsChart'
+    | 'spotifyGlobalMusicVideos'
+    | 'youViewGlobalMusicVideos'
+    | 'kiwiTop100'
+    | 'kiwiHot100'
+    | 'hotPopSongs'
+    | 'hotRapRnb'
+    | 'electronicChart'
+    | 'countryChart'
+    | 'chartHistory'
+    | 'albumChartHistory'
+    | 'ukSinglesChartHistory'
+    | 'ukAlbumsChartHistory'
+    | 'videoChartHistory'
+    | 'youViewVideoChartHistory'
+    | 'kiwiChartHistory'
+    | 'hotPopSongsHistory'
+    | 'hotRapRnbHistory'
+    | 'electronicChartHistory'
+    | 'countryChartHistory'
+    | 'bubblingUnderHistory'
+  >,
+  playerSongIds: Set<string>,
+  playerAlbumIds: Set<string>
+): void => {
+  const activeHot100Ids = new Set((state.billboardHot100 || []).map((s) => s.uniqueId));
+  const activeAlbumIds = new Set((state.billboardTopAlbums || []).map((a) => a.uniqueId));
+  const activeUkSingleIds = new Set((state.ukSinglesChart || []).map((s) => s.uniqueId));
+  const activeUkAlbumIds = new Set((state.ukAlbumsChart || []).map((a) => a.uniqueId));
+  const activeVideoIds = new Set((state.spotifyGlobalMusicVideos || []).map((v) => v.uniqueId));
+  const activeYouViewIds = new Set((state.youViewGlobalMusicVideos || []).map((v) => v.uniqueId));
+  const activeKiwiIds = new Set([
+    ...(state.kiwiTop100 || []).map((s) => s.uniqueId),
+    ...(state.kiwiHot100 || []).map((s) => s.uniqueId),
+  ]);
+  const activePopIds = new Set((state.hotPopSongs || []).map((s) => s.uniqueId));
+  const activeRapIds = new Set((state.hotRapRnb || []).map((s) => s.uniqueId));
+  const activeElecIds = new Set((state.electronicChart || []).map((s) => s.uniqueId));
+  const activeCountryIds = new Set((state.countryChart || []).map((s) => s.uniqueId));
+  const activeBubblingIds = new Set((state.billboardBubblingUnder25 || []).map((s) => s.uniqueId));
+
+  compactChartHistoryInPlace(state.chartHistory, activeHot100Ids, playerSongIds);
+  compactChartHistoryInPlace(state.albumChartHistory, activeAlbumIds, playerAlbumIds);
+  compactChartHistoryInPlace(state.ukSinglesChartHistory, activeUkSingleIds, playerSongIds);
+  compactChartHistoryInPlace(state.ukAlbumsChartHistory, activeUkAlbumIds, playerAlbumIds);
+  compactChartHistoryInPlace(state.videoChartHistory, activeVideoIds, playerSongIds);
+  compactChartHistoryInPlace(state.youViewVideoChartHistory, activeYouViewIds, playerSongIds);
+  compactChartHistoryInPlace(state.kiwiChartHistory, activeKiwiIds, playerSongIds);
+  compactChartHistoryInPlace(state.hotPopSongsHistory, activePopIds, playerSongIds);
+  compactChartHistoryInPlace(state.hotRapRnbHistory, activeRapIds, playerSongIds);
+  compactChartHistoryInPlace(state.electronicChartHistory, activeElecIds, playerSongIds);
+  compactChartHistoryInPlace(state.countryChartHistory, activeCountryIds, playerSongIds);
+
+  if (state.bubblingUnderHistory) {
+    for (const uniqueId in state.bubblingUnderHistory) {
+      if (!playerSongIds.has(uniqueId) && !activeBubblingIds.has(uniqueId)) {
+        delete state.bubblingUnderHistory[uniqueId];
+      }
+    }
+  }
 };
 
 /**
@@ -200,7 +327,6 @@ export const compactGameStateOnLoad = (state: GameState): GameState => {
     const aData: ArtistData = state.artistsData[aId];
     if (!aData) continue;
 
-    // Collect player song/release IDs before chart compaction
     aData.songs?.forEach((s) => {
       if (s?.id) allPlayerSongIds.add(s.id);
     });
@@ -234,9 +360,13 @@ export const compactGameStateOnLoad = (state: GameState): GameState => {
     }
 
     // 4. Compact social posts (preserving 100% of player content)
-    const artistName = collectArtistName(aId);
+    const artistName = collectArtistName(aId) || aData.name;
     if (aData.xPosts && aData.xPosts.length > MAX_NPC_POST_WINDOW) {
-      aData.xPosts = compactArtistXPosts(aData.xPosts, aData.xUsers, aId, artistName);
+      aData.xPosts = compactArtistXPosts(aData.xPosts, aData.xUsers, aId, artistName, {
+        currentDate,
+        selectedPlayerXUserId: aData.selectedPlayerXUserId,
+        activeArtistId: state.activeArtistId,
+      });
     }
 
     // 5. Cap bloated DM threads
@@ -248,30 +378,26 @@ export const compactGameStateOnLoad = (state: GameState): GameState => {
         }
       }
     }
+
+    // 6. Cap historical feed / stream logs
+    if (aData.streamsHistory && aData.streamsHistory.length > 104) {
+      aData.streamsHistory = aData.streamsHistory.slice(-104);
+    }
+    if (Array.isArray(aData.followersHistory) && aData.followersHistory.length > 104) {
+      aData.followersHistory = aData.followersHistory.slice(-104);
+    }
+    if (aData.redditPosts && aData.redditPosts.length > 50) {
+      aData.redditPosts = aData.redditPosts.slice(0, 50);
+    }
+    if (aData.mySpaceData?.feedPosts && aData.mySpaceData.feedPosts.length > 60) {
+      aData.mySpaceData.feedPosts = aData.mySpaceData.feedPosts.slice(0, 60);
+    }
   }
 
-  // 6. Compact retired NPC chart runs across ALL chart histories (preserving all player runs)
-  const activeHot100Ids = new Set((state.billboardHot100 || []).map((s) => s.uniqueId));
-  const activeAlbumIds = new Set((state.billboardTopAlbums || []).map((a) => a.uniqueId));
-  const activeUkSingleIds = new Set((state.ukSinglesChart || []).map((s) => s.uniqueId));
-  const activeUkAlbumIds = new Set((state.ukAlbumsChart || []).map((a) => a.uniqueId));
-  const activeVideoIds = new Set((state.spotifyGlobalMusicVideos || []).map((v) => v.uniqueId));
-  const activePopIds = new Set((state.hotPopSongs || []).map((s) => s.uniqueId));
-  const activeRapIds = new Set((state.hotRapRnb || []).map((s) => s.uniqueId));
-  const activeElecIds = new Set((state.electronicChart || []).map((s) => s.uniqueId));
-  const activeCountryIds = new Set((state.countryChart || []).map((s) => s.uniqueId));
+  // 7. Compact retired NPC chart runs across ALL chart histories (preserving all player runs)
+  compactAllChartHistories(state, allPlayerSongIds, allPlayerAlbumIds);
 
-  compactChartHistoryInPlace(state.chartHistory, activeHot100Ids, allPlayerSongIds);
-  compactChartHistoryInPlace(state.albumChartHistory, activeAlbumIds, allPlayerAlbumIds);
-  compactChartHistoryInPlace(state.ukSinglesChartHistory, activeUkSingleIds, allPlayerSongIds);
-  compactChartHistoryInPlace(state.ukAlbumsChartHistory, activeUkAlbumIds, allPlayerAlbumIds);
-  compactChartHistoryInPlace(state.videoChartHistory, activeVideoIds, allPlayerSongIds);
-  compactChartHistoryInPlace(state.hotPopSongsHistory, activePopIds, allPlayerSongIds);
-  compactChartHistoryInPlace(state.hotRapRnbHistory, activeRapIds, allPlayerSongIds);
-  compactChartHistoryInPlace(state.electronicChartHistory, activeElecIds, allPlayerSongIds);
-  compactChartHistoryInPlace(state.countryChartHistory, activeCountryIds, allPlayerSongIds);
-
-  // 7. Compact weekly archives (keep 100% of player-charting weeks, drop old empty shells)
+  // 8. Compact weekly archives (keep 100% of player-charting weeks, drop old empty shells)
   if (state.billboardHot100WeeklyArchive) {
     state.billboardHot100WeeklyArchive = compactWeeklyChartArchive(
       state.billboardHot100WeeklyArchive,

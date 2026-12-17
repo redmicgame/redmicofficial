@@ -1,6 +1,4 @@
-
-
-import React, { useState } from 'react';
+import React from 'react';
 import { useGame } from '../context/GameContext';
 import HomeTab from './HomeTab';
 import AppsTab from './AppsTab';
@@ -29,55 +27,12 @@ const GameUI: React.FC = () => {
         }
     };
 
-    const [loadingData, setLoadingData] = useState<{ active: boolean, progress: number, text: string } | null>(null);
-
     const handleProgressWeek = () => {
-        const stateStr = JSON.stringify(gameState);
-        const sizeMB = stateStr.length / (1024 * 1024);
-        
-        if (sizeMB > 85 && !gameState.disableLoadingScreens) {
-            setLoadingData({ active: true, progress: 0, text: 'Preparing to advance week...' });
-            
-            const extraMB = sizeMB - 85;
-            const delayTime = Math.max(1500, Math.floor(extraMB * 200)); 
-            
-            let currentProgress = 0;
-            const steps = 10;
-            const stepTime = delayTime / steps;
-            
-            const stepInterval = setInterval(() => {
-                currentProgress += 10;
-                setLoadingData({ 
-                    active: true, 
-                    progress: currentProgress, 
-                    text: `Simulating world events... (${sizeMB.toFixed(1)}MB save)` 
-                });
-                
-                if (currentProgress >= 100) {
-                    clearInterval(stepInterval);
-                    dispatch({ type: 'PROGRESS_WEEK' });
-                    setTimeout(() => {
-                        setLoadingData(null);
-                    }, 100);
-                }
-            }, stepTime);
-        } else {
-            dispatch({ type: 'PROGRESS_WEEK' });
-        }
+        dispatch({ type: 'PROGRESS_WEEK' });
     };
 
     return (
         <div className="h-full w-full flex flex-col bg-zinc-900 text-white relative">
-            {loadingData && loadingData.active && (
-                <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-8 text-center">
-                    <div className="w-16 h-16 border-4 border-red-600 border-t-transparent rounded-full animate-spin mb-6"></div>
-                    <h2 className="text-2xl font-bold text-white mb-2">Processing</h2>
-                    <p className="text-zinc-400 mb-6">{loadingData.text}</p>
-                    <div className="w-full max-w-md bg-zinc-800 rounded-full h-3 overflow-hidden">
-                        <div className="bg-red-600 h-full transition-all duration-300 ease-out" style={{ width: `${loadingData.progress}%` }}></div>
-                    </div>
-                </div>
-            )}
             <main className="flex-1 overflow-y-auto pb-24 -webkit-overflow-scrolling-touch">
                 {renderActiveTab()}
             </main>
