@@ -120,7 +120,17 @@ import type {
   DadaCategoryName,
   DadaContender,
   DadaAward,
+  TvShowId,
+  FestivalEventId,
+  FestivalParticipation,
 } from "../types";
+import {
+  TV_SHOW_DEFINITIONS,
+  FESTIVAL_EVENT_DEFINITIONS,
+  getTvShowDef,
+  getFestivalEventDef,
+  ensureYearFestivalSchedules,
+} from "../utils/tvAndFestivalEvents";
 import {
   dadaAwardsXUser,
   processDadaWeek24ForArtist,
@@ -2079,6 +2089,8 @@ const initialState: GameState = {
   activeOscarRedCarpetOffer: null,
   activeMoviePremiereOffer: null,
   activeGoldenGlobeRedCarpetOffer: null,
+  activeTvPerformanceOffer: null,
+  festivalYearlySchedules: {},
 };
 
 const GameContext = createContext<
@@ -2789,6 +2801,8 @@ The Red Mic Team`,
         npcs,
         npcAlbums,
         billboardTopAlbums,
+        activeTvPerformanceOffer: null,
+        festivalYearlySchedules: ensureYearFestivalSchedules({}, startYear),
       };
     }
     case "START_GROUP_GAME": {
@@ -3110,6 +3124,8 @@ The Red Mic Team`,
         npcs,
         npcAlbums,
         billboardTopAlbums,
+        activeTvPerformanceOffer: null,
+        festivalYearlySchedules: ensureYearFestivalSchedules({}, startYear),
       };
     }
     case "CHANGE_VIEW":
@@ -3801,6 +3817,10 @@ The Red Mic Team`,
       }
 
       const newDate = { ...(isDailyMode ? { day: newDay } : {}), week: newWeek, year: newYear };
+      const nextFestivalYearlySchedules = ensureYearFestivalSchedules(
+        state.festivalYearlySchedules,
+        newDate.year,
+      );
 
       if (!isWeeklyUpdate) {
         const updatedArtistsData: { [id: string]: ArtistData } = fastClone(
@@ -7417,6 +7437,28 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
               (newDate.week === 15 || newDate.week === 16);
             if (isCoachellaSetlistSong) {
               weeklyStreams = Math.floor(weeklyStreams * 1.10); // +10% boost
+            }
+
+            // Radio Concert / Music Festival Setlist Boost (+12% streams on show week & next week)
+            const festivalYearScheds = nextFestivalYearlySchedules[newDate.year];
+            if (artistData.festivals && festivalYearScheds) {
+              for (const fId of Object.keys(artistData.festivals) as FestivalEventId[]) {
+                const fest = artistData.festivals[fId];
+                const sched = festivalYearScheds[fId];
+                if (
+                  fest &&
+                  sched &&
+                  fest.year === newDate.year &&
+                  fest.performed &&
+                  fest.setlist &&
+                  fest.setlist.includes(song.id) &&
+                  newDate.week >= sched.performanceWeek &&
+                  newDate.week <= sched.performanceWeek + 1
+                ) {
+                  weeklyStreams = Math.floor(weeklyStreams * 1.12);
+                  break;
+                }
+              }
             }
 
             // Kai Cenat Stream Boost
@@ -13220,6 +13262,26 @@ It is now available on your Greenify profile.
               ) {
                 boost *= 1.10;
               }
+              const salesFestScheds = nextFestivalYearlySchedules[newDate.year];
+              if (aData.festivals && salesFestScheds) {
+                for (const fId of Object.keys(aData.festivals) as FestivalEventId[]) {
+                  const fest = aData.festivals[fId];
+                  const sched = salesFestScheds[fId];
+                  if (
+                    fest &&
+                    sched &&
+                    fest.year === newDate.year &&
+                    fest.performed &&
+                    fest.setlist &&
+                    fest.setlist.includes(s.id) &&
+                    newDate.week >= sched.performanceWeek &&
+                    newDate.week <= sched.performanceWeek + 1
+                  ) {
+                    boost *= 1.12;
+                    break;
+                  }
+                }
+              }
               if (
                 aData.lastPushedSongId === song.songId &&
                 pushWeek &&
@@ -18288,6 +18350,208 @@ Please select your setlist below. Selected setlist songs will receive a 10% boos
         }
       }
 
+      // --- RADIO CONCERTS & MUSIC FESTIVALS LOGIC ---
+      const activeYearFestScheds = nextFestivalYearlySchedules[newDate.year] || {};
+      for (const festDef of FESTIVAL_EVENT_DEFINITIONS) {
+        if (!festDef.isActiveInYear(newDate.year)) continue;
+        const sched = activeYearFestScheds[festDef.id];
+        if (!sched) continue;
+
+        for (const artistId in updatedArtistsData) {
+          const artistData = updatedArtistsData[artistId];
+          const artistProfile = allPlayerArtistsAndGroups.find((a) => a.id === artistId);
+          if (!artistProfile) continue;
+          if (!artistData.festivals) artistData.festivals = {};
+
+          const existingFest = artistData.festivals[festDef.id];
+
+          // 1. Submission Week (W50 for Jingle Bashes; randomized for festivals)
+          if (newDate.week === sched.submissionWeek) {
+            const isPrebooked = existingFest?.year === newDate.year && existingFest.status === "prebooked";
+            const alreadyProcessedThisYear =
+              existingFest?.year === newDate.year &&
+              ["invited", "submitted", "headliner", "mid", "small", "opener"].includes(existingFest.status);
+
+            const isEligible = Boolean(
+              isPrebooked ||
+              artistData.contract ||
+              artistData.monthlyListeners >= 100000 ||
+              artistData.popularity >= 15
+            );
+
+            if (isEligible && !alreadyProcessedThisYear) {
+              const autoSubmit = Boolean(artistData.manager?.autoSubmitFestivals || isPrebooked);
+              artistData.festivals[festDef.id] = {
+                eventId: festDef.id,
+                year: newDate.year,
+                status: autoSubmit ? "submitted" : "invited",
+                bookedViaManager: existingFest?.year === newDate.year ? existingFest.bookedViaManager : false,
+              };
+              const emailId = crypto.randomUUID();
+              artistData.inbox.unshift({
+                id: emailId,
+                sender: festDef.name,
+                senderIcon: "festival",
+                subject: `${festDef.name} ${newDate.year} Lineup Submissions`,
+                body: autoSubmit
+                  ? `Hi ${artistProfile.name},\n\nSubmissions for ${festDef.name} ${newDate.year} are now open! Your manager automatically submitted your profile for consideration.\n\nSchedule:\n• Lineup Selection: Week ${sched.selectionWeek}\n• Live Show: Week ${sched.performanceWeek}\n\n- ${festDef.organizer}`
+                  : `Hi ${artistProfile.name},\n\nSubmissions for ${festDef.name} ${newDate.year} are now open! Based on your momentum, you are invited to submit for a lineup slot.\n\nSchedule:\n• Lineup Selection: Week ${sched.selectionWeek}\n• Live Show: Week ${sched.performanceWeek}\n\n- ${festDef.organizer}`,
+                date: newDate,
+                isRead: autoSubmit,
+                offer: {
+                  type: "festivalOffer",
+                  eventId: festDef.id,
+                  eventName: festDef.name,
+                  year: newDate.year,
+                  emailId,
+                  isSubmitted: autoSubmit,
+                },
+              });
+            }
+          }
+
+          // 2. Selection Week (W51 for Jingle Bashes; randomized for festivals)
+          if (
+            newDate.week === sched.selectionWeek &&
+            existingFest?.year === newDate.year &&
+            existingFest.status === "submitted"
+          ) {
+            let slot: "headliner" | "mid" | "small" | "opener" = "opener";
+            let payoutSize = 0;
+            let openingFor: string | undefined;
+
+            if (artistData.popularity >= 70) {
+              slot = "headliner";
+              payoutSize = 1_500_000 + Math.floor(Math.random() * 4_500_000);
+            } else if (artistData.popularity >= 50) {
+              slot = "mid";
+              payoutSize = 150_000 + Math.floor(Math.random() * 600_000);
+            } else if (artistData.popularity >= 25) {
+              slot = "small";
+              payoutSize = 20_000 + Math.floor(Math.random() * 60_000);
+            } else {
+              const headliners = ["Taelure Swif", "Da Weeknd", "Ariyanna Gran", "Dualipa", "Sabryna Carpentur", "Billie Eylish"];
+              slot = "opener";
+              openingFor = headliners[Math.floor(Math.random() * headliners.length)];
+              payoutSize = 5_000 + Math.floor(Math.random() * 15_000);
+            }
+
+            const stageName = festDef.stages[slot];
+            existingFest.status = slot;
+            existingFest.payoutSize = payoutSize;
+            existingFest.openingFor = openingFor;
+            existingFest.stage = stageName;
+
+            const slotText =
+              slot === "headliner"
+                ? "HEADLINER (10-20 songs)"
+                : slot === "mid"
+                ? "MID-TIER (8-10 songs)"
+                : slot === "small"
+                ? "FEATURED SLOT (3-5 songs)"
+                : "OPENER (1 song)";
+
+            const emailId = crypto.randomUUID();
+            artistData.inbox.unshift({
+              id: emailId,
+              sender: slot === "opener" ? (openingFor || festDef.name) : festDef.name,
+              senderIcon: "festival",
+              subject: `${festDef.name} ${newDate.year} Lineup Selected — ${stageName}`,
+              body: `Hi ${artistProfile.name},\n\nCongratulations! You have been selected for ${festDef.name} ${newDate.year}!\n\nPerformance Details:\n• Slot: ${slotText}\n• Stage: ${stageName}\n• Payout: $${formatNumber(payoutSize)}\n${slot === "opener" ? `• Opening For: ${openingFor}\n` : ""}• Show Date: Week ${sched.performanceWeek}, ${newDate.year}\n\nIMPORTANT: Confirm your setlist before Week ${sched.performanceWeek}. Failure to submit a setlist results in a no-show and legal action.\n\n- ${festDef.organizer}`,
+              date: newDate,
+              isRead: false,
+              offer: {
+                type: "festivalSelection",
+                eventId: festDef.id,
+                eventName: festDef.name,
+                year: newDate.year,
+                emailId,
+                slot,
+                stage: stageName,
+                isSetlistSelected: false,
+              },
+            });
+          }
+
+          // 3. Performance Week (W52 for Jingle Bashes; randomized for festivals)
+          if (newDate.week === sched.performanceWeek && existingFest?.year === newDate.year && !existingFest.performed) {
+            const isSelected = ["headliner", "mid", "small", "opener"].includes(existingFest.status);
+            const hasSetlist = !!(existingFest.setlist && existingFest.setlist.length > 0);
+
+            if (isSelected && !hasSetlist) {
+              const slotStatus = existingFest.status;
+              const festPlaintiff =
+                slotStatus === "opener"
+                  ? existingFest.openingFor || festDef.name
+                  : festDef.name;
+              const festSuitAmount =
+                slotStatus === "headliner"
+                  ? 3_000_000 + Math.floor(Math.random() * 9_000_001)
+                  : slotStatus === "opener"
+                  ? 15_000 + Math.floor(Math.random() * 50_001)
+                  : 40_000 + Math.floor(Math.random() * 310_001);
+
+              queuePendingLawsuit(artistData, newDate.year * 52 + newDate.week, {
+                eventType: "festival_noshow",
+                plaintiff: festPlaintiff,
+                amount: festSuitAmount,
+                reason: `${festPlaintiff} filed a $${festSuitAmount.toLocaleString()} lawsuit after you failed to confirm a setlist and did not perform your scheduled ${slotStatus} slot at ${festDef.name} ${newDate.year}.`,
+                shortReason: `over ${festDef.name} no-show`,
+                eventDate: newDate,
+                dedupeKey: `festival_noshow_${festDef.id}_${newDate.year}`,
+              });
+            } else if (isSelected && hasSetlist) {
+              existingFest.performed = true;
+              if (existingFest.payoutSize) {
+                artistData.money += existingFest.payoutSize;
+              }
+              artistData.hype = Math.min(getHypeCap(artistData), (artistData.hype || 0) + 22);
+              if ((artistData.popularity || 0) < 90) {
+                artistData.popularity = Math.min(100, (artistData.popularity || 0) + 1);
+              }
+
+              const perfActionText =
+                existingFest.status === "headliner"
+                  ? "is HEADLINING"
+                  : existingFest.status === "opener"
+                  ? `is OPENING for ${existingFest.openingFor} at`
+                  : "took the stage at";
+
+              const artistPhoto =
+                getMediaUrl(artistData.artistImages?.[0]) || artistProfile.image;
+
+              artistData.xPosts.unshift({
+                id: crypto.randomUUID(),
+                authorId: "popbase",
+                content: `${artistProfile.name} ${perfActionText} ${festDef.name} ${newDate.year}!`,
+                image: artistPhoto,
+                likes: Math.floor(Math.random() * 140000) + 30000,
+                retweets: Math.floor(Math.random() * 22000) + 4000,
+                views: Math.floor(Math.random() * 1800000) + 400000,
+                date: newDate,
+              });
+
+              const stageName = existingFest.stage || festDef.stages.small;
+              const liveVideo: Video = {
+                id: crypto.randomUUID(),
+                artistId,
+                songId: existingFest.setlist![0] || "",
+                title: `${artistProfile.name} Live @ ${festDef.name} ${newDate.year} (${stageName})`,
+                thumbnail:
+                  artistPhoto ||
+                  "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800",
+                type: "Live Performance",
+                views: Math.floor(Math.random() * 140000) + 35000,
+                likes: Math.floor(Math.random() * 12000) + 2000,
+                releaseDate: { ...newDate },
+                channelId: artistId,
+              };
+              artistData.videos = [liveVideo, ...(artistData.videos || [])];
+            }
+          }
+        }
+      }
+
       // --- AMAs LOGIC ---
       let newAmaNominations: GameState["amaCurrentYearNominations"] =
         state.amaCurrentYearNominations;
@@ -20493,6 +20757,7 @@ Congratulations on your chart success!
           npcAlbums: newNpcAlbums,
         soundtrackAlbums: state.soundtrackAlbums,
         fifaSingleScheduled: state.fifaSingleScheduled,
+          festivalYearlySchedules: nextFestivalYearlySchedules,
           contractRenewalOffer: contractRenewalForActivePlayer,
           currentView: "contractRenewal",
         };
@@ -21321,6 +21586,7 @@ Congratulations on your chart success!
         spotifyNewEntries: newEntriesCount,
         npcs: newNpcsWithReleases,
         npcAlbums: newNpcAlbums,
+        festivalYearlySchedules: nextFestivalYearlySchedules,
       };
     }
     case "UPDATE_CUSTOM_IMAGES": {
@@ -28105,6 +28371,13 @@ Let us know if you accept.`,
       if (newState.dadaCurrentYearNominations === undefined) {
         newState.dadaCurrentYearNominations = null;
       }
+      if (newState.activeTvPerformanceOffer === undefined) {
+        newState.activeTvPerformanceOffer = null;
+      }
+      newState.festivalYearlySchedules = ensureYearFestivalSchedules(
+        newState.festivalYearlySchedules,
+        newState.date?.year || 2024,
+      );
 
       return newState;
     }
@@ -30960,6 +31233,356 @@ ${npcArtistName}`,
             coachella: activeData.coachella
               ? { ...activeData.coachella, setlist: songIds }
               : { year: state.date.year, status: "none", setlist: songIds },
+          },
+        },
+      };
+    }
+    case "BOOK_TV_PERFORMANCE": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData?.manager) return state;
+      const showDef = getTvShowDef(action.payload.showId);
+      if (!showDef || !showDef.isActiveInYear(state.date.year)) return state;
+
+      const curAbsWeek = state.date.year * 52 + state.date.week;
+      const recentShow = (activeData.tvPerformances || []).some(
+        (p) => p.showId === showDef.id && curAbsWeek - (p.date.year * 52 + p.date.week) < 4
+      );
+      if (recentShow) return state;
+
+      const emailId = crypto.randomUUID();
+      const artistName = getActiveArtistName();
+      const bookingEmail: Email = {
+        id: emailId,
+        sender: showDef.name,
+        senderIcon: "tvshow",
+        subject: `Musical Guest Booking: ${showDef.name}`,
+        body: `Hi ${artistName},\n\nYour manager has booked you as the live musical guest on ${showDef.name} (${showDef.network})!\n\nChoose your song and upload your performance thumbnail to broadcast live.\n\n• Fee: $${formatNumber(showDef.payout)}\n• Reach: +${showDef.hypeGain} Hype & 4-week song promo boost`,
+        date: { ...state.date },
+        isRead: true,
+        offer: {
+          type: "tvPerformanceOffer",
+          showId: showDef.id,
+          showName: showDef.name,
+          emailId,
+          isAccepted: false,
+        },
+      };
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            inbox: [bookingEmail, ...(activeData.inbox || [])],
+          },
+        },
+        activeTvPerformanceOffer: {
+          showId: showDef.id,
+          showName: showDef.name,
+          emailId,
+        },
+        currentView: "createTvPerformance",
+      };
+    }
+    case "ACCEPT_TV_PERFORMANCE_OFFER": {
+      if (!state.activeArtistId) return state;
+      const { showId, emailId } = action.payload;
+      const showDef = getTvShowDef(showId);
+      if (!showDef) return state;
+      return {
+        ...state,
+        activeTvPerformanceOffer: {
+          showId,
+          showName: showDef.name,
+          emailId,
+        },
+        currentView: "createTvPerformance",
+      };
+    }
+    case "CREATE_TV_PERFORMANCE_VIDEO": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const artistProfile = getCurrentArtistProfile();
+      const showDef = getTvShowDef(action.payload.showId);
+      if (!artistProfile || !showDef) return state;
+
+      const { video, songId } = action.payload;
+      const song = activeData.songs.find((s) => s.id === songId);
+      const updatedSongs = activeData.songs.map((s) =>
+        s.id === songId
+          ? { ...s, promoBoostWeeks: Math.max(s.promoBoostWeeks || 0, 4) }
+          : s
+      );
+
+      const offerEmailId = state.activeTvPerformanceOffer?.emailId;
+      const updatedInbox = (activeData.inbox || []).map((email) => {
+        if (offerEmailId && email.id === offerEmailId && email.offer?.type === "tvPerformanceOffer") {
+          return { ...email, offer: { ...email.offer, isAccepted: true } };
+        }
+        return email;
+      });
+
+      const perfRecord = {
+        id: crypto.randomUUID(),
+        showId: showDef.id,
+        showName: showDef.name,
+        songId,
+        date: { ...state.date },
+        videoId: video.id,
+      };
+
+      const popBasePost: XPost = {
+        id: crypto.randomUUID(),
+        authorId: "popbase",
+        content: `${artistProfile.name} performs '${song?.title || "new single"}' live on ${showDef.name}!`,
+        image: video.thumbnail,
+        likes: Math.floor(Math.random() * 45000) + 15000,
+        retweets: Math.floor(Math.random() * 9000) + 2500,
+        views: Math.floor(Math.random() * 950000) + 250000,
+        date: { ...state.date },
+      };
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            songs: updatedSongs,
+            inbox: updatedInbox,
+            videos: [video, ...(activeData.videos || [])],
+            tvPerformances: [perfRecord, ...(activeData.tvPerformances || [])],
+            xPosts: [popBasePost, ...(activeData.xPosts || [])],
+            money: activeData.money + showDef.payout,
+            hype: Math.min(getHypeCap(activeData), activeData.hype + showDef.hypeGain),
+            popularity:
+              (activeData.popularity || 0) < 90
+                ? Math.min(100, (activeData.popularity || 0) + 1)
+                : activeData.popularity,
+          },
+        },
+        activeTvPerformanceOffer: null,
+        currentView: "youtube",
+      };
+    }
+    case "CANCEL_TV_PERFORMANCE_OFFER": {
+      return {
+        ...state,
+        activeTvPerformanceOffer: null,
+        currentView: "management",
+      };
+    }
+    case "BOOK_FESTIVAL_FROM_MANAGER": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData?.manager) return state;
+
+      const ev = getFestivalEventDef(action.payload.eventId);
+      if (!ev || !ev.isActiveInYear(state.date.year)) return state;
+
+      const nextSchedules = ensureYearFestivalSchedules(state.festivalYearlySchedules, state.date.year);
+      const sched = nextSchedules[state.date.year]?.[ev.id];
+      if (!sched || state.date.week >= sched.performanceWeek) {
+        return { ...state, festivalYearlySchedules: nextSchedules };
+      }
+
+      const curYear = state.date.year;
+      const curWeek = state.date.week;
+      const artistName = getActiveArtistName();
+      const festivals = { ...(activeData.festivals || {}) };
+      let updatedInbox = [...(activeData.inbox || [])];
+
+      if (curWeek < sched.submissionWeek) {
+        festivals[ev.id] = {
+          eventId: ev.id,
+          year: curYear,
+          status: "prebooked",
+          bookedViaManager: true,
+        };
+        updatedInbox.unshift({
+          id: crypto.randomUUID(),
+          sender: "Management Team",
+          senderIcon: "business",
+          subject: `${ev.name} ${curYear} Pre-Booked`,
+          body: `Hi ${artistName},\n\nI've reserved priority submission handling for ${ev.name} ${curYear}.\n\nSchedule:\n• Submissions Open & Auto-Sent: Week ${sched.submissionWeek}\n• Lineup Selection: Week ${sched.selectionWeek}\n• Live Show: Week ${sched.performanceWeek}`,
+          date: { ...state.date },
+          isRead: false,
+        });
+      } else if (curWeek === sched.submissionWeek) {
+        festivals[ev.id] = {
+          eventId: ev.id,
+          year: curYear,
+          status: "submitted",
+          bookedViaManager: true,
+        };
+        let foundExistingOffer = false;
+        updatedInbox = updatedInbox.map((em) => {
+          if (em.offer?.type === "festivalOffer" && em.offer.eventId === ev.id && em.offer.year === curYear) {
+            foundExistingOffer = true;
+            return { ...em, offer: { ...em.offer, isSubmitted: true } };
+          }
+          return em;
+        });
+        if (!foundExistingOffer) {
+          const emailId = crypto.randomUUID();
+          updatedInbox.unshift({
+            id: emailId,
+            sender: ev.name,
+            senderIcon: "festival",
+            subject: `${ev.name} ${curYear} Submission Confirmed`,
+            body: `Hi ${artistName},\n\nYour manager submitted your lineup package for ${ev.name} ${curYear}. Lineup announcements arrive in Week ${sched.selectionWeek}.`,
+            date: { ...state.date },
+            isRead: false,
+            offer: {
+              type: "festivalOffer",
+              eventId: ev.id,
+              eventName: ev.name,
+              year: curYear,
+              emailId,
+              isSubmitted: true,
+            },
+          });
+        }
+      } else {
+        // Past submission week but before performance week: Manager secures late lineup spot directly!
+        let slot: "headliner" | "mid" | "small" | "opener" = "opener";
+        let payoutSize = 0;
+        let openingFor: string | undefined;
+
+        if (activeData.popularity >= 70) {
+          slot = "headliner";
+          payoutSize = 1_500_000 + Math.floor(Math.random() * 4_500_000);
+        } else if (activeData.popularity >= 50) {
+          slot = "mid";
+          payoutSize = 150_000 + Math.floor(Math.random() * 600_000);
+        } else if (activeData.popularity >= 25) {
+          slot = "small";
+          payoutSize = 20_000 + Math.floor(Math.random() * 60_000);
+        } else {
+          const headliners = ["Taelure Swif", "Da Weeknd", "Ariyanna Gran", "Dualipa", "Sabryna Carpentur"];
+          slot = "opener";
+          openingFor = headliners[Math.floor(Math.random() * headliners.length)];
+          payoutSize = 5_000 + Math.floor(Math.random() * 15_000);
+        }
+
+        const stageName = ev.stages[slot];
+        festivals[ev.id] = {
+          eventId: ev.id,
+          year: curYear,
+          status: slot,
+          payoutSize,
+          stage: stageName,
+          openingFor,
+          bookedViaManager: true,
+        };
+
+        const emailId = crypto.randomUUID();
+        updatedInbox.unshift({
+          id: emailId,
+          sender: ev.name,
+          senderIcon: "festival",
+          subject: `${ev.name} ${curYear} Lineup Booked — ${stageName}`,
+          body: `Hi ${artistName},\n\nYour manager secured a ${slot.toUpperCase()} spot for you at ${ev.name} ${curYear} on the ${stageName}!\n\n• Payout: $${formatNumber(payoutSize)}\n• Show Week: Week ${sched.performanceWeek}, ${curYear}\n\nIMPORTANT: Select your setlist before Week ${sched.performanceWeek} or you will face a no-show lawsuit.`,
+          date: { ...state.date },
+          isRead: false,
+          offer: {
+            type: "festivalSelection",
+            eventId: ev.id,
+            eventName: ev.name,
+            year: curYear,
+            emailId,
+            slot,
+            stage: stageName,
+            isSetlistSelected: false,
+          },
+        });
+      }
+
+      return {
+        ...state,
+        festivalYearlySchedules: nextSchedules,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            festivals,
+            inbox: updatedInbox,
+          },
+        },
+      };
+    }
+    case "SUBMIT_FESTIVAL": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { eventId, emailId } = action.payload;
+
+      const updatedInbox = (activeData.inbox || []).map((email) => {
+        if (
+          ((emailId && email.id === emailId) || (!emailId && email.offer?.type === "festivalOffer" && email.offer.eventId === eventId)) &&
+          email.offer?.type === "festivalOffer"
+        ) {
+          return { ...email, offer: { ...email.offer, isSubmitted: true } };
+        }
+        return email;
+      });
+
+      const prevFest = activeData.festivals?.[eventId];
+      const nextFest: FestivalParticipation = prevFest
+        ? { ...prevFest, status: "submitted" }
+        : { eventId, year: state.date.year, status: "submitted" };
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            inbox: updatedInbox,
+            festivals: {
+              ...(activeData.festivals || {}),
+              [eventId]: nextFest,
+            },
+          },
+        },
+      };
+    }
+    case "SET_FESTIVAL_SETLIST": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { eventId, songIds, emailId } = action.payload;
+
+      const updatedInbox = (activeData.inbox || []).map((email) => {
+        if (
+          email.offer?.type === "festivalSelection" &&
+          email.offer.eventId === eventId &&
+          ((emailId && email.id === emailId) || (!emailId && email.offer.year === state.date.year))
+        ) {
+          return {
+            ...email,
+            offer: { ...email.offer, isSetlistSelected: true },
+          };
+        }
+        return email;
+      });
+
+      const prevFest = activeData.festivals?.[eventId];
+      const nextFest: FestivalParticipation = prevFest
+        ? { ...prevFest, setlist: songIds }
+        : { eventId, year: state.date.year, status: "none", setlist: songIds };
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            inbox: updatedInbox,
+            festivals: {
+              ...(activeData.festivals || {}),
+              [eventId]: nextFest,
+            },
           },
         },
       };

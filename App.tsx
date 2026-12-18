@@ -51,6 +51,7 @@ import SpotifyForArtistsView from './components/SpotifyForArtistsView';
 import AppleMusicForArtistsView from './components/AppleMusicForArtistsView';
 import './utils/xContentGenerator';
 import CreateFallonPerformanceView from './components/CreateFallonPerformanceView';
+import CreateTvPerformanceView from './components/CreateTvPerformanceView';
 import CreateFallonInterviewView from './components/CreateFallonInterviewView';
 import SpotifyAlbumCountdownView from './components/SpotifyAlbumCountdownView';
 import CreateLabelView from './components/CreateLabelView';
@@ -339,6 +340,8 @@ const AppContent: React.FC = () => {
                 return <CreateTrshdPerformanceView />;
             case 'createFallonPerformance':
                 return <CreateFallonPerformanceView />;
+            case 'createTvPerformance':
+                return <CreateTvPerformanceView />;
             case 'createFallonInterview':
                 return <CreateFallonInterviewView />;
             case 'createFeature':

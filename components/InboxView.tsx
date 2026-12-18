@@ -6,6 +6,7 @@ import { storeUploadedImageInVault } from '../db/db';
 import { Email, GeniusOffer, FallonOffer, PopBaseOffer } from '../types';
 import CoachellaSetlistModal from './CoachellaSetlistModal';
 import CoachellaLiveAlbumModal from './CoachellaLiveAlbumModal';
+import FestivalSetlistModal from './FestivalSetlistModal';
 import MenuIcon from './icons/MenuIcon';
 import StarIcon from './icons/StarIcon';
 import SpotifyIcon from './icons/SpotifyIcon';
@@ -188,6 +189,23 @@ const SenderAvatar: React.FC<{ email: Email }> = ({ email }) => {
             </div>
         )
     }
+    if (senderIcon === 'tvshow' || email.offer?.type === 'tvPerformanceOffer') {
+        return (
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center p-2 shadow-md border border-fuchsia-300/40">
+                <svg viewBox="0 0 24 24" className="w-full h-full text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M17 2l-5 5-5-5" />
+                </svg>
+            </div>
+        )
+    }
+    if (senderIcon === 'festival' || email.offer?.type === 'festivalOffer' || email.offer?.type === 'festivalSelection') {
+        return (
+            <div className="w-10 h-10 rounded-full bg-gradient-to-b from-rose-500 via-amber-500 to-orange-600 flex items-center justify-center p-2 shadow-md border border-amber-300/40">
+                <MusicNoteIcon className="w-5 h-5 text-white" />
+            </div>
+        )
+    }
     if (senderIcon === 'coachella' || email.offer?.type === 'coachellaOffer' || email.offer?.type === 'coachellaSelection' || email.offer?.type === 'coachellaLiveAlbumOffer') {
         return (
             <div className="w-10 h-10 rounded-full bg-gradient-to-b from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center p-1.5 shadow-md border border-amber-300/40">
@@ -266,6 +284,7 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
     const [billionsClubPreviewUrl, setBillionsClubPreviewUrl] = useState<string | null>(null);
     const [isCoachellaModalOpen, setIsCoachellaModalOpen] = useState(false);
     const [isCoachellaLiveAlbumModalOpen, setIsCoachellaLiveAlbumModalOpen] = useState(false);
+    const [isFestivalModalOpen, setIsFestivalModalOpen] = useState(false);
 
     const formattedDate = useMemo(() => {
         if (!email.date) return 'Unknown Date';
@@ -397,6 +416,15 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                 break;
             case 'coachellaLiveAlbumOffer':
                 setIsCoachellaLiveAlbumModalOpen(true);
+                break;
+            case 'tvPerformanceOffer':
+                dispatch({ type: 'ACCEPT_TV_PERFORMANCE_OFFER', payload: { showId: email.offer.showId, emailId: email.id } });
+                break;
+            case 'festivalOffer':
+                dispatch({ type: 'SUBMIT_FESTIVAL', payload: { eventId: email.offer.eventId, emailId: email.id } });
+                break;
+            case 'festivalSelection':
+                setIsFestivalModalOpen(true);
                 break;
         }
     };
@@ -1108,6 +1136,24 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                 acceptedText = "Album Released!";
                 isAccepted = !!email.offer.isReleased;
                 break;
+            case 'tvPerformanceOffer':
+                buttonText = `Film ${email.offer.showName} Performance`;
+                buttonClass = "bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white shadow-fuchsia-600/20";
+                acceptedText = "TV Performance Filmed";
+                isAccepted = !!email.offer.isAccepted;
+                break;
+            case 'festivalOffer':
+                buttonText = `Submit for ${email.offer.eventName}`;
+                buttonClass = "bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-black font-bold shadow-rose-500/20";
+                acceptedText = "Submission Sent";
+                isAccepted = email.offer.isSubmitted;
+                break;
+            case 'festivalSelection':
+                buttonText = email.offer.isSetlistSelected ? "Update Setlist" : "Select Setlist";
+                buttonClass = "bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-black font-bold shadow-rose-500/20";
+                acceptedText = "Setlist Confirmed";
+                isAccepted = false;
+                break;
         }
 
         if (!isActionable) return null;
@@ -1175,6 +1221,18 @@ const EmailDetailView: React.FC<{ email: Email; onBack: () => void }> = ({ email
                         onClose={() => setIsCoachellaLiveAlbumModalOpen(false)}
                         emailId={email.id}
                         year={email.offer?.year}
+                    />
+                )}
+                {email.offer?.type === 'festivalSelection' && (
+                    <FestivalSetlistModal
+                        isOpen={isFestivalModalOpen}
+                        onClose={() => setIsFestivalModalOpen(false)}
+                        eventId={email.offer.eventId}
+                        eventName={email.offer.eventName}
+                        year={email.offer.year}
+                        slot={email.offer.slot}
+                        stage={email.offer.stage}
+                        emailId={email.id}
                     />
                 )}
             </main>

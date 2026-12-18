@@ -3,7 +3,9 @@ import React, { useState } from 'react';
 import { useGame, formatNumber, DEFAULT_APPLE_MUSIC_EDITORIAL_PLAYLISTS } from '../context/GameContext';
 import { MANAGERS, TALENT_AGENCIES, getArtistImage } from '../constants';
 import { BRANDS, MEDIA_REQUESTS_PRESETS } from '../constants/brandMediaData';
-import { Manager, Brand, SongMediaRequest } from '../types';
+import { Manager, Brand, SongMediaRequest, TvShowId, FestivalEventId } from '../types';
+import { TV_SHOW_DEFINITIONS, FESTIVAL_EVENT_DEFINITIONS, ensureYearFestivalSchedules } from '../utils/tvAndFestivalEvents';
+import FestivalSetlistModal from './FestivalSetlistModal';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ConfirmationModal from './ConfirmationModal';
 import { CertificationsManagementSection } from './CertificationsManagementSection';
@@ -29,6 +31,18 @@ const ManagementView: React.FC = () => {
     // Brand Ambassador & Song Media Requests State
     const [selectedBrandModal, setSelectedBrandModal] = useState<Brand | null>(null);
     const [selectedMediaModal, setSelectedMediaModal] = useState<(SongMediaRequest & { targetSong?: any }) | null>(null);
+
+    // TV Performances & Radio Concerts / Music Festivals State
+    const [isBookingsModalOpen, setIsBookingsModalOpen] = useState(false);
+    const [bookingTab, setBookingTab] = useState<'tv' | 'festivals'>('tv');
+    const [festivalFeedback, setFestivalFeedback] = useState<string | null>(null);
+    const [activeSetlistModalEvent, setActiveSetlistModalEvent] = useState<{
+        eventId: FestivalEventId;
+        eventName: string;
+        year: number;
+        slot: 'headliner' | 'mid' | 'small' | 'opener';
+        stage: string;
+    } | null>(null);
 
     const getOnePostPayout = (brand: Brand, popularity: number, hype: number) => {
         const popBonus = (popularity || 0) * 8000;
@@ -308,9 +322,19 @@ const ManagementView: React.FC = () => {
                                 <button
                                     onClick={() => setIsBuyingPlaylist(true)}
                                     disabled={!currentManager}
-                                    className="w-full bg-green-600 font-bold p-2 text-sm rounded-lg hover:bg-green-500 disabled:bg-zinc-600 disabled:text-zinc-400 mb-6"
+                                    className="w-full bg-green-600 font-bold p-2 text-sm rounded-lg hover:bg-green-500 disabled:bg-zinc-600 disabled:text-zinc-400 mb-3"
                                 >
                                     {currentManager ? 'Buy Playlist Placement' : 'Requires a Manager'}
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        setFestivalFeedback(null);
+                                        setIsBookingsModalOpen(true);
+                                    }}
+                                    disabled={!currentManager}
+                                    className="w-full bg-gradient-to-r from-fuchsia-600 via-rose-600 to-amber-500 text-white font-extrabold p-2.5 text-sm rounded-lg hover:opacity-95 disabled:bg-zinc-600 disabled:text-zinc-400 mb-6 shadow-md"
+                                >
+                                    📺 Book TV Performances & Radio/Music Festivals
                                 </button>
                                 {activeArtistData.requestedPromoInterview && (
                                     <p className="text-xs text-zinc-400 mt-2 text-center mb-6">Your manager is looking for opportunities. Check your inbox next week.</p>
@@ -523,6 +547,10 @@ const ManagementView: React.FC = () => {
                                     <label className="flex items-center justify-between p-3 bg-zinc-700/50 rounded-lg cursor-pointer hover:bg-zinc-700">
                                         <span className="text-sm font-medium">Auto-submit to Coachella</span>
                                         <input type="checkbox" checked={!!manager!.autoSubmitCoachella} onChange={() => dispatch({ type: 'TOGGLE_MANAGER_SETTING', payload: { setting: 'autoSubmitCoachella' }})} className="w-5 h-5 accent-red-600" />
+                                    </label>
+                                    <label className="flex items-center justify-between p-3 bg-zinc-700/50 rounded-lg cursor-pointer hover:bg-zinc-700">
+                                        <span className="text-sm font-medium">Auto-submit to Radio Concerts & Festivals</span>
+                                        <input type="checkbox" checked={!!manager!.autoSubmitFestivals} onChange={() => dispatch({ type: 'TOGGLE_MANAGER_SETTING', payload: { setting: 'autoSubmitFestivals' }})} className="w-5 h-5 accent-red-600" />
                                     </label>
                                     <label className="flex items-center justify-between p-3 bg-zinc-700/50 rounded-lg cursor-pointer hover:bg-zinc-700">
                                         <span className="text-sm font-medium">Auto-make official audio (Custom video)</span>
@@ -903,6 +931,241 @@ const ManagementView: React.FC = () => {
                         </div>
                     </div>
                 </div>
+            )}
+            {/* TV SHOWS & RADIO CONCERTS / FESTIVALS BOOKING MODAL */}
+            {isBookingsModalOpen && (
+                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                    <div className="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+                        <div className="p-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-900">
+                            <div>
+                                <h3 className="text-lg font-extrabold text-white">Manager Bookings ({gameState.date.year})</h3>
+                                <p className="text-xs text-zinc-400">Week {gameState.date.week} • Book TV guest slots, Jingle Bashes & festivals</p>
+                            </div>
+                            <button
+                                onClick={() => setIsBookingsModalOpen(false)}
+                                className="text-zinc-400 hover:text-white font-bold text-lg px-2"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        <div className="flex border-b border-zinc-800 bg-zinc-950/60">
+                            <button
+                                onClick={() => { setBookingTab('tv'); setFestivalFeedback(null); }}
+                                className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${
+                                    bookingTab === 'tv'
+                                        ? 'border-fuchsia-500 text-white bg-zinc-900'
+                                        : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                                }`}
+                            >
+                                📺 Television Performances
+                            </button>
+                            <button
+                                onClick={() => { setBookingTab('festivals'); setFestivalFeedback(null); }}
+                                className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${
+                                    bookingTab === 'festivals'
+                                        ? 'border-amber-500 text-white bg-zinc-900'
+                                        : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                                }`}
+                            >
+                                🎪 Radio Concerts & Festivals
+                            </button>
+                        </div>
+
+                        <div className="p-4 overflow-y-auto space-y-3 flex-1">
+                            {festivalFeedback && (
+                                <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-xs font-medium">
+                                    {festivalFeedback}
+                                </div>
+                            )}
+
+                            {bookingTab === 'tv' && (
+                                <div className="space-y-3">
+                                    {TV_SHOW_DEFINITIONS.map((show) => {
+                                        const isActive = show.isActiveInYear(gameState.date.year);
+                                        const curAbsWeek = gameState.date.year * 52 + gameState.date.week;
+                                        const lastPerf = (activeArtistData.tvPerformances || [])
+                                            .filter((p) => p.showId === show.id)
+                                            .sort((a, b) => (b.date.year * 52 + b.date.week) - (a.date.year * 52 + a.date.week))[0];
+                                        const weeksSince = lastPerf
+                                            ? curAbsWeek - (lastPerf.date.year * 52 + lastPerf.date.week)
+                                            : 999;
+                                        const onCooldown = weeksSince < 4;
+                                        const canBook = isActive && !onCooldown;
+
+                                        return (
+                                            <div key={show.id} className="bg-zinc-800/80 border border-zinc-700/80 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                <div className="space-y-1">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <h4 className="font-bold text-sm text-white">{show.name}</h4>
+                                                        <span className="text-[10px] px-2 py-0.5 rounded bg-zinc-700 text-zinc-200 font-semibold">
+                                                            {show.eraLabel}
+                                                        </span>
+                                                        {!isActive && (
+                                                            <span className="text-[10px] px-2 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-800/60 font-semibold">
+                                                                {show.inactiveReason(gameState.date.year)}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-xs text-zinc-400">{show.description}</p>
+                                                    <div className="flex items-center gap-3 text-[11px] text-zinc-300 pt-0.5">
+                                                        <span className="text-emerald-400 font-bold">Pay: ${formatNumber(show.payout)}</span>
+                                                        <span className="text-fuchsia-300 font-semibold">+{show.hypeGain} Hype</span>
+                                                        <span className="text-blue-300 font-semibold">4w Song Boost</span>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    disabled={!canBook}
+                                                    onClick={() => {
+                                                        dispatch({ type: 'BOOK_TV_PERFORMANCE', payload: { showId: show.id as TvShowId } });
+                                                        setIsBookingsModalOpen(false);
+                                                    }}
+                                                    className="sm:w-36 bg-fuchsia-600 hover:bg-fuchsia-500 disabled:bg-zinc-700 disabled:text-zinc-400 text-white font-bold text-xs py-2.5 px-3 rounded-lg transition-colors flex-shrink-0"
+                                                >
+                                                    {!isActive
+                                                        ? 'Not Airing'
+                                                        : onCooldown
+                                                        ? `Cooldown (${4 - weeksSince}w)`
+                                                        : 'Book Show'}
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
+                            {bookingTab === 'festivals' && (() => {
+                                const yearSchedules = ensureYearFestivalSchedules(gameState.festivalYearlySchedules, gameState.date.year)[gameState.date.year] || {};
+                                return (
+                                    <div className="space-y-3">
+                                        {FESTIVAL_EVENT_DEFINITIONS.map((ev) => {
+                                            const isActive = ev.isActiveInYear(gameState.date.year);
+                                            const sched = yearSchedules[ev.id];
+                                            const participation = activeArtistData.festivals?.[ev.id]?.year === gameState.date.year
+                                                ? activeArtistData.festivals[ev.id]
+                                                : undefined;
+                                            const isSelected = participation && ['headliner', 'mid', 'small', 'opener'].includes(participation.status);
+                                            const hasSetlist = !!(participation?.setlist && participation.setlist.length > 0);
+                                            const curWeek = gameState.date.week;
+                                            const eventPassed = !sched || curWeek >= sched.performanceWeek;
+
+                                            let statusBadge = '';
+                                            if (participation?.performed) statusBadge = 'Performed ✓';
+                                            else if (isSelected && hasSetlist) statusBadge = `Setlist Confirmed (${participation?.status.toUpperCase()})`;
+                                            else if (isSelected) statusBadge = `Selected (${participation?.status.toUpperCase()}) — Pick Setlist!`;
+                                            else if (participation?.status === 'submitted') statusBadge = 'Submitted (Awaiting Selection)';
+                                            else if (participation?.status === 'prebooked') statusBadge = 'Pre-Booked by Manager';
+                                            else if (participation?.status === 'invited') statusBadge = 'Invited (Submit Now)';
+
+                                            return (
+                                                <div key={ev.id} className="bg-zinc-800/80 border border-zinc-700/80 rounded-xl p-3.5 flex flex-col gap-2.5">
+                                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                                        <div>
+                                                            <div className="flex items-center gap-2 flex-wrap">
+                                                                <h4 className="font-bold text-sm text-white">{ev.name}</h4>
+                                                                <span className="text-[10px] px-2 py-0.5 rounded bg-zinc-700 text-zinc-200 font-semibold">
+                                                                    {ev.eraLabel}
+                                                                </span>
+                                                                <span className="text-[10px] px-2 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-700/50 font-semibold">
+                                                                    {ev.kind === 'radio_concert' ? 'Radio Concert' : 'Music Festival'}
+                                                                </span>
+                                                            </div>
+                                                            <p className="text-xs text-zinc-400 mt-1">{ev.description}</p>
+                                                            {isActive && sched ? (
+                                                                <p className="text-[11px] text-zinc-300 mt-1">
+                                                                    {gameState.date.year} Schedule: Submit <strong>W{sched.submissionWeek}</strong> • Lineup <strong>W{sched.selectionWeek}</strong> • Show <strong>W{sched.performanceWeek}</strong>
+                                                                </p>
+                                                            ) : (
+                                                                <p className="text-[11px] text-red-400 font-semibold mt-1">
+                                                                    {ev.inactiveReason(gameState.date.year)}
+                                                                </p>
+                                                            )}
+                                                            {statusBadge && (
+                                                                <p className={`text-[11px] font-bold mt-1 ${isSelected && !hasSetlist ? 'text-amber-300' : 'text-emerald-400'}`}>
+                                                                    Status: {statusBadge}
+                                                                </p>
+                                                            )}
+                                                        </div>
+
+                                                        <div className="flex sm:flex-col gap-2 sm:w-40 flex-shrink-0">
+                                                            {isActive && isSelected && !participation?.performed && !eventPassed && (
+                                                                <button
+                                                                    onClick={() => {
+                                                                        setActiveSetlistModalEvent({
+                                                                            eventId: ev.id,
+                                                                            eventName: ev.name,
+                                                                            year: gameState.date.year,
+                                                                            slot: participation!.status as 'headliner' | 'mid' | 'small' | 'opener',
+                                                                            stage: participation!.stage || ev.stages.small,
+                                                                        });
+                                                                    }}
+                                                                    className="bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs py-2 px-3 rounded-lg transition-colors"
+                                                                >
+                                                                    {hasSetlist ? 'Update Setlist' : 'Select Setlist'}
+                                                                </button>
+                                                            )}
+                                                            {(!isSelected || participation?.performed || eventPassed) && (
+                                                                <button
+                                                                    disabled={
+                                                                        !isActive ||
+                                                                        eventPassed ||
+                                                                        participation?.status === 'prebooked' ||
+                                                                        participation?.status === 'submitted' ||
+                                                                        !!participation?.performed
+                                                                    }
+                                                                    onClick={() => {
+                                                                        dispatch({
+                                                                            type: 'BOOK_FESTIVAL_FROM_MANAGER',
+                                                                            payload: { eventId: ev.id as FestivalEventId },
+                                                                        });
+                                                                        if (sched && curWeek < sched.submissionWeek) {
+                                                                            setFestivalFeedback(`Your manager pre-booked ${ev.name} ${gameState.date.year}! Automatic submission happens in Week ${sched.submissionWeek}.`);
+                                                                        } else if (sched && curWeek === sched.submissionWeek) {
+                                                                            setFestivalFeedback(`Your manager submitted you for ${ev.name} ${gameState.date.year}! Lineup selection arrives Week ${sched.selectionWeek}.`);
+                                                                        } else {
+                                                                            setFestivalFeedback(`Your manager secured a lineup slot at ${ev.name} ${gameState.date.year}! Choose your setlist before Week ${sched?.performanceWeek} to avoid a no-show lawsuit.`);
+                                                                        }
+                                                                    }}
+                                                                    className="bg-rose-600 hover:bg-rose-500 disabled:bg-zinc-700 disabled:text-zinc-400 text-white font-bold text-xs py-2.5 px-3 rounded-lg transition-colors"
+                                                                >
+                                                                    {!isActive
+                                                                        ? 'Inactive'
+                                                                        : participation?.performed
+                                                                        ? 'Completed'
+                                                                        : eventPassed
+                                                                        ? 'Passed This Year'
+                                                                        : participation?.status === 'prebooked'
+                                                                        ? `Booked (W${sched?.submissionWeek})`
+                                                                        : participation?.status === 'submitted'
+                                                                        ? `Submitted (W${sched?.selectionWeek})`
+                                                                        : sched && curWeek < sched.submissionWeek
+                                                                        ? `Pre-Book (W${sched.submissionWeek})`
+                                                                        : 'Book Through Manager'}
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                );
+                            })()}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {activeSetlistModalEvent && (
+                <FestivalSetlistModal
+                    isOpen={!!activeSetlistModalEvent}
+                    onClose={() => setActiveSetlistModalEvent(null)}
+                    eventId={activeSetlistModalEvent.eventId}
+                    eventName={activeSetlistModalEvent.eventName}
+                    year={activeSetlistModalEvent.year}
+                    slot={activeSetlistModalEvent.slot}
+                    stage={activeSetlistModalEvent.stage}
+                />
             )}
         </>
     );

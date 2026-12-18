@@ -50,6 +50,9 @@ const hasCriticalUnresolvedOffer = (email: Email): boolean => {
   const offer: any = email.offer;
   if (!offer) return false;
   if (offer.type === 'billionsClub' && !offer.hasUploadedImage) return true;
+  if (offer.type === 'tvPerformanceOffer' && !offer.isAccepted) return true;
+  if (offer.type === 'festivalOffer' && !offer.isSubmitted) return true;
+  if (offer.type === 'festivalSelection' && !offer.isSetlistSelected) return true;
   if (
     (offer.type === 'actingTrailerUpload' ||
       offer.type === 'actingCoverUpload' ||

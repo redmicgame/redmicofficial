@@ -979,6 +979,74 @@ export interface BusinessAcquisitionEmailOffer {
   isDeclined?: boolean;
 }
 
+export type TvShowId =
+  | "saturday_night_chaos"
+  | "midnight_show"
+  | "elena_show"
+  | "good_morning_hollywood"
+  | "ooh_prah_show";
+
+export type FestivalEventId =
+  | "z100_jingle_bash"
+  | "kiis_jingle_bash"
+  | "wango_tangle"
+  | "summer_slam"
+  | "rock_in_rodeo";
+
+export interface FestivalYearSchedule {
+  submissionWeek: number;
+  selectionWeek: number;
+  performanceWeek: number;
+}
+
+export interface FestivalParticipation {
+  eventId: FestivalEventId;
+  year: number;
+  status:
+    | "none"
+    | "prebooked"
+    | "invited"
+    | "submitted"
+    | "headliner"
+    | "mid"
+    | "small"
+    | "opener";
+  openingFor?: string;
+  payoutSize?: number;
+  stage?: string;
+  setlist?: string[];
+  performed?: boolean;
+  bookedViaManager?: boolean;
+}
+
+export interface TvPerformanceOffer {
+  type: "tvPerformanceOffer";
+  showId: TvShowId;
+  showName: string;
+  emailId: string;
+  isAccepted?: boolean;
+}
+
+export interface FestivalOffer {
+  type: "festivalOffer";
+  eventId: FestivalEventId;
+  eventName: string;
+  year: number;
+  emailId: string;
+  isSubmitted: boolean;
+}
+
+export interface FestivalSelectionOffer {
+  type: "festivalSelection";
+  eventId: FestivalEventId;
+  eventName: string;
+  year: number;
+  emailId: string;
+  slot: "headliner" | "mid" | "small" | "opener";
+  stage: string;
+  isSetlistSelected?: boolean;
+}
+
 export interface Email {
   // Offer types
 
@@ -1022,6 +1090,8 @@ export interface Email {
     | "trophy"
     | "magazine"
     | "tv"
+    | "tvshow"
+    | "festival"
     | "event"
     | "legal"
     | "tmz"
@@ -1086,7 +1156,10 @@ export interface Email {
     | ActingPremiereOffer
     | SupportPaymentOffer
     | LawsuitNoticeOffer
-    | BusinessAcquisitionEmailOffer;
+    | BusinessAcquisitionEmailOffer
+    | TvPerformanceOffer
+    | FestivalOffer
+    | FestivalSelectionOffer;
 }
 
 export interface GameDate {
@@ -2081,7 +2154,8 @@ export type GameView =
   | "socials"
   | "appleMusicForArtists"
   | "customAwardShow"
-  | "albumCritic";
+  | "albumCritic"
+  | "createTvPerformance";
 
 export type Tab = "Home" | "Apps" | "Charts" | "Misc" | "Business";
 
@@ -2765,6 +2839,15 @@ export interface ArtistData {
     stage?: string;
     setlist?: string[];
   };
+  festivals?: Partial<Record<FestivalEventId, FestivalParticipation>>;
+  tvPerformances?: Array<{
+    id: string;
+    showId: TvShowId;
+    showName: string;
+    songId: string;
+    date: GameDate;
+    videoId?: string;
+  }>;
   artistVideoThumbnails: any[]; // legacy string[], now XMedia[]
   paparazziPhotos: PaparazziPhoto[];
   tourPhotos: string[];
@@ -2777,6 +2860,7 @@ export interface ArtistData {
     autoDistributeAscap?: boolean;
     autoSubmitAwards?: boolean;
     autoSubmitCoachella?: boolean;
+    autoSubmitFestivals?: boolean;
     autoMakeOfficialAudio?: boolean;
     autoDistributeFreeSongsToAscap?: boolean;
     autoPaySupport?: boolean;
@@ -2917,6 +3001,7 @@ export type LawsuitEventType =
   | "unpaid_support"
   | "low_quality_product"
   | "coachella_noshow"
+  | "festival_noshow"
   | "contract_breach";
 
 export interface PendingLawsuitTrigger {
@@ -3271,6 +3356,12 @@ export interface GameState {
     emailId: string;
     step?: "performance" | "interview";
   } | null;
+  activeTvPerformanceOffer?: {
+    showId: TvShowId;
+    showName: string;
+    emailId?: string;
+  } | null;
+  festivalYearlySchedules?: Record<number, Partial<Record<FestivalEventId, FestivalYearSchedule>>>;
   activeSoundtrackOffer: { albumTitle: string; emailId: string } | null;
   activeFifaOffer: { emailId: string; collabs: string[] } | null;
   fifaSingleScheduled?: { week: number; year: number; title: string; coverArt: string; collabs: string[] };
@@ -3512,6 +3603,13 @@ export type GameAction =
   | { type: "CHANGE_VIEW"; payload: GameView }
   | { type: "SUBMIT_COACHELLA"; payload: { emailId: string } }
   | { type: "SET_COACHELLA_SETLIST"; payload: { songIds: string[]; emailId?: string } }
+  | { type: "BOOK_TV_PERFORMANCE"; payload: { showId: TvShowId } }
+  | { type: "ACCEPT_TV_PERFORMANCE_OFFER"; payload: { showId: TvShowId; emailId: string } }
+  | { type: "CREATE_TV_PERFORMANCE_VIDEO"; payload: { showId: TvShowId; video: Video; songId: string } }
+  | { type: "CANCEL_TV_PERFORMANCE_OFFER" }
+  | { type: "BOOK_FESTIVAL_FROM_MANAGER"; payload: { eventId: FestivalEventId } }
+  | { type: "SUBMIT_FESTIVAL"; payload: { eventId: FestivalEventId; emailId?: string } }
+  | { type: "SET_FESTIVAL_SETLIST"; payload: { eventId: FestivalEventId; songIds: string[]; emailId?: string } }
   | { type: "CHANGE_TAB"; payload: Tab }
   | { type: "SWITCH_YOUTUBE_CHANNEL"; payload: "artist" | "label" | "mtv" }
   | { type: "APPLY_YOUTUBE_PARTNER" }
@@ -4158,6 +4256,7 @@ export type GameAction =
           | "autoDistributeAscap"
           | "autoSubmitAwards"
           | "autoSubmitCoachella"
+          | "autoSubmitFestivals"
           | "autoMakeOfficialAudio"
           | "autoDistributeFreeSongsToAscap"
           | "autoPaySupport";

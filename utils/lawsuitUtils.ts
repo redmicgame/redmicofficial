@@ -739,7 +739,7 @@ export const resolveCourtChallengeLawsuit = (
   if (lawsuit.eventType === "unpaid_support") {
     // Agreed court-ordered alimony/child support cannot be beaten by fighting or countersuing
     didWin = false;
-  } else if (lawsuit.eventType === "coachella_noshow") {
+  } else if (lawsuit.eventType === "coachella_noshow" || lawsuit.eventType === "festival_noshow") {
     const winProb = mode === "fight" ? 0.15 + hasManagerBonus : 0.05;
     didWin = Math.random() < winProb;
   } else if (lawsuit.eventType === "contract_breach") {
