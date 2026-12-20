@@ -339,6 +339,8 @@ export const LITE_FEATURES = [
   "Edit popularity",
   "Edit merch sales boost",
   "Edit app names and logos",
+  "Edit NPC artist names & profile pictures",
+  "Upload / download NPC names & profile pictures",
 ] as const;
 
 export const PLUS_ONLY_FEATURES = [

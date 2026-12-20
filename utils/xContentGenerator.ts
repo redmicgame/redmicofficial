@@ -12,7 +12,7 @@ import {
   GrammyAward,
 } from "../types";
 import { formatNumber } from "../context/GameContext";
-import { LABELS, NPC_ARTIST_NAMES, NPC_ARTIST_IMAGES, getArtistImage, getArtistColorAvatar, NPC_ERAS } from "../constants";
+import { LABELS, NPC_ARTIST_NAMES, NPC_ARTIST_IMAGES, getArtistImage, getArtistColorAvatar, NPC_ERAS, getNpcDisplayName } from "../constants";
 import { ARTIST_GIFS } from "../data/artistGifs";
 import { generateSmartFanPosts, getSmartCommentTemplates } from "./smartXFanContent";
 
@@ -575,11 +575,12 @@ export const generateWeeklyXContent = (
     const currentYear = date.year;
     
     const availableNpcs = NPC_ARTIST_NAMES.filter((name) => {
-      if (existingNpcFollowers.includes(name)) return false;
+      const display = getNpcDisplayName(name);
+      if (existingNpcFollowers.includes(display) || existingNpcFollowers.includes(name)) return false;
       const era = NPC_ERAS[name];
       if (era && (currentYear < era.start || currentYear > era.end)) return false;
       return true;
-    });
+    }).map((name) => getNpcDisplayName(name));
 
     const followChance = Math.min(0.7, 0.25 + (currentPopularity / 200) + (currentHype / 300));
     
@@ -2520,11 +2521,12 @@ export const generateWeeklyXContent = (
 
       // Add NPCs
       NPC_ARTIST_NAMES.forEach((npcName) => {
+        const displayName = getNpcDisplayName(npcName);
         const totalStreams = Math.floor(Math.random() * 50000000) + 10000000;
         allEntities.push({
-          name: npcName,
+          name: displayName,
           streams: totalStreams,
-          image: getArtistImage(npcName),
+          image: getArtistImage(displayName),
         });
       });
 
@@ -2583,7 +2585,7 @@ export const generateWeeklyXContent = (
     }
 
     if (Math.random() < 0.1) {
-      const npcNames = NPC_ARTIST_NAMES.filter((name) => name !== artistName);
+      const npcNames = NPC_ARTIST_NAMES.map((name) => getNpcDisplayName(name)).filter((name) => name !== artistName);
       if (npcNames.length > 0) {
         const callingOutArtist = pickRandom(npcNames);
         const npcUser = artistData.xUsers.find(

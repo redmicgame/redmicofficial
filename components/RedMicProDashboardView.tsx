@@ -2,11 +2,12 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
 import { Song, XUser } from '../types';
-import { LABELS, NPC_ARTIST_NAMES, GENRES, getArtistImage } from '../constants';
+import { LABELS, NPC_ARTIST_NAMES, GENRES, getArtistImage, getNpcDisplayName, resolveCanonicalNpcName } from '../constants';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import StarIcon from './icons/StarIcon';
 import { CustomAwardShowBuilder } from './CustomAwardShowBuilder';
 import { ALL_DEFAULT_APPS, getAppCustomLogo, getAppDisplayName } from '../constants/apps';
+import { exportNpcPack, parseAndVaultNpcPack } from '../utils/npcOverrides';
 import {
     usePlus,
     canUseLite,
@@ -720,6 +721,338 @@ const AppBrandingEditor: React.FC = () => {
     );
 };
 
+const NpcIdentityEditor: React.FC = () => {
+    const { gameState, dispatch } = useGame();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [draftNames, setDraftNames] = useState<Record<string, string>>({});
+    const [showAll, setShowAll] = useState(false);
+    const [packBusy, setPackBusy] = useState(false);
+    const [statusMessage, setStatusMessage] = useState<{ text: string; isError?: boolean } | null>(null);
+
+    const nameOverrides = gameState.npcNameOverrides || {};
+    const npcImages = gameState.npcImages || {};
+
+    const allNpcEntries = useMemo(() => {
+        const canonicalSet = new Set<string>();
+        NPC_ARTIST_NAMES.forEach((n) => canonicalSet.add(resolveCanonicalNpcName(n)));
+        Object.keys(nameOverrides).forEach((k) => canonicalSet.add(resolveCanonicalNpcName(k)));
+        (gameState.customFeatures || []).forEach((f) => {
+            if (f?.name) canonicalSet.add(resolveCanonicalNpcName(f.name));
+        });
+
+        return Array.from(canonicalSet)
+            .filter(Boolean)
+            .map((canonical) => {
+                const display = getNpcDisplayName(canonical);
+                return { canonical, display };
+            })
+            .sort((a, b) => a.display.localeCompare(b.display));
+    }, [nameOverrides, gameState.customFeatures]);
+
+    const filteredEntries = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return allNpcEntries;
+        return allNpcEntries.filter(
+            (item) =>
+                item.display.toLowerCase().includes(q) ||
+                item.canonical.toLowerCase().includes(q),
+        );
+    }, [allNpcEntries, searchQuery]);
+
+    const visibleEntries = useMemo(() => {
+        if (searchQuery.trim() || showAll) return filteredEntries;
+        return filteredEntries.slice(0, 50);
+    }, [filteredEntries, searchQuery, showAll]);
+
+    const hasAnyCustomizations =
+        Object.keys(nameOverrides).length > 0 || Object.keys(npcImages).length > 0;
+
+    const handleNameCommit = (canonical: string, currentDisplay: string) => {
+        const rawDraft = draftNames[canonical];
+        if (rawDraft === undefined) return;
+        const trimmed = rawDraft.trim();
+        const nextName = trimmed || canonical;
+        if (nextName !== currentDisplay) {
+            dispatch({
+                type: 'RENAME_NPC_ARTIST',
+                payload: { oldName: currentDisplay, newName: nextName },
+            });
+        }
+        setDraftNames((prev) => {
+            const copy = { ...prev };
+            delete copy[canonical];
+            return copy;
+        });
+    };
+
+    const handleDownloadPack = async () => {
+        setPackBusy(true);
+        setStatusMessage(null);
+        try {
+            const pack = await exportNpcPack(gameState);
+            const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `redmic-npc-pack-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            const customNameCount = Object.entries(pack.nameOverrides).filter(
+                ([canon, val]) => val !== canon,
+            ).length;
+            const photoCount = Object.keys(pack.images).length;
+            setStatusMessage({
+                text: `Downloaded NPC pack (${Object.keys(pack.nameOverrides).length} artists, ${customNameCount} renamed, ${photoCount} custom photos).`,
+            });
+        } catch (err: any) {
+            setStatusMessage({
+                text: err?.message || 'Failed to download NPC pack.',
+                isError: true,
+            });
+        } finally {
+            setPackBusy(false);
+        }
+    };
+
+    const handleUploadPack = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        setPackBusy(true);
+        setStatusMessage(null);
+        try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            const { nameOverrides: importedNames, images: importedImages } =
+                await parseAndVaultNpcPack(parsed);
+
+            const nameCount = Object.keys(importedNames).length;
+            const imgCount = Object.keys(importedImages).length;
+            if (nameCount === 0 && imgCount === 0) {
+                setStatusMessage({
+                    text: 'No custom NPC names or profile pictures found in that pack.',
+                    isError: true,
+                });
+                return;
+            }
+
+            dispatch({
+                type: 'IMPORT_NPC_PACK',
+                payload: {
+                    nameOverrides: importedNames,
+                    images: importedImages,
+                    replaceExisting: false,
+                },
+            });
+            setDraftNames({});
+            setStatusMessage({
+                text: `Loaded NPC pack: applied ${nameCount} custom names and ${Math.floor(imgCount / 2) || imgCount} profile pictures.`,
+            });
+        } catch (err: any) {
+            setStatusMessage({
+                text: err?.message || 'Could not read NPC pack file. Make sure it is valid JSON.',
+                isError: true,
+            });
+        } finally {
+            setPackBusy(false);
+        }
+    };
+
+    return (
+        <div className="rm-bubble-card p-5 space-y-3.5">
+            <div className="flex items-start justify-between gap-2">
+                <div>
+                    <h2 className="text-lg font-black text-white">Edit NPC Artists &amp; Profile Pictures</h2>
+                    <p className="text-sm font-semibold text-rose-100/70">
+                        Rename any NPC artist, upload a custom profile picture, or upload and download shareable NPC packs.
+                    </p>
+                </div>
+                {hasAnyCustomizations && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setDraftNames({});
+                            dispatch({ type: 'RESET_ALL_NPC_OVERRIDES' });
+                            setStatusMessage({ text: 'Reset all NPC names and profile pictures to defaults.' });
+                        }}
+                        className="rm-bubble-btn-soft bg-[#33192c] hover:bg-[#422139] text-xs font-extrabold px-3.5 py-2 text-rose-100 shrink-0"
+                    >
+                        Reset All
+                    </button>
+                )}
+            </div>
+
+            {/* Pack Download / Upload Bar */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                    type="button"
+                    disabled={packBusy}
+                    onClick={handleDownloadPack}
+                    className="rm-bubble-btn-soft bg-[#2e1627] hover:bg-[#3b1c32] border border-rose-300/25 text-white font-black px-4 py-2.5 text-xs min-h-[44px] flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                    <span>⬇️</span>
+                    <span>{packBusy ? 'Working...' : 'Download NPC Pack (.json)'}</span>
+                </button>
+                <label
+                    className={`rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-4 py-2.5 text-xs min-h-[44px] flex items-center justify-center gap-2 cursor-pointer ${
+                        packBusy ? 'opacity-50 pointer-events-none' : ''
+                    }`}
+                >
+                    <span>⬆️</span>
+                    <span>Upload NPC Pack (.json)</span>
+                    <input
+                        type="file"
+                        accept=".json,application/json"
+                        className="hidden"
+                        onChange={handleUploadPack}
+                    />
+                </label>
+            </div>
+
+            {statusMessage && (
+                <div
+                    role="status"
+                    className={`rm-bubble-subcard px-3.5 py-2.5 text-xs font-extrabold ${
+                        statusMessage.isError
+                            ? 'border-rose-400/50 bg-rose-950/60 text-rose-200'
+                            : 'border-emerald-400/50 bg-emerald-950/50 text-emerald-200'
+                    }`}
+                >
+                    {statusMessage.text}
+                </div>
+            )}
+
+            <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search NPC artists (e.g. Taelure Swif, Drayke, SIZZA)..."
+                className="rm-bubble-input w-full px-3.5 py-2.5 text-sm font-bold text-white placeholder-rose-200/35"
+            />
+
+            <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+                {visibleEntries.map(({ canonical, display }) => {
+                    const hasCustomName = Boolean(nameOverrides[canonical] && nameOverrides[canonical] !== canonical);
+                    const hasCustomImage = Boolean(npcImages[display] || npcImages[canonical]);
+                    const isCustomized = hasCustomName || hasCustomImage;
+                    const inputValue =
+                        draftNames[canonical] !== undefined ? draftNames[canonical] : display;
+                    const avatarSrc = getArtistImage(
+                        display,
+                        npcImages[display] || npcImages[canonical],
+                        false,
+                    );
+
+                    return (
+                        <div key={canonical} className="rm-bubble-subcard flex items-center gap-3 p-3">
+                            <label
+                                htmlFor={`npc-identity-upload-${canonical}`}
+                                className="cursor-pointer group relative shrink-0"
+                            >
+                                <img
+                                    src={avatarSrc}
+                                    alt={display}
+                                    className="w-12 h-12 rounded-2xl object-cover border-2 border-white/15"
+                                />
+                                <div className="absolute inset-0 bg-black/60 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                            </label>
+                            <input
+                                id={`npc-identity-upload-${canonical}`}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={async (e) => {
+                                    if (e.target.files && e.target.files[0]) {
+                                        const file = e.target.files[0];
+                                        const url = await storeUploadedImageInVault(file, { maxWidth: 512, maxHeight: 512 });
+                                        dispatch({
+                                            type: 'UPDATE_NPC_COVER',
+                                            payload: { artistName: display, newCover: url },
+                                        });
+                                    }
+                                }}
+                            />
+                            <div className="flex-grow min-w-0">
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="text"
+                                        value={inputValue}
+                                        onChange={(e) =>
+                                            setDraftNames((prev) => ({
+                                                ...prev,
+                                                [canonical]: e.target.value,
+                                            }))
+                                        }
+                                        onBlur={() => handleNameCommit(canonical, display)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                handleNameCommit(canonical, display);
+                                                (e.target as HTMLInputElement).blur();
+                                            }
+                                        }}
+                                        placeholder={canonical}
+                                        className="rm-bubble-input w-full px-3 py-1.5 text-sm font-bold text-white"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => handleNameCommit(canonical, display)}
+                                        className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-3.5 py-1.5 text-xs shrink-0"
+                                    >
+                                        Save
+                                    </button>
+                                </div>
+                                <p className="text-[11px] font-semibold text-rose-200/55 mt-1 truncate">
+                                    {hasCustomName ? `Original: ${canonical}` : 'Tap photo to change picture'}
+                                </p>
+                            </div>
+                            {isCustomized && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setDraftNames((prev) => {
+                                            const copy = { ...prev };
+                                            delete copy[canonical];
+                                            return copy;
+                                        });
+                                        dispatch({
+                                            type: 'RESET_NPC_ARTIST_OVERRIDE',
+                                            payload: { canonicalName: canonical },
+                                        });
+                                    }}
+                                    className="rm-bubble-btn-soft bg-[#33192c] hover:bg-[#422139] text-rose-100 text-xs font-extrabold px-3 py-1.5 shrink-0"
+                                >
+                                    Reset
+                                </button>
+                            )}
+                        </div>
+                    );
+                })}
+                {filteredEntries.length === 0 && (
+                    <p className="text-sm font-semibold text-rose-200/50 text-center py-4">
+                        No matching NPC artists found.
+                    </p>
+                )}
+                {!searchQuery.trim() && !showAll && filteredEntries.length > 50 && (
+                    <button
+                        type="button"
+                        onClick={() => setShowAll(true)}
+                        className="rm-bubble-btn-soft w-full py-2.5 text-xs font-extrabold text-rose-100 bg-[#2e1627] hover:bg-[#3a1c31]"
+                    >
+                        Show All {filteredEntries.length} Artists
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+};
+
 const RedMicProDashboardView: React.FC = () => {
     const { dispatch, activeArtistData, gameState } = useGame();
     const { tier, earlyAccess } = usePlus();
@@ -865,7 +1198,7 @@ const RedMicProDashboardView: React.FC = () => {
                                     Red Mic+ Lite Active
                                 </h2>
                                 <p className="text-xs sm:text-sm font-bold text-rose-200/80 mt-1">
-                                    You have access to Gold Theme, Manual Hype, Public Image, Social Followers, Popularity, Merch Boost, and App Branding. Upgrade to Red Mic+ for all creator and NPC tools.
+                                    You have access to Gold Theme, Manual Hype, Public Image, Social Followers, Popularity, Merch Boost, App Branding, NPC Names &amp; Profile Pictures, and NPC Pack Upload/Download. Upgrade to Red Mic+ for all creator and release tools.
                                 </p>
                             </div>
                         </div>
@@ -1122,6 +1455,9 @@ const RedMicProDashboardView: React.FC = () => {
 
                 {/* Edit App Names & Logos (Lite) */}
                 <AppBrandingEditor />
+
+                {/* Edit NPC Artists & Profile Pictures + Pack Upload/Download (Lite) */}
+                <NpcIdentityEditor />
 
                 {/* ================= PLUS-ONLY FEATURES ================= */}
 
@@ -1410,48 +1746,11 @@ const RedMicProDashboardView: React.FC = () => {
                 <PlusSectionGate
                     allowed={hasPlusAccess}
                     title="Edit NPCs and Their Releases"
-                    description="Customize NPC release titles, album/song artwork, avatars, and fan account names."
+                    description="Customize NPC release titles, avatars, and fan account names (NPC artist names & profile pictures are unlocked in Lite above)."
                     onUpgrade={openPaywall}
                 >
                     <div className="space-y-5">
                         <NpcReleasesEditor uniqueNpcArtists={uniqueNpcArtists} />
-
-                        {/* Edit NPC Album/Song Covers */}
-                        <div className="rm-bubble-card p-5 space-y-3">
-                            <h2 className="text-lg font-black text-white">Edit NPC Album/Song Covers</h2>
-                            <p className="text-sm font-semibold text-rose-100/70">Change the cover art for NPC artists. This will apply to their new releases and some charts.</p>
-                            <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                                {uniqueNpcArtists.map(artistName => (
-                                    <div key={artistName} className="rm-bubble-subcard p-2.5 flex items-center gap-3.5">
-                                        <label htmlFor={`npc-cover-upload-${artistName}`} className="cursor-pointer group relative shrink-0">
-                                            <img src={getArtistImage(artistName, gameState.npcImages?.[artistName], false)} alt={artistName} className="w-12 h-12 rounded-2xl object-cover border-2 border-white/15" />
-                                            <div className="absolute inset-0 bg-black/60 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                </svg>
-                                            </div>
-                                        </label>
-                                        <input
-                                            id={`npc-cover-upload-${artistName}`}
-                                            type="file"
-                                            accept="image/*"
-                                            className="hidden"
-                                            onChange={async (e) => {
-                                                if (e.target.files && e.target.files[0]) {
-                                                    const file = e.target.files[0];
-                                                    const url = await storeUploadedImageInVault(file, { maxWidth: 512, maxHeight: 512 });
-                                                    dispatch({ type: 'UPDATE_NPC_COVER', payload: { artistName, newCover: url } });
-                                                }
-                                            }}
-                                        />
-                                        <div className="flex-grow">
-                                            <p className="font-extrabold text-sm text-white">{artistName}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
 
                         {/* Edit NPC Avatars */}
                         <div className="rm-bubble-card p-5 space-y-3">

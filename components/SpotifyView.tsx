@@ -12,7 +12,7 @@ import SpotifyIcon from './icons/SpotifyIcon';
 import UserIcon from './icons/UserIcon';
 import VerifiedBadgeIcon from './icons/VerifiedBadgeIcon';
 import type { Song, Release, GameDate, ArtistData, Artist, Group } from '../types';
-import { NPC_ARTIST_IMAGES, NPC_ARTIST_NAMES, NPC_ARTIST_GENRES, getArtistImage } from '../constants';
+import { NPC_ARTIST_IMAGES, NPC_ARTIST_NAMES, NPC_ARTIST_GENRES, getArtistImage, getNpcDisplayName } from '../constants';
 import SpotifyDiscographyView from './SpotifyDiscographyView';
 import SpotifyReleaseDetailView from './SpotifyReleaseDetailView';
 import SpotifyPlaylistDetailView from './SpotifyPlaylistDetailView';
@@ -541,20 +541,25 @@ const SpotifyView: React.FC = () => {
         const activeName = (activeArtist?.name || '').toLowerCase();
         // Filter NPC artists whose genre matches primaryGenre
         const matchingNpcs = NPC_ARTIST_NAMES.filter(name => {
-            if (name.toLowerCase() === activeName) return false;
+            const display = getNpcDisplayName(name);
+            if (display.toLowerCase() === activeName) return false;
             const g = NPC_ARTIST_GENRES[name] || 'Pop';
             return g.toLowerCase() === primaryGenre.toLowerCase();
         });
 
         // Fallback NPC artists if there are fewer matching ones
-        const fallbackNpcs = NPC_ARTIST_NAMES.filter(name => name.toLowerCase() !== activeName && !matchingNpcs.includes(name));
+        const fallbackNpcs = NPC_ARTIST_NAMES.filter(name => {
+            const display = getNpcDisplayName(name);
+            return display.toLowerCase() !== activeName && !matchingNpcs.includes(name);
+        });
         const combined = [...matchingNpcs, ...fallbackNpcs];
 
-        return combined.slice(0, 10).map(artistName => {
+        return combined.slice(0, 10).map(canonicalName => {
+            const displayName = getNpcDisplayName(canonicalName);
             return {
-                name: artistName,
-                genre: NPC_ARTIST_GENRES[artistName] || primaryGenre,
-                image: getArtistImage(artistName)
+                name: displayName,
+                genre: NPC_ARTIST_GENRES[canonicalName] || primaryGenre,
+                image: getArtistImage(displayName)
             };
         });
     }, [primaryGenre, activeArtist?.name]);

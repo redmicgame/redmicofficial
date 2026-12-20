@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
-import { GENRES, STUDIOS, NPC_ARTIST_NAMES, NPC_ERAS, NPC_ARTIST_GENRES, getArtistImage, SUBGENRES } from '../constants';
+import { GENRES, STUDIOS, NPC_ARTIST_NAMES, NPC_ERAS, NPC_ARTIST_GENRES, getArtistImage, getNpcDisplayName, SUBGENRES } from '../constants';
 import type { Song } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import { AutoWriteTracklistPreview, type AutoWriteTrack } from './AutoWriteTracklistPreview';
@@ -150,7 +150,7 @@ const StudioView: React.FC = () => {
             const era = NPC_ERAS[name];
             if (!era) return false;
             return currentYear >= era.start && currentYear <= era.end;
-        }).sort();
+        }).map(name => getNpcDisplayName(name)).sort();
         const otherPlayerArtists = allPlayerArtists
             .filter(a => a.id !== activeArtist?.id)
             .map(a => a.name)

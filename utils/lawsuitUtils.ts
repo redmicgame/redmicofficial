@@ -236,7 +236,7 @@ export const computeContractBreachSuit = (
   artistData: ArtistData,
   contract: Contract,
   allLabels: (Label | CustomLabel)[]
-): { labelName: string; amount: number } | null => {
+): { labelName: string; amount: number; nothingReleased: boolean } | null => {
   if (!contract || contract.isCustom) return null;
   const requiredAlbums = contract.albumQuota ?? contract.albumsTarget ?? 0;
   const deliveredAlbums = Math.max(
@@ -251,6 +251,9 @@ export const computeContractBreachSuit = (
   const labelName = label?.name || contract.labelId || "Record Label";
   const labelNameLower = labelName.toLowerCase();
 
+  const contractStartAbs =
+    (contract.startDate?.year || 0) * 52 + (contract.startDate?.week || 1);
+
   const matchingReleaseIds = new Set<string>();
   const matchingSongIdsFromReleases = new Set<string>();
   for (const rel of artistData.releases || []) {
@@ -258,7 +261,10 @@ export const computeContractBreachSuit = (
     const matchesLabel =
       rel.releasingLabel?.id === contract.labelId ||
       (relLabelName && relLabelName === labelNameLower);
-    if (matchesLabel) {
+    const relAbs = rel.releaseDate
+      ? rel.releaseDate.year * 52 + rel.releaseDate.week
+      : contractStartAbs;
+    if (matchesLabel && relAbs >= contractStartAbs) {
       matchingReleaseIds.add(rel.id);
       for (const sid of rel.songIds || []) {
         matchingSongIdsFromReleases.add(sid);
@@ -266,26 +272,40 @@ export const computeContractBreachSuit = (
     }
   }
 
-  const contractStartAbs =
-    (contract.startDate?.year || 0) * 52 + (contract.startDate?.week || 1);
-
   let labelSongsRevenue = 0;
+  let releasedUnderLabelCount = 0;
   for (const song of artistData.songs || []) {
     const sDate = song.dateReleased || song.releaseDate;
     const songAbs = sDate ? sDate.year * 52 + sDate.week : 0;
+    const isDuringContract = sDate ? songAbs >= contractStartAbs : false;
     const isUnderLabel =
-      (song.releaseId && matchingReleaseIds.has(song.releaseId)) ||
-      matchingSongIdsFromReleases.has(song.id) ||
-      song.rightsOwnerLabelId === contract.labelId ||
-      (songAbs >= contractStartAbs && (song.revenue || 0) > 0 && matchingReleaseIds.size === 0);
+      Boolean(song.isReleased) &&
+      ((song.releaseId && matchingReleaseIds.has(song.releaseId)) ||
+        matchingSongIdsFromReleases.has(song.id) ||
+        (song.rightsOwnerLabelId === contract.labelId && isDuringContract));
 
     if (isUnderLabel) {
+      releasedUnderLabelCount += 1;
       labelSongsRevenue += song.revenue || 0;
     }
   }
 
+  const nothingReleased =
+    deliveredAlbums === 0 &&
+    matchingReleaseIds.size === 0 &&
+    releasedUnderLabelCount === 0;
+
+  if (nothingReleased) {
+    const rawAmount = 10_000_000 + Math.random() * 15_000_000;
+    const amount = Math.min(
+      25_000_000,
+      Math.max(10_000_000, Math.round(rawAmount / 50_000) * 50_000)
+    );
+    return { labelName, amount, nothingReleased: true };
+  }
+
   const amount = Math.max(50_000, Math.round(labelSongsRevenue * 1.1));
-  return { labelName, amount };
+  return { labelName, amount, nothingReleased: false };
 };
 
 export const upsertSupportObligation = (

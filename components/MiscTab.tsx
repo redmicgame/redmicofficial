@@ -936,11 +936,12 @@ const MiscTab: React.FC = () => {
                         <select 
                             value={gameState.spotifySnapshotStyle || 'normal'}
                             onChange={(e) => {
-                                dispatch({ type: 'TOGGLE_SPOTIFY_SNAPSHOT_STYLE', payload: e.target.value as 'normal' | 'ugly' | 'simplistic' | 'fatha' });
+                                dispatch({ type: 'TOGGLE_SPOTIFY_SNAPSHOT_STYLE', payload: e.target.value as 'normal' | 'ugly' | 'simplistic' | 'fatha' | 'modern' });
                             }}
                             className="bg-zinc-700 border-zinc-600 rounded-md shadow-sm h-10 px-3 text-sm min-w-[120px]"
                         >
                             <option value="normal">Normal Snapshot</option>
+                            <option value="modern">Modern Snapshot</option>
                             <option value="ugly">Ugly Snapshot</option>
                             <option value="simplistic">Simplistic Snapshot</option>
                             <option value="fatha">FATha’s snapshot</option>

@@ -38,7 +38,7 @@ import {
   Search,
   Check,
 } from "lucide-react";
-import { NPC_ARTIST_NAMES, getArtistImage, getArtistColorAvatar } from "../constants";
+import { NPC_ARTIST_NAMES, getArtistImage, getArtistColorAvatar, getNpcDisplayName } from "../constants";
 
 // Calculate deterministic talent fee between $70,000 and $1,000,000 for NPC artists
 export const getNpcCastingFee = (name: string): number => {
@@ -384,7 +384,10 @@ export const TvAndFilmProductionView: React.FC = () => {
     if (!showAddGuestModal || !customGuestName.trim()) return;
 
     const trimmedName = customGuestName.trim();
-    const isNpc = NPC_ARTIST_NAMES.some((n) => n.toLowerCase() === trimmedName.toLowerCase());
+    const isNpc = NPC_ARTIST_NAMES.some((n) => {
+      const display = getNpcDisplayName(n);
+      return n.toLowerCase() === trimmedName.toLowerCase() || display.toLowerCase() === trimmedName.toLowerCase();
+    });
     const finalCost = customGuestCost > 0 ? customGuestCost : (isNpc ? getNpcCastingFee(trimmedName) : 0);
 
     if (finalCost > 0 && activeArtistData.money < finalCost) {
@@ -462,7 +465,7 @@ export const TvAndFilmProductionView: React.FC = () => {
 
     const totalCastFees = castList.reduce((acc, c) => acc + (c.cost || 0), 0);
 
-    const filteredNpcs = NPC_ARTIST_NAMES.filter((name) =>
+    const filteredNpcs = NPC_ARTIST_NAMES.map((n) => getNpcDisplayName(n)).filter((name) =>
       name.toLowerCase().includes(search.toLowerCase().trim())
     );
 
@@ -2263,7 +2266,7 @@ export const TvAndFilmProductionView: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
-                      {NPC_ARTIST_NAMES.filter((n) =>
+                      {NPC_ARTIST_NAMES.map((n) => getNpcDisplayName(n)).filter((n) =>
                         n.toLowerCase().includes(guestNpcSearch.toLowerCase().trim())
                       )
                         .slice(0, 30)

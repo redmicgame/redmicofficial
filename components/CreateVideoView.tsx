@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
-import { VIDEO_COSTS, NPC_ARTIST_NAMES, LABELS } from '../constants';
+import { VIDEO_COSTS, NPC_ARTIST_NAMES, LABELS, getNpcDisplayName } from '../constants';
 import { calculateYouTubeViews, calculateYouTubeLikes, getYouTubeEngagementPerformance, calculatePremiereLiveViewers, calculatePremiereWaitingCount } from '../utils/youtubeViews';
 import { formatPremiereDateShort } from '../utils/youtubePremierePosts';
 import type { Video } from '../types';
@@ -189,8 +189,8 @@ const CreateVideoView: React.FC = () => {
             : activeArtistId;
 
         const fullText = title + ' ' + description;
-        const mentionedNpcs = NPC_ARTIST_NAMES.filter(name => 
-            new RegExp(`\\b${name}\\b`, 'i').test(fullText)
+        const mentionedNpcs = NPC_ARTIST_NAMES.map(name => getNpcDisplayName(name)).filter(name => 
+            new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(fullText)
         );
 
         const effectiveReleaseDate = isScheduled ? scheduledReleaseDate : date;

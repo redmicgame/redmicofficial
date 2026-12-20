@@ -388,13 +388,19 @@ const ManagementView: React.FC = () => {
                                 )}
 
                                 {/* BRAND AMBASSADOR & CAMPAIGNS SECTION */}
+                                {(() => {
+                                    const currentAbsWeek = gameState.date.year * 52 + gameState.date.week;
+                                    const onePostCooldownWeeks = Math.max(0, (activeArtistData.brandOnePostCooldownUntilAbsWeek || 0) - currentAbsWeek);
+                                    return (
                                 <div className="mt-8 pt-6 border-t border-zinc-700">
                                     <h3 className="font-bold text-lg mb-2 flex items-center justify-between">
                                         <span>🏷️ Brand Deals & Ambassador Campaigns</span>
-                                        <span className="text-xs text-purple-400 font-semibold">1-Post or Ambassador Contracts</span>
+                                        <span className={`text-xs font-semibold ${onePostCooldownWeeks > 0 ? 'text-amber-400' : 'text-purple-400'}`}>
+                                            {onePostCooldownWeeks > 0 ? `1-Post Cooldown: ${onePostCooldownWeeks}w` : '1-Post or Ambassador Contracts'}
+                                        </span>
                                     </h3>
                                     <p className="text-xs text-zinc-400 mb-4">
-                                        Partner with world-renowned fashion, luxury, tech, and automotive brands. Do quick social campaigns or sign long-term brand ambassador contracts. Pop Base tweets will be published featuring dual images (your profile & company logo).
+                                        Partner with world-renowned fashion, luxury, tech, and automotive brands. Do a 1-post social campaign (20-week cooldown) or sign long-term brand ambassador contracts. Pop Base tweets will be published featuring dual images (your profile & company logo).
                                     </p>
 
                                     {activeArtistData.activeBrandAmbassadorContract && (
@@ -420,6 +426,7 @@ const ManagementView: React.FC = () => {
                                             const meetsPop = activeArtistData.popularity >= brand.minPopularity;
                                             const isAmbassador = activeArtistData.activeBrandAmbassadorContract?.brandId === brand.id;
                                             const onePostPayout = getOnePostPayout(brand, activeArtistData.popularity || 0, activeArtistData.hype || 0);
+                                            const isOnePostBlocked = !meetsPop || onePostCooldownWeeks > 0;
 
                                             return (
                                                 <div key={brand.id} className="bg-zinc-800/80 p-3.5 rounded-xl border border-zinc-700/80 hover:border-purple-500/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -445,10 +452,10 @@ const ManagementView: React.FC = () => {
                                                                 type: 'DO_BRAND_CAMPAIGN',
                                                                 payload: { brandName: brand.name, payout: onePostPayout, logoUrl: brand.logoUrl }
                                                             })}
-                                                            disabled={!meetsPop}
+                                                            disabled={isOnePostBlocked}
                                                             className="flex-1 bg-zinc-700 hover:bg-purple-600 disabled:bg-zinc-800 disabled:text-zinc-500 text-white font-bold text-xs p-2 rounded-lg transition-colors border border-zinc-600 disabled:border-zinc-800"
                                                         >
-                                                            {meetsPop ? `1-Post ($${formatNumber(onePostPayout)})` : `Req ${brand.minPopularity} Pop`}
+                                                            {!meetsPop ? `Req ${brand.minPopularity} Pop` : onePostCooldownWeeks > 0 ? `Cooldown (${onePostCooldownWeeks}w)` : `1-Post ($${formatNumber(onePostPayout)})`}
                                                         </button>
                                                         <button
                                                             onClick={() => setSelectedBrandModal(brand)}
@@ -463,6 +470,8 @@ const ManagementView: React.FC = () => {
                                         })}
                                     </div>
                                 </div>
+                                    );
+                                })()}
 
                                 {/* SONG MEDIA REQUESTS SECTION */}
                                 <div className="mt-8 pt-6 border-t border-zinc-700">

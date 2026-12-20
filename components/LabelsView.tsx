@@ -31,7 +31,7 @@ const getLabelSplit = (label: Label) => {
     return '50% / 50%';
 };
 
-const LabelCard: React.FC<{ label: Label, onSign: (label: Label) => void, canSign: boolean, isStreamingActive: boolean }> = ({ label, onSign, canSign, isStreamingActive }) => (
+const LabelCard: React.FC<{ label: Label, onSign: (label: Label) => void, canSign: boolean, isStreamingActive: boolean, cooldownWeeks?: number }> = ({ label, onSign, canSign, isStreamingActive, cooldownWeeks = 0 }) => (
     <div className={`bg-zinc-800 p-4 rounded-lg flex flex-col items-center text-center transition-opacity ${!canSign ? 'opacity-50' : ''}`}>
         <div className="min-h-14 w-full rounded-xl bg-white border border-zinc-200 px-3 py-2 flex items-center justify-center mb-3 shadow-md">
             <span className="text-zinc-900 font-black text-sm tracking-tight leading-tight text-center">{label.name}</span>
@@ -43,13 +43,16 @@ const LabelCard: React.FC<{ label: Label, onSign: (label: Label) => void, canSig
             <p>Est. Adv: <span className="font-bold text-green-400 font-mono">{getLabelAdvanceRange(label)}</span></p>
             <p>Cut (You/Label): <span className="font-bold text-yellow-400">{getLabelSplit(label)}</span></p>
             <p>Requires: <span className="font-bold text-white">{label.streamRequirement > 0 ? (isStreamingActive ? formatNumber(label.streamRequirement) + ' streams' : formatNumber(Math.floor(label.streamRequirement / 500)) + ' sales') : 'None'}</span></p>
+            {cooldownWeeks > 0 && (
+                <p className="text-red-400 font-semibold">Rejoin Banned: {cooldownWeeks}w left</p>
+            )}
         </div>
         <button 
             onClick={() => onSign(label)}
             disabled={!canSign}
             className="mt-4 w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-lg transition-colors text-sm disabled:bg-zinc-600 disabled:cursor-not-allowed"
         >
-            {canSign ? (label.contractType === 'petty' ? 'Join Label' : 'View Offer') : 'Locked'}
+            {cooldownWeeks > 0 ? `Cooldown (${cooldownWeeks}w)` : canSign ? (label.contractType === 'petty' ? 'Join Label' : 'View Offer') : 'Locked'}
         </button>
     </div>
 );
@@ -460,7 +463,7 @@ const UnsignedView: React.FC = () => {
                     onClose={() => setConfirmPettyJoin(null)}
                     onConfirm={() => handleSignWithCheck(confirmPettyJoin, true)}
                     title={`Join ${confirmPettyJoin.name}?`}
-                    message={`By joining ${confirmPettyJoin.name}, you agree to their terms: a minimum release quality of 70. You can leave at any time, but they may fine you up to $1M and remove all music released under their name from streaming services.`}
+                    message={`By joining ${confirmPettyJoin.name}, you agree to their terms: a minimum release quality of 70. If you leave early, they may fine you up to $1M, remove all music released under their name from streaming services, ban you from rejoining for 2 years, and sue for breach of contract.`}
                     confirmText="Agree & Join"
                 />
             )}
@@ -541,15 +544,21 @@ const UnsignedView: React.FC = () => {
                 <div>
                     <h2 className="text-2xl font-bold mb-4">Boutique Labels</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {pettyLabels.map(label => (
-                            <LabelCard 
-                                key={label.id} 
-                                label={label} 
-                                onSign={setConfirmPettyJoin} 
-                                canSign={true}
-                                isStreamingActive={eraConfig.streamingActive}
-                            />
-                        ))}
+                        {pettyLabels.map(label => {
+                            const currentAbsWeek = gameState.date.year * 52 + gameState.date.week;
+                            const cooldownUntil = activeArtistData.pettyLabelCooldowns?.[label.id] || 0;
+                            const weeksRemaining = Math.max(0, cooldownUntil - currentAbsWeek);
+                            return (
+                                <LabelCard 
+                                    key={label.id} 
+                                    label={label} 
+                                    onSign={setConfirmPettyJoin} 
+                                    canSign={weeksRemaining === 0}
+                                    cooldownWeeks={weeksRemaining}
+                                    isStreamingActive={eraConfig.streamingActive}
+                                />
+                            );
+                        })}
                     </div>
                 </div>
 

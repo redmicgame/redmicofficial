@@ -2,19 +2,22 @@ import React from "react";
 import { useOptionalGame } from "../context/GameContext";
 import { FastAverageColor } from "fast-average-color";
 
-const ScaledCardWrapper: React.FC<{ children: React.ReactNode; targetWidth?: number }> = ({ children, targetWidth = 560 }) => {
+const ScaledCardWrapper: React.FC<{ children: React.ReactNode; targetWidth?: number }> = ({ children, targetWidth = 720 }) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const [scale, setScale] = React.useState(1);
   const [scaledHeight, setScaledHeight] = React.useState<number | undefined>(undefined);
+  const [offsetLeft, setOffsetLeft] = React.useState(0);
 
   React.useLayoutEffect(() => {
     const updateSize = () => {
       if (containerRef.current && contentRef.current) {
-        const parentWidth = containerRef.current.parentElement?.clientWidth || containerRef.current.clientWidth;
-        const currentScale = parentWidth > 0 && parentWidth < targetWidth ? parentWidth / targetWidth : 1;
+        const availableWidth = containerRef.current.clientWidth;
+        const currentScale = availableWidth > 0 && availableWidth < targetWidth ? availableWidth / targetWidth : 1;
+        const scaledW = targetWidth * currentScale;
         setScale(currentScale);
         setScaledHeight(contentRef.current.offsetHeight * currentScale);
+        setOffsetLeft(Math.max(0, (availableWidth - scaledW) / 2));
       }
     };
     updateSize();
@@ -27,17 +30,16 @@ const ScaledCardWrapper: React.FC<{ children: React.ReactNode; targetWidth?: num
   return (
     <div
       ref={containerRef}
-      className="w-full overflow-hidden flex justify-center my-1"
+      className="w-full overflow-hidden relative my-1"
       style={{ height: scaledHeight !== undefined ? `${scaledHeight}px` : 'auto' }}
     >
       <div
         ref={contentRef}
         style={{
           width: `${targetWidth}px`,
-          transform: `scale(${scale})`,
-          transformOrigin: 'top center',
+          transform: `translateX(${offsetLeft}px) scale(${scale})`,
+          transformOrigin: 'top left',
         }}
-        className="shrink-0"
       >
         {children}
       </div>
@@ -77,19 +79,37 @@ const FathaSnapshotCard: React.FC<{
           },
         ];
 
-  const totalStreams = data.totalStreams || data.streams || 0;
-  const totalWeeklyStreams =
-    displayTracks.reduce((acc: number, t: any) => {
-      if (t.isTakenDown) return acc;
-      const s = cardIsDaily
-        ? t.dailyStreams !== undefined
-          ? t.dailyStreams
-          : Math.round((t.weekly || 0) / 7)
-        : t.weekly !== undefined
+  const trackSumTotal = displayTracks.reduce(
+    (acc: number, t: any) => acc + (t.streams || t.totalStreams || 0),
+    0
+  );
+  const trackSumDaily = displayTracks.reduce(
+    (acc: number, t: any) =>
+      acc +
+      (t.isTakenDown
+        ? 0
+        : t.dailyStreams !== undefined
+        ? t.dailyStreams
+        : Math.round((t.weekly || 0) / 7)),
+    0
+  );
+  const trackSumWeekly = displayTracks.reduce(
+    (acc: number, t: any) =>
+      acc +
+      (t.isTakenDown
+        ? 0
+        : t.weekly !== undefined && t.weekly > 0
         ? t.weekly
-        : t.dailyStreams || 0;
-      return acc + s;
-    }, 0) || 0;
+        : t.dailyStreams
+        ? t.dailyStreams * 7
+        : 0),
+    0
+  );
+  const totalStreams = data.totalStreams || data.streams || trackSumTotal || 0;
+  const totalWeeklyStreams =
+    (cardIsDaily
+      ? data.dailyStreams || trackSumDaily || (data.streams ? Math.round(data.streams / 7) : 0)
+      : data.weeklyStreams || trackSumWeekly || data.streams) || 0;
 
   const overallChangeVal =
     displayTracks.reduce(
@@ -144,52 +164,52 @@ const FathaSnapshotCard: React.FC<{
     : "Weekly Mode";
 
   return (
-    <ScaledCardWrapper targetWidth={540}>
+    <ScaledCardWrapper targetWidth={720}>
       <div
-        className="w-full rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col font-sans transition-all duration-300 overflow-hidden"
+        className="w-full rounded-3xl p-5 shadow-2xl flex flex-col font-sans transition-all duration-300 overflow-hidden"
         style={{ backgroundColor: dominantColor }}
       >
         {/* Header Area */}
-        <div className="bg-white/40 backdrop-blur-md rounded-2xl p-4 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 border border-white/50 shadow-sm shrink-0">
-          <div className="flex items-center sm:items-start gap-3 w-full sm:w-auto">
+        <div className="bg-white/40 backdrop-blur-md rounded-2xl p-5 flex flex-row items-start justify-between gap-4 border border-white/50 shadow-sm shrink-0">
+          <div className="flex items-start gap-4 min-w-0 flex-1">
             <img
               src={data.coverArt}
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover shadow-lg border border-white/40 shrink-0"
+              className="w-24 h-24 rounded-xl object-cover shadow-lg border border-white/40 shrink-0"
               alt="Cover"
             />
             <div className="flex flex-col min-w-0 flex-1">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-tight truncate mb-1">
+              <h1 className="text-2xl font-black text-slate-900 tracking-tight leading-tight line-clamp-2 break-words mb-1.5">
                 {albumTitle}
               </h1>
-              <div className="flex items-center gap-1.5 text-slate-800 text-xs font-bold mb-2.5 flex-wrap">
+              <div className="flex items-center gap-2 text-slate-800 text-xs font-bold mb-3 flex-wrap">
                 {data.artistImage && (
                   <img
                     src={data.artistImage}
-                    className="w-4 h-4 rounded-full object-cover border border-white/60 shadow-xs"
+                    className="w-5 h-5 rounded-full object-cover border border-white/60 shadow-xs"
                     alt="Artist"
                   />
                 )}
-                <span className="truncate max-w-[130px]">{artistName}</span>
+                <span className="truncate max-w-[180px]">{artistName}</span>
                 <span className="text-blue-600 font-normal">📅</span>
                 <span className="text-slate-700 font-semibold">
                   {formattedDate}
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="bg-white/95 rounded-xl px-2.5 py-1.5 text-center shadow-xs border border-white/60 min-w-[95px]">
-                  <span className="text-[8px] font-black text-slate-400 uppercase tracking-wider block mb-0.5">
+              <div className="flex items-center gap-3">
+                <div className="bg-white/95 rounded-xl px-3.5 py-2 text-center shadow-xs border border-white/60 min-w-[120px]">
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block mb-0.5">
                     {cardIsDaily ? "DAILY STREAMS" : "WEEKLY STREAMS"}
                   </span>
-                  <span className="text-xs sm:text-sm font-black text-emerald-600 block tabular-nums">
+                  <span className="text-sm font-black text-emerald-600 block tabular-nums">
                     +{totalWeeklyStreams.toLocaleString()}
                   </span>
                 </div>
-                <div className="bg-white/95 rounded-xl px-2.5 py-1.5 text-center shadow-xs border border-white/60 min-w-[95px]">
-                  <span className="text-[8px] font-black text-slate-400 uppercase tracking-wider block mb-0.5">
+                <div className="bg-white/95 rounded-xl px-3.5 py-2 text-center shadow-xs border border-white/60 min-w-[120px]">
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block mb-0.5">
                     {cardIsDaily ? "DAILY TREND" : "WEEKLY TREND"}
                   </span>
                   <span
-                    className={`text-xs sm:text-sm font-black tabular-nums block ${
+                    className={`text-sm font-black tabular-nums block ${
                       isOverallPos ? "text-emerald-600" : "text-rose-600"
                     }`}
                   >
@@ -200,7 +220,7 @@ const FathaSnapshotCard: React.FC<{
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-slate-800 font-bold text-xs sm:text-sm shrink-0 self-end sm:self-center">
+          <div className="flex items-center gap-1.5 text-slate-800 font-bold text-sm shrink-0 self-center">
             <svg
               className="w-4 h-4 text-slate-800 shrink-0"
               viewBox="0 0 24 24"
@@ -214,8 +234,8 @@ const FathaSnapshotCard: React.FC<{
 
         {/* Table Section */}
         {displayTracks.length > 0 && (
-          <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-sm border border-white/60 overflow-hidden mt-3 flex flex-col">
-            <div className="grid grid-cols-[2rem_1fr_5rem_4rem_3.8rem_3.5rem] px-3 py-2 border-b border-slate-200/60 text-[10px] font-bold text-slate-500 uppercase tracking-wider shrink-0">
+          <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-sm border border-white/60 overflow-hidden mt-3.5 flex flex-col">
+            <div className="grid grid-cols-[2.2rem_1fr_7.5rem_6rem_5.5rem_5rem] px-4 py-2.5 border-b border-slate-200/60 text-[10px] font-bold text-slate-500 uppercase tracking-wider shrink-0">
               <div className="col-span-2">Track</div>
               <div className="text-right">Total</div>
               <div className="text-right">{cardIsDaily ? "Daily" : "Weekly"}</div>
@@ -223,18 +243,20 @@ const FathaSnapshotCard: React.FC<{
               <div className="text-right">%</div>
             </div>
 
-            <div className="overflow-y-auto max-h-[220px] scrollbar-thin">
+            <div className="overflow-y-auto max-h-[260px] scrollbar-thin">
               {displayTracks.map((t: any, i: number) => {
                 const isTakenDown = !!t.isTakenDown;
                 const trackStreams = isTakenDown
                   ? 0
                   : (cardIsDaily
-                      ? t.dailyStreams !== undefined
+                      ? (t.dailyStreams !== undefined && t.dailyStreams > 0)
                         ? t.dailyStreams
                         : Math.round((t.weekly || 0) / 7)
-                      : t.weekly !== undefined
+                      : (t.weekly !== undefined && t.weekly > 0)
                       ? t.weekly
-                      : t.dailyStreams || 0) || 0;
+                      : t.dailyStreams
+                      ? t.dailyStreams * 7
+                      : 0) || 0;
                 const cVal = isTakenDown ? 0 : t.changeVal || 0;
                 const pct = isTakenDown
                   ? 0
@@ -247,7 +269,7 @@ const FathaSnapshotCard: React.FC<{
                 return (
                   <div
                     key={i}
-                    className={`grid grid-cols-[2rem_1fr_5rem_4rem_3.8rem_3.5rem] px-3 py-1.5 text-xs items-center border-b border-slate-200/40 ${
+                    className={`grid grid-cols-[2.2rem_1fr_7.5rem_6rem_5.5rem_5rem] px-4 py-1.5 text-xs items-center border-b border-slate-200/40 ${
                       i % 2 === 1 ? "bg-black/[0.02]" : "bg-transparent"
                     }`}
                   >
@@ -294,7 +316,7 @@ const FathaSnapshotCard: React.FC<{
               })}
             </div>
 
-            <div className="grid grid-cols-[2rem_1fr_5rem_4rem_3.8rem_3.5rem] px-3 py-2 bg-white/70 border-t border-slate-300 text-xs font-black text-slate-900 items-center shrink-0">
+            <div className="grid grid-cols-[2.2rem_1fr_7.5rem_6rem_5.5rem_5rem] px-4 py-2.5 bg-white/70 border-t border-slate-300 text-xs font-black text-slate-900 items-center shrink-0">
               <div className="col-span-2 text-slate-900 font-black">Total</div>
               <div className="text-right text-slate-900 tabular-nums font-black">
                 {totalStreams.toLocaleString()}
@@ -326,18 +348,340 @@ const FathaSnapshotCard: React.FC<{
   );
 };
 
+const ModernSnapshotCard: React.FC<{
+  data: any;
+  cardIsDaily: boolean;
+  gameState: any;
+  activeArtist?: any;
+}> = ({ data, cardIsDaily, gameState, activeArtist }) => {
+  const displayTracks =
+    data.tracks && data.tracks.length > 0
+      ? data.tracks
+      : [
+          {
+            title: data.songName || data.title || "Track 1",
+            weekly: data.streams || 0,
+            dailyStreams: Math.floor((data.streams || 0) / 7),
+            streams: data.totalStreams || data.streams || 0,
+            changeVal: data.changeVal || 0,
+            changePct: data.changePct || 0,
+          },
+        ];
+
+  const trackSumTotal = displayTracks.reduce(
+    (acc: number, t: any) => acc + (t.streams || t.totalStreams || 0),
+    0
+  );
+  const trackSumDaily = displayTracks.reduce(
+    (acc: number, t: any) =>
+      acc +
+      (t.isTakenDown
+        ? 0
+        : t.dailyStreams !== undefined
+        ? t.dailyStreams
+        : Math.round((t.weekly || 0) / 7)),
+    0
+  );
+  const trackSumWeekly = displayTracks.reduce(
+    (acc: number, t: any) =>
+      acc +
+      (t.isTakenDown
+        ? 0
+        : t.weekly !== undefined && t.weekly > 0
+        ? t.weekly
+        : t.dailyStreams
+        ? t.dailyStreams * 7
+        : 0),
+    0
+  );
+  const totalStreams = data.totalStreams || data.streams || trackSumTotal || 0;
+  const displayStreams =
+    (cardIsDaily
+      ? data.dailyStreams || trackSumDaily || (data.streams ? Math.round(data.streams / 7) : 0)
+      : data.weeklyStreams || data.streams || trackSumWeekly) || 0;
+
+  const overallChangeVal =
+    displayTracks.reduce(
+      (acc: number, t: any) => acc + (t.isTakenDown ? 0 : t.changeVal || 0),
+      0
+    ) || 0;
+  const overallPrev =
+    displayTracks.reduce((acc: number, t: any) => {
+      if (t.isTakenDown) return acc;
+      const s = cardIsDaily
+        ? t.dailyStreams !== undefined
+          ? t.dailyStreams
+          : Math.round((t.weekly || 0) / 7)
+        : t.weekly !== undefined
+        ? t.weekly
+        : t.dailyStreams || 0;
+      return acc + (s - (t.changeVal || 0));
+    }, 0) || 0;
+  const overallPct =
+    overallPrev > 0 ? (overallChangeVal / overallPrev) * 100 : 0;
+  const isOverallPos = overallChangeVal >= 0;
+
+  const yearNum = data.date?.year || gameState?.date?.year || 2026;
+  const weekNum = data.date?.week || gameState?.date?.week || 1;
+  const dayVal =
+    data.date?.day !== undefined
+      ? data.date.day
+      : gameState?.date?.day !== undefined
+      ? gameState.date.day
+      : 7;
+  const dateObj = new Date(yearNum, 0, (weekNum - 1) * 7 + dayVal);
+  const monthName = dateObj
+    .toLocaleDateString("en-US", { month: "long" })
+    .toUpperCase();
+  const day = dateObj.getDate();
+  const weekdayName = dateObj
+    .toLocaleDateString("en-US", { weekday: "long" })
+    .toUpperCase();
+
+  const albumTitle =
+    data.songName || data.albumName || data.title || "Release";
+  const artistName = (data.artistName || activeArtist?.name || "ARTIST").toUpperCase();
+  const artistPortrait =
+    data.artistImage ||
+    activeArtist?.image ||
+    activeArtist?.imageUrl ||
+    data.coverArt;
+
+  return (
+    <ScaledCardWrapper targetWidth={720}>
+      <div className="w-full rounded-[24px] bg-gradient-to-b from-[#17171b] via-[#121216] to-[#0d0d10] border border-white/[0.08] p-6 text-white font-sans shadow-2xl overflow-hidden">
+        {/* Top Header Split */}
+        <div className="flex gap-5 items-stretch mb-5">
+          {/* Left: Vertical Artist Portrait Card */}
+          <div className="w-[188px] shrink-0 rounded-2xl overflow-hidden relative border border-white/10 shadow-xl bg-zinc-900 min-h-[235px]">
+            {artistPortrait ? (
+              <img
+                src={artistPortrait}
+                alt={artistName}
+                className="w-full h-full object-cover object-top"
+              />
+            ) : (
+              <div className="w-full h-full bg-zinc-800 flex items-center justify-center text-zinc-500 text-xs font-bold">
+                {artistName}
+              </div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent pointer-events-none" />
+            <div className="absolute bottom-3 left-3.5 right-3.5 z-10">
+              <div className="text-white font-black text-[15px] uppercase tracking-wide leading-tight line-clamp-2 drop-shadow">
+                {artistName}
+              </div>
+              <div className="h-[3px] w-full mt-1.5 rounded-full bg-gradient-to-r from-[#ff2e55] via-[#ef4444] to-transparent" />
+            </div>
+          </div>
+
+          {/* Right: Title, Date, 3 Stat Modules */}
+          <div className="flex-1 min-w-0 flex flex-col justify-between gap-2.5">
+            <div>
+              <h2 className="text-[28px] font-bold text-white leading-[1.12] tracking-tight line-clamp-2 break-words">
+                {albumTitle}
+              </h2>
+              <div className="h-[1.5px] w-full mt-1.5 bg-gradient-to-r from-[#ff2e55]/75 via-[#ef4444]/25 to-transparent" />
+              <div className="flex items-center gap-2 text-zinc-400 text-[12px] font-semibold uppercase tracking-wider mt-2.5">
+                <svg
+                  className="w-3.5 h-3.5 text-zinc-400 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                  <line x1="16" x2="16" y1="2" y2="6" />
+                  <line x1="8" x2="8" y1="2" y2="6" />
+                  <line x1="3" x2="21" y1="10" y2="10" />
+                </svg>
+                <span>
+                  {monthName} {day}, {yearNum} • {weekdayName}
+                </span>
+              </div>
+            </div>
+
+            {/* Middle Row: Daily/Weekly Streams + Change */}
+            <div className="grid grid-cols-[1.35fr_1fr] gap-2.5">
+              <div className="bg-[#1a1a20] border border-white/[0.08] rounded-2xl px-4 py-3 flex flex-col justify-center">
+                <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-1">
+                  {cardIsDaily ? "DAILY STREAMS" : "WEEKLY STREAMS"}
+                </span>
+                <span className="text-[26px] font-bold text-white tracking-tight tabular-nums leading-none">
+                  {displayStreams.toLocaleString()}
+                </span>
+              </div>
+
+              <div
+                className={`rounded-2xl px-4 py-3 flex flex-col justify-center ${
+                  isOverallPos
+                    ? "bg-gradient-to-br from-[#10b981] to-[#059669] shadow-[0_8px_24px_-4px_rgba(16,185,129,0.45)]"
+                    : "bg-gradient-to-br from-[#ff3b5c] to-[#e11d48] shadow-[0_8px_24px_-4px_rgba(244,63,94,0.5)]"
+                }`}
+              >
+                <span className="text-[10px] font-semibold text-white/85 uppercase tracking-widest mb-1">
+                  CHANGE
+                </span>
+                <span className="text-[24px] font-extrabold text-white tracking-tight tabular-nums leading-none flex items-center gap-1">
+                  <span>{isOverallPos ? "↑" : "↓"}</span>
+                  <span>{Math.abs(overallPct).toFixed(2)}%</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Bottom Row: Total Streams + Circular Cover Art */}
+            <div className="bg-[#1a1a20] border border-white/[0.08] rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest block mb-0.5">
+                  TOTAL STREAMS
+                </span>
+                <span className="text-[24px] font-bold text-white tracking-tight tabular-nums leading-none block">
+                  {totalStreams.toLocaleString()}
+                </span>
+              </div>
+              {data.coverArt && (
+                <img
+                  src={data.coverArt}
+                  alt={albumTitle}
+                  className="w-12 h-12 rounded-full object-cover border border-white/15 shadow-md shrink-0"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Track Table */}
+        {displayTracks.length > 0 && (
+          <div className="w-full">
+            <div className="grid grid-cols-[1.8rem_1fr_6.5rem_5.2rem_5.2rem_7rem] gap-2 pb-2 text-[10px] font-semibold text-zinc-400 uppercase tracking-wider border-b border-white/[0.08]">
+              <div></div>
+              <div>TRACK</div>
+              <div className="text-right">
+                {cardIsDaily ? "DAILY STREAMS" : "WEEKLY STREAMS"}
+              </div>
+              <div className="text-right">CHANGE</div>
+              <div className="text-right">% CHANGE</div>
+              <div className="text-right">TOTAL</div>
+            </div>
+
+            <div className="max-h-[340px] overflow-y-auto scrollbar-thin">
+              {displayTracks.map((t: any, i: number) => {
+                const isTakenDown = !!t.isTakenDown;
+                const trackStreams = isTakenDown
+                  ? 0
+                  : (cardIsDaily
+                      ? (t.dailyStreams !== undefined && t.dailyStreams > 0)
+                        ? t.dailyStreams
+                        : Math.round((t.weekly || 0) / 7)
+                      : (t.weekly !== undefined && t.weekly > 0)
+                      ? t.weekly
+                      : t.dailyStreams
+                      ? t.dailyStreams * 7
+                      : 0) || 0;
+                const cVal = isTakenDown ? 0 : t.changeVal || 0;
+                const pct = isTakenDown
+                  ? 0
+                  : t.changePct !== undefined
+                  ? t.changePct
+                  : 0;
+                const isPos = !isTakenDown && cVal >= 0;
+                const totalCount = t.streams || t.totalStreams || 0;
+
+                return (
+                  <div
+                    key={i}
+                    className="grid grid-cols-[1.8rem_1fr_6.5rem_5.2rem_5.2rem_7rem] gap-2 py-[7px] text-xs items-center border-b border-white/[0.05] hover:bg-white/[0.03] transition-colors"
+                  >
+                    <div className="text-zinc-500 font-medium text-xs text-center">
+                      {i + 1}
+                    </div>
+                    <div className="text-white font-medium text-xs truncate pr-2">
+                      {t.title}
+                    </div>
+                    <div className="text-right text-zinc-200 font-medium text-xs tabular-nums">
+                      {trackStreams.toLocaleString()}
+                    </div>
+                    <div
+                      className={`text-right font-medium text-xs tabular-nums ${
+                        isTakenDown
+                          ? "text-zinc-500"
+                          : isPos
+                          ? "text-[#22c55e]"
+                          : "text-[#ef4444]"
+                      }`}
+                    >
+                      {isTakenDown
+                        ? "0"
+                        : `${cVal > 0 ? "+" : ""}${cVal.toLocaleString()}`}
+                    </div>
+                    <div
+                      className={`text-right font-medium text-xs tabular-nums ${
+                        isTakenDown
+                          ? "text-zinc-500"
+                          : isPos
+                          ? "text-[#22c55e]"
+                          : "text-[#ef4444]"
+                      }`}
+                    >
+                      {isTakenDown
+                        ? "0.00%"
+                        : `${isPos ? "↑" : "↓"} ${Math.abs(pct).toFixed(2)}%`}
+                    </div>
+                    <div className="text-right text-zinc-200 font-medium text-xs tabular-nums">
+                      {totalCount.toLocaleString()}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Footer TOTAL Row */}
+            <div className="grid grid-cols-[1.8rem_1fr_6.5rem_5.2rem_5.2rem_7rem] gap-2 pt-3 border-t border-white/[0.12] text-xs font-bold items-center">
+              <div></div>
+              <div className="text-white uppercase tracking-wider">TOTAL</div>
+              <div className="text-right text-white tabular-nums">
+                {displayStreams.toLocaleString()}
+              </div>
+              <div
+                className={`text-right tabular-nums ${
+                  isOverallPos ? "text-[#22c55e]" : "text-[#ef4444]"
+                }`}
+              >
+                {overallChangeVal > 0 ? "+" : ""}
+                {overallChangeVal.toLocaleString()}
+              </div>
+              <div
+                className={`text-right tabular-nums ${
+                  isOverallPos ? "text-[#22c55e]" : "text-[#ef4444]"
+                }`}
+              >
+                {isOverallPos ? "↑" : "↓"} {Math.abs(overallPct).toFixed(2)}%
+              </div>
+              <div className="text-right text-white tabular-nums">
+                {totalStreams.toLocaleString()}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </ScaledCardWrapper>
+  );
+};
+
 const formatNumber = (num: number) => {
   if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
   if (num >= 1000) return (num / 1000).toFixed(1) + "K";
   return num.toString();
 };
 
-export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal' | 'ugly' | 'simplistic' | 'fatha' }> = ({
+export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal' | 'ugly' | 'simplistic' | 'fatha' | 'modern' }> = ({
   style,
   dataString,
 }) => {
   const game = useOptionalGame();
   const gameState = game?.gameState;
+  const activeArtist = game?.activeArtist;
 
   const isDaily = gameState?.spotifySnapshotTimeframe === "daily" || gameState?.timeMode === "daily";
   const effectiveStyle = style || gameState?.spotifySnapshotStyle || 'normal';
@@ -415,8 +759,9 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
       const day = Math.floor(Math.random() * 28) + 1; // mock day
 
       return (
-        <div className="mt-2 rounded-xl bg-[#98A8AA] border border-zinc-600 p-0 text-white font-sans max-w-full overflow-hidden flex flex-col relative w-full" style={{aspectRatio: '16/9'}}>
-          <div className="flex w-full h-full p-4 gap-4">
+        <ScaledCardWrapper targetWidth={760}>
+          <div className="rounded-xl bg-[#98A8AA] border border-zinc-600 p-0 text-white font-sans overflow-hidden flex flex-col relative w-full" style={{aspectRatio: '16/9'}}>
+            <div className="flex w-full h-full p-4 gap-4">
             
             {/* LEFT SIDE - #1 ALBUM */}
             <div className="w-[45%] flex flex-col justify-between">
@@ -531,7 +876,8 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
           <style dangerouslySetInnerHTML={{__html: `
             .text-stroke { -webkit-text-stroke: 1px white; color: transparent; }
           `}} />
-        </div>
+          </div>
+        </ScaledCardWrapper>
       );
     }
 
@@ -624,6 +970,17 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
           );
       }
 
+      if (effectiveStyle === 'modern') {
+          return (
+            <ModernSnapshotCard
+              data={data}
+              cardIsDaily={cardIsDaily}
+              gameState={gameState}
+              activeArtist={activeArtist}
+            />
+          );
+      }
+
       if (effectiveStyle === 'simplistic') {
           const displayTracks = (data.tracks && data.tracks.length > 0)
             ? data.tracks
@@ -651,20 +1008,23 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
 
           const albumTitle = (data.songName || data.albumName || data.title || "RELEASE").toUpperCase();
           const artistName = (data.artistName || "ARTIST").toUpperCase();
-          const totalStreams = data.totalStreams || data.streams || 0;
-          const displayStreams = (cardIsDaily ? (data.dailyStreams || (data.streams ? Math.round(data.streams / 7) : 0)) : (data.weeklyStreams || data.streams)) || 0;
+          const trackSumTotal = displayTracks.reduce((acc: number, t: any) => acc + (t.streams || t.totalStreams || 0), 0);
+          const trackSumDaily = displayTracks.reduce((acc: number, t: any) => acc + (t.isTakenDown ? 0 : (t.dailyStreams !== undefined ? t.dailyStreams : Math.round((t.weekly || 0) / 7))), 0);
+          const trackSumWeekly = displayTracks.reduce((acc: number, t: any) => acc + (t.isTakenDown ? 0 : (t.weekly !== undefined && t.weekly > 0 ? t.weekly : (t.dailyStreams ? t.dailyStreams * 7 : 0))), 0);
+          const totalStreams = data.totalStreams || data.streams || trackSumTotal || 0;
+          const displayStreams = (cardIsDaily ? (data.dailyStreams || trackSumDaily || (data.streams ? Math.round(data.streams / 7) : 0)) : (data.weeklyStreams || data.streams || trackSumWeekly)) || 0;
 
           return (
-            <ScaledCardWrapper targetWidth={520}>
-              <div className="w-full bg-[#101114] border border-zinc-800 p-4 sm:p-6 text-white font-sans shadow-2xl rounded-2xl flex flex-col my-auto">
+            <ScaledCardWrapper targetWidth={720}>
+              <div className="w-full bg-[#101114] border border-zinc-800 p-6 text-white font-sans shadow-2xl rounded-2xl flex flex-col my-auto">
                 {/* Header Area */}
-                <div className="flex gap-4 sm:gap-6 items-start mb-5 border-b border-zinc-800 pb-5 shrink-0">
+                <div className="flex gap-6 items-start mb-5 border-b border-zinc-800 pb-5 shrink-0">
                   {/* Left: Cover Art & Artist Name */}
-                  <div className="w-24 sm:w-28 flex flex-col items-center shrink-0">
+                  <div className="w-32 flex flex-col items-center shrink-0">
                     <div className="relative w-full aspect-square shadow-xl rounded-xl overflow-hidden border border-zinc-800">
                       <img src={data.coverArt} className="w-full h-full object-cover" alt="Cover" />
                     </div>
-                    <div className="text-zinc-300 font-extrabold text-[10px] sm:text-xs mt-2 uppercase tracking-wider text-center truncate w-full">
+                    <div className="text-zinc-300 font-extrabold text-xs mt-2.5 uppercase tracking-wider text-center line-clamp-2 w-full">
                       {artistName}
                     </div>
                   </div>
@@ -672,42 +1032,42 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                   {/* Right: Album Title, Date, 3 Stat Columns */}
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
-                      <h1 className="text-xl sm:text-2xl font-black text-white leading-tight tracking-tight uppercase mb-1 truncate">
+                      <h1 className="text-2xl font-black text-white leading-tight tracking-tight uppercase mb-1 line-clamp-2 break-words">
                         {albumTitle}
                       </h1>
-                      <div className="text-zinc-400 text-[10px] sm:text-xs font-bold flex items-center gap-1.5 uppercase tracking-wide mb-3">
+                      <div className="text-zinc-400 text-xs font-bold flex items-center gap-1.5 uppercase tracking-wide mb-3.5">
                         <span>📅</span> {monthName} {day} • {weekdayName}
                       </div>
                     </div>
 
                     {/* 3 Stat Cards */}
-                    <div className="grid grid-cols-3 gap-2 items-center">
-                      <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-2.5 flex flex-col justify-center">
-                        <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-0.5">
+                    <div className="grid grid-cols-3 gap-3 items-center">
+                      <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3 flex flex-col justify-center">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-0.5">
                           {cardIsDaily ? "DAILY STREAMS" : "WEEKLY STREAMS"}
                         </span>
-                        <span className="text-base sm:text-lg font-black text-white tracking-tight tabular-nums truncate">
+                        <span className="text-xl font-black text-white tracking-tight tabular-nums">
                           {displayStreams.toLocaleString()}
                         </span>
                       </div>
 
-                      <div className={`rounded-xl p-2.5 flex flex-col justify-center items-center text-center shadow-md ${
+                      <div className={`rounded-xl p-3 flex flex-col justify-center items-center text-center shadow-md ${
                         isOverallPos ? "bg-[#10b981]" : "bg-[#e11d48]"
                       }`}>
-                        <span className="text-[9px] font-extrabold uppercase tracking-wider text-white/80 mb-0.5">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/80 mb-0.5">
                           CHANGE
                         </span>
-                        <span className="text-base sm:text-lg font-black text-white tracking-tight flex items-center gap-0.5 tabular-nums">
+                        <span className="text-xl font-black text-white tracking-tight flex items-center gap-0.5 tabular-nums">
                           <span>{isOverallPos ? "↑" : "↓"}</span>
                           <span>{Math.abs(overallPct).toFixed(2)}%</span>
                         </span>
                       </div>
 
-                      <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-2.5 flex flex-col justify-center">
-                        <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-0.5">
+                      <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3 flex flex-col justify-center">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-0.5">
                           TOTAL STREAMS
                         </span>
-                        <span className="text-base sm:text-lg font-black text-white tracking-tight tabular-nums truncate">
+                        <span className="text-xl font-black text-white tracking-tight tabular-nums">
                           {totalStreams.toLocaleString()}
                         </span>
                       </div>
@@ -718,18 +1078,18 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                 {/* Table Section */}
                 {displayTracks.length > 0 && (
                   <div className="w-full flex flex-col flex-1 min-h-0">
-                    <div className="grid grid-cols-[1.5rem_1fr_5.5rem_4.5rem_4.5rem_5.5rem] sm:grid-cols-[2rem_1fr_6.5rem_5.5rem_5.5rem_6.5rem] gap-1.5 pb-2 text-[10px] sm:text-xs font-bold text-zinc-400 border-b border-zinc-800 uppercase tracking-wider shrink-0">
+                    <div className="grid grid-cols-[2.2rem_1fr_7rem_6rem_5.5rem_7rem] gap-2 pb-2 text-xs font-bold text-zinc-400 border-b border-zinc-800 uppercase tracking-wider shrink-0">
                       <div className="col-span-2">TRACK</div>
-                      <div className="text-right">WEEKLY STREAMS</div>
+                      <div className="text-right">{cardIsDaily ? "DAILY STREAMS" : "WEEKLY STREAMS"}</div>
                       <div className="text-right">CHANGE</div>
                       <div className="text-right">% CHG</div>
                       <div className="text-right">TOTAL</div>
                     </div>
 
-                    <div className="overflow-y-auto max-h-[220px] scrollbar-thin">
+                    <div className="overflow-y-auto max-h-[260px] scrollbar-thin">
                       {displayTracks.map((t: any, i: number) => {
                         const isTakenDown = !!t.isTakenDown;
-                        const trackStreams = isTakenDown ? 0 : (cardIsDaily ? (t.dailyStreams !== undefined ? t.dailyStreams : Math.round((t.weekly || 0) / 7)) : (t.weekly !== undefined ? t.weekly : (t.dailyStreams || 0))) || 0;
+                        const trackStreams = isTakenDown ? 0 : (cardIsDaily ? ((t.dailyStreams !== undefined && t.dailyStreams > 0) ? t.dailyStreams : Math.round((t.weekly || 0) / 7)) : ((t.weekly !== undefined && t.weekly > 0) ? t.weekly : (t.dailyStreams ? t.dailyStreams * 7 : 0))) || 0;
                         const cVal = isTakenDown ? 0 : (t.changeVal || 0);
                         const pct = isTakenDown ? 0 : (t.changePct !== undefined ? t.changePct : 0);
                         const isPos = !isTakenDown && cVal >= 0;
@@ -738,10 +1098,10 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                         return (
                           <div
                             key={i}
-                            className="grid grid-cols-[1.5rem_1fr_5.5rem_4.5rem_4.5rem_5.5rem] sm:grid-cols-[2rem_1fr_6.5rem_5.5rem_5.5rem_6.5rem] gap-1.5 py-2 text-[10px] sm:text-xs items-center border-b border-zinc-900/60 hover:bg-zinc-800/30 transition-colors"
+                            className="grid grid-cols-[2.2rem_1fr_7rem_6rem_5.5rem_7rem] gap-2 py-2 text-xs items-center border-b border-zinc-900/60 hover:bg-zinc-800/30 transition-colors"
                           >
                             <div className="flex items-center gap-1.5 col-span-2 min-w-0">
-                              <span className="text-zinc-500 font-bold text-[10px] shrink-0 w-3">
+                              <span className="text-zinc-500 font-bold text-xs shrink-0 w-4">
                                 {i + 1}
                               </span>
                               <span className="truncate font-bold text-white uppercase tracking-tight">
@@ -765,7 +1125,7 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                       })}
                     </div>
 
-                    <div className="grid grid-cols-[1.5rem_1fr_5.5rem_4.5rem_4.5rem_5.5rem] sm:grid-cols-[2rem_1fr_6.5rem_5.5rem_5.5rem_6.5rem] gap-1.5 pt-2.5 border-t border-zinc-800 text-[10px] sm:text-xs font-extrabold items-center">
+                    <div className="grid grid-cols-[2.2rem_1fr_7rem_6rem_5.5rem_7rem] gap-2 pt-2.5 border-t border-zinc-800 text-xs font-extrabold items-center">
                       <div className="col-span-2 text-white uppercase tracking-wider">
                         TOTAL
                       </div>
@@ -817,21 +1177,24 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
 
           const albumTitle = (data.songName || data.albumName || data.title || "RELEASE").toUpperCase();
           const artistName = (data.artistName || "ARTIST").toUpperCase();
-          const totalStreams = data.totalStreams || data.streams || 0;
-          const displayStreams = (cardIsDaily ? (data.dailyStreams || (data.streams ? Math.round(data.streams / 7) : 0)) : (data.weeklyStreams || data.streams)) || 0;
+          const trackSumTotal = displayTracks.reduce((acc: number, t: any) => acc + (t.streams || t.totalStreams || 0), 0);
+          const trackSumDaily = displayTracks.reduce((acc: number, t: any) => acc + (t.isTakenDown ? 0 : (t.dailyStreams !== undefined ? t.dailyStreams : Math.round((t.weekly || 0) / 7))), 0);
+          const trackSumWeekly = displayTracks.reduce((acc: number, t: any) => acc + (t.isTakenDown ? 0 : (t.weekly !== undefined && t.weekly > 0 ? t.weekly : (t.dailyStreams ? t.dailyStreams * 7 : 0))), 0);
+          const totalStreams = data.totalStreams || data.streams || trackSumTotal || 0;
+          const displayStreams = (cardIsDaily ? (data.dailyStreams || trackSumDaily || (data.streams ? Math.round(data.streams / 7) : 0)) : (data.weeklyStreams || data.streams || trackSumWeekly)) || 0;
 
           return (
-            <ScaledCardWrapper targetWidth={560}>
-              <div className="bg-[#0d0e0f] p-5 text-white font-mono shadow-2xl border border-zinc-800/80 rounded-2xl overflow-hidden text-xs">
+            <ScaledCardWrapper targetWidth={720}>
+              <div className="bg-[#0d0e0f] p-6 text-white font-mono shadow-2xl border border-zinc-800/80 rounded-2xl overflow-hidden text-xs">
                 
                 {/* Header Section */}
                 <div className="flex gap-5 items-start mb-5 border-b border-zinc-800/60 pb-5">
                   {/* Left Column - Cover Art */}
-                  <div className="w-24 flex flex-col items-center shrink-0">
+                  <div className="w-28 flex flex-col items-center shrink-0">
                     <div className="relative w-full aspect-square shadow-[0_0_20px_rgba(0,0,0,0.9)] border border-zinc-800 rounded-sm overflow-hidden">
                       <img src={data.coverArt} className="w-full h-full object-cover" alt="Cover" />
                     </div>
-                    <div className="text-zinc-300 font-sans font-bold text-xs mt-2 uppercase tracking-wider text-center truncate w-full">
+                    <div className="text-zinc-300 font-sans font-bold text-xs mt-2 uppercase tracking-wider text-center line-clamp-2 w-full">
                       {artistName}
                     </div>
                   </div>
@@ -839,7 +1202,7 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                   {/* Right Column - Stats */}
                   <div className="flex-1 min-w-0 flex flex-col justify-between min-h-[120px]">
                     <div>
-                      <h2 className="text-2xl font-sans font-extrabold text-white leading-tight tracking-tight uppercase mb-1 truncate">
+                      <h2 className="text-2xl font-sans font-extrabold text-white leading-tight tracking-tight uppercase mb-1 line-clamp-2 break-words">
                         {albumTitle}
                       </h2>
                       <div className="text-zinc-400 text-xs flex items-center gap-1.5 uppercase font-mono tracking-wider mb-2 flex-wrap">
@@ -849,17 +1212,17 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                     
                     <div className="flex items-center gap-3 my-1 flex-wrap">
                       <span className="text-zinc-400 text-xl font-bold font-mono">↗</span>
-                      <div className="text-3xl font-mono font-black text-white tracking-tight">
+                      <div className="text-3xl font-mono font-black text-white tracking-tight tabular-nums">
                         {displayStreams.toLocaleString()}
                       </div>
-                      <div className={`${isOverallPos ? "bg-[#16a34a]" : "bg-[#dc2626]"} text-white text-xs font-extrabold font-mono px-2 py-0.5 rounded flex items-center gap-1`}>
+                      <div className={`${isOverallPos ? "bg-[#16a34a]" : "bg-[#dc2626]"} text-white text-xs font-extrabold font-mono px-2 py-0.5 rounded flex items-center gap-1 tabular-nums`}>
                         {pctStr}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1.5 text-zinc-400 text-xs font-mono uppercase tracking-wider pt-1.5 border-t border-zinc-800/40 flex-wrap">
                       <span>☑</span>
-                      <span className="text-white font-bold">{totalStreams.toLocaleString()}</span>
+                      <span className="text-white font-bold tabular-nums">{totalStreams.toLocaleString()}</span>
                       <span className="text-zinc-500 font-normal">| TOTAL STREAMS</span>
                     </div>
                   </div>
@@ -868,7 +1231,7 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                 {/* Table Section */}
                 {displayTracks && displayTracks.length > 0 && (
                   <div className="w-full">
-                    <div className="grid grid-cols-[1.8rem_1fr_6.5rem_5.5rem_5rem_6.5rem] gap-2 pb-2 text-xs font-bold text-[#22c55e] border-b border-zinc-800 font-mono uppercase tracking-wider">
+                    <div className="grid grid-cols-[2.2rem_1fr_7.5rem_6rem_5.5rem_7.5rem] gap-2 pb-2 text-xs font-bold text-[#22c55e] border-b border-zinc-800 font-mono uppercase tracking-wider">
                       <div className="col-span-2">TRACK</div>
                       <div className="text-right">{cardIsDaily ? "DAILY STREAMS" : "WEEKLY STREAMS"}</div>
                       <div className="text-right">CHANGE</div>
@@ -876,18 +1239,18 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                       <div className="text-right">TOTAL</div>
                     </div>
                     
-                    <div className="py-1">
+                    <div className="py-1 max-h-[260px] overflow-y-auto scrollbar-thin">
                       {displayTracks.map((t: any, i: number) => {
                          const cVal = t.changeVal !== undefined ? t.changeVal : 0;
                          const pct = t.changePct !== undefined ? t.changePct : 0;
-                         const streamCount = cardIsDaily ? (t.dailyStreams !== undefined ? t.dailyStreams : Math.round((t.weekly !== undefined ? t.weekly : 0) / 7)) : (t.weekly !== undefined ? t.weekly : (t.dailyStreams !== undefined ? t.dailyStreams : 0));
+                         const streamCount = cardIsDaily ? ((t.dailyStreams !== undefined && t.dailyStreams > 0) ? t.dailyStreams : Math.round((t.weekly || 0) / 7)) : ((t.weekly !== undefined && t.weekly > 0) ? t.weekly : (t.dailyStreams ? t.dailyStreams * 7 : 0));
                          const totalCount = t.streams !== undefined ? t.streams : (t.totalStreams || 0);
                          const isPos = cVal >= 0;
                          
                          return (
                         <div
                           key={i}
-                          className="grid grid-cols-[1.8rem_1fr_6.5rem_5.5rem_5rem_6.5rem] gap-2 py-1.5 text-xs items-center hover:bg-zinc-800/40 transition-colors border-b border-zinc-900/40"
+                          className="grid grid-cols-[2.2rem_1fr_7.5rem_6rem_5.5rem_7.5rem] gap-2 py-1.5 text-xs items-center hover:bg-zinc-800/40 transition-colors border-b border-zinc-900/40"
                         >
                           <div className="flex items-center gap-2 col-span-2 min-w-0">
                             <span className="text-[#22c55e] font-mono font-bold text-xs shrink-0 w-4">
@@ -897,16 +1260,16 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                               {t.title}
                             </span>
                           </div>
-                          <div className="text-right text-white font-mono text-xs">
+                          <div className="text-right text-white font-mono text-xs tabular-nums">
                             {streamCount.toLocaleString()}
                           </div>
-                          <div className={`text-right font-mono text-xs ${isPos ? "text-[#22c55e]" : "text-[#ef4444]"}`}>
+                          <div className={`text-right font-mono text-xs tabular-nums ${isPos ? "text-[#22c55e]" : "text-[#ef4444]"}`}>
                             {cVal > 0 ? "+" : ""}{cVal.toLocaleString()}
                           </div>
-                          <div className={`text-right font-mono text-xs ${isPos ? "text-[#22c55e]" : "text-[#ef4444]"}`}>
+                          <div className={`text-right font-mono text-xs tabular-nums ${isPos ? "text-[#22c55e]" : "text-[#ef4444]"}`}>
                             {isPos ? "↑ " : "↓ "}{Math.abs(pct).toFixed(2)}%
                           </div>
-                          <div className="text-right text-white font-mono text-xs">
+                          <div className="text-right text-white font-mono text-xs tabular-nums">
                             {totalCount.toLocaleString()}
                           </div>
                         </div>
@@ -914,22 +1277,22 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                     </div>
 
                     {/* Footer Section */}
-                    <div className="grid grid-cols-[1.8rem_1fr_6.5rem_5.5rem_5rem_6.5rem] gap-2 pt-2.5 border-t border-zinc-800 text-xs font-bold items-center font-mono">
+                    <div className="grid grid-cols-[2.2rem_1fr_7.5rem_6rem_5.5rem_7.5rem] gap-2 pt-2.5 border-t border-zinc-800 text-xs font-bold items-center font-mono">
                       <div className="col-span-2 flex items-center">
                         <span className="bg-[#22c55e] text-black text-xs font-black px-1.5 py-0.5 rounded-xs font-mono uppercase">
                           TOTAL
                         </span>
                       </div>
-                      <div className="text-right text-white font-mono">
+                      <div className="text-right text-white font-mono tabular-nums">
                         {displayStreams.toLocaleString()}
                       </div>
-                      <div className={`text-right font-mono ${isOverallPos ? "text-[#22c55e]" : "text-[#ef4444]"}`}>
+                      <div className={`text-right font-mono tabular-nums ${isOverallPos ? "text-[#22c55e]" : "text-[#ef4444]"}`}>
                         {overallChangeVal > 0 ? "+" : ""}{overallChangeVal.toLocaleString()}
                       </div>
-                      <div className={`text-right font-mono ${isOverallPos ? "text-[#22c55e]" : "text-[#ef4444]"}`}>
+                      <div className={`text-right font-mono tabular-nums ${isOverallPos ? "text-[#22c55e]" : "text-[#ef4444]"}`}>
                         {overallPct.toFixed(2)}%
                       </div>
-                      <div className="text-right text-white font-mono">
+                      <div className="text-right text-white font-mono tabular-nums">
                         {totalStreams.toLocaleString()}
                       </div>
                     </div>
@@ -977,16 +1340,16 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
             <div>
               <div className="flex gap-4 items-start mb-4">
                 <img src={data.coverArt} className="w-24 h-24 object-cover" />
-                <div className="flex-1 font-sans">
-                  <h2 className="text-2xl font-black text-white leading-none tracking-tight uppercase">
-                    {data.albumName}
+                <div className="flex-1 font-sans min-w-0">
+                  <h2 className="text-2xl font-black text-white leading-tight tracking-tight uppercase line-clamp-2 break-words">
+                    {data.albumName || data.songName}
                   </h2>
                   <p className="text-xl text-zinc-300 mb-2">
                     {data.artistName}
                   </p>
                   <div className="flex justify-between items-end">
                     <p className="text-xs text-zinc-500">
-                      Week {data.date?.week}, {data.date?.year}
+                      Week {data.date?.week || 1}, {data.date?.year || 2026}
                     </p>
                     <p className="text-xs text-zinc-500">
                       Day {(data.date?.week || 1) * 7}
@@ -996,22 +1359,27 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
               </div>
               <div className="flex items-stretch mb-2">
                 <div className="bg-[#bda58d] text-white text-2xl font-sans font-black flex-1 p-2 text-center">
-                  {(cardIsDaily
-                    ? (data.dailyStreams || Math.round((data.streams || 0) / 7))
-                    : (data.weeklyStreams || data.streams || 0)
-                  ).toLocaleString()}
+                  {(() => {
+                    const tList = data.tracks || [];
+                    const tDaily = tList.reduce((acc: number, t: any) => acc + (t.dailyStreams !== undefined ? t.dailyStreams : Math.round((t.weekly || 0) / 7)), 0);
+                    const tWeekly = tList.reduce((acc: number, t: any) => acc + (t.weekly !== undefined && t.weekly > 0 ? t.weekly : (t.dailyStreams ? t.dailyStreams * 7 : 0)), 0);
+                    return (cardIsDaily
+                      ? (data.dailyStreams || tDaily || Math.round((data.streams || 0) / 7))
+                      : (data.weeklyStreams || data.streams || tWeekly || 0)
+                    ).toLocaleString();
+                  })()}
                 </div>
-                <div className={`${(data.tracks?.reduce((acc, t) => acc + (t.changeVal || 0), 0) || 0) >= 0 ? "bg-[#55aa55]" : "bg-[#cc5555]"} text-white text-lg font-sans font-bold p-2 flex items-center`}>
+                <div className={`${(data.tracks?.reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0) || 0) >= 0 ? "bg-[#55aa55]" : "bg-[#cc5555]"} text-white text-lg font-sans font-bold p-2 flex items-center`}>
                   {(() => {
                       const overallChangeVal = data.tracks?.reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0) || 0;
-                      const overallPrev = data.tracks?.reduce((acc: number, t: any) => acc + (t.weekly - (t.changeVal || 0)), 0) || 0;
+                      const overallPrev = data.tracks?.reduce((acc: number, t: any) => acc + ((t.weekly || t.dailyStreams || 0) - (t.changeVal || 0)), 0) || 0;
                       const overallPct = overallPrev > 0 ? (overallChangeVal / overallPrev) * 100 : 0;
                       return (overallPct >= 0 ? "+" : "") + overallPct.toFixed(2) + "%";
                   })()}
                 </div>
               </div>
               <div className="text-center text-zinc-400 text-xs uppercase tracking-widest mb-4 font-sans font-bold">
-                Total Streams: {data.totalStreams.toLocaleString()}
+                Total Streams: {(data.totalStreams || data.streams || 0).toLocaleString()}
               </div>
               <div className="w-[calc(100%+2rem)] -ml-4 border-t border-zinc-700/50 overflow-x-auto scrollbar-thin">
                 <div className="grid grid-cols-[1rem_1fr_4rem_4rem_3rem_4.5rem] gap-2 p-2 text-[10px] font-bold text-zinc-500 border-b border-zinc-700/50">
@@ -1023,7 +1391,7 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                   <div className="text-right">Total</div>
                 </div>
                 <div className="max-h-[300px] overflow-y-auto scrollbar-hide">
-                  {data.tracks.map((t: any, i: number) => (
+                  {(data.tracks || []).map((t: any, i: number) => (
                     <div
                       key={i}
                       className="grid grid-cols-[1rem_1fr_4rem_4rem_3rem_4.5rem] gap-2 px-2 py-1.5 text-xs items-center border-b border-zinc-800/30"
@@ -1036,12 +1404,12 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                       </div>
                       <div className="text-right">
                         {cardIsDaily
-                          ? (t.dailyStreams !== undefined
+                          ? ((t.dailyStreams !== undefined && t.dailyStreams > 0)
                               ? t.dailyStreams.toLocaleString()
                               : Math.round((t.weekly || 0) / 7).toLocaleString())
-                          : (t.weekly !== undefined
+                          : ((t.weekly !== undefined && t.weekly > 0)
                               ? t.weekly.toLocaleString()
-                              : (t.dailyStreams || 0).toLocaleString())}
+                              : (t.dailyStreams ? t.dailyStreams * 7 : 0).toLocaleString())}
                       </div>
                       <div className={`text-right ${t.changeVal >= 0 ? "text-green-400" : "text-red-400"}`}>
                         {t.changeVal !== undefined ? (t.changeVal > 0 ? "+" : "") + t.changeVal.toLocaleString() : "-"}
@@ -1063,16 +1431,24 @@ export const SpotifySnapshotCard: React.FC<{ dataString: string; style?: 'normal
                   <div></div>
                   <div>Total</div>
                   <div className="text-right">
-                    {data.streams.toLocaleString()}
+                    {(() => {
+                      const tList = data.tracks || [];
+                      const tDaily = tList.reduce((acc: number, t: any) => acc + (t.dailyStreams !== undefined ? t.dailyStreams : Math.round((t.weekly || 0) / 7)), 0);
+                      const tWeekly = tList.reduce((acc: number, t: any) => acc + (t.weekly !== undefined && t.weekly > 0 ? t.weekly : (t.dailyStreams ? t.dailyStreams * 7 : 0)), 0);
+                      return (cardIsDaily
+                        ? (data.dailyStreams || tDaily || Math.round((data.streams || 0) / 7))
+                        : (data.weeklyStreams || data.streams || tWeekly || 0)
+                      ).toLocaleString();
+                    })()}
                   </div>
                   <div className="text-right">
-                    {data.tracks.reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0) > 0 ? "+" : ""}{data.tracks.reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0).toLocaleString()}
+                    {(data.tracks || []).reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0) > 0 ? "+" : ""}{(data.tracks || []).reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0).toLocaleString()}
                   </div>
                   <div className="text-right">
-                    {data.tracks.reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0) > 0 ? "+" : ""}{data.tracks.reduce((acc: number, t: any) => acc + ((t.dailyStreams || t.weekly || 0) - (t.changeVal || 0)), 0) > 0 ? (data.tracks.reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0) / data.tracks.reduce((acc: number, t: any) => acc + ((t.dailyStreams || t.weekly || 0) - (t.changeVal || 0)), 0) * 100).toFixed(2) + "%" : "0.00%"}
+                    {(data.tracks || []).reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0) > 0 ? "+" : ""}{(data.tracks || []).reduce((acc: number, t: any) => acc + ((t.dailyStreams || t.weekly || 0) - (t.changeVal || 0)), 0) > 0 ? ((data.tracks || []).reduce((acc: number, t: any) => acc + (t.changeVal || 0), 0) / (data.tracks || []).reduce((acc: number, t: any) => acc + ((t.dailyStreams || t.weekly || 0) - (t.changeVal || 0)), 0) * 100).toFixed(2) + "%" : "0.00%"}
                   </div>
                   <div className="text-right">
-                    {data.totalStreams.toLocaleString()}
+                    {(data.totalStreams || data.streams || (data.tracks || []).reduce((acc: number, t: any) => acc + (t.streams || t.totalStreams || 0), 0) || 0).toLocaleString()}
                   </div>
                 </div>
               </div>

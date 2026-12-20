@@ -139,6 +139,12 @@ import {
 } from "../utils/dadaUtils";
 import { computeKiwiCharts } from "../utils/kiwiUtils";
 import { kpopChartsXUser, processKpopChartsWeeklyPosts } from "../utils/kpopChartsUtils";
+import {
+  ensureDionStatsUser,
+  normalizeDionGenre,
+  buildDionBeefAllTimePost,
+  processDionStatsWeeklyPosts,
+} from "../utils/dionStatsUtils";
 import { calculateEstimatedDemand, BUSINESS_CATEGORIES } from "../utils/businessSimulation";
 import {
   buildPopBaseAcquisitionPost,
@@ -175,6 +181,9 @@ import {
   getArtistImage,
   getArtistColorAvatar,
   remapNpcArtistName,
+  setRuntimeNpcOverrides,
+  getNpcDisplayName,
+  resolveCanonicalNpcName,
   isBrokenOrGenericCover,
   LABELS,
   PLAYLIST_PITCH_COST,
@@ -201,6 +210,7 @@ import { generateWeeklyXContent, formatChartDataHot100Post } from "../utils/xCon
 import { REAL_WORLD_DISCOGRAPHIES } from "../realWorldDiscographies";
 import { ActiveEncounter, EncounterChoice } from "../types";
 import { createDefaultContract } from "../utils/contractUtils";
+import { applyNpcOverridesToGameState } from "../utils/npcOverrides";
 import {
   calculateYouTubeViews,
   calculateYouTubeLikes,
@@ -823,7 +833,8 @@ const generateNpcs = (
     let baseArtist = "";
     do {
       baseArtist = getRandomNpcName(excludedNames, currentYear);
-      let displayArtist = baseArtist;
+      const resolvedBase = getNpcDisplayName(baseArtist);
+      let displayArtist = resolvedBase;
 
       if (Math.random() < 0.05) {
         // 5% chance
@@ -831,7 +842,8 @@ const generateNpcs = (
         while (collabArtist === baseArtist) {
           collabArtist = getRandomNpcName(excludedNames, currentYear);
         }
-        displayArtist = `${baseArtist}, ${collabArtist}`;
+        const resolvedCollab = getNpcDisplayName(collabArtist);
+        displayArtist = `${resolvedBase}, ${resolvedCollab}`;
       }
 
       artist = displayArtist;
@@ -885,7 +897,10 @@ const generateNpcs = (
         NPC_ARTIST_GENRES[baseArtist] ||
         GENRES[Math.floor(Math.random() * GENRES.length)],
       basePopularity,
-      coverArt: getArtistImage(baseArtist, npcImages?.[baseArtist]),
+      coverArt: getArtistImage(
+        getNpcDisplayName(baseArtist),
+        npcImages?.[getNpcDisplayName(baseArtist)] || npcImages?.[baseArtist],
+      ),
     });
   }
   return npcs;
@@ -912,7 +927,8 @@ const generateNewHits = (
     let baseArtist = "";
     do {
       baseArtist = getRandomNpcName(excludedNames, currentYear);
-      let displayArtist = baseArtist;
+      const resolvedBase = getNpcDisplayName(baseArtist);
+      let displayArtist = resolvedBase;
 
       if (Math.random() < 0.05) {
         // 5% chance
@@ -920,7 +936,8 @@ const generateNewHits = (
         while (collabArtist === baseArtist) {
           collabArtist = getRandomNpcName(excludedNames, currentYear);
         }
-        displayArtist = `${baseArtist}, ${collabArtist}`;
+        const resolvedCollab = getNpcDisplayName(collabArtist);
+        displayArtist = `${resolvedBase}, ${resolvedCollab}`;
       }
 
       artist = displayArtist;
@@ -969,7 +986,10 @@ const generateNewHits = (
         NPC_ARTIST_GENRES[baseArtist] ||
         GENRES[Math.floor(Math.random() * GENRES.length)],
       basePopularity,
-      coverArt: getArtistImage(baseArtist, npcImages?.[baseArtist]),
+      coverArt: getArtistImage(
+        getNpcDisplayName(baseArtist),
+        npcImages?.[getNpcDisplayName(baseArtist)] || npcImages?.[baseArtist],
+      ),
     });
   }
   return hits;
@@ -1213,10 +1233,13 @@ const generateNpcAlbums = (
     if (albumSongs.length === 0) continue;
 
     const mainArtist = albumSongs[0].artist;
+    const canonicalMainArtist = resolveCanonicalNpcName(
+      mainArtist.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim() || mainArtist,
+    );
     let title = "";
 
     // Try to find a real album title
-    const realDisco = REAL_WORLD_DISCOGRAPHIES[mainArtist];
+    const realDisco = REAL_WORLD_DISCOGRAPHIES[mainArtist] || REAL_WORLD_DISCOGRAPHIES[canonicalMainArtist];
     if (realDisco && realDisco.albums.length > 0 && Math.random() < 0.8) {
       title =
         realDisco.albums[Math.floor(Math.random() * realDisco.albums.length)];
@@ -1254,7 +1277,10 @@ const generateNpcAlbums = (
       artist: mainArtist,
       genre: albumSongs[0]?.genre || "Pop",
       label: labels[Math.floor(Math.random() * labels.length)],
-      coverArt: getArtistImage(mainArtist, npcImages?.[mainArtist]),
+      coverArt: getArtistImage(
+        mainArtist,
+        npcImages?.[mainArtist] || npcImages?.[canonicalMainArtist],
+      ),
       songIds: albumSongs.map((s) => s.uniqueId),
       salesPotential,
       releaseDate: albumReleaseDate,
@@ -2583,7 +2609,10 @@ The Red Mic Team`,
         name: "Greenify Snapshot",
         username: "SnapshotGreenify",
         avatar:
-          "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzFkMWQxZCIvPjxwYXRoIGQ9Ik00Ni41MzIgNDYuNTMyQzQ2LjUzMiA0Ni41MzIgNDYuNTMy...IiBmaWxsPSIjMThEMzRFIi8+PC9zdmc+",
+          "data:image/svg+xml;utf8," +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#18181b"/><path d="M45.5 41.2c-.6 1-1.9 1.3-2.9.7-7.9-4.8-17.8-5.9-29.5-3.2-1.1.3-2.2-.4-2.5-1.5-.3-1.1.4-2.2 1.5-2.5 12.8-2.9 23.8-1.7 32.7 3.7 1 .6 1.3 1.9.7 2.8zm3.6-8.1c-.8 1.2-2.4 1.6-3.6.8-9-5.5-22.8-7.1-33.4-3.9-1.4.4-2.8-.4-3.2-1.7-.4-1.4.4-2.8 1.7-3.2 12.2-3.7 27.4-1.9 37.8 4.4 1.1.8 1.5 2.4.7 3.6zm.3-8.4c-10.8-6.4-28.7-7-39-3.9-1.6.5-3.4-.4-3.9-2.1-.5-1.6.4-3.4 2.1-3.9 11.9-3.6 31.6-2.9 44 4.5 1.5.9 2 2.8 1.1 4.3-.9 1.4-2.8 1.9-4.3 1.1z" fill="#1DB954"/></svg>'
+          ),
         isVerified: true,
         bio: "Real-time Greenify numbers for your favorite artists.",
         followersCount: 1100000,
@@ -2892,7 +2921,10 @@ The Red Mic Team`,
         name: "Greenify Snapshot",
         username: "SnapshotGreenify",
         avatar:
-          "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzFkMWQxZCIvPjxwYXRoIGQ9Ik00Ni41MzIgNDYuNTMyQzQ2LjUzMiA0Ni41MzIgNDYuNTMy...IiBmaWxsPSIjMThEMzRFIi8+PC9zdmc+",
+          "data:image/svg+xml;utf8," +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#18181b"/><path d="M45.5 41.2c-.6 1-1.9 1.3-2.9.7-7.9-4.8-17.8-5.9-29.5-3.2-1.1.3-2.2-.4-2.5-1.5-.3-1.1.4-2.2 1.5-2.5 12.8-2.9 23.8-1.7 32.7 3.7 1 .6 1.3 1.9.7 2.8zm3.6-8.1c-.8 1.2-2.4 1.6-3.6.8-9-5.5-22.8-7.1-33.4-3.9-1.4.4-2.8-.4-3.2-1.7-.4-1.4.4-2.8 1.7-3.2 12.2-3.7 27.4-1.9 37.8 4.4 1.1.8 1.5 2.4.7 3.6zm.3-8.4c-10.8-6.4-28.7-7-39-3.9-1.6.5-3.4-.4-3.9-2.1-.5-1.6.4-3.4 2.1-3.9 11.9-3.6 31.6-2.9 44 4.5 1.5.9 2 2.8 1.1 4.3-.9 1.4-2.8 1.9-4.3 1.1z" fill="#1DB954"/></svg>'
+          ),
         isVerified: true,
         bio: "Real-time Greenify numbers for your favorite artists.",
         followersCount: 1100000,
@@ -4278,6 +4310,12 @@ The Red Mic Team`,
                 }
               }
 
+              const rollingLast7 = newDailyStreams.slice(-7).reduce((sum, v) => sum + (v || 0), 0);
+              const syncedLastWeek =
+                newDailyStreams.length >= 7
+                  ? rollingLast7
+                  : Math.max(song.lastWeekStreams || 0, rollingLast7);
+
               return {
                 ...song,
                 isReleased: effectivelyReleased,
@@ -4286,7 +4324,10 @@ The Red Mic Team`,
                 exclusiveTo: isItunesExcl ? 'iTunes' : (isOtherStreamingExcl ? (song.exclusiveTo || songRel?.exclusiveTo) : song.exclusiveTo),
                 streams: isItunesExcl ? 0 : (song.streams || 0) + dayStreams,
                 appleMusicStreams: (song.appleMusicStreams || Math.floor((song.streams || 0) * getAppleMusicStreamRatio(song.id))) + (isItunesExcl ? 0 : Math.floor(dayStreams * getAppleMusicStreamRatio(song.id))),
+                prevDayStreams: song.lastDayStreams || 0,
                 lastDayStreams: isItunesExcl ? 0 : dayStreams,
+                lastWeekStreams: (isItunesExcl || isOtherStreamingExcl) ? 0 : syncedLastWeek,
+                actualLastWeekStreams: (isItunesExcl || isOtherStreamingExcl) ? 0 : syncedLastWeek,
                 lastDaySales: dailySales,
                 dailyStreams: newDailyStreams,
                 regionalStreams: dailyRegStreams,
@@ -4752,7 +4793,11 @@ The Red Mic Team`,
           }
           // 6. Daily Spotify Snapshot Posts on X
           const releasedSongs = artistData.songs.filter(s => s.isReleased && !s.isTakenDown);
-          if (releasedSongs.length > 0 && artistProfile) {
+          const playerRegion = getPlayerRegion(artistData, state.soloArtist, state.group);
+          const isSpotifyUnlocked = isSpotifyUnlockedForPlayer(playerRegion, newDate.year);
+          const artistImgUrl = artistProfile?.image || artistProfile?.imageUrl || getMediaUrl(artistData.artistImages?.[0]) || "";
+
+          if (releasedSongs.length > 0 && artistProfile && isSpotifyUnlocked) {
             const topSongToday = [...releasedSongs].sort((a, b) => {
               const aDaily = a.dailyStreams?.[a.dailyStreams.length - 1] || 0;
               const bDaily = b.dailyStreams?.[b.dailyStreams.length - 1] || 0;
@@ -4760,9 +4805,7 @@ The Red Mic Team`,
             })[0];
 
             const topDailyStreams = topSongToday?.dailyStreams?.[topSongToday.dailyStreams.length - 1] || 0;
-            const playerRegion = getPlayerRegion(artistData, state.soloArtist, state.group);
-            const isSpotifyUnlocked = isSpotifyUnlockedForPlayer(playerRegion, newDate.year);
-            if (topSongToday && topDailyStreams > 10000 && isSpotifyUnlocked) {
+            if (topSongToday && topDailyStreams > 10000) {
               const prevDaily = topSongToday.dailyStreams && topSongToday.dailyStreams.length > 1
                 ? topSongToday.dailyStreams[topSongToday.dailyStreams.length - 2]
                 : Math.round(topDailyStreams * 0.95);
@@ -4779,6 +4822,7 @@ The Red Mic Team`,
                   type: "song",
                   songName: topSongToday.title,
                   artistName: artistProfile.name,
+                  artistImage: artistImgUrl,
                   coverArt: topSongToday.coverArt,
                   streams: topDailyStreams,
                   dailyStreams: topSongToday.dailyStreams,
@@ -4811,6 +4855,111 @@ The Red Mic Team`,
                   date: newDate,
                 });
               }
+            }
+
+            // Daily album snapshots (top album + rotating older/other albums)
+            const getDailyAlbumSongs = (rel: Release) => {
+              const map = new Map<string, Song>();
+              (rel.songIds || []).forEach((id) => {
+                const s = artistData.songs.find((x) => x.id === id);
+                if (s && !s.isTakenDown) map.set(s.id, s);
+              });
+              artistData.songs.forEach((s) => {
+                if (s.releaseId === rel.id && !s.isTakenDown && !map.has(s.id)) {
+                  map.set(s.id, s);
+                }
+              });
+              return Array.from(map.values());
+            };
+            const resolveSongDaily = (s: Song) =>
+              s.lastDayStreams ||
+              s.dailyStreams?.[s.dailyStreams.length - 1] ||
+              Math.round((s.lastWeekStreams || 0) / 7);
+            const resolveSongWeekly = (s: Song) =>
+              (s.lastWeekStreams && s.lastWeekStreams > 0)
+                ? s.lastWeekStreams
+                : (s.dailyStreams?.length
+                    ? s.dailyStreams.slice(-7).reduce((a, b) => a + (b || 0), 0)
+                    : resolveSongDaily(s) * 7);
+
+            const dailyReleasedAlbums = [...artistData.releases]
+              .filter(
+                (r) =>
+                  r.isReleased &&
+                  !r.isTakenDown &&
+                  (r.type.includes("Album") || r.type === "EP" || r.type === "Mixtape" || r.type === "Soundtrack" || r.type === "Deluxe" || r.type === "Compilation" || r.type === "Live Album") &&
+                  getDailyAlbumSongs(r).length > 0,
+              )
+              .sort((a, b) => {
+                const aS = getDailyAlbumSongs(a).reduce((sum, s) => sum + resolveSongDaily(s), 0);
+                const bS = getDailyAlbumSongs(b).reduce((sum, s) => sum + resolveSongDaily(s), 0);
+                return bS - aS;
+              });
+
+            if (dailyReleasedAlbums.length > 0) {
+              const dailyTargets: Release[] = [dailyReleasedAlbums[0]];
+              if (dailyReleasedAlbums.length > 1) {
+                const otherDailyAlbums = dailyReleasedAlbums.slice(1);
+                const rotIdx = (newDate.year * 365 + newDate.week * 7 + (newDate.day || 0)) % otherDailyAlbums.length;
+                dailyTargets.push(otherDailyAlbums[rotIdx]);
+              }
+
+              dailyTargets.forEach((rel) => {
+                const relSongs = getDailyAlbumSongs(rel);
+                if (relSongs.length === 0) return;
+                const dStreams = relSongs.reduce((sum, s) => sum + resolveSongDaily(s), 0);
+                if (dStreams <= 750) return;
+                const wStreams = relSongs.reduce((sum, s) => sum + resolveSongWeekly(s), 0);
+
+                const prevDStreams = relSongs.reduce((sum, s) => {
+                  const sD = resolveSongDaily(s);
+                  const sPrev = s.prevDayStreams || (s.dailyStreams && s.dailyStreams.length > 1 ? s.dailyStreams[s.dailyStreams.length - 2] : Math.round(sD * 0.95));
+                  return sum + sPrev;
+                }, 0);
+                const pctStr = prevDStreams > 0
+                  ? ` [${((dStreams - prevDStreams) / prevDStreams) * 100 > 0 ? '+' : ''}${(((dStreams - prevDStreams) / prevDStreams) * 100).toFixed(2)}%]`
+                  : "";
+
+                const albumJson = JSON.stringify({
+                  type: "album",
+                  albumName: rel.title,
+                  artistName: artistProfile.name,
+                  artistImage: artistImgUrl,
+                  coverArt: rel.coverArt,
+                  streams: dStreams,
+                  dailyStreams: dStreams,
+                  weeklyStreams: wStreams,
+                  isDaily: true,
+                  totalStreams: relSongs.reduce((sum, s) => sum + (s.streams || 0), 0),
+                  tracks: relSongs.map((s) => {
+                    const sD = resolveSongDaily(s);
+                    const sW = resolveSongWeekly(s);
+                    const sPrev = s.prevDayStreams || (s.dailyStreams && s.dailyStreams.length > 1 ? s.dailyStreams[s.dailyStreams.length - 2] : Math.round(sD * 0.95));
+                    const diff = sD - sPrev;
+                    const pct = sPrev > 0 ? (diff / sPrev) * 100 : 0;
+                    return {
+                      title: s.title,
+                      streams: s.streams || 0,
+                      weekly: sW,
+                      dailyStreams: sD,
+                      changeVal: diff,
+                      changePct: pct,
+                    };
+                  }),
+                  date: newDate,
+                });
+
+                artistData.xPosts.unshift({
+                  id: crypto.randomUUID(),
+                  authorId: "spotifysnapshot",
+                  content: `"${rel.title}" by ${artistProfile.name} received ${formatNumber(dStreams)} streams on Greenify yesterday${pctStr}.`,
+                  image: `snapshot:${albumJson}`,
+                  likes: Math.floor(Math.random() * 25000) + 4000,
+                  retweets: Math.floor(Math.random() * 5000) + 800,
+                  views: Math.floor(Math.random() * 500000) + 90000,
+                  date: newDate,
+                });
+              });
             }
           }
 
@@ -5127,6 +5276,8 @@ The Red Mic Team`,
           });
         }
       }
+
+      const activeBeefTargetsByArtist: Record<string, string> = {};
 
       for (const artistId in updatedArtistsData) {
         const artistData = updatedArtistsData[artistId];
@@ -9384,7 +9535,9 @@ Keep creating!
                   eventType: "contract_breach",
                   plaintiff: breachInfo.labelName,
                   amount: breachInfo.amount,
-                  reason: `${breachInfo.labelName} filed a breach-of-contract lawsuit for $${breachInfo.amount.toLocaleString()} (revenue generated under their label plus 10%) after your deal ended without completing contract terms.`,
+                  reason: breachInfo.nothingReleased
+                    ? `${breachInfo.labelName} filed a breach-of-contract lawsuit for $${breachInfo.amount.toLocaleString()} after your contract ended with no music released under their label.`
+                    : `${breachInfo.labelName} filed a breach-of-contract lawsuit for $${breachInfo.amount.toLocaleString()} (revenue generated under their label plus 10%) after your deal ended without completing contract terms.`,
                   shortReason: "over unfulfilled record deal terms",
                   eventDate: newDate,
                   dedupeKey: `contract_breach_${contract.labelId}_${contract.startDate.year}_${contract.startDate.week}`,
@@ -10742,6 +10895,9 @@ Nominations will be revealed in Week 13.
         }
 
         if (artistData.fanWarStatus) {
+          if (artistData.fanWarStatus.targetArtistName) {
+            activeBeefTargetsByArtist[artistId] = artistData.fanWarStatus.targetArtistName;
+          }
           artistData.fanWarStatus.weeksRemaining -= 1;
           if (artistData.fanWarStatus.weeksRemaining <= 0) {
             artistData.fanWarStatus = null;
@@ -14494,6 +14650,7 @@ It is now available on your Greenify profile.
             uniqueId: release.id,
             title: deluxeVersion ? deluxeVersion.title : release.title,
             artist: artist?.name || "Unknown",
+            genre: (release as any).genre || (artist as any)?.genre,
             label: labelName,
             coverArt: deluxeVersion ? deluxeVersion.coverArt : release.coverArt,
             isPlayerAlbum: true,
@@ -14548,6 +14705,7 @@ It is now available on your Greenify profile.
           uniqueId: album.uniqueId,
           title: album.title,
           artist: album.artist,
+          genre: album.genre || NPC_ARTIST_GENRES[album.artist],
           label: album.label,
           coverArt: album.coverArt,
           isPlayerAlbum: false,
@@ -14625,6 +14783,7 @@ It is now available on your Greenify profile.
               uniqueId: album.uniqueId,
               title: album.title,
               artist: album.artist,
+              genre: (album as any).genre || (!album.isPlayerAlbum ? NPC_ARTIST_GENRES[album.artist] : undefined),
               sales: finalActivity,
               coverArt: album.coverArt,
               isPlayerAlbum: album.isPlayerAlbum,
@@ -16884,6 +17043,116 @@ It is now available on your Greenify profile.
         });
       }
 
+      // --- TRACK US SPOTIFY #1s & EMIT DION STATS TWEETS ---
+      const nextUsNo1s: Record<
+        string,
+        { artist: string; genre: string; image?: string; songs: string[] }
+      > = { ...(state.spotifyUsAllTimeNo1s || {}) };
+      Object.keys(nextUsNo1s).forEach((k) => {
+        nextUsNo1s[k] = {
+          ...nextUsNo1s[k],
+          songs: [...(nextUsNo1s[k].songs || [])],
+        };
+      });
+
+      const recordUsSpotifyNo1 = (entry?: ChartEntry | null): string | null => {
+        if (!entry) return null;
+        let primaryArtist = (entry.artist || "").split(",")[0].trim();
+        let resolvedGenre = normalizeDionGenre(
+          (entry as any).genre || NPC_ARTIST_GENRES[primaryArtist] || "Pop"
+        );
+        let artistImg: string | undefined;
+
+        if (entry.isPlayerSong && entry.songId) {
+          const songObj = allPlayerSongsFlat.find((s) => s.id === entry.songId);
+          if (songObj?.isFeatureToNpc && songObj.npcArtistName) {
+            primaryArtist = songObj.npcArtistName;
+            resolvedGenre = normalizeDionGenre(
+              NPC_ARTIST_GENRES[primaryArtist] || songObj.genre || "Pop"
+            );
+            artistImg = getArtistImage(primaryArtist, state.npcImages?.[primaryArtist]);
+          } else {
+            const pArtist = allPlayerArtistsAndGroups.find(
+              (a) => a.id === songObj?.artistId
+            );
+            if (pArtist) {
+              primaryArtist = pArtist.name;
+              resolvedGenre = normalizeDionGenre((pArtist as any).genre || songObj?.genre);
+              artistImg = pArtist.image || pArtist.imageUrl;
+            }
+          }
+        } else {
+          artistImg = getArtistImage(primaryArtist, state.npcImages?.[primaryArtist]);
+        }
+
+        if (!primaryArtist) return null;
+        const cleanTitle = (entry.title || "")
+          .replace(/\s*\(feat\.[^)]+\)/gi, "")
+          .trim();
+        if (!cleanTitle) return null;
+
+        const key = primaryArtist.toLowerCase();
+        if (!nextUsNo1s[key]) {
+          nextUsNo1s[key] = {
+            artist: primaryArtist,
+            genre: resolvedGenre,
+            image: artistImg || entry.coverArt,
+            songs: [],
+          };
+        }
+        const already = nextUsNo1s[key].songs.some(
+          (t) => t.toLowerCase() === cleanTitle.toLowerCase()
+        );
+        if (!already) {
+          nextUsNo1s[key].songs.push(cleanTitle);
+          return resolvedGenre;
+        }
+        return null;
+      };
+
+      if (Object.keys(nextUsNo1s).length === 0 && state.spotifyUS?.[0]) {
+        recordUsSpotifyNo1(state.spotifyUS[0]);
+      }
+      const newSpotifyUsNo1Genre = recordUsSpotifyNo1(newSpotifyUS[0] || null);
+      finalState.spotifyUsAllTimeNo1s = nextUsNo1s;
+
+      const npcWeeklyStreamsMap = new Map<string, number>();
+      allContenders.forEach((c) => {
+        if (!c.isPlayerSong && c.uniqueId) {
+          npcWeeklyStreamsMap.set(c.uniqueId, c.weeklyStreams || 0);
+        }
+      });
+
+      const isSnapshotDaily =
+        state.spotifySnapshotTimeframe === "daily" || state.timeMode === "daily";
+      for (const aId in updatedArtistsData) {
+        const aData = updatedArtistsData[aId];
+        const aProfile = allPlayerArtistsAndGroups.find((a) => a.id === aId);
+        if (!aProfile) continue;
+        const dionPosts = processDionStatsWeeklyPosts({
+          artistId: aId,
+          artistProfile: aProfile,
+          artistData: aData,
+          newDate,
+          isDailyMode: isSnapshotDaily,
+          activeBeefTarget: activeBeefTargetsByArtist[aId] || null,
+          yearlyAlbumDebuts: finalState.yearlyAlbumDebuts,
+          top200Albums: newBillboardTopAlbums,
+          npcAlbums: newNpcAlbums,
+          npcs: newNpcsWithReleases,
+          npcImages: state.npcImages,
+          npcWeeklyStreamsMap,
+          chartHistory: newChartHistory,
+          albumChartHistory: newAlbumChartHistory,
+          spotifyUsAllTimeNo1s: nextUsNo1s,
+          newSpotifyUsNo1Genre,
+        });
+        if (dionPosts.length > 0) {
+          aData.xUsers = ensureDionStatsUser(aData.xUsers || []);
+          aData.xPosts.unshift(...dionPosts);
+        }
+      }
+
       // --- AWARDS LOGIC ---
 
       
@@ -17200,6 +17469,7 @@ HFPA`,
               type: "song",
               songName: song.title,
               artistName: artistProfile?.name || "Unknown",
+              artistImage: artistProfile?.image || artistProfile?.imageUrl || getMediaUrl(artistData.artistImages?.[0]) || "",
               coverArt: song.coverArt,
               streams: actualSongStreams,
               totalStreams: song.streams,
@@ -17249,21 +17519,55 @@ HFPA`,
           .filter(
             (r) =>
               r.type === "Album" ||
+              r.type === "Album (Deluxe)" ||
+              r.type === "Studio Album" ||
+              r.type === "Mixtape" ||
+              r.type === "Soundtrack" ||
+              r.type === "Deluxe" ||
               r.type === "EP" ||
-              
-              r.type === "Compilation" || r.type === "Live Album",
-
+              r.type === "Compilation" ||
+              r.type === "Live Album",
           )
           .forEach((release) => {
-            const albumSongs = release.songIds
-              .map((id) => artistData.songs.find((s) => s.id === id))
-              .filter((s): s is Song => !!s);
-            const albumStreams = isDailyMode
-              ? albumSongs.reduce((sum, s) => sum + (s.lastDayStreams || (s.actualLastWeekStreams ? Math.round(s.actualLastWeekStreams / 7) : Math.round(s.lastWeekStreams / 7))), 0)
-              : albumSongs.reduce((sum, s) => sum + s.lastWeekStreams, 0);
+            const albumSongsMap = new Map<string, Song>();
+            (release.songIds || []).forEach((id) => {
+              const found = artistData.songs.find((s) => s.id === id);
+              if (found && !found.isTakenDown) albumSongsMap.set(found.id, found);
+            });
+            artistData.songs.forEach((s) => {
+              if (s.releaseId === release.id && !s.isTakenDown && !albumSongsMap.has(s.id)) {
+                albumSongsMap.set(s.id, s);
+              }
+            });
+            const albumSongs = Array.from(albumSongsMap.values());
+            if (albumSongs.length === 0) return;
+
+            const resolveSongWeekly = (s: Song) =>
+              (s.lastWeekStreams && s.lastWeekStreams > 0)
+                ? s.lastWeekStreams
+                : (s.actualLastWeekStreams && s.actualLastWeekStreams > 0)
+                ? s.actualLastWeekStreams
+                : (s.dailyStreams?.length
+                    ? s.dailyStreams.slice(-7).reduce((a, b) => a + (b || 0), 0)
+                    : (s.lastDayStreams ? s.lastDayStreams * 7 : 0));
+            const resolveSongDaily = (s: Song) =>
+              s.lastDayStreams ||
+              s.dailyStreams?.[s.dailyStreams.length - 1] ||
+              Math.round(resolveSongWeekly(s) / 7);
+
+            const albumWeeklyStreams = albumSongs.reduce((sum, s) => sum + resolveSongWeekly(s), 0);
+            const albumDailyStreams = albumSongs.reduce((sum, s) => sum + resolveSongDaily(s), 0);
+            const albumStreams = isDailyMode ? albumDailyStreams : albumWeeklyStreams;
             const actualAlbumStreams = isDailyMode
-              ? albumStreams
-              : albumSongs.reduce((sum, s) => sum + (s.actualLastWeekStreams || 0), 0);
+              ? albumDailyStreams
+              : albumSongs.reduce(
+                  (sum, s) =>
+                    sum +
+                    ((s.actualLastWeekStreams && s.actualLastWeekStreams > 0)
+                      ? s.actualLastWeekStreams
+                      : resolveSongWeekly(s)),
+                  0,
+                );
             const minAlbumThreshold = isDailyMode ? 70000 : 500000;
             const peakAlbumStreams = isDailyMode ? (release.peakDailyStreams || 0) : (release.peakWeeklyStreams || 0);
 
@@ -17272,32 +17576,37 @@ HFPA`,
               albumStreams >= minAlbumThreshold &&
               albumStreams > peakAlbumStreams
             ) {
-              if (actualAlbumStreams === 0) return; // Hide snapshots for taken-down albums
+              if (actualAlbumStreams <= 0) return; // Hide snapshots for taken-down or zero-stream albums
 
               const tracks = albumSongs.map((s) => {
+                const sWeekly = resolveSongWeekly(s);
+                const sDaily = resolveSongDaily(s);
                 const sPrev = isDailyMode ? (s.prevDayStreams || 0) : (s.prevWeekStreams || 0);
-                const sCurr = isDailyMode ? (s.lastDayStreams || (s.actualLastWeekStreams ? Math.round(s.actualLastWeekStreams / 7) : Math.round(s.lastWeekStreams / 7))) : (s.actualLastWeekStreams || s.lastWeekStreams || 0);
+                const sCurr = isDailyMode ? sDaily : ((s.actualLastWeekStreams && s.actualLastWeekStreams > 0) ? s.actualLastWeekStreams : sWeekly);
                 const diff = sCurr - sPrev;
                 let pct = 0;
                 if (sPrev > 0) pct = (diff / sPrev) * 100;
                 return {
                   title: s.title,
-                  totalStreams: s.streams,
-                  streams: s.streams,
-                  dailyStreams: sCurr,
-                  weekly: sCurr,
+                  totalStreams: s.streams || 0,
+                  streams: s.streams || 0,
+                  dailyStreams: sDaily,
+                  weekly: sWeekly,
                   changeVal: diff,
                   changePct: pct,
                 };
               });
 
               const jsonStr = JSON.stringify({
-                type: "album",
+                type: isDailyMode ? "album" : "album_weekly",
                 albumName: release.title,
                 artistName: artistProfile?.name || "Unknown",
+                artistImage: artistProfile?.image || artistProfile?.imageUrl || getMediaUrl(artistData.artistImages?.[0]) || "",
                 coverArt: release.coverArt,
                 streams: actualAlbumStreams,
-                totalStreams: albumSongs.reduce((sum, s) => sum + s.streams, 0),
+                dailyStreams: isDailyMode ? albumDailyStreams : undefined,
+                weeklyStreams: !isDailyMode ? actualAlbumStreams : undefined,
+                totalStreams: albumSongs.reduce((sum, s) => sum + (s.streams || 0), 0),
                 tracks: tracks,
                 isDaily: isDailyMode,
                 date: newDate,
@@ -17479,46 +17788,88 @@ HFPA`,
         }
 
         if (artistData.releases.length > 0) {
-          const topRelease = [...artistData.releases]
-            .filter((r) => r.isReleased && r.type.includes("Album"))
-            .sort((a, b) => {
-              const aStreams = a.songIds.reduce(
-                (sum, id) =>
-                  sum +
-                  (artistData.songs.find((s) => s.id === id)?.lastWeekStreams ||
-                    0),
-                0,
-              );
-              const bStreams = b.songIds.reduce(
-                (sum, id) =>
-                  sum +
-                  (artistData.songs.find((s) => s.id === id)?.lastWeekStreams ||
-                    0),
-                0,
-              );
-              return bStreams - aStreams;
-            })[0];
+          const snapshotArtistImg = artistProfile?.image || artistProfile?.imageUrl || getMediaUrl(artistData.artistImages?.[0]) || "";
+          const resolveAlbumSongWeekly = (s: Song) =>
+            (s.lastWeekStreams && s.lastWeekStreams > 0)
+              ? s.lastWeekStreams
+              : (s.actualLastWeekStreams && s.actualLastWeekStreams > 0)
+              ? s.actualLastWeekStreams
+              : (s.dailyStreams?.length
+                  ? s.dailyStreams.slice(-7).reduce((a, b) => a + (b || 0), 0)
+                  : (s.lastDayStreams ? s.lastDayStreams * 7 : 0));
+          const getAlbumSongs = (rel: Release) => {
+            const map = new Map<string, Song>();
+            (rel.songIds || []).forEach((id) => {
+              const s = artistData.songs.find((x) => x.id === id);
+              if (s && !s.isTakenDown) map.set(s.id, s);
+            });
+            artistData.songs.forEach((s) => {
+              if (s.releaseId === rel.id && !s.isTakenDown && !map.has(s.id)) {
+                map.set(s.id, s);
+              }
+            });
+            return Array.from(map.values());
+          };
 
-          if (topRelease) {
-            const topReleaseSongs = topRelease.songIds
-              .map((id) => artistData.songs.find((s) => s.id === id))
-              .filter((s): s is Song => !!s);
-            const weeklyStreams = topReleaseSongs.reduce(
-              (sum, s) => sum + s.lastWeekStreams,
+          const releasedAlbums = [...artistData.releases]
+            .filter(
+              (r) =>
+                r.isReleased &&
+                !r.isTakenDown &&
+                (r.type.includes("Album") || r.type === "EP" || r.type === "Mixtape" || r.type === "Soundtrack" || r.type === "Deluxe" || r.type === "Compilation" || r.type === "Live Album") &&
+                getAlbumSongs(r).length > 0,
+            )
+            .sort((a, b) => {
+              const aStreams = getAlbumSongs(a).reduce((sum, s) => sum + resolveAlbumSongWeekly(s), 0);
+              const bStreams = getAlbumSongs(b).reduce((sum, s) => sum + resolveAlbumSongWeekly(s), 0);
+              return bStreams - aStreams;
+            });
+
+          // Include top album PLUS up to 2 rotating other/older albums so catalog releases also appear on @spotifysnapshot
+          const albumsToPost: Release[] = [];
+          if (releasedAlbums.length > 0) {
+            albumsToPost.push(releasedAlbums[0]);
+            const otherAlbums = releasedAlbums.slice(1);
+            if (otherAlbums.length > 0) {
+              const rotOffset = (newDate.year * 52 + newDate.week) % otherAlbums.length;
+              albumsToPost.push(otherAlbums[rotOffset]);
+              if (otherAlbums.length > 1) {
+                const rotOffset2 = (rotOffset + 1) % otherAlbums.length;
+                albumsToPost.push(otherAlbums[rotOffset2]);
+              }
+            }
+          }
+
+          albumsToPost.forEach((targetRelease, albumIdx) => {
+            const releaseSongs = getAlbumSongs(targetRelease);
+            if (releaseSongs.length === 0) return;
+
+            const weeklyStreams = releaseSongs.reduce(
+              (sum, s) => sum + resolveAlbumSongWeekly(s),
               0,
             );
-            const dailyReleaseStreams = topReleaseSongs.reduce(
-              (sum, s) => sum + (s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round((s.lastWeekStreams || 0) / 7)),
+            const dailyReleaseStreams = releaseSongs.reduce(
+              (sum, s) => sum + (s.lastDayStreams || s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round(resolveAlbumSongWeekly(s) / 7)),
+              0,
+            );
+            const totalReleaseStreams = releaseSongs.reduce(
+              (sum, s) => sum + (s.streams || 0),
               0,
             );
             const displayAlbumStreams = isDailyMode ? dailyReleaseStreams : weeklyStreams;
 
-            if (weeklyStreams > 100000 || (isDailyMode && dailyReleaseStreams > 15000)) {
-              const prevWeeklyStreams = topReleaseSongs.reduce((sum, s) => sum + (s.prevWeekStreams || 0), 0);
-              const prevDailyStreams = topReleaseSongs.reduce((sum, s) => {
-                const prevD = s.dailyStreams && s.dailyStreams.length > 1
+            const qualifies =
+              albumIdx === 0
+                ? weeklyStreams > 10000 || (isDailyMode && dailyReleaseStreams > 1500) || totalReleaseStreams > 50000
+                : weeklyStreams > 3000 || (isDailyMode && dailyReleaseStreams > 450) || totalReleaseStreams > 20000;
+
+            if (qualifies && displayAlbumStreams > 0) {
+              const prevWeeklyStreams = releaseSongs.reduce((sum, s) => sum + (s.prevWeekStreams || 0), 0);
+              const prevDailyStreams = releaseSongs.reduce((sum, s) => {
+                const sDaily = s.lastDayStreams || s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round(resolveAlbumSongWeekly(s) / 7);
+                const prevD = s.prevDayStreams || (s.dailyStreams && s.dailyStreams.length > 1
                   ? s.dailyStreams[s.dailyStreams.length - 2]
-                  : Math.round((s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round(s.lastWeekStreams / 7)) * 0.95);
+                  : Math.round(sDaily * 0.95));
                 return sum + prevD;
               }, 0);
 
@@ -17531,7 +17882,7 @@ HFPA`,
               
               let biggestGainerSong: Song | null = null;
               let biggestGainerPct = -Infinity;
-              topReleaseSongs.forEach(s => {
+              releaseSongs.forEach(s => {
                  const sDaily = s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round((s.lastWeekStreams || 0) / 7);
                  const sPrev = isDailyMode
                    ? (s.dailyStreams && s.dailyStreams.length > 1 ? s.dailyStreams[s.dailyStreams.length - 2] : Math.round(sDaily * 0.95))
@@ -17555,30 +17906,29 @@ HFPA`,
               
               const jsonStr = JSON.stringify({
                 type: isDailyMode ? "album" : "album_weekly",
-                albumName: topRelease.title,
+                albumName: targetRelease.title,
                 artistName: artistProfile?.name || "Unknown",
-                coverArt: topRelease.coverArt,
+                artistImage: snapshotArtistImg,
+                coverArt: targetRelease.coverArt,
                 streams: displayAlbumStreams,
                 dailyStreams: isDailyMode ? displayAlbumStreams : undefined,
                 weeklyStreams: !isDailyMode ? displayAlbumStreams : undefined,
                 isDaily: isDailyMode,
-                totalStreams: topReleaseSongs.reduce(
-                  (sum, s) => sum + s.streams,
-                  0,
-                ),
-                tracks: topReleaseSongs.map((s) => {
-                  const sDaily = s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round((s.lastWeekStreams || 0) / 7);
+                totalStreams: totalReleaseStreams,
+                tracks: releaseSongs.map((s) => {
+                  const sWeekly = resolveAlbumSongWeekly(s);
+                  const sDaily = s.lastDayStreams || s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round(sWeekly / 7);
                   const sPrev = isDailyMode
-                    ? (s.dailyStreams && s.dailyStreams.length > 1 ? s.dailyStreams[s.dailyStreams.length - 2] : Math.round(sDaily * 0.95))
+                    ? (s.prevDayStreams || (s.dailyStreams && s.dailyStreams.length > 1 ? s.dailyStreams[s.dailyStreams.length - 2] : Math.round(sDaily * 0.95)))
                     : (s.prevWeekStreams || 0);
-                  const sCurr = isDailyMode ? sDaily : (s.lastWeekStreams || 0);
+                  const sCurr = isDailyMode ? sDaily : sWeekly;
                   const diff = sCurr - sPrev;
                   let pct = 0;
                   if (sPrev > 0) pct = (diff / sPrev) * 100;
                   return {
                     title: s.title,
-                    streams: s.streams,
-                    weekly: s.lastWeekStreams,
+                    streams: s.streams || 0,
+                    weekly: sWeekly,
                     dailyStreams: sDaily,
                     changeVal: diff,
                     changePct: pct
@@ -17588,13 +17938,13 @@ HFPA`,
               });
               snapshotCandidates.push({
                 artistId,
-                streams: displayAlbumStreams,
+                streams: albumIdx > 0 ? Math.max(displayAlbumStreams, 999999999 - albumIdx) : displayAlbumStreams,
                 post: {
                   id: crypto.randomUUID(),
                   authorId: "spotifysnapshot",
                   content: isDailyMode
-                    ? `"${topRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayAlbumStreams)} streams on Greenify yesterday${percentChangeStr}.${gainerText}`
-                    : `"${topRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayAlbumStreams)} streams on Greenify this week${percentChangeStr}.${gainerText}`,
+                    ? `"${targetRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayAlbumStreams)} streams on Greenify yesterday${percentChangeStr}.${gainerText}`
+                    : `"${targetRelease.title}" by ${artistProfile?.name} received ${formatNumber(displayAlbumStreams)} streams on Greenify this week${percentChangeStr}.${gainerText}`,
                   image: `snapshot:${jsonStr}`,
                   likes: Math.floor(Math.random() * 20000) + 5000,
                   retweets: Math.floor(Math.random() * 5000) + 1000,
@@ -17603,7 +17953,7 @@ HFPA`,
                 },
               });
             }
-          }
+          });
 
           // Popular tracks crossover
           const popularTracks = [...artistData.songs]
@@ -17622,6 +17972,8 @@ HFPA`,
             const jsonStr = JSON.stringify({
               type: "popular_tracks",
               artistName: artistProfile?.name || "Unknown",
+              artistImage: snapshotArtistImg,
+              coverArt: popularTracks[0].coverArt,
               isDaily: isDailyMode,
               tracks: popularTracks.map((s) => ({
                 title: s.title,
@@ -17703,7 +18055,7 @@ ${isDailyMode ? 'Daily' : 'Weekly'} streams:
           }
       }
       
-      // Add top 2 Snapshot posts per artist
+      // Add top 5 Snapshot posts per artist (so top album + rotating older albums + song/popular snapshots all post)
       const artistSnapshots: Record<string, any[]> = {};
       snapshotCandidates.forEach((candidate) => {
          if (!artistSnapshots[candidate.artistId]) {
@@ -17719,7 +18071,7 @@ ${isDailyMode ? 'Daily' : 'Weekly'} streams:
              (b.sales || 0) * 150 -
              ((a.streams || 0) + (a.sales || 0) * 150),
          );
-         artistSnapshots[artistId].slice(0, 2).forEach((candidate) => {
+         artistSnapshots[artistId].slice(0, 5).forEach((candidate) => {
            if (updatedArtistsData[candidate.artistId]) {
              updatedArtistsData[candidate.artistId].xPosts.unshift(candidate.post);
            }
@@ -23497,6 +23849,16 @@ The Tonight Show Team`;
         ? allCustomLabels.find((l) => l.id === contract.labelId)
         : LABELS.find((l) => l.id === contract.labelId);
 
+      const currentAbsWeek = state.date.year * 52 + state.date.week;
+      if (
+        !contract.isCustom &&
+        label &&
+        (label as Label).contractType === "petty" &&
+        (activeData.pettyLabelCooldowns?.[label.id] || 0) > currentAbsWeek
+      ) {
+        return state;
+      }
+
       const artist = allPlayerArtistsAndGroups.find(
         (a) => a.id === contract.artistId,
       );
@@ -23546,9 +23908,14 @@ The Tonight Show Team`;
       }
 
       const label = LABELS.find((l) => l.id === activeData.contract!.labelId);
+      const currentAbsWeek = state.date.year * 52 + state.date.week;
       if (label && label.contractType === "petty") {
         const fine = Math.floor(Math.random() * 750001) + 250000;
         activeData.money -= fine;
+        activeData.pettyLabelCooldowns = {
+          ...(activeData.pettyLabelCooldowns || {}),
+          [label.id]: currentAbsWeek + 104,
+        };
 
         const takenDownReleaseIds = new Set<string>();
         const takenDownSongIds = new Set<string>();
@@ -23581,7 +23948,7 @@ The Tonight Show Team`;
 
 We've processed your departure from the label. As per our agreement, a fine of $${formatNumber(fine)} has been deducted from your account.
 
-Furthermore, all projects released under our name have been removed from streaming services and digital storefronts.
+Furthermore, all projects released under our name have been removed from streaming services and digital storefronts, and you will not be eligible to re-sign with ${label.name} for 2 years.
 
 We wish you the best in your future endeavors.
 
@@ -23600,11 +23967,13 @@ We wish you the best in your future endeavors.
         ...allCustomLabelsEnd,
       ]);
       if (breachEndInfo) {
-        queuePendingLawsuit(activeData, state.date.year * 52 + state.date.week, {
+        queuePendingLawsuit(activeData, currentAbsWeek, {
           eventType: "contract_breach",
           plaintiff: breachEndInfo.labelName,
           amount: breachEndInfo.amount,
-          reason: `${breachEndInfo.labelName} filed a breach-of-contract lawsuit for $${breachEndInfo.amount.toLocaleString()} (revenue generated under their label plus 10%) after leaving the label without completing contract terms.`,
+          reason: breachEndInfo.nothingReleased
+            ? `${breachEndInfo.labelName} filed a breach-of-contract lawsuit for $${breachEndInfo.amount.toLocaleString()} after leaving the label without releasing any music under their deal.`
+            : `${breachEndInfo.labelName} filed a breach-of-contract lawsuit for $${breachEndInfo.amount.toLocaleString()} (revenue generated under their label plus 10%) after leaving the label without completing contract terms.`,
           shortReason: "over unfulfilled record deal terms",
           eventDate: state.date,
           dedupeKey: `contract_breach_${activeData.contract!.labelId}_${activeData.contract!.startDate.year}_${activeData.contract!.startDate.week}`,
@@ -26130,6 +26499,30 @@ We saw your recent endorsement and would love for you to perform at our upcoming
         if (!prevBeefs.includes(targetId)) {
           updatedData.pastBeefs = [...prevBeefs, targetId];
         }
+
+        const beefArtistProfile =
+          state.soloArtist?.id === state.activeArtistId
+            ? state.soloArtist
+            : state.group?.id === state.activeArtistId
+              ? state.group
+              : state.group?.members.find((m) => m.id === state.activeArtistId) ||
+                state.extraPlayableArtists?.find((a) => a.id === state.activeArtistId) ||
+                state.soloArtist ||
+                state.group;
+        const beefAllTimePost = buildDionBeefAllTimePost({
+          artistProfile: beefArtistProfile,
+          artistData: updatedData,
+          targetArtistName: targetId,
+          npcs: state.npcs || [],
+          npcImages: state.npcImages,
+          chartHistory: state.chartHistory,
+          date: state.date,
+        });
+        if (beefAllTimePost) {
+          updatedData.dionStatsLastBeefAllTimeKey = `${targetId.toLowerCase()}_${state.date.year * 52 + state.date.week}`;
+          updatedData.xUsers = ensureDionStatsUser(updatedData.xUsers || []);
+          updatedData.xPosts = [beefAllTimePost, ...(updatedData.xPosts || [])];
+        }
       }
 
       if (adBudgetToDeduct > 0) {
@@ -28139,17 +28532,47 @@ Let us know if you accept.`,
         spotifyPlaylists: mergedPlaylists,
         difficultyMode: action.payload.difficultyMode || "normal",
       };
+      const customNamesLower = new Set(
+        Object.values(newState.npcNameOverrides || {})
+          .map((v: any) => (typeof v === "string" ? v.trim().toLowerCase() : ""))
+          .filter(Boolean),
+      );
+      const safeRemapNpcName = (val?: string): string => {
+        if (!val || typeof val !== "string") return val || "";
+        const trimmed = val.trim();
+        if (customNamesLower.has(trimmed.toLowerCase())) return val;
+        const parts = trimmed.split(
+          /(\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*)/i,
+        );
+        if (parts.length > 1) {
+          return parts
+            .map((part, idx) => {
+              if (idx % 2 === 1) return part;
+              const pTrim = part.trim();
+              if (customNamesLower.has(pTrim.toLowerCase())) return part;
+              return remapNpcArtistName(part);
+            })
+            .join("");
+        }
+        return remapNpcArtistName(val);
+      };
+
+      setRuntimeNpcOverrides(newState.npcNameOverrides, newState.npcImages);
+
       if (newState.npcImages) {
         const cleanedNpcImages: Record<string, string> = {};
         Object.entries(newState.npcImages).forEach(([k, v]) => {
-          const mappedKey = remapNpcArtistName(k);
-          cleanedNpcImages[mappedKey] = isBrokenOrGenericCover(v as string) ? getArtistColorAvatar(mappedKey) : (v as string);
+          const mappedKey = safeRemapNpcName(k);
+          cleanedNpcImages[mappedKey] = isBrokenOrGenericCover(v as string)
+            ? getArtistColorAvatar(mappedKey)
+            : (v as string);
         });
         newState.npcImages = cleanedNpcImages;
+        setRuntimeNpcOverrides(newState.npcNameOverrides, newState.npcImages);
       }
       if (newState.npcs) {
         newState.npcs = newState.npcs.map((npc: any) => {
-           const mappedArtist = remapNpcArtistName(npc.artist);
+           const mappedArtist = safeRemapNpcName(npc.artist);
            const updatedNpc = mappedArtist !== npc.artist ? { ...npc, artist: mappedArtist } : npc;
            if (isBrokenOrGenericCover(updatedNpc.coverArt)) {
                const baseArtist = updatedNpc.artist.split(/ feat\.? | featuring | & |, | x | X /i)[0].trim();
@@ -28161,7 +28584,7 @@ Let us know if you accept.`,
       
       if (newState.npcAlbums) {
         newState.npcAlbums = newState.npcAlbums.map((album: any) => {
-           const mappedArtist = remapNpcArtistName(album.artist);
+           const mappedArtist = safeRemapNpcName(album.artist);
            const updatedAlbum = mappedArtist !== album.artist ? { ...album, artist: mappedArtist } : album;
            if (isBrokenOrGenericCover(updatedAlbum.coverArt)) {
                const baseArtist = updatedAlbum.artist.split(/ feat\.? | featuring | & |, | x | X /i)[0].trim();
@@ -28175,7 +28598,7 @@ Let us know if you accept.`,
         Array.isArray(entries)
           ? entries.map((entry: any) =>
               entry && !entry.isPlayerSong && !entry.isPlayerAlbum && entry.artist
-                ? { ...entry, artist: remapNpcArtistName(entry.artist) }
+                ? { ...entry, artist: safeRemapNpcName(entry.artist) }
                 : entry
             )
           : entries;
@@ -30444,7 +30867,9 @@ ${npcArtistName}`,
           eventType: "contract_breach",
           plaintiff: breachIndInfo.labelName,
           amount: breachIndInfo.amount,
-          reason: `${breachIndInfo.labelName} filed a breach-of-contract lawsuit for $${breachIndInfo.amount.toLocaleString()} (revenue generated under their label plus 10%) after your contract ended without completing contract terms.`,
+          reason: breachIndInfo.nothingReleased
+            ? `${breachIndInfo.labelName} filed a breach-of-contract lawsuit for $${breachIndInfo.amount.toLocaleString()} after your contract ended with no music released under their label.`
+            : `${breachIndInfo.labelName} filed a breach-of-contract lawsuit for $${breachIndInfo.amount.toLocaleString()} (revenue generated under their label plus 10%) after your contract ended without completing contract terms.`,
           shortReason: "over unfulfilled record deal terms",
           eventDate: state.date,
           dedupeKey: `contract_breach_${artistData.contract.labelId}_${artistData.contract.startDate.year}_${artistData.contract.startDate.week}`,
@@ -31790,6 +32215,11 @@ ${npcArtistName}`,
       const artistProfile = getCurrentArtistProfile();
       if (!artistProfile) return state;
 
+      const currentAbsWeek = state.date.year * 52 + state.date.week;
+      if ((activeData.brandOnePostCooldownUntilAbsWeek || 0) > currentAbsWeek) {
+        return state;
+      }
+
       const { brandName, payout, logoUrl } = action.payload;
       const artistAvatar = artistProfile.image || activeData.avatarUrl || getArtistColorAvatar(artistProfile.name);
 
@@ -31813,6 +32243,7 @@ ${npcArtistName}`,
             ...activeData,
             money: activeData.money + payout,
             hype: Math.min(getHypeCap(activeData), activeData.hype + 5),
+            brandOnePostCooldownUntilAbsWeek: currentAbsWeek + 20,
             xPosts: [popBasePost, ...(activeData.xPosts || [])],
           },
         },
@@ -32541,51 +32972,175 @@ ${npcArtistName}`,
     }
     case "UPDATE_NPC_COVER": {
       const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
-      if (!canUsePlus(activeData)) return state;
+      if (!canUseLite(activeData)) return state;
       const { artistName, newCover } = action.payload;
-      const npcImages = { ...(state.npcImages || {}), [artistName]: newCover };
-
-      const mapChartEntries = (entries: ChartEntry[]) =>
-        entries.map((entry) =>
-          entry.artist === artistName && !entry.isPlayerSong
-            ? { ...entry, coverArt: newCover }
-            : entry,
-        );
-
-      const mapAlbumChartEntries = (entries: AlbumChartEntry[]) =>
-        entries.map((entry) =>
-          entry.artist === artistName && !entry.isPlayerAlbum
-            ? { ...entry, coverArt: newCover }
-            : entry,
-        );
-
-      return {
-        ...state,
-        npcImages,
-        npcs: state.npcs.map((npc) =>
-          npc.artist === artistName ? { ...npc, coverArt: newCover } : npc,
-        ),
-        npcAlbums: state.npcAlbums.map((album) =>
-          album.artist === artistName
-            ? { ...album, coverArt: newCover }
-            : album,
-        ),
-        billboardHot100: mapChartEntries(state.billboardHot100),
-        spotifyGlobal: mapChartEntries(state.spotifyGlobal),
-        spotifyUS: mapChartEntries(state.spotifyUS || []), 
-        spotifyCanada: mapChartEntries(state.spotifyCanada || []),
-        spotifyUK: mapChartEntries(state.spotifyUK || []),
-        spotifyLatin: mapChartEntries(state.spotifyLatin || []),
-        spotifyAsia: mapChartEntries(state.spotifyAsia || []),
-        spotifyAfrica: mapChartEntries(state.spotifyAfrica || []),
-        hotPopSongs: mapChartEntries(state.hotPopSongs || []),
-        hotRapRnb: mapChartEntries(state.hotRapRnb || []),
-        electronicChart: mapChartEntries(state.electronicChart || []),
-        countryChart: mapChartEntries(state.countryChart || []),
-        billboardTopAlbums: mapAlbumChartEntries(
-          state.billboardTopAlbums || [],
-        ),
+      const canonicalName = resolveCanonicalNpcName(artistName);
+      const displayName = getNpcDisplayName(canonicalName);
+      const nextImages: Record<string, string> = {
+        ...(state.npcImages || {}),
+        [artistName]: newCover,
+        [canonicalName]: newCover,
+        [displayName]: newCover,
       };
+      const refreshedSet = new Set([
+        artistName.trim().toLowerCase(),
+        canonicalName.trim().toLowerCase(),
+        displayName.trim().toLowerCase(),
+      ]);
+      return applyNpcOverridesToGameState(
+        state,
+        new Map(),
+        nextImages,
+        state.npcNameOverrides || {},
+        refreshedSet,
+      );
+    }
+    case "RENAME_NPC_ARTIST": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUseLite(activeData)) return state;
+      const trimmedOld = (action.payload.oldName || "").trim();
+      const trimmedNew = (action.payload.newName || "").trim();
+      if (!trimmedOld || !trimmedNew || trimmedOld === trimmedNew) return state;
+
+      const canonical = resolveCanonicalNpcName(trimmedOld);
+      const prevCustom = state.npcNameOverrides?.[canonical];
+      const nextOverrides = { ...(state.npcNameOverrides || {}) };
+      if (trimmedNew === canonical) {
+        delete nextOverrides[canonical];
+      } else {
+        nextOverrides[canonical] = trimmedNew;
+      }
+
+      const nextImages = { ...(state.npcImages || {}) };
+      const existingImg =
+        nextImages[trimmedOld] ||
+        (prevCustom ? nextImages[prevCustom] : undefined) ||
+        nextImages[canonical];
+      if (existingImg) {
+        nextImages[canonical] = existingImg;
+        nextImages[trimmedNew] = existingImg;
+        if (prevCustom && prevCustom !== trimmedNew && prevCustom !== canonical) {
+          delete nextImages[prevCustom];
+        }
+      }
+
+      const oldToNewMap = new Map<string, string>();
+      oldToNewMap.set(trimmedOld, trimmedNew);
+      if (prevCustom && prevCustom !== trimmedNew) oldToNewMap.set(prevCustom, trimmedNew);
+      if (canonical !== trimmedNew) oldToNewMap.set(canonical, trimmedNew);
+
+      return applyNpcOverridesToGameState(state, oldToNewMap, nextImages, nextOverrides);
+    }
+    case "RESET_NPC_ARTIST_OVERRIDE": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUseLite(activeData)) return state;
+      const canonical = resolveCanonicalNpcName(action.payload.canonicalName);
+      const prevCustom = state.npcNameOverrides?.[canonical];
+      const nextOverrides = { ...(state.npcNameOverrides || {}) };
+      delete nextOverrides[canonical];
+
+      const nextImages = { ...(state.npcImages || {}) };
+      delete nextImages[canonical];
+      if (prevCustom) delete nextImages[prevCustom];
+
+      const oldToNewMap = new Map<string, string>();
+      if (prevCustom && prevCustom !== canonical) {
+        oldToNewMap.set(prevCustom, canonical);
+      }
+
+      const refreshedSet = new Set<string>([canonical.toLowerCase()]);
+      if (prevCustom) refreshedSet.add(prevCustom.toLowerCase());
+
+      return applyNpcOverridesToGameState(
+        state,
+        oldToNewMap,
+        nextImages,
+        nextOverrides,
+        refreshedSet,
+      );
+    }
+    case "IMPORT_NPC_PACK": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUseLite(activeData)) return state;
+      const {
+        nameOverrides = {},
+        images = {},
+        replaceExisting = false,
+      } = action.payload;
+
+      const prevOverrides = state.npcNameOverrides || {};
+      const nextOverrides: Record<string, string> = replaceExisting ? {} : { ...prevOverrides };
+      const oldToNewMap = new Map<string, string>();
+
+      if (replaceExisting) {
+        Object.entries(prevOverrides).forEach(([canon, oldCustom]) => {
+          if (oldCustom && oldCustom !== canon) {
+            oldToNewMap.set(oldCustom, canon);
+          }
+        });
+      }
+
+      Object.entries(nameOverrides).forEach(([rawKey, rawNew]) => {
+        if (typeof rawNew !== "string") return;
+        const canonical = resolveCanonicalNpcName(rawKey);
+        const trimmedNew = rawNew.trim();
+        const prevName = prevOverrides[canonical] || canonical;
+        if (!trimmedNew || trimmedNew === canonical) {
+          delete nextOverrides[canonical];
+          if (prevName !== canonical) oldToNewMap.set(prevName, canonical);
+        } else {
+          nextOverrides[canonical] = trimmedNew;
+          if (prevName !== trimmedNew) oldToNewMap.set(prevName, trimmedNew);
+          if (canonical !== trimmedNew) oldToNewMap.set(canonical, trimmedNew);
+        }
+      });
+
+      const prevImages = state.npcImages || {};
+      const nextImages: Record<string, string> = replaceExisting ? {} : { ...prevImages };
+      const refreshedSet = new Set<string>();
+
+      if (replaceExisting) {
+        Object.keys(prevImages).forEach((k) => refreshedSet.add(k.toLowerCase()));
+      }
+
+      Object.entries(images).forEach(([rawKey, rawUrl]) => {
+        if (typeof rawUrl !== "string" || !rawUrl.trim()) return;
+        const url = rawUrl.trim();
+        const canonical = resolveCanonicalNpcName(rawKey);
+        const display = nextOverrides[canonical] || canonical;
+        nextImages[canonical] = url;
+        nextImages[display] = url;
+        refreshedSet.add(canonical.toLowerCase());
+        refreshedSet.add(display.toLowerCase());
+      });
+
+      return applyNpcOverridesToGameState(
+        state,
+        oldToNewMap,
+        nextImages,
+        nextOverrides,
+        refreshedSet,
+      );
+    }
+    case "RESET_ALL_NPC_OVERRIDES": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUseLite(activeData)) return state;
+      const prevOverrides = state.npcNameOverrides || {};
+      const oldToNewMap = new Map<string, string>();
+      const refreshedSet = new Set<string>();
+
+      Object.entries(prevOverrides).forEach(([canonical, custom]) => {
+        if (custom && custom !== canonical) {
+          oldToNewMap.set(custom, canonical);
+          refreshedSet.add(custom.toLowerCase());
+        }
+        refreshedSet.add(canonical.toLowerCase());
+      });
+      Object.keys(state.npcImages || {}).forEach((k) => {
+        refreshedSet.add(k.toLowerCase());
+      });
+
+      return applyNpcOverridesToGameState(state, oldToNewMap, {}, {}, refreshedSet);
     }
     case "ADD_CUSTOM_NPC": {
       const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
@@ -34741,11 +35296,263 @@ ${npcArtistName}`,
         ...state,
         disableLoadingScreens: !state.disableLoadingScreens,
       };
-    case "TOGGLE_SPOTIFY_SNAPSHOT_STYLE":
+    case "TOGGLE_SPOTIFY_SNAPSHOT_STYLE": {
+      const nextStyle = action.payload;
+      if (!state.activeArtistId || !state.artistsData[state.activeArtistId]) {
+        return {
+          ...state,
+          spotifySnapshotStyle: nextStyle,
+        };
+      }
+
+      const activeId = state.activeArtistId;
+      const activeData = state.artistsData[activeId];
+      const artistProfile =
+        state.soloArtist?.id === activeId
+          ? state.soloArtist
+          : state.group?.id === activeId
+            ? state.group
+            : state.group?.members.find((m) => m.id === activeId) ||
+              state.extraPlayableArtists?.find((a) => a.id === activeId) ||
+              state.soloArtist ||
+              state.group;
+
+      const isDailyMode = state.spotifySnapshotTimeframe === "daily" || state.timeMode === "daily";
+      const artistImgUrl = artistProfile?.image || artistProfile?.imageUrl || getMediaUrl(activeData.artistImages?.[0]) || "";
+      const newSnapshotPosts: XPost[] = [];
+
+      const resolveRelSongWeekly = (s: Song) =>
+        (s.lastWeekStreams && s.lastWeekStreams > 0)
+          ? s.lastWeekStreams
+          : (s.actualLastWeekStreams && s.actualLastWeekStreams > 0)
+          ? s.actualLastWeekStreams
+          : (s.dailyStreams?.length
+              ? s.dailyStreams.slice(-7).reduce((a, b) => a + (b || 0), 0)
+              : (s.lastDayStreams ? s.lastDayStreams * 7 : 0));
+
+      const getRelSongs = (rel: Release) => {
+        const songMap = new Map<string, Song>();
+        (rel.songIds || []).forEach((id) => {
+          const found = activeData.songs.find((s) => s.id === id);
+          if (found && !found.isTakenDown) songMap.set(found.id, found);
+        });
+        (activeData.songs || []).forEach((s) => {
+          if (s.releaseId === rel.id && !s.isTakenDown && !songMap.has(s.id)) {
+            songMap.set(s.id, s);
+          }
+        });
+        return Array.from(songMap.values());
+      };
+
+      const releasedAlbums = [...(activeData.releases || [])]
+        .filter((r) => {
+          if (
+            !r.isReleased ||
+            r.isTakenDown ||
+            !(r.type.includes("Album") || r.type === "EP" || r.type === "Mixtape" || r.type === "Soundtrack" || r.type === "Deluxe" || r.type === "Compilation" || r.type === "Live Album")
+          ) {
+            return false;
+          }
+          const songs = getRelSongs(r);
+          if (songs.length === 0) return false;
+          const relWeekly = songs.reduce((sum, s) => sum + resolveRelSongWeekly(s), 0);
+          const relDaily = songs.reduce(
+            (sum, s) => sum + (s.lastDayStreams || s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round(resolveRelSongWeekly(s) / 7)),
+            0,
+          );
+          return (isDailyMode ? relDaily : relWeekly) > 0;
+        })
+        .sort((a, b) => {
+          const aS = getRelSongs(a).reduce((sum, s) => sum + resolveRelSongWeekly(s), 0);
+          const bS = getRelSongs(b).reduce((sum, s) => sum + resolveRelSongWeekly(s), 0);
+          return bS - aS;
+        });
+
+      const targetAlbums: Release[] = [];
+      if (releasedAlbums.length > 0) {
+        targetAlbums.push(releasedAlbums[0]);
+        if (releasedAlbums.length > 1) {
+          const otherAlbums = releasedAlbums.slice(1);
+          const rotIdx = (state.date.year * 52 + state.date.week + (state.date.day || 0)) % otherAlbums.length;
+          targetAlbums.push(otherAlbums[rotIdx]);
+        }
+      }
+
+      targetAlbums.forEach((rel) => {
+        const relSongs = getRelSongs(rel);
+        if (relSongs.length === 0) return;
+        const weeklyStreams = relSongs.reduce((sum, s) => sum + resolveRelSongWeekly(s), 0);
+        const dailyStreams = relSongs.reduce(
+          (sum, s) => sum + (s.lastDayStreams || s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round(resolveRelSongWeekly(s) / 7)),
+          0,
+        );
+        const displayStreams = isDailyMode ? dailyStreams : weeklyStreams;
+        if (displayStreams <= 0) return;
+        const totalStreams = relSongs.reduce((sum, s) => sum + (s.streams || 0), 0);
+        const prevStreams = relSongs.reduce((sum, s) => {
+          if (isDailyMode) {
+            const sD = s.lastDayStreams || s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round(resolveRelSongWeekly(s) / 7);
+            return sum + (s.prevDayStreams || (s.dailyStreams && s.dailyStreams.length > 1 ? s.dailyStreams[s.dailyStreams.length - 2] : Math.round(sD * 0.95)));
+          }
+          return sum + (s.prevWeekStreams || 0);
+        }, 0);
+        const pct = prevStreams > 0 ? ((displayStreams - prevStreams) / prevStreams) * 100 : 0;
+        const pctStr = prevStreams > 0 ? ` [${pct > 0 ? "+" : ""}${pct.toFixed(2)}%]` : "";
+
+        const jsonStr = JSON.stringify({
+          type: isDailyMode ? "album" : "album_weekly",
+          albumName: rel.title,
+          artistName: artistProfile?.name || "Unknown",
+          artistImage: artistImgUrl,
+          coverArt: rel.coverArt,
+          streams: displayStreams,
+          dailyStreams: isDailyMode ? dailyStreams : undefined,
+          weeklyStreams: !isDailyMode ? weeklyStreams : undefined,
+          isDaily: isDailyMode,
+          totalStreams,
+          style: nextStyle,
+          tracks: relSongs.map((s) => {
+            const sWeekly = resolveRelSongWeekly(s);
+            const sDaily = s.lastDayStreams || s.dailyStreams?.[s.dailyStreams.length - 1] || Math.round(sWeekly / 7);
+            const sPrev = isDailyMode
+              ? (s.prevDayStreams || (s.dailyStreams && s.dailyStreams.length > 1 ? s.dailyStreams[s.dailyStreams.length - 2] : Math.round(sDaily * 0.95)))
+              : (s.prevWeekStreams || 0);
+            const sCurr = isDailyMode ? sDaily : sWeekly;
+            const diff = sCurr - sPrev;
+            const sPct = sPrev > 0 ? (diff / sPrev) * 100 : 0;
+            return {
+              title: s.title,
+              streams: s.streams || 0,
+              weekly: sWeekly,
+              dailyStreams: sDaily,
+              changeVal: diff,
+              changePct: sPct,
+            };
+          }),
+          date: state.date,
+        });
+
+        newSnapshotPosts.push({
+          id: crypto.randomUUID(),
+          authorId: "spotifysnapshot",
+          content: isDailyMode
+            ? `"${rel.title}" by ${artistProfile?.name || "Artist"} received ${formatNumber(displayStreams)} streams on Greenify yesterday${pctStr}.`
+            : `"${rel.title}" by ${artistProfile?.name || "Artist"} received ${formatNumber(displayStreams)} streams on Greenify this week${pctStr}.`,
+          image: `snapshot:${jsonStr}`,
+          likes: Math.floor(Math.random() * 25000) + 5000,
+          retweets: Math.floor(Math.random() * 5000) + 1000,
+          views: Math.floor(Math.random() * 500000) + 100000,
+          date: state.date,
+        });
+      });
+
+      if (newSnapshotPosts.length === 0) {
+        const releasedSongs = [...(activeData.songs || [])]
+          .filter((s) => s.isReleased && !s.isTakenDown)
+          .sort((a, b) => (b.lastWeekStreams || 0) - (a.lastWeekStreams || 0));
+        if (releasedSongs.length > 0) {
+          const topSong = releasedSongs[0];
+          const sDaily = topSong.dailyStreams?.[topSong.dailyStreams.length - 1] || Math.round((topSong.lastWeekStreams || 0) / 7);
+          const sCurr = isDailyMode ? sDaily : (topSong.lastWeekStreams || 0);
+          const sPrev = isDailyMode
+            ? (topSong.dailyStreams && topSong.dailyStreams.length > 1 ? topSong.dailyStreams[topSong.dailyStreams.length - 2] : Math.round(sDaily * 0.95))
+            : (topSong.prevWeekStreams || 0);
+          const diff = sCurr - sPrev;
+          const pct = sPrev > 0 ? (diff / sPrev) * 100 : 0;
+
+          const jsonStr = JSON.stringify({
+            type: "song",
+            songName: topSong.title,
+            artistName: artistProfile?.name || "Unknown",
+            artistImage: artistImgUrl,
+            coverArt: topSong.coverArt,
+            streams: sCurr,
+            totalStreams: topSong.streams || 0,
+            dailyStreams: topSong.dailyStreams || [sDaily, sDaily, sDaily, sDaily, sDaily, sDaily, sDaily],
+            changeVal: diff,
+            changePct: pct,
+            isDaily: isDailyMode,
+            style: nextStyle,
+            tracks: [{
+              title: topSong.title,
+              dailyStreams: sDaily,
+              weekly: topSong.lastWeekStreams || 0,
+              streams: topSong.streams || 0,
+              totalStreams: topSong.streams || 0,
+              changeVal: diff,
+              changePct: pct,
+            }],
+            date: state.date,
+          });
+
+          newSnapshotPosts.push({
+            id: crypto.randomUUID(),
+            authorId: "spotifysnapshot",
+            content: isDailyMode
+              ? `📊 "${topSong.title}" by ${artistProfile?.name || "Artist"} received ${formatNumber(sCurr)} streams on Greenify yesterday.`
+              : `📊 "${topSong.title}" by ${artistProfile?.name || "Artist"} received ${formatNumber(sCurr)} streams on Greenify this week.`,
+            image: `snapshot:${jsonStr}`,
+            likes: Math.floor(Math.random() * 20000) + 4000,
+            retweets: Math.floor(Math.random() * 4000) + 800,
+            views: Math.floor(Math.random() * 400000) + 80000,
+            date: state.date,
+          });
+        }
+      }
+
+      const existingSnapshotPostKeys = new Set(
+        (activeData.xPosts || [])
+          .filter((p) => p.authorId === "spotifysnapshot" && p.image?.startsWith("snapshot:"))
+          .map((p) => {
+            try {
+              const parsed = JSON.parse(p.image!.replace("snapshot:", ""));
+              return `${parsed.albumName || parsed.songName || ""}_${parsed.style || ""}_${p.date?.year}_${p.date?.week}_${p.date?.day || 0}`;
+            } catch {
+              return "";
+            }
+          }),
+      );
+
+      const postsToAdd = newSnapshotPosts.filter((p) => {
+        try {
+          const parsed = JSON.parse(p.image!.replace("snapshot:", ""));
+          const key = `${parsed.albumName || parsed.songName || ""}_${parsed.style || ""}_${p.date?.year}_${p.date?.week}_${p.date?.day || 0}`;
+          return !existingSnapshotPostKeys.has(key);
+        } catch {
+          return true;
+        }
+      });
+
+      const hasSnapshotUser = (activeData.xUsers || []).some((u) => u.id === "spotifysnapshot");
+      const updatedXUsers = hasSnapshotUser
+        ? activeData.xUsers
+        : [
+            ...(activeData.xUsers || []),
+            {
+              id: "spotifysnapshot",
+              name: "Greenify Snapshot",
+              username: "SnapshotGreenify",
+              avatar: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#18181b"/><path d="M45.5 41.2c-.6 1-1.9 1.3-2.9.7-7.9-4.8-17.8-5.9-29.5-3.2-1.1.3-2.2-.4-2.5-1.5-.3-1.1.4-2.2 1.5-2.5 12.8-2.9 23.8-1.7 32.7 3.7 1 .6 1.3 1.9.7 2.8zm3.6-8.1c-.8 1.2-2.4 1.6-3.6.8-9-5.5-22.8-7.1-33.4-3.9-1.4.4-2.8-.4-3.2-1.7-.4-1.4.4-2.8 1.7-3.2 12.2-3.7 27.4-1.9 37.8 4.4 1.1.8 1.5 2.4.7 3.6zm.3-8.4c-10.8-6.4-28.7-7-39-3.9-1.6.5-3.4-.4-3.9-2.1-.5-1.6.4-3.4 2.1-3.9 11.9-3.6 31.6-2.9 44 4.5 1.5.9 2 2.8 1.1 4.3-.9 1.4-2.8 1.9-4.3 1.1z" fill="#1DB954"/></svg>'),
+              isVerified: true,
+              bio: "Real-time Greenify numbers for your favorite artists.",
+              followersCount: 1100000,
+              followingCount: 0,
+            } as XUser,
+          ];
+
       return {
         ...state,
-        spotifySnapshotStyle: action.payload,
+        spotifySnapshotStyle: nextStyle,
+        artistsData: {
+          ...state.artistsData,
+          [activeId]: {
+            ...activeData,
+            xUsers: updatedXUsers,
+            xPosts: [...postsToAdd, ...(activeData.xPosts || [])],
+          },
+        },
       };
+    }
     case "SET_SPOTIFY_SNAPSHOT_TIMEFRAME":
     case "TOGGLE_SPOTIFY_SNAPSHOT_TIMEFRAME": {
       const nextTimeframe =
@@ -37618,6 +38425,10 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingMessage, setLoadingMessage] = useState("Loading Game...");
   const { user, isLoading: isAuthLoading } = useFirebase();
+
+  useEffect(() => {
+    setRuntimeNpcOverrides(gameState.npcNameOverrides, gameState.npcImages);
+  }, [gameState.npcNameOverrides, gameState.npcImages]);
 
   // Effect for loading game state
   useEffect(() => {

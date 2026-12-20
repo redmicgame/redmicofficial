@@ -8,7 +8,7 @@ import HeartIcon from './icons/HeartIcon';
 import CommentIcon from './icons/CommentIcon';
 import HomeIcon from './icons/HomeIcon';
 import { InstagramPost, InstagramReel, InstagramStory } from '../types';
-import { NPC_ARTIST_NAMES, getArtistImage } from '../constants';
+import { NPC_ARTIST_NAMES, getArtistImage, getNpcDisplayName } from '../constants';
 import InstagramChannelView from './InstagramChannelView';
 
 const VerifiedBadge = () => (
@@ -629,7 +629,7 @@ const InstagramView: React.FC = () => {
                                 } else if (currentTab === 'following') {
                                     targetList = userFollowingList;
                                 } else {
-                                    targetList = NPC_ARTIST_NAMES;
+                                    targetList = NPC_ARTIST_NAMES.map(name => getNpcDisplayName(name));
                                 }
 
                                 if (searchQuery.trim()) {

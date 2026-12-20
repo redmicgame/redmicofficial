@@ -3554,14 +3554,84 @@ Object.entries(NPC_ERAS).forEach(([name, data]) => {
   }
 });
 
+let runtimeNpcNameOverrides: Record<string, string> = {};
+let runtimeNpcNameReverseMap: Record<string, string> = {};
+let runtimeNpcImageOverrides: Record<string, string> = {};
+
+export function setRuntimeNpcOverrides(
+  nameOverrides?: Record<string, string>,
+  imageOverrides?: Record<string, string>,
+): void {
+  runtimeNpcNameOverrides = { ...(nameOverrides || {}) };
+  runtimeNpcNameReverseMap = {};
+  Object.entries(runtimeNpcNameOverrides).forEach(([canonical, custom]) => {
+    if (canonical && typeof custom === "string" && custom.trim()) {
+      runtimeNpcNameReverseMap[custom.trim().toLowerCase()] = canonical;
+    }
+  });
+  runtimeNpcImageOverrides = { ...(imageOverrides || {}) };
+}
+
+export function resolveCanonicalNpcName(name: string): string {
+  if (!name) return name;
+  const trimmed = name.trim();
+  if (!trimmed) return name;
+  if (NPC_ERAS[trimmed] || NPC_ARTIST_GENRES[trimmed]) return trimmed;
+  const rev = runtimeNpcNameReverseMap[trimmed.toLowerCase()];
+  if (rev) return rev;
+  const mappedLegacy = ARTIST_NAME_ALIASES[trimmed.toLowerCase()];
+  if (mappedLegacy) return mappedLegacy;
+  return trimmed;
+}
+
+export function getNpcDisplayName(name: string): string {
+  if (!name) return name;
+  const trimmed = name.trim();
+  if (runtimeNpcNameOverrides[trimmed]) {
+    return runtimeNpcNameOverrides[trimmed];
+  }
+  const lower = trimmed.toLowerCase();
+  for (const [canonical, custom] of Object.entries(runtimeNpcNameOverrides)) {
+    if (canonical.toLowerCase() === lower && custom && custom.trim()) {
+      return custom.trim();
+    }
+  }
+  return name;
+}
+
+function resolveRuntimeImageOverride(name: string): string | undefined {
+  if (!name) return undefined;
+  const trimmed = name.trim();
+  if (!trimmed) return undefined;
+  const displayName = getNpcDisplayName(trimmed);
+  const canonicalName = resolveCanonicalNpcName(trimmed);
+  const candidates = [trimmed, displayName, canonicalName];
+  for (const c of candidates) {
+    const direct = runtimeNpcImageOverrides[c];
+    if (direct && !isBrokenOrGenericCover(direct)) return direct;
+  }
+  const lowerCandidates = new Set(candidates.map((c) => c.toLowerCase()));
+  for (const [key, url] of Object.entries(runtimeNpcImageOverrides)) {
+    if (lowerCandidates.has(key.toLowerCase()) && url && !isBrokenOrGenericCover(url)) {
+      return url;
+    }
+  }
+  return undefined;
+}
+
 function resolveSingleArtistImage(name: string): string | undefined {
   if (!name) return undefined;
   const trimmed = name.trim();
   if (!trimmed) return undefined;
 
-  // Check alias dictionary
+  // 0. Check runtime Red Mic+ user NPC image overrides first
+  const runtimeMatch = resolveRuntimeImageOverride(trimmed);
+  if (runtimeMatch) return runtimeMatch;
+
+  // Check alias dictionary & canonical mapping
   const normalizedKey = trimmed.toLowerCase();
-  const aliasedName = ARTIST_NAME_ALIASES[normalizedKey] || trimmed;
+  const canonicalName = resolveCanonicalNpcName(trimmed);
+  const aliasedName = ARTIST_NAME_ALIASES[normalizedKey] || canonicalName || trimmed;
 
   // Direct match with alias or original
   if (NPC_ARTIST_IMAGES[aliasedName] && !isBrokenOrGenericCover(NPC_ARTIST_IMAGES[aliasedName])) {
@@ -3596,6 +3666,18 @@ function resolveSingleArtistImage(name: string): string | undefined {
 }
 
 export function getArtistImage(artistName?: string, coverArtFallback?: string, isPlayer?: boolean): string {
+  // 0. For NPC artists, if the user customized this NPC's profile picture in Red Mic+, prioritize it unless coverArtFallback already matches it
+  if (!isPlayer && artistName && artistName.trim()) {
+    const rawName = artistName.trim();
+    const overrideDirect = resolveRuntimeImageOverride(rawName);
+    if (overrideDirect) return overrideDirect;
+    const parts = rawName.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i).map(p => p.trim()).filter(Boolean);
+    for (const part of parts) {
+      const partOverride = resolveRuntimeImageOverride(part);
+      if (partOverride) return partOverride;
+    }
+  }
+
   const hasValidFallback = coverArtFallback && !isBrokenOrGenericCover(coverArtFallback);
 
   // 1. If a valid custom cover art or profile picture was provided, ALWAYS prioritize it!

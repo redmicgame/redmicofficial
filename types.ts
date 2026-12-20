@@ -287,6 +287,7 @@ export interface Song {
   hasBillionsClubPerformance?: boolean;
   hasGlobalSpotifyDebutTweeted?: boolean;
   hasGlobalSpotifyBiggestDebutTweeted?: boolean;
+  hasTweetedDionDebuts?: boolean;
   regionalStreams?: {
     "US": number;
     "Canada": number;
@@ -399,6 +400,7 @@ export interface Release {
   firstWeekActivity?: number;
   hasTweetedFirstWeekSalesLeaderboard?: boolean;
   hasTweetedPopBaseAlbumCard?: boolean;
+  hasTweetedDionHeat200Debut?: boolean;
   albumCritic?: AlbumCriticData;
   isPostAlbumSingle?: boolean;
   parentReleaseId?: string;
@@ -468,6 +470,27 @@ export interface PopBaseAlbumCardData {
   noFadez: { score: string; quote: string };
   complicit: { score: string; quote: string };
   peacheTunes: { stars: number; quote: string };
+}
+
+export interface DionStatsCardItem {
+  title: string;
+  subtitle?: string;
+  valueText: string;
+  subValueText?: string;
+  extraTitles?: string[];
+  imageUrl: string;
+  isPlayer?: boolean;
+}
+
+export interface DionStatsCardData {
+  variant:
+    | "song_debuts"
+    | "heat200_genre_debuts"
+    | "beef_all_time"
+    | "most_streamed_songs"
+    | "beef_weekly"
+    | "us_no1_by_genre";
+  items: DionStatsCardItem[];
 }
 
 export interface Video {
@@ -1716,6 +1739,7 @@ export interface XPost {
     badgeText?: string;
   };
   popBaseAlbumCard?: PopBaseAlbumCardData;
+  dionStatsCard?: DionStatsCardData;
   adCampaign?: {
     budget: number;
     targetImpressions: number;
@@ -2957,6 +2981,11 @@ export interface ArtistData {
   onlyfans: OnlyFansProfile | null;
   fanWarStatus: { targetArtistName: string; weeksRemaining: number } | null;
   pastBeefs?: string[];
+  dionStatsLastMostStreamedWeek?: number;
+  dionStatsLastBeefAllTimeKey?: string;
+  dionStatsLastBeefWeeklyWeek?: number;
+  dionStatsLastUsNo1PostWeek?: number;
+  dionStatsLastUsNo1Signature?: string;
   // Soundtracks
   soundtrackOfferCount: number;
   offeredSoundtracks: Array<string>;
@@ -2967,6 +2996,8 @@ export interface ArtistData {
   signedBrandDeals?: string[];
   activeBrandDeals?: { id: string; name: string; hashtag: string; brandImage: string; lastPostedWeek?: number }[];
   brandDealViolations?: number;
+  brandOnePostCooldownUntilAbsWeek?: number;
+  pettyLabelCooldowns?: Record<string, number>;
   activeBrandAmbassadorContract?: BrandAmbassadorContract | null;
   activeSyncLicenses?: ActiveSyncLicense[];
   availableMediaRequests?: SongMediaRequest[];
@@ -3202,7 +3233,7 @@ export interface GameState {
   timeMode?: "weekly" | "daily";
   disableEncounters?: boolean;
   disableLoadingScreens?: boolean;
-  spotifySnapshotStyle?: "normal" | "ugly" | "simplistic" | "fatha";
+  spotifySnapshotStyle?: "normal" | "ugly" | "simplistic" | "fatha" | "modern";
   spotifySnapshotTimeframe?: "weekly" | "daily";
   activeEncounter?: ActiveEncounter | null;
   activeTmzPost?: XPost | null;
@@ -3231,6 +3262,7 @@ export interface GameState {
   npcs: NpcSong[];
   npcAlbums: NpcAlbum[];
   npcImages?: Record<string, string>;
+  npcNameOverrides?: Record<string, string>;
   soundtrackAlbums: SoundtrackAlbum[];
   billboardHot100: ChartEntry[];
   activeSuperstarHits?: Record<string, string[]>;
@@ -3276,6 +3308,10 @@ export interface GameState {
   youViewVideoChartHistory?: ChartHistory;
   youViewTab?: "home" | "charts" | "channels";
   spotifyUS?: ChartEntry[];
+  spotifyUsAllTimeNo1s?: Record<
+    string,
+    { artist: string; genre: string; image?: string; songs: string[] }
+  >;
   spotifyCanada?: ChartEntry[];
   spotifyUK?: ChartEntry[];
   spotifyLatin?: ChartEntry[];
@@ -3562,7 +3598,7 @@ export type GameAction =
     }
   | { type: "TOGGLE_ENCOUNTERS" }
   | { type: "TOGGLE_LOADING_SCREENS" }
-  | { type: "TOGGLE_SPOTIFY_SNAPSHOT_STYLE"; payload: "normal" | "ugly" | "simplistic" | "fatha" }
+  | { type: "TOGGLE_SPOTIFY_SNAPSHOT_STYLE"; payload: "normal" | "ugly" | "simplistic" | "fatha" | "modern" }
   | { type: "SET_SPOTIFY_SNAPSHOT_TIMEFRAME"; payload: "weekly" | "daily" }
   | { type: "TOGGLE_SPOTIFY_SNAPSHOT_TIMEFRAME"; payload?: "weekly" | "daily" }
   | {
@@ -4303,6 +4339,25 @@ export type GameAction =
   | {
       type: "UPDATE_NPC_COVER";
       payload: { artistName: string; newCover: string };
+    }
+  | {
+      type: "RENAME_NPC_ARTIST";
+      payload: { oldName: string; newName: string };
+    }
+  | {
+      type: "RESET_NPC_ARTIST_OVERRIDE";
+      payload: { canonicalName: string };
+    }
+  | {
+      type: "IMPORT_NPC_PACK";
+      payload: {
+        nameOverrides?: Record<string, string>;
+        images?: Record<string, string>;
+        replaceExisting?: boolean;
+      };
+    }
+  | {
+      type: "RESET_ALL_NPC_OVERRIDES";
     }
   | {
       type: "UPDATE_CUSTOM_APP";

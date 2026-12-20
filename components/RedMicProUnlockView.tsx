@@ -71,7 +71,7 @@ const RedMicProUnlockView: React.FC = () => {
     const faqs = [
         {
             question: "What's included in Red Mic+ Lite vs Red Mic+?",
-            answer: "Red Mic+ Lite ($3.99/month) unlocks Gold Theme, editing hype, public image, followers, popularity, merch sales boost, and app names/logos. Red Mic+ ($8.99/month) includes all of Lite plus early access features, locked 1000 hype, career stages, label signing, custom NPCs, unreleased quality editing, Fork n' Pitch score editor, and more.",
+            answer: "Red Mic+ Lite ($3.99/month) unlocks Gold Theme, editing hype, public image, followers, popularity, merch sales boost, app names/logos, editing NPC artist names & profile pictures, and uploading/downloading NPC name & photo packs. Red Mic+ ($8.99/month) includes all of Lite plus early access features, locked 1000 hype, career stages, label signing, custom NPCs, unreleased quality editing, Fork n' Pitch score editor, and more.",
         },
         {
             question: "Can I upgrade from Red Mic+ Lite to Red Mic+?",

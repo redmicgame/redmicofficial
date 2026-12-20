@@ -177,7 +177,9 @@ const isRecentMediaCardPost = (post: XPost, currentDate?: GameDate): boolean => 
     post.authorId !== 'chartdata' &&
     post.authorId !== 'kpopcharts' &&
     post.authorId !== 'dadaawards' &&
-    !post.popBaseAlbumCard
+    post.authorId !== 'dionstats' &&
+    !post.popBaseAlbumCard &&
+    !post.dionStatsCard
   ) {
     return false;
   }

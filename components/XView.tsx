@@ -28,9 +28,11 @@ import { LeaderboardGridCard } from "./LeaderboardGridCard";
 import { grammysXUser } from "../utils/grammyCardUtils";
 import { dadaAwardsXUser } from "../utils/dadaUtils";
 import { kpopChartsXUser } from "../utils/kpopChartsUtils";
+import { dionStatsXUser } from "../utils/dionStatsUtils";
 import { getArtistImage, getArtistColorAvatar } from "../constants";
 import { getSmartCommentTemplates } from "../utils/smartXFanContent";
 import PopBaseAlbumCard from "./PopBaseAlbumCard";
+import { DionStatsCard } from "./DionStatsCard";
 
 // Sub-component for the Year End Chart visualization
 const resolveUser = (id: string, xUsersList: XUser[] = [], gameState?: any, activeArtist?: any): XUser => {
@@ -89,6 +91,9 @@ const resolveUser = (id: string, xUsersList: XUser[] = [], gameState?: any, acti
   if (id === "kpopcharts") {
     return kpopChartsXUser;
   }
+  if (id === "dionstats") {
+    return dionStatsXUser;
+  }
   if (id === "usradio") {
     return {
       id: "usradio",
@@ -110,6 +115,22 @@ const resolveUser = (id: string, xUsersList: XUser[] = [], gameState?: any, acti
       bio: "Breaking entertainment, music industry & legal headlines worldwide.",
       followersCount: 4800000,
       followingCount: 42,
+    };
+  }
+  if (id === "spotifysnapshot") {
+    return {
+      id: "spotifysnapshot",
+      name: "Greenify Snapshot",
+      username: "SnapshotGreenify",
+      avatar:
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#18181b"/><path d="M45.5 41.2c-.6 1-1.9 1.3-2.9.7-7.9-4.8-17.8-5.9-29.5-3.2-1.1.3-2.2-.4-2.5-1.5-.3-1.1.4-2.2 1.5-2.5 12.8-2.9 23.8-1.7 32.7 3.7 1 .6 1.3 1.9.7 2.8zm3.6-8.1c-.8 1.2-2.4 1.6-3.6.8-9-5.5-22.8-7.1-33.4-3.9-1.4.4-2.8-.4-3.2-1.7-.4-1.4.4-2.8 1.7-3.2 12.2-3.7 27.4-1.9 37.8 4.4 1.1.8 1.5 2.4.7 3.6zm.3-8.4c-10.8-6.4-28.7-7-39-3.9-1.6.5-3.4-.4-3.9-2.1-.5-1.6.4-3.4 2.1-3.9 11.9-3.6 31.6-2.9 44 4.5 1.5.9 2 2.8 1.1 4.3-.9 1.4-2.8 1.9-4.3 1.1z" fill="#1DB954"/></svg>'
+        ),
+      isVerified: true,
+      bio: "Real-time Greenify numbers for your favorite artists.",
+      followersCount: 1100000,
+      followingCount: 0,
     };
   }
 
@@ -1259,6 +1280,8 @@ export const Post: React.FC<{
           <GrammyWinnerCard dataString={post.image!} />
         ) : post.popBaseAlbumCard ? (
           <PopBaseAlbumCard data={post.popBaseAlbumCard} />
+        ) : post.dionStatsCard ? (
+          <DionStatsCard data={post.dionStatsCard} />
         ) : post.newsGraphic?.outlet === "cvmnews" ? (
           <div className="mt-2 rounded-xl border border-zinc-800 overflow-hidden bg-[#07102a] shadow-lg select-none">
             <div className="relative w-full aspect-[4/3.6] bg-zinc-900 overflow-hidden">
@@ -1792,6 +1815,7 @@ const FeedView: React.FC<{
     grammys: grammysXUser,
     dadaawards: dadaAwardsXUser,
     kpopcharts: kpopChartsXUser,
+    dionstats: dionStatsXUser,
     tmz: {
       id: "tmz",
       name: "TMI",
@@ -1825,7 +1849,10 @@ const FeedView: React.FC<{
       name: "Greenify Snapshot",
       username: "SnapshotGreenify",
       avatar:
-        "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzFkMWQxZCIvPjxwYXRoIGQ9Ik00Ni41MzIgNDYuNTMyQzQ2LjUzMiA0Ni41MzIgNDYuNTMy...IiBmaWxsPSIjMThEMzRFIi8+PC9zdmc+",
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#18181b"/><path d="M45.5 41.2c-.6 1-1.9 1.3-2.9.7-7.9-4.8-17.8-5.9-29.5-3.2-1.1.3-2.2-.4-2.5-1.5-.3-1.1.4-2.2 1.5-2.5 12.8-2.9 23.8-1.7 32.7 3.7 1 .6 1.3 1.9.7 2.8zm3.6-8.1c-.8 1.2-2.4 1.6-3.6.8-9-5.5-22.8-7.1-33.4-3.9-1.4.4-2.8-.4-3.2-1.7-.4-1.4.4-2.8 1.7-3.2 12.2-3.7 27.4-1.9 37.8 4.4 1.1.8 1.5 2.4.7 3.6zm.3-8.4c-10.8-6.4-28.7-7-39-3.9-1.6.5-3.4-.4-3.9-2.1-.5-1.6.4-3.4 2.1-3.9 11.9-3.6 31.6-2.9 44 4.5 1.5.9 2 2.8 1.1 4.3-.9 1.4-2.8 1.9-4.3 1.1z" fill="#1DB954"/></svg>'
+        ),
       isVerified: true,
       bio: "Real-time Greenify numbers for your favorite artists.",
       followersCount: 1100000,
@@ -1995,10 +2022,10 @@ const ExploreView: React.FC<{
     posts: XPost[];
   }>({ users: [], posts: [] });
 
-  // Find latest posts from PopBase/TMZ/chartdata/kpopcharts for news
+  // Find latest posts from PopBase/TMZ/chartdata/kpopcharts/dionstats for news
   const newsPosts = [...xPosts]
     .filter((p) =>
-      ["popbase", "tmz", "cvmnews", "chartdata", "kpopcharts", "spotifysnapshot", "talkofthecharts", "golden_globes", "grammys", "dadaawards"].includes(p.authorId),
+      ["popbase", "tmz", "cvmnews", "chartdata", "kpopcharts", "dionstats", "spotifysnapshot", "talkofthecharts", "golden_globes", "grammys", "dadaawards"].includes(p.authorId),
     )
     .sort((a, b) => {
       const dateA = ((a.date?.year || 0) * 52 + (a.date?.week || 0)) * 10 + (a.date?.day || 1);
@@ -2011,12 +2038,16 @@ const ExploreView: React.FC<{
     grammys: grammysXUser,
     dadaawards: dadaAwardsXUser,
     kpopcharts: kpopChartsXUser,
+    dionstats: dionStatsXUser,
     spotifysnapshot: {
       id: "spotifysnapshot",
       name: "Greenify Snapshot",
       username: "SnapshotGreenify",
       avatar:
-        "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzFkMWQxZCIvPjxwYXRoIGQ9Ik00Ni41MzIgNDYuNTMyQzQ2LjUzMiA0Ni41MzIgNDYuNTMy...IiBmaWxsPSIjMThEMzRFIi8+PC9zdmc+",
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#18181b"/><path d="M45.5 41.2c-.6 1-1.9 1.3-2.9.7-7.9-4.8-17.8-5.9-29.5-3.2-1.1.3-2.2-.4-2.5-1.5-.3-1.1.4-2.2 1.5-2.5 12.8-2.9 23.8-1.7 32.7 3.7 1 .6 1.3 1.9.7 2.8zm3.6-8.1c-.8 1.2-2.4 1.6-3.6.8-9-5.5-22.8-7.1-33.4-3.9-1.4.4-2.8-.4-3.2-1.7-.4-1.4.4-2.8 1.7-3.2 12.2-3.7 27.4-1.9 37.8 4.4 1.1.8 1.5 2.4.7 3.6zm.3-8.4c-10.8-6.4-28.7-7-39-3.9-1.6.5-3.4-.4-3.9-2.1-.5-1.6.4-3.4 2.1-3.9 11.9-3.6 31.6-2.9 44 4.5 1.5.9 2 2.8 1.1 4.3-.9 1.4-2.8 1.9-4.3 1.1z" fill="#1DB954"/></svg>'
+        ),
       isVerified: true,
       bio: "Real-time Greenify numbers for your favorite artists.",
       followersCount: 1100000,
