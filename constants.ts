@@ -3554,13 +3554,21 @@ Object.entries(NPC_ERAS).forEach(([name, data]) => {
   }
 });
 
+export const NPC_POPULAR_REGIONS = ["US", "Canada", "UK", "Latin America", "Asia", "Africa"] as const;
+
+const DEFAULT_NPC_ARTIST_GENRES: Record<string, string> = { ...NPC_ARTIST_GENRES };
+
 let runtimeNpcNameOverrides: Record<string, string> = {};
 let runtimeNpcNameReverseMap: Record<string, string> = {};
 let runtimeNpcImageOverrides: Record<string, string> = {};
+let runtimeNpcGenreOverrides: Record<string, string> = {};
+let runtimeNpcRegionOverrides: Record<string, string[]> = {};
 
 export function setRuntimeNpcOverrides(
   nameOverrides?: Record<string, string>,
   imageOverrides?: Record<string, string>,
+  genreOverrides?: Record<string, string>,
+  regionOverrides?: Record<string, string[]>,
 ): void {
   runtimeNpcNameOverrides = { ...(nameOverrides || {}) };
   runtimeNpcNameReverseMap = {};
@@ -3570,13 +3578,34 @@ export function setRuntimeNpcOverrides(
     }
   });
   runtimeNpcImageOverrides = { ...(imageOverrides || {}) };
+
+  runtimeNpcGenreOverrides = { ...(genreOverrides || {}) };
+  // Restore defaults first so removing/switching saves stays clean
+  Object.keys(NPC_ARTIST_GENRES).forEach((k) => {
+    if (!(k in DEFAULT_NPC_ARTIST_GENRES)) {
+      delete NPC_ARTIST_GENRES[k];
+    } else {
+      NPC_ARTIST_GENRES[k] = DEFAULT_NPC_ARTIST_GENRES[k];
+    }
+  });
+  Object.entries(runtimeNpcGenreOverrides).forEach(([artistKey, genre]) => {
+    if (!artistKey || typeof genre !== "string" || !genre.trim()) return;
+    const g = genre.trim();
+    const canon = resolveCanonicalNpcName(artistKey);
+    const disp = getNpcDisplayName(canon);
+    NPC_ARTIST_GENRES[artistKey] = g;
+    if (canon) NPC_ARTIST_GENRES[canon] = g;
+    if (disp) NPC_ARTIST_GENRES[disp] = g;
+  });
+
+  runtimeNpcRegionOverrides = { ...(regionOverrides || {}) };
 }
 
 export function resolveCanonicalNpcName(name: string): string {
   if (!name) return name;
   const trimmed = name.trim();
   if (!trimmed) return name;
-  if (NPC_ERAS[trimmed] || NPC_ARTIST_GENRES[trimmed]) return trimmed;
+  if (NPC_ERAS[trimmed] || DEFAULT_NPC_ARTIST_GENRES[trimmed]) return trimmed;
   const rev = runtimeNpcNameReverseMap[trimmed.toLowerCase()];
   if (rev) return rev;
   const mappedLegacy = ARTIST_NAME_ALIASES[trimmed.toLowerCase()];
@@ -3597,6 +3626,46 @@ export function getNpcDisplayName(name: string): string {
     }
   }
   return name;
+}
+
+export function getNpcGenre(artistName?: string, fallback?: string): string {
+  if (!artistName || !artistName.trim()) return fallback || "Pop";
+  const trimmed = artistName.trim();
+  const primary = trimmed.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim() || trimmed;
+  const canon = resolveCanonicalNpcName(primary);
+  const disp = getNpcDisplayName(canon);
+  const candidates = [trimmed, primary, disp, canon];
+  for (const c of candidates) {
+    if (runtimeNpcGenreOverrides[c]) return runtimeNpcGenreOverrides[c];
+  }
+  const lowerSet = new Set(candidates.map((c) => c.toLowerCase()));
+  for (const [k, g] of Object.entries(runtimeNpcGenreOverrides)) {
+    if (lowerSet.has(k.toLowerCase()) && g) return g;
+  }
+  for (const c of candidates) {
+    if (NPC_ARTIST_GENRES[c]) return NPC_ARTIST_GENRES[c];
+  }
+  for (const [k, g] of Object.entries(NPC_ARTIST_GENRES)) {
+    if (lowerSet.has(k.toLowerCase()) && g) return g;
+  }
+  return fallback || "Pop";
+}
+
+export function getNpcPopularRegions(artistName?: string): string[] {
+  if (!artistName || !artistName.trim()) return [];
+  const trimmed = artistName.trim();
+  const primary = trimmed.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim() || trimmed;
+  const canon = resolveCanonicalNpcName(primary);
+  const disp = getNpcDisplayName(canon);
+  const candidates = [trimmed, primary, disp, canon];
+  for (const c of candidates) {
+    if (Array.isArray(runtimeNpcRegionOverrides[c])) return runtimeNpcRegionOverrides[c];
+  }
+  const lowerSet = new Set(candidates.map((c) => c.toLowerCase()));
+  for (const [k, regs] of Object.entries(runtimeNpcRegionOverrides)) {
+    if (lowerSet.has(k.toLowerCase()) && Array.isArray(regs)) return regs;
+  }
+  return [];
 }
 
 function resolveRuntimeImageOverride(name: string): string | undefined {

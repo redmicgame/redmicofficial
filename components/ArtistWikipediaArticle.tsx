@@ -21,7 +21,9 @@ import {
   calculateAlbumUnits,
   getAlbumCertInfo,
   getSongCertInfo,
+  getSongMerchUnits,
 } from '../utils/certificationUtils';
+import { getEraConfiguration } from '../utils/eraUtils';
 
 interface ArtistWikipediaArticleProps {
   artist: Artist | Group;
@@ -254,12 +256,18 @@ export const ArtistWikipediaArticle: React.FC<ArtistWikipediaArticleProps> = ({
       .filter((s) => !s.remixOfSongId)
       .sort((a, b) => (b.streams || 0) - (a.streams || 0));
 
+    const eraConfig = getEraConfiguration(gameState.date.year);
+
     // Chart history per song
     const songCharts = allSongs.map((song) => {
       const hot100 = getChartEntry(gameState.chartHistory, song.id, song.uniqueId, song.title);
       const uk = getChartEntry(gameState.ukSinglesChartHistory, song.id, song.uniqueId, song.title);
       const kiwi = getChartEntry(gameState.kiwiChartHistory, song.id, song.uniqueId, song.title);
-      const cert = getSongCertInfo(song);
+      const merchUnits = getSongMerchUnits(song, artistData.releases || [], artistData.merch || []);
+      const cert = getSongCertInfo(song, {
+        merchUnits,
+        isStreamingEra: eraConfig.streamingActive,
+      });
       return { song, hot100, uk, kiwi, cert };
     });
 
@@ -277,8 +285,16 @@ export const ArtistWikipediaArticle: React.FC<ArtistWikipediaArticleProps> = ({
 
     // Releases with chart & cert info
     const releaseStats = albumsAndProjects.map((rel) => {
-      const units = calculateAlbumUnits(rel, artistData.songs || []);
-      const cert = getAlbumCertInfo(rel, artistData.songs || []);
+      const units = calculateAlbumUnits(
+        rel,
+        artistData.songs || [],
+        artistData.releases || [],
+        artistData.merch || [],
+      );
+      const cert = getAlbumCertInfo(rel, artistData.songs || [], {
+        allReleases: artistData.releases || [],
+        merch: artistData.merch || [],
+      });
       const usChart = getChartEntry(gameState.albumChartHistory, rel.id, rel.uniqueId, rel.title);
       const ukChart = getChartEntry(gameState.ukAlbumsChartHistory, rel.id, rel.uniqueId, rel.title);
       const relStreams = (rel.songIds || []).reduce((sum, id) => {

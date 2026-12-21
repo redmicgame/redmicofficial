@@ -13,54 +13,43 @@ import ChartBarIcon from './icons/ChartBarIcon';
 import BanknotesIcon from './icons/BanknotesIcon';
 import ConfirmationModal from './ConfirmationModal';
 import { getEraConfiguration } from '../utils/eraUtils';
+import {
+    formatCertification,
+    getAlbumCertification,
+    getSongCertification,
+} from '../utils/certificationUtils';
 
 const AlbumCertificationBadge: React.FC<{ streams: number, sales?: number }> = ({ streams, sales = 0 }) => {
     const units = Math.floor(streams / 1500) + sales;
-    const DIAMOND = 10_000_000;
-    const PLATINUM = 1_000_000;
-    const GOLD = 500_000;
+    const label = formatCertification(getAlbumCertification(units));
+    if (!label) return null;
 
-    let cert = null;
-    if (units >= DIAMOND) {
-        const multiplier = Math.floor(units / DIAMOND);
-        cert = { text: `${multiplier}x Diamond`, color: 'bg-cyan-400 text-black' };
-    } else if (units >= PLATINUM) {
-        const multiplier = Math.floor(units / PLATINUM);
-        cert = { text: `${multiplier}x Platinum`, color: 'bg-slate-300 text-black' };
-    } else if (units >= GOLD) {
-        cert = { text: 'Gold', color: 'bg-yellow-400 text-black' };
-    }
-
-    if (!cert) return null;
+    const color = label.includes('Diamond')
+        ? 'bg-cyan-400 text-black'
+        : label.includes('Platinum')
+        ? 'bg-slate-300 text-black'
+        : 'bg-yellow-400 text-black';
 
     return (
-        <span className={`px-2 py-1 text-xs font-bold rounded-full ${cert.color}`}>
-            {cert.text}
+        <span className={`px-2 py-1 text-xs font-bold rounded-full ${color}`}>
+            {label}
         </span>
     );
 };
 
 const SongCertificationBadge: React.FC<{ streams: number, sales?: number }> = ({ streams, sales = 0 }) => {
-    const units = Math.floor(streams / 150) + sales;
-    const DIAMOND = 10_000_000;
-    const PLATINUM = 1_000_000;
-    const GOLD = 500_000;
+    const label = formatCertification(getSongCertification(streams, sales));
+    if (!label) return null;
 
-    let cert = null;
-    if (units >= DIAMOND) {
-        cert = { text: 'Diamond', color: 'bg-cyan-400 text-black' };
-    } else if (units >= PLATINUM) {
-        const multiplier = Math.floor(units / PLATINUM);
-        cert = { text: `${multiplier}x Platinum`, color: 'bg-slate-300 text-black' };
-    } else if (units >= GOLD) {
-        cert = { text: 'Gold', color: 'bg-yellow-400 text-black' };
-    }
-
-    if (!cert) return null;
+    const color = label.includes('Diamond')
+        ? 'bg-cyan-400 text-black'
+        : label.includes('Platinum')
+        ? 'bg-slate-300 text-black'
+        : 'bg-yellow-400 text-black';
 
     return (
-        <span className={`px-2 py-1 text-xs font-bold rounded-full ${cert.color}`}>
-            {cert.text}
+        <span className={`px-2 py-1 text-xs font-bold rounded-full ${color}`}>
+            {label}
         </span>
     );
 };
@@ -628,11 +617,18 @@ const CatalogView: React.FC = () => {
                     return total + (song?.sales || 0);
                 }, 0);
                 const trackEquivalentAlbumSales = Math.floor(Math.max(0, rawSingleSales - (release.preReleaseSales || 0)) * 0.1);
+                const albumMerchUnits = (activeArtistData?.merch ?? [])
+                    .filter(m => m.releaseId === release.id || (deluxeVersion && m.releaseId === deluxeVersion.id))
+                    .reduce((sum, m) => sum + (m.unitsSold || 0), 0);
+                const baseReleaseSales = Math.max(
+                    (release.sales || 0) + (deluxeVersion?.sales || 0),
+                    albumMerchUnits,
+                );
 
                 return { 
                     ...release, 
                     streams: releaseStreams, 
-                    sales: (release.sales || 0) + trackEquivalentAlbumSales, 
+                    sales: baseReleaseSales + trackEquivalentAlbumSales, 
                     hasDeluxe: !!deluxeVersion, 
                     deluxeSongIds: deluxeVersion?.songIds,
                     isDeluxeExclusive: deluxeVersion?.isExclusive,

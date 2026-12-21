@@ -25,6 +25,16 @@ import {
   MAX_CHAT_MESSAGES_PER_THREAD,
   MAX_DAILY_STREAM_DAYS,
 } from "../utils/saveCompaction";
+import {
+  getSongCertification,
+  getAlbumCertification,
+  formatCertification,
+  getCertWeight,
+  getSongMerchUnits,
+  calculateSongUnits,
+  getSongEffectiveCertUnits,
+  calculateAlbumUnits,
+} from "../utils/certificationUtils";
 
 import type {
   GameState,
@@ -184,6 +194,8 @@ import {
   setRuntimeNpcOverrides,
   getNpcDisplayName,
   resolveCanonicalNpcName,
+  getNpcGenre,
+  getNpcPopularRegions,
   isBrokenOrGenericCover,
   LABELS,
   PLAYLIST_PITCH_COST,
@@ -208,9 +220,15 @@ import {
 } from "../constants/radioFormats";
 import { generateWeeklyXContent, formatChartDataHot100Post } from "../utils/xContentGenerator";
 import { REAL_WORLD_DISCOGRAPHIES } from "../realWorldDiscographies";
-import { ActiveEncounter, EncounterChoice } from "../types";
+import { ActiveEncounter, EncounterChoice, NpcDiscographyBank, NpcRegion } from "../types";
 import { createDefaultContract } from "../utils/contractUtils";
 import { applyNpcOverridesToGameState } from "../utils/npcOverrides";
+import {
+  findAlbumCoverFromBank,
+  findArtistBankKey,
+  findSongCoverFromBank,
+  getMergedNpcDiscography,
+} from "../utils/npcDiscography";
 import {
   calculateYouTubeViews,
   calculateYouTubeLikes,
@@ -737,44 +755,273 @@ export const getFutureDate = (
   return { year, week, day: 1 };
 };
 
-const getSongCertification = (
-  streams: number,
-): { level: string; multiplier: number } | null => {
-  const DIAMOND = 1_200_000_000;
-  const PLATINUM = 100_000_000;
-  const GOLD = 60_000_000;
+const processArtistAutoCertifications = (
+  artistData: ArtistData,
+  artistProfile: { name: string; imageUrl?: string; image?: string } | null | undefined,
+  newDate: GameDate,
+  newEmails: Email[],
+  options?: { songs?: boolean; albums?: boolean },
+) => {
+  const checkSongs = options?.songs !== false;
+  const checkAlbums = options?.albums !== false;
 
-  if (streams >= DIAMOND)
-    return { level: "Diamond", multiplier: Math.floor(streams / DIAMOND) };
-  if (streams >= PLATINUM)
-    return { level: "Platinum", multiplier: Math.floor(streams / PLATINUM) };
-  if (streams >= GOLD) return { level: "Gold", multiplier: 1 };
-  return null;
-};
+  if (!artistProfile) return;
 
-const getAlbumCertification = (
-  units: number,
-): { level: string; multiplier: number } | null => {
-  const DIAMOND = 10_000_000;
-  const PLATINUM = 1_000_000;
-  const GOLD = 500_000;
-
-  if (units >= DIAMOND)
-    return { level: "Diamond", multiplier: Math.floor(units / DIAMOND) };
-  if (units >= PLATINUM)
-    return { level: "Platinum", multiplier: Math.floor(units / PLATINUM) };
-  if (units >= GOLD) return { level: "Gold", multiplier: 1 };
-  return null;
-};
-
-const formatCertification = (
-  cert: { level: string; multiplier: number } | null,
-): string | null => {
-  if (!cert) return null;
-  if (cert.multiplier > 1 && cert.level !== "Gold") {
-    return `${cert.multiplier}x ${cert.level}`;
+  if (artistData.autoCertifications === false) {
+    if (checkSongs) {
+      artistData.songs = artistData.songs.map((song) => {
+        if (!song.isReleased) return song;
+        if (song.streams >= 1000000000 && !song.hasBillionsClubEmail) {
+          const emailId = crypto.randomUUID();
+          newEmails.push({
+            id: emailId,
+            sender: "Greenify",
+            senderIcon: "spotify",
+            subject: `Welcome to the Billions Club: ${song.title}`,
+            body: `Hi ${artistProfile.name},\n\nCongratulations! "${song.title}" has officially surpassed 1 BILLION streams on Greenify.\n\nWe would like to invite you to perform at a special Greenify Billions Club concert. Please upload a high-quality image of yourself to be used for the official Billions Club plaque announcement and playlist cover.\n\n- Greenify Team`,
+            date: newDate,
+            isRead: false,
+            offer: {
+              type: "billionsClub",
+              emailId: emailId,
+              songId: song.id,
+              hasUploadedImage: false,
+            },
+          });
+          return { ...song, hasBillionsClubEmail: true };
+        }
+        return song;
+      });
+    }
+    return;
   }
-  return cert.level;
+
+  const newCertificationPosts: XPost[] = [];
+  const albumsWithNewCerts = new Set<string>();
+
+  if (checkSongs) {
+    artistData.songs = artistData.songs.map((song) => {
+      if (!song.isReleased) return song;
+
+      const songMerchUnits = getSongMerchUnits(song, artistData.releases, artistData.merch);
+      const currentCert = getSongCertification(song.streams || 0, song.sales || 0, songMerchUnits);
+      const currentCertString = formatCertification(currentCert);
+
+      if (
+        currentCertString &&
+        getCertWeight(currentCertString) > getCertWeight(song.lastCertification)
+      ) {
+        const parentProject = artistData.releases.find(
+          (r) =>
+            r.type !== "Single" &&
+            !r.standardEditionId &&
+            (r.id === song.releaseId || r.songIds.includes(song.id)),
+        );
+        if (parentProject) {
+          albumsWithNewCerts.add(parentProject.id);
+        } else if (song.releaseId) {
+          const directRel = artistData.releases.find((r) => r.id === song.releaseId);
+          if (directRel && directRel.type !== "Single") {
+            albumsWithNewCerts.add(directRel.standardEditionId || directRel.id);
+          }
+        }
+        const country = Math.random() > 0.5 ? "UK" : "US";
+        const postContent = `${artistProfile.name}'s "${song.title}" is now certified ${currentCertString} in the ${country}.`;
+
+        newCertificationPosts.push({
+          id: crypto.randomUUID(),
+          authorId: "chartdata",
+          content: postContent,
+          image: song.coverArt,
+          likes: Math.floor(Math.random() * 20000) + 8000,
+          retweets: Math.floor(Math.random() * 5000) + 2000,
+          views: Math.floor(Math.random() * 300000) + 100000,
+          date: newDate,
+        });
+
+        const newCertRecords = [...(song.certifications || [])];
+        newCertRecords.push({ level: currentCertString, date: newDate });
+        song = {
+          ...song,
+          lastCertification: currentCertString,
+          certifications: newCertRecords,
+        };
+      }
+
+      if (song.streams >= 1000000000 && !song.hasBillionsClubEmail) {
+        const emailId = crypto.randomUUID();
+        newEmails.push({
+          id: emailId,
+          sender: "Greenify",
+          senderIcon: "spotify",
+          subject: `Welcome to the Billions Club: ${song.title}`,
+          body: `Hi ${artistProfile.name},\n\nCongratulations! "${song.title}" has officially surpassed 1 BILLION streams on Greenify.\n\nWe would like to invite you to perform at a special Greenify Billions Club concert. Please upload a high-quality image of yourself to be used for the official Billions Club plaque announcement and playlist cover.\n\n- Greenify Team`,
+          date: newDate,
+          isRead: false,
+          offer: {
+            type: "billionsClub",
+            emailId: emailId,
+            songId: song.id,
+            hasUploadedImage: false,
+          },
+        });
+        song = { ...song, hasBillionsClubEmail: true };
+      }
+
+      return song;
+    });
+  }
+
+  if (checkAlbums) {
+    artistData.releases = artistData.releases.map((release) => {
+      if (release.type === "Single" || release.standardEditionId) return release;
+
+      const units = calculateAlbumUnits(
+        release,
+        artistData.songs,
+        artistData.releases,
+        artistData.merch,
+      );
+      const currentCert = getAlbumCertification(units);
+      const currentCertString = formatCertification(currentCert);
+
+      if (
+        currentCertString &&
+        getCertWeight(currentCertString) > getCertWeight(release.lastCertification)
+      ) {
+        const country = Math.random() > 0.5 ? "UK" : "US";
+        const postContent = `${artistProfile.name}'s '${release.title}' is now certified ${currentCertString} in the ${country}.`;
+
+        newCertificationPosts.push({
+          id: crypto.randomUUID(),
+          authorId: "chartdata",
+          content: postContent,
+          image: release.coverArt,
+          likes: Math.floor(Math.random() * 30000) + 12000,
+          retweets: Math.floor(Math.random() * 7000) + 3000,
+          views: Math.floor(Math.random() * 450000) + 150000,
+          date: newDate,
+        });
+
+        const newCertRecords = [...(release.certifications || [])];
+        newCertRecords.push({ level: currentCertString, date: newDate });
+        return {
+          ...release,
+          lastCertification: currentCertString,
+          certifications: newCertRecords,
+        };
+      }
+      return release;
+    });
+  }
+
+  if (newCertificationPosts.length > 0) {
+    artistData.xPosts.unshift(...newCertificationPosts);
+
+    const certifiedItems: { title: string; cert: string; units: number }[] = [];
+
+    artistData.songs.forEach((song) => {
+      if (song.lastCertification) {
+        const songMerchUnits = getSongMerchUnits(song, artistData.releases, artistData.merch);
+        certifiedItems.push({
+          title: song.title,
+          cert: song.lastCertification,
+          units: getSongEffectiveCertUnits(song, songMerchUnits),
+        });
+      }
+    });
+
+    artistData.releases.forEach((rel) => {
+      if (rel.type !== "Single" && !rel.standardEditionId && rel.lastCertification) {
+        certifiedItems.push({
+          title: rel.title,
+          cert: rel.lastCertification,
+          units: calculateAlbumUnits(rel, artistData.songs, artistData.releases, artistData.merch),
+        });
+      }
+    });
+
+    if (certifiedItems.length > 0) {
+      certifiedItems.sort((a, b) => {
+        const weightDiff = getCertWeight(b.cert) - getCertWeight(a.cert);
+        if (weightDiff !== 0) return weightDiff;
+        return b.units - a.units;
+      });
+
+      const top8 = certifiedItems.slice(0, 8);
+      const listLines = top8.map((item) => `• ${item.title} - ${item.cert}`).join("\n");
+      const popBaseCertContent = `${artistProfile.name}'s new official certifications:\n\n${listLines}`;
+
+      const popBaseImage =
+        artistProfile.imageUrl ||
+        artistProfile.image ||
+        artistData.avatar ||
+        newCertificationPosts[0]?.image;
+
+      artistData.xPosts.unshift({
+        id: crypto.randomUUID(),
+        authorId: "popbase",
+        content: popBaseCertContent,
+        image: popBaseImage,
+        likes: Math.floor(Math.random() * 55000) + 15000,
+        retweets: Math.floor(Math.random() * 9000) + 2000,
+        views: Math.floor(Math.random() * 500000) + 150000,
+        date: newDate,
+      });
+    }
+  }
+
+  if (albumsWithNewCerts.size > 0) {
+    albumsWithNewCerts.forEach((releaseId) => {
+      const release = artistData.releases.find((r) => r.id === releaseId);
+      if (release) {
+        const deluxeVersion = artistData.releases.find((r) => r.standardEditionId === release.id);
+        const trackIdSet = new Set([...(release.songIds || []), ...(deluxeVersion?.songIds || [])]);
+        const albumTracks = artistData.songs
+          .filter((s) => trackIdSet.has(s.id) || s.releaseId === releaseId)
+          .sort((a, b) => calculateSongUnits(b) - calculateSongUnits(a));
+        const albumTotalUnits = calculateAlbumUnits(
+          release,
+          artistData.songs,
+          artistData.releases,
+          artistData.merch,
+        );
+        const albumCert = formatCertification(getAlbumCertification(albumTotalUnits));
+        const albumCertFormatted = albumCert ? `${albumCert} (${albumTotalUnits.toLocaleString()})` : "";
+
+        let text = `${artistProfile.name}'s "${release.title}" era in the US (eligible): 🇺🇸\n\n`;
+        if (albumCertFormatted) {
+          text += `Album — ${albumCertFormatted}\n\n`;
+        }
+
+        albumTracks.forEach((t) => {
+          const tMerch = getSongMerchUnits(t, artistData.releases, artistData.merch);
+          const cert = formatCertification(getSongCertification(t.streams || 0, t.sales || 0, tMerch));
+          if (cert) {
+            text += `"${t.title}" — ${cert}\n`;
+          }
+        });
+
+        const totalStreamsMillion = Math.floor(
+          albumTracks.reduce((sum, s) => sum + (s.streams || 0), 0) / 1000000,
+        );
+        const totalPureUnits = albumTracks.reduce((sum, s) => sum + (s.sales || 0), 0) + (release.sales || 0);
+        text += totalStreamsMillion > 0
+          ? `\nTotal — ${totalStreamsMillion} Million Streams`
+          : `\nTotal — ${formatNumber(totalPureUnits)} Units`;
+
+        artistData.xPosts.unshift({
+          id: crypto.randomUUID(),
+          authorId: "popbase",
+          content: text,
+          likes: Math.floor(Math.random() * 50000) + 10000,
+          retweets: Math.floor(Math.random() * 10000) + 2000,
+          views: Math.floor(Math.random() * 1000000) + 200000,
+          date: newDate,
+        });
+      }
+    });
+  }
 };
 
 const formatMonthDay = (gameDate: GameDate, dayOffset: number = 0): string => {
@@ -787,7 +1034,11 @@ const formatMonthDay = (gameDate: GameDate, dayOffset: number = 0): string => {
   });
 };
 
-const getRandomNpcName = (excludedNames: (string | undefined)[] = [], currentYear?: number): string => {
+const getRandomNpcName = (
+  excludedNames: (string | undefined)[] = [],
+  currentYear?: number,
+  extraNpcNames: string[] = [],
+): string => {
   let name = "";
   let attempts = 0;
   const lowerExcluded = excludedNames.filter((n): n is string => !!n).map((n) => n.toLowerCase());
@@ -804,6 +1055,9 @@ const getRandomNpcName = (excludedNames: (string | undefined)[] = [], currentYea
       availableArtists = eraArtists;
     }
   }
+  if (extraNpcNames.length > 0) {
+    availableArtists = Array.from(new Set([...availableArtists, ...extraNpcNames]));
+  }
 
   do {
     name = availableArtists[Math.floor(Math.random() * availableArtists.length)] || NPC_ARTIST_NAMES[0];
@@ -817,7 +1071,10 @@ const generateNpcs = (
   existingNpcs: NpcSong[] = [],
   npcImages?: Record<string, string>,
   excludedNames: string[] = [],
-  currentYear?: number
+  currentYear?: number,
+  customDiscographies?: Record<string, NpcDiscographyBank>,
+  npcGenreOverrides?: Record<string, string>,
+  extraNpcNames: string[] = [],
 ): NpcSong[] => {
   const npcs: NpcSong[] = [];
   const usedNames = new Set<string>(
@@ -826,13 +1083,16 @@ const generateNpcs = (
 
   for (let i = 0; i < count; i++) {
     let title = "";
+    let customSongCover: string | undefined;
     let artist = "";
     let combo = "";
     let attempts = 0;
 
     let baseArtist = "";
     do {
-      baseArtist = getRandomNpcName(excludedNames, currentYear);
+      title = "";
+      customSongCover = undefined;
+      baseArtist = getRandomNpcName(excludedNames, currentYear, extraNpcNames);
       const resolvedBase = getNpcDisplayName(baseArtist);
       let displayArtist = resolvedBase;
 
@@ -840,7 +1100,7 @@ const generateNpcs = (
         // 5% chance
         let collabArtist = baseArtist;
         while (collabArtist === baseArtist) {
-          collabArtist = getRandomNpcName(excludedNames, currentYear);
+          collabArtist = getRandomNpcName(excludedNames, currentYear, extraNpcNames);
         }
         const resolvedCollab = getNpcDisplayName(collabArtist);
         displayArtist = `${resolvedBase}, ${resolvedCollab}`;
@@ -848,21 +1108,22 @@ const generateNpcs = (
 
       artist = displayArtist;
 
-      // Try to get a real song
-      const realDisco = REAL_WORLD_DISCOGRAPHIES[baseArtist];
-      if (realDisco && realDisco.songs.length > 0 && Math.random() < 0.8) {
-        // 80% chance to pick a real song if available
-        // Filter out songs already used by this artist
-        const availableSongs = realDisco.songs.filter(
-          (s) => !usedNames.has(`${s}-${artist}`),
+      // Try to get a song from merged custom + real-world discography bank
+      const mergedDisco = getMergedNpcDiscography(baseArtist, customDiscographies);
+      const discoChance = mergedDisco.customSongsCount > 0 ? 0.95 : 0.8;
+      if (mergedDisco.songs.length > 0 && Math.random() < discoChance) {
+        const availableSongs = mergedDisco.songs.filter(
+          (s) => !usedNames.has(`${s.title}-${artist}`),
         );
         if (availableSongs.length > 0) {
-          title =
+          const picked =
             availableSongs[Math.floor(Math.random() * availableSongs.length)];
+          title = picked.title;
+          customSongCover = picked.coverArt;
         }
       }
 
-      // Fallback to random generator if no real song found or randomly chosen
+      // Fallback to random generator if no real/custom song found or randomly chosen
       if (!title) {
         const adj =
           NPC_SONG_ADJECTIVES[
@@ -889,18 +1150,24 @@ const generateNpcs = (
       75_000_000 * Math.exp(-0.04 * (i + existingNpcs.length)),
     );
 
+    const overrideGenreKey = findArtistBankKey(npcGenreOverrides, baseArtist);
+    const resolvedGenre =
+      (overrideGenreKey ? npcGenreOverrides?.[overrideGenreKey] : undefined) ||
+      getNpcGenre(baseArtist, "") ||
+      GENRES[Math.floor(Math.random() * GENRES.length)];
+
     npcs.push({
       uniqueId: `npc_${combo.replace(/[^a-zA-Z0-9]/g, "")}`,
       title,
       artist,
-      genre:
-        NPC_ARTIST_GENRES[baseArtist] ||
-        GENRES[Math.floor(Math.random() * GENRES.length)],
+      genre: resolvedGenre,
       basePopularity,
-      coverArt: getArtistImage(
-        getNpcDisplayName(baseArtist),
-        npcImages?.[getNpcDisplayName(baseArtist)] || npcImages?.[baseArtist],
-      ),
+      coverArt:
+        customSongCover ||
+        getArtistImage(
+          getNpcDisplayName(baseArtist),
+          npcImages?.[getNpcDisplayName(baseArtist)] || npcImages?.[baseArtist],
+        ),
     });
   }
   return npcs;
@@ -911,7 +1178,10 @@ const generateNewHits = (
   existingNpcs: NpcSong[],
   npcImages?: Record<string, string>,
   excludedNames: string[] = [],
-  currentYear?: number
+  currentYear?: number,
+  customDiscographies?: Record<string, NpcDiscographyBank>,
+  npcGenreOverrides?: Record<string, string>,
+  extraNpcNames: string[] = [],
 ): NpcSong[] => {
   const hits: NpcSong[] = [];
   const usedNames = new Set<string>(
@@ -920,13 +1190,16 @@ const generateNewHits = (
 
   for (let i = 0; i < count; i++) {
     let title = "";
+    let customSongCover: string | undefined;
     let artist = "";
     let combo = "";
     let attempts = 0;
 
     let baseArtist = "";
     do {
-      baseArtist = getRandomNpcName(excludedNames, currentYear);
+      title = "";
+      customSongCover = undefined;
+      baseArtist = getRandomNpcName(excludedNames, currentYear, extraNpcNames);
       const resolvedBase = getNpcDisplayName(baseArtist);
       let displayArtist = resolvedBase;
 
@@ -934,7 +1207,7 @@ const generateNewHits = (
         // 5% chance
         let collabArtist = baseArtist;
         while (collabArtist === baseArtist) {
-          collabArtist = getRandomNpcName(excludedNames, currentYear);
+          collabArtist = getRandomNpcName(excludedNames, currentYear, extraNpcNames);
         }
         const resolvedCollab = getNpcDisplayName(collabArtist);
         displayArtist = `${resolvedBase}, ${resolvedCollab}`;
@@ -942,14 +1215,17 @@ const generateNewHits = (
 
       artist = displayArtist;
 
-      const realDisco = REAL_WORLD_DISCOGRAPHIES[baseArtist];
-      if (realDisco && realDisco.songs.length > 0 && Math.random() < 0.8) {
-        const availableSongs = realDisco.songs.filter(
-          (s) => !usedNames.has(`${s}-${artist}`),
+      const mergedDisco = getMergedNpcDiscography(baseArtist, customDiscographies);
+      const discoChance = mergedDisco.customSongsCount > 0 ? 0.95 : 0.8;
+      if (mergedDisco.songs.length > 0 && Math.random() < discoChance) {
+        const availableSongs = mergedDisco.songs.filter(
+          (s) => !usedNames.has(`${s.title}-${artist}`),
         );
         if (availableSongs.length > 0) {
-          title =
+          const picked =
             availableSongs[Math.floor(Math.random() * availableSongs.length)];
+          title = picked.title;
+          customSongCover = picked.coverArt;
         }
       }
 
@@ -978,18 +1254,24 @@ const generateNewHits = (
       75_000_000 * Math.exp(-0.04 * effectiveRank),
     );
 
+    const overrideGenreKey = findArtistBankKey(npcGenreOverrides, baseArtist);
+    const resolvedGenre =
+      (overrideGenreKey ? npcGenreOverrides?.[overrideGenreKey] : undefined) ||
+      getNpcGenre(baseArtist, "") ||
+      GENRES[Math.floor(Math.random() * GENRES.length)];
+
     hits.push({
       uniqueId: `npc_${combo.replace(/[^a-zA-Z0-9]/g, "")}`,
       title,
       artist,
-      genre:
-        NPC_ARTIST_GENRES[baseArtist] ||
-        GENRES[Math.floor(Math.random() * GENRES.length)],
+      genre: resolvedGenre,
       basePopularity,
-      coverArt: getArtistImage(
-        getNpcDisplayName(baseArtist),
-        npcImages?.[getNpcDisplayName(baseArtist)] || npcImages?.[baseArtist],
-      ),
+      coverArt:
+        customSongCover ||
+        getArtistImage(
+          getNpcDisplayName(baseArtist),
+          npcImages?.[getNpcDisplayName(baseArtist)] || npcImages?.[baseArtist],
+        ),
     });
   }
   return hits;
@@ -1218,6 +1500,8 @@ const generateNpcAlbums = (
   npcImages?: Record<string, string>,
   releaseDate?: GameDate,
   startYearForInit?: number,
+  customDiscographies?: Record<string, NpcDiscographyBank>,
+  npcGenreOverrides?: Record<string, string>,
 ): NpcAlbum[] => {
   const albums: NpcAlbum[] = [];
   const labels: Array<NpcAlbum["label"]> = ["UMG", "Republic", "RCA", "Island"];
@@ -1237,15 +1521,19 @@ const generateNpcAlbums = (
       mainArtist.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim() || mainArtist,
     );
     let title = "";
+    let customAlbumCover: string | undefined;
 
-    // Try to find a real album title
-    const realDisco = REAL_WORLD_DISCOGRAPHIES[mainArtist] || REAL_WORLD_DISCOGRAPHIES[canonicalMainArtist];
-    if (realDisco && realDisco.albums.length > 0 && Math.random() < 0.8) {
-      title =
-        realDisco.albums[Math.floor(Math.random() * realDisco.albums.length)];
+    // Try to find a custom or real album title
+    const mergedDisco = getMergedNpcDiscography(canonicalMainArtist || mainArtist, customDiscographies);
+    const discoChance = mergedDisco.customAlbumsCount > 0 ? 0.95 : 0.8;
+    if (mergedDisco.albums.length > 0 && Math.random() < discoChance) {
+      const picked =
+        mergedDisco.albums[Math.floor(Math.random() * mergedDisco.albums.length)];
+      title = picked.title;
+      customAlbumCover = picked.coverArt;
     }
 
-    // Fallback if no real title
+    // Fallback if no real/custom title
     if (!title) {
       const adj =
         NPC_ALBUM_ADJECTIVES[
@@ -1271,16 +1559,23 @@ const generateNpcAlbums = (
       };
     }
 
+    const overrideGenreKey = findArtistBankKey(npcGenreOverrides, canonicalMainArtist || mainArtist);
+    const resolvedGenre =
+      (overrideGenreKey ? npcGenreOverrides?.[overrideGenreKey] : undefined) ||
+      getNpcGenre(canonicalMainArtist || mainArtist, albumSongs[0]?.genre || "Pop");
+
     albums.push({
       uniqueId,
       title,
       artist: mainArtist,
-      genre: albumSongs[0]?.genre || "Pop",
+      genre: resolvedGenre,
       label: labels[Math.floor(Math.random() * labels.length)],
-      coverArt: getArtistImage(
-        mainArtist,
-        npcImages?.[mainArtist] || npcImages?.[canonicalMainArtist],
-      ),
+      coverArt:
+        customAlbumCover ||
+        getArtistImage(
+          mainArtist,
+          npcImages?.[mainArtist] || npcImages?.[canonicalMainArtist],
+        ),
       songIds: albumSongs.map((s) => s.uniqueId),
       salesPotential,
       releaseDate: albumReleaseDate,
@@ -5006,6 +5301,14 @@ The Red Mic Team`,
                 artistData.inbox.unshift(spotifyDailyEmail);
               }
             }
+
+            // Daily Mode auto-certifications & Billions Club check
+            processArtistAutoCertifications(
+              artistData,
+              artistProfile as any,
+              newDate,
+              artistData.inbox,
+            );
           }
         }
 
@@ -5059,7 +5362,25 @@ The Red Mic Team`,
         state.soloArtist?.name,
         state.group?.name,
       ].filter((n): n is string => !!n);
-      const newlyGeneratedNpcs = generateNewHits(CHURN_COUNT, newNpcsList, state.npcImages, allPlayerNamesForNpcs, state.date.year);
+      const extraCustomNpcNames = Array.from(
+        new Set([
+          ...Object.keys(state.npcGenreOverrides || {}),
+          ...Object.keys(state.npcRegionOverrides || {}),
+          ...Object.keys(state.customNpcDiscographies || {}),
+          ...(state.customFeatures || []).map((f: any) => f?.name).filter(Boolean),
+        ]),
+      ).filter((n) => !allPlayerNamesForNpcs.some((p) => p.toLowerCase() === n.toLowerCase()));
+
+      const newlyGeneratedNpcs = generateNewHits(
+        CHURN_COUNT,
+        newNpcsList,
+        state.npcImages,
+        allPlayerNamesForNpcs,
+        state.date.year,
+        state.customNpcDiscographies,
+        state.npcGenreOverrides,
+        extraCustomNpcNames,
+      );
 
       // Add them back to the list
       newNpcsList.unshift(...newlyGeneratedNpcs);
@@ -5125,6 +5446,9 @@ The Red Mic Team`,
         newestSongsForAlbums,
         state.npcImages,
         newDate,
+        undefined,
+        state.customNpcDiscographies,
+        state.npcGenreOverrides,
       );
       newNpcAlbums.unshift(...newlyGeneratedAlbums); // Add new albums to the top
 
@@ -10905,273 +11229,12 @@ Nominations will be revealed in Week 13.
         }
 
         // --- CERTIFICATION POSTS ---
-        if (artistProfile && artistData.autoCertifications !== false) {
-          const newCertificationPosts: XPost[] = [];
-          const albumsWithNewCerts = new Set<string>();
-
-          // Song Certifications and Billions Club
-          artistData.songs = artistData.songs.map((song) => {
-            if (!song.isReleased) return song;
-
-            const currentCert = getSongCertification(song.streams);
-            const currentCertString = formatCertification(currentCert);
-
-            if (
-              currentCertString &&
-              currentCertString !== song.lastCertification
-            ) {
-              const parentProject = artistData.releases.find(
-                (r) => r.type !== "Single" && (r.id === song.releaseId || r.songIds.includes(song.id)),
-              );
-              if (parentProject) {
-                albumsWithNewCerts.add(parentProject.id);
-              } else if (song.releaseId) {
-                albumsWithNewCerts.add(song.releaseId);
-              }
-              const country = Math.random() > 0.5 ? "UK" : "US";
-              const postContent = `${artistProfile.name}'s "${song.title}" is now certified ${currentCertString} in the ${country}.`;
-
-              newCertificationPosts.push({
-                id: crypto.randomUUID(),
-                authorId: "chartdata",
-                content: postContent,
-                image: song.coverArt,
-                likes: Math.floor(Math.random() * 20000) + 8000,
-                retweets: Math.floor(Math.random() * 5000) + 2000,
-                views: Math.floor(Math.random() * 300000) + 100000,
-                date: newDate,
-              });
-
-              const newCertRecords = [...(song.certifications || [])];
-              newCertRecords.push({ level: currentCertString, date: newDate });
-              song = {
-                ...song,
-                lastCertification: currentCertString,
-                certifications: newCertRecords,
-              };
-            }
-
-            if (song.streams >= 1000000000 && !song.hasBillionsClubEmail) {
-              const emailId = crypto.randomUUID();
-              newEmails.push({
-                id: emailId,
-                sender: "Greenify",
-                senderIcon: "spotify",
-                subject: `Welcome to the Billions Club: ${song.title}`,
-                body: `Hi ${artistProfile.name},
-
-Congratulations! "${song.title}" has officially surpassed 1 BILLION streams on Greenify.
-
-We would like to invite you to perform at a special Greenify Billions Club concert. Please upload a high-quality image of yourself to be used for the official Billions Club plaque announcement and playlist cover.
-
-- Greenify Team`,
-                date: newDate,
-                isRead: false,
-                offer: {
-                  type: "billionsClub",
-                  emailId: emailId,
-                  songId: song.id,
-                  hasUploadedImage: false,
-                },
-              });
-              song = { ...song, hasBillionsClubEmail: true };
-            }
-
-            return song;
-          });
-
-          // Album Certifications
-          artistData.releases = artistData.releases.map((release) => {
-            if (release.type === "Single") return release;
-
-            const totalStreams = release.songIds.reduce((sum, songId) => {
-              const song = artistData.songs.find((s) => s.id === songId);
-              return sum + (song?.streams || 0);
-            }, 0);
-            const rawSingleSales = release.songIds.reduce((sum, songId) => {
-              const song = artistData.songs.find((s) => s.id === songId);
-              return sum + (song?.sales || 0);
-            }, 0);
-            const trackEquivalentAlbumSales = Math.floor(Math.max(0, rawSingleSales) * 0.1);
-            const units = Math.floor(totalStreams / 1500) + trackEquivalentAlbumSales + (release.sales || 0);
-
-            const currentCert = getAlbumCertification(units);
-            const currentCertString = formatCertification(currentCert);
-
-            if (
-              currentCertString &&
-              currentCertString !== release.lastCertification
-            ) {
-              const country = Math.random() > 0.5 ? "UK" : "US";
-              const postContent = `${artistProfile.name}'s '${release.title}' is now certified ${currentCertString} in the ${country}.`;
-
-              newCertificationPosts.push({
-                id: crypto.randomUUID(),
-                authorId: "chartdata",
-                content: postContent,
-                image: release.coverArt,
-                likes: Math.floor(Math.random() * 30000) + 12000,
-                retweets: Math.floor(Math.random() * 7000) + 3000,
-                views: Math.floor(Math.random() * 450000) + 150000,
-                date: newDate,
-              });
-
-              const newCertRecords = [...(release.certifications || [])];
-              newCertRecords.push({ level: currentCertString, date: newDate });
-              return {
-                ...release,
-                lastCertification: currentCertString,
-                certifications: newCertRecords,
-              };
-            }
-            return release;
-          });
-
-          if (newCertificationPosts.length > 0) {
-            artistData.xPosts.unshift(...newCertificationPosts);
-
-            // Pop Base tweet for new RIAA certifications showing the 8 most recent / top ones
-            const certifiedItems: { title: string; cert: string; units: number }[] = [];
-
-            // From songs
-            artistData.songs.forEach((song) => {
-              if (song.lastCertification) {
-                certifiedItems.push({
-                  title: song.title,
-                  cert: song.lastCertification,
-                  units: song.streams || 0,
-                });
-              }
-            });
-
-            // From releases (albums/EPs)
-            artistData.releases.forEach((rel) => {
-              if (rel.type !== "Single" && rel.lastCertification) {
-                certifiedItems.push({
-                  title: rel.title,
-                  cert: rel.lastCertification,
-                  units: (rel.sales || 0) * 1500,
-                });
-              }
-            });
-
-            if (certifiedItems.length > 0) {
-              const getCertWeight = (certStr: string) => {
-                if (certStr.includes("Diamond")) {
-                  const match = certStr.match(/(\d+)x/);
-                  return 10000000 * (match ? parseInt(match[1], 10) : 1);
-                }
-                if (certStr.includes("Platinum")) {
-                  const match = certStr.match(/(\d+)x/);
-                  return 1000000 * (match ? parseInt(match[1], 10) : 1);
-                }
-                if (certStr.includes("Gold")) return 500000;
-                return 0;
-              };
-
-              certifiedItems.sort((a, b) => {
-                const weightDiff = getCertWeight(b.cert) - getCertWeight(a.cert);
-                if (weightDiff !== 0) return weightDiff;
-                return b.units - a.units;
-              });
-
-              const top8 = certifiedItems.slice(0, 8);
-              const listLines = top8.map((item) => `• ${item.title} - ${item.cert}`).join("\n");
-              const popBaseCertContent = `${artistProfile.name}'s new official certifications:\n\n${listLines}`;
-
-              const popBaseImage = artistProfile.imageUrl || (artistProfile as any).image || artistData.avatar || newCertificationPosts[0]?.image;
-
-              artistData.xPosts.unshift({
-                id: crypto.randomUUID(),
-                authorId: "popbase",
-                content: popBaseCertContent,
-                image: popBaseImage,
-                likes: Math.floor(Math.random() * 55000) + 15000,
-                retweets: Math.floor(Math.random() * 9000) + 2000,
-                views: Math.floor(Math.random() * 500000) + 150000,
-                date: newDate,
-              });
-            }
-          }
-          
-          if (albumsWithNewCerts.size > 0) {
-              albumsWithNewCerts.forEach(releaseId => {
-                  const release = artistData.releases.find(r => r.id === releaseId);
-                  if (release) {
-                      const albumTracks = artistData.songs.filter(s => release.songIds.includes(s.id) || s.releaseId === releaseId).sort((a, b) => b.streams - a.streams);
-                      const rawAlbumStreams = albumTracks.reduce((sum, s) => sum + s.streams, 0);
-                      const rawAlbumSales = albumTracks.reduce((sum, s) => sum + (s.sales || 0), 0);
-                      const albumEffectiveStreams = Math.max(0, rawAlbumStreams - (release.preReleaseStreams || 0));
-                      const trackEquivalentAlbumSales = Math.floor(Math.max(0, rawAlbumSales - (release.preReleaseSales || 0)) * 0.1);
-                      const albumEffectiveSales = trackEquivalentAlbumSales + (release.sales || 0);
-                      const albumTotalUnits = Math.floor(albumEffectiveStreams / 1500) + albumEffectiveSales;
-                      const albumCert = formatCertification(getAlbumCertification(albumTotalUnits));
-                      const albumCertFormatted = albumCert ? `${albumCert} (${(albumTotalUnits).toLocaleString()})` : '';
-                      
-                      let text = `${artistProfile.name}'s "${release.title}" era in the US (eligible): 🇺🇸
-
-`;
-                      if (albumCertFormatted) text += `Album — ${albumCertFormatted}
-
-`;
-                      
-                      albumTracks.forEach(t => {
-                          const cert = formatCertification(getSongCertification(t.streams));
-                          if (cert) {
-                              text += `"${t.title}" — ${cert}
-`;
-                          }
-                      });
-                      
-                      const totalStreamsMillion = Math.floor(albumTracks.reduce((sum, s) => sum + s.streams, 0) / 1000000);
-                      text += `
-Total — ${totalStreamsMillion} Million`;
-                      
-                      artistData.xPosts.unshift({
-                          id: crypto.randomUUID(),
-                          authorId: "popbase", // Or a fan account like ririoncharts, but we don't have dynamic handles yet. Let's just use popbase or chartdata
-                          content: text,
-                          likes: Math.floor(Math.random() * 50000) + 10000,
-                          retweets: Math.floor(Math.random() * 10000) + 2000,
-                          views: Math.floor(Math.random() * 1000000) + 200000,
-                          date: newDate
-                      });
-                  }
-              });
-          }
-        }
-
-        if (artistProfile && artistData.autoCertifications === false) {
-          artistData.songs = artistData.songs.map((song) => {
-            if (!song.isReleased) return song;
-            if (song.streams >= 1000000000 && !song.hasBillionsClubEmail) {
-              const emailId = crypto.randomUUID();
-              newEmails.push({
-                id: emailId,
-                sender: "Greenify",
-                senderIcon: "spotify",
-                subject: `Welcome to the Billions Club: ${song.title}`,
-                body: `Hi ${artistProfile.name},
-
-Congratulations! "${song.title}" has officially surpassed 1 BILLION streams on Greenify.
-
-We would like to invite you to perform at a special Greenify Billions Club concert. Please upload a high-quality image of yourself to be used for the official Billions Club plaque announcement and playlist cover.
-
-- Greenify Team`,
-                date: newDate,
-                isRead: false,
-                offer: {
-                  type: "billionsClub",
-                  emailId: emailId,
-                  songId: song.id,
-                  hasUploadedImage: false,
-                },
-              });
-              return { ...song, hasBillionsClubEmail: true };
-            }
-            return song;
-          });
-        }
+        processArtistAutoCertifications(
+          artistData,
+          artistProfile as any,
+          newDate,
+          newEmails,
+        );
 
         if (artistProfile) {
           const playerChartSongs = artistData.songs.map((s) => {
@@ -12862,11 +12925,26 @@ It is now available on your Greenify profile.
         let wAsia = 15;
         let wAfrica = 5;
 
+        const customRegionsKey = findArtistBankKey(state.npcRegionOverrides, npc.artist);
+        const customRegions =
+          (customRegionsKey ? state.npcRegionOverrides?.[customRegionsKey] : undefined) ||
+          getNpcPopularRegions(npc.artist);
+        if (Array.isArray(customRegions) && customRegions.length > 0) {
+          const popSet = new Set(customRegions);
+          wUS = popSet.has("US") ? 60 : 4;
+          wCanada = popSet.has("Canada") ? 50 : 3;
+          wUK = popSet.has("UK") ? 55 : 3;
+          wLatin = popSet.has("Latin America") ? 55 : 3;
+          wAsia = popSet.has("Asia") ? 55 : 3;
+          wAfrica = popSet.has("Africa") ? 50 : 3;
+        }
+
         if (isSuperstar && state.date.year >= 2008) {
           wUS *= 3.5;
         }
 
-        const gLower = (npc.genre || "").toLowerCase();
+        const effectiveGenre = getNpcGenre(npc.artist, npc.genre);
+        const gLower = (effectiveGenre || "").toLowerCase();
         if (gLower.includes("country")) wUS *= 2.5;
         if (gLower.includes("k-pop") || gLower.includes("kpop") || gLower.includes("j-pop")) wAsia *= 2.5;
         if (gLower.includes("reggae") || gLower.includes("afrobeat")) wAfrica *= 2.5;
@@ -12916,6 +12994,8 @@ It is now available on your Greenify profile.
           npcPhysicalSales = Math.floor(targetDemand / 650);
         }
 
+        const bankSongCover = findSongCoverFromBank(npc.artist, npc.title, state.customNpcDiscographies);
+
         return {
           uniqueId: npc.uniqueId,
           title: npc.title,
@@ -12926,9 +13006,9 @@ It is now available on your Greenify profile.
           npcDigitalSales,
           regionalStreams: regStreams,
           isPlayerSong: false,
-          coverArt: getArtistImage(npc.artist, npc.coverArt),
+          coverArt: bankSongCover || getArtistImage(npc.artist, npc.coverArt),
           songId: undefined,
-          genre: npc.genre,
+          genre: effectiveGenre,
           isAvailableOnStreaming: state.date.year >= 2008,
           debutWeek: npc.debutWeek,
           debutYear: npc.debutYear,
@@ -14422,12 +14502,12 @@ It is now available on your Greenify profile.
           release.songIds.forEach((songId) => {
             const song = artistData.songs.find((s) => s.id === songId);
             if (song) {
-              rawStreams += song.lastWeekStreams || 0;
+              rawStreams += (song.lastWeekStreams || 0) + ((song as any).lastWeekSales || 0) * 150;
               const remixes = artistData.songs.filter(
                 (s) => s.isReleased && s.remixOfSongId === song.id,
               );
               remixes.forEach((remix) => {
-                rawStreams += remix.lastWeekStreams || 0;
+                rawStreams += (remix.lastWeekStreams || 0) + ((remix as any).lastWeekSales || 0) * 150;
               });
             }
           });
@@ -14469,17 +14549,20 @@ It is now available on your Greenify profile.
             ? deluxeVersion.songIds
             : release.songIds;
 
+          let totalWeeklyTrackPureSales = 0;
           const totalWeeklyStreams = songsToCount.reduce((sum, songId) => {
             const song = artistData.songs.find((s) => s.id === songId);
             let songStreams = song?.lastWeekStreams || 0;
+            let songPureSales = (song as any)?.lastWeekSales || 0;
 
-            // Add streams from remixes of this song
+            // Add streams/sales from remixes of this song
             if (song) {
               const remixes = artistData.songs.filter(
                 (s) => s.isReleased && s.remixOfSongId === song.id,
               );
               remixes.forEach((remix) => {
-                songStreams += remix.lastWeekStreams;
+                songStreams += remix.lastWeekStreams || 0;
+                songPureSales += (remix as any).lastWeekSales || 0;
               });
             }
 
@@ -14515,21 +14598,23 @@ It is now available on your Greenify profile.
               return sum; // Streams are credited to the larger release
             }
 
+            totalWeeklyTrackPureSales += songPureSales;
             return sum + songStreams;
           }, 0);
 
+          const totalWeeklyReach = totalWeeklyStreams + totalWeeklyTrackPureSales * 150;
           const eraConfigTmp2 = getEraConfiguration(state.date.year);
 
-          // Add digital album sales based on era. totalWeeklyStreams represents "reach".
-          // For albums, 1 digital sale = 1500 stream equivalents in popularity terms usually.
+          // Add digital album sales based on era. totalWeeklyReach represents "reach" across streaming & pre-streaming/sales eras.
+          // For albums, 1 digital sale = 1500 reach equivalents in popularity terms usually.
           const digitalAlbumSales = Math.floor(
-            (totalWeeklyStreams / 1500) *
+            (totalWeeklyReach / 1500) *
               eraConfigTmp2.marketShare.digital *
               1.1,
           ); // Lowered album sales
           // Physical sales from general reach (aside from player-made merch)
           const generalPhysicalSales = Math.floor(
-            (totalWeeklyStreams / 1500) * eraConfigTmp2.marketShare.physical,
+            (totalWeeklyReach / 1500) * eraConfigTmp2.marketShare.physical,
           );
 
           const actualStreamEquivalents = Math.floor(
@@ -14553,7 +14638,7 @@ It is now available on your Greenify profile.
           const isItunesLaunched = state.date.year > 2003 || (state.date.year === 2003 && state.date.week >= 17);
           let itunesAlbumSales = 0;
           if (isItunesLaunched && (release.isExclusive !== true || release.exclusiveTo === 'iTunes' || release.exclusivePlatforms?.includes('iTunes'))) {
-            const reachUnits = Math.max(0, Math.floor(totalWeeklyStreams / 1500));
+            const reachUnits = Math.max(0, Math.floor(totalWeeklyReach / 1500));
             let itunesBoost = 1;
             if (artistData.lastPushToItunesWeek) {
               const currentWeek = newDate.year * 52 + newDate.week;
@@ -14563,7 +14648,7 @@ It is now available on your Greenify profile.
             }
             const itunesMarketWeight = state.date.year <= 2012 ? 0.40 : state.date.year <= 2018 ? 0.28 : 0.15;
             itunesAlbumSales = Math.floor((reachUnits * itunesMarketWeight + (artistData.popularity || 10) * 15) * itunesBoost);
-            if (itunesAlbumSales === 0 && totalWeeklyStreams > 5000) {
+            if (itunesAlbumSales === 0 && totalWeeklyReach > 5000) {
               itunesAlbumSales = Math.floor(60 + Math.random() * 140);
             }
             (release as any).weeklyItunesSales = itunesAlbumSales;
@@ -14665,6 +14750,18 @@ It is now available on your Greenify profile.
           };
         });
 
+      // Immediately evaluate album auto-certifications after Billboard 200 updates release.sales
+      Object.keys(updatedArtistsData).forEach((artistId) => {
+        const aData = updatedArtistsData[artistId];
+        const aProf = allPlayerArtistsAndGroups.find((a) => a.id === artistId);
+        if (aData && aProf) {
+          processArtistAutoCertifications(aData, aProf as any, newDate, aData.inbox, {
+            songs: false,
+            albums: true,
+          });
+        }
+      });
+
       const sortedNpcAlbums = [...newNpcAlbums].sort(
         (a, b) => (b.salesPotential || 0) - (a.salesPotential || 0)
       );
@@ -14701,13 +14798,15 @@ It is now available on your Greenify profile.
 
         const weeklySES = Math.max(0, targetUnits - weeklySales);
 
+        const bankAlbumCover = findAlbumCoverFromBank(album.artist, album.title, state.customNpcDiscographies);
+
         return {
           uniqueId: album.uniqueId,
           title: album.title,
           artist: album.artist,
-          genre: album.genre || NPC_ARTIST_GENRES[album.artist],
+          genre: getNpcGenre(album.artist, album.genre),
           label: album.label,
-          coverArt: album.coverArt,
+          coverArt: bankAlbumCover || album.coverArt,
           isPlayerAlbum: false,
           albumId: album.uniqueId,
           weeklyActivity: targetUnits,
@@ -27622,20 +27721,19 @@ Thank you for trusting Y.`,
       if (isAlbum) {
         const release = updatedReleases.find((r) => r.id === itemId);
         if (release) {
-          const totalStreams = (release.songIds || []).reduce((sum, songId) => {
-            const song = updatedSongs.find((s) => s.id === songId);
-            return sum + (song?.streams || 0);
-          }, 0);
-          const rawSingleSales = (release.songIds || []).reduce((sum, songId) => {
-            const song = updatedSongs.find((s) => s.id === songId);
-            return sum + (song?.sales || 0);
-          }, 0);
-          const trackEquivalentAlbumSales = Math.floor(Math.max(0, rawSingleSales) * 0.1);
-          const units = Math.floor(totalStreams / 1500) + trackEquivalentAlbumSales + (release.sales || 0);
+          const units = calculateAlbumUnits(
+            release,
+            updatedSongs,
+            updatedReleases,
+            activeData.merch,
+          );
 
           const currentCert = getAlbumCertification(units);
           const currentCertString = formatCertification(currentCert);
-          if (currentCertString && currentCertString !== release.lastCertification) {
+          if (
+            currentCertString &&
+            getCertWeight(currentCertString) > getCertWeight(release.lastCertification)
+          ) {
             const country = Math.random() > 0.5 ? "UK" : "US";
             const postContent = `${artistName}'s '${release.title}' is now certified ${currentCertString} in the ${country}.`;
             newCertificationPosts.push({
@@ -27664,9 +27762,13 @@ Thank you for trusting Y.`,
       } else {
         const song = updatedSongs.find((s) => s.id === itemId);
         if (song) {
-          const currentCert = getSongCertification(song.streams);
+          const songMerchUnits = getSongMerchUnits(song, updatedReleases, activeData.merch);
+          const currentCert = getSongCertification(song.streams || 0, song.sales || 0, songMerchUnits);
           const currentCertString = formatCertification(currentCert);
-          if (currentCertString && currentCertString !== song.lastCertification) {
+          if (
+            currentCertString &&
+            getCertWeight(currentCertString) > getCertWeight(song.lastCertification)
+          ) {
             const country = Math.random() > 0.5 ? "UK" : "US";
             const postContent = `${artistName}'s "${song.title}" is now certified ${currentCertString} in the ${country}.`;
             newCertificationPosts.push({
@@ -27699,26 +27801,23 @@ Thank you for trusting Y.`,
         const certifiedItems: { title: string; cert: string; units: number }[] = [];
         updatedSongs.forEach((s) => {
           if (s.lastCertification) {
-            certifiedItems.push({ title: s.title, cert: s.lastCertification, units: s.streams || 0 });
+            const sMerch = getSongMerchUnits(s, updatedReleases, activeData.merch);
+            certifiedItems.push({
+              title: s.title,
+              cert: s.lastCertification,
+              units: getSongEffectiveCertUnits(s, sMerch),
+            });
           }
         });
         updatedReleases.forEach((rel) => {
-          if (rel.type !== "Single" && rel.lastCertification) {
-            certifiedItems.push({ title: rel.title, cert: rel.lastCertification, units: (rel.sales || 0) * 1500 });
+          if (rel.type !== "Single" && !rel.standardEditionId && rel.lastCertification) {
+            certifiedItems.push({
+              title: rel.title,
+              cert: rel.lastCertification,
+              units: calculateAlbumUnits(rel, updatedSongs, updatedReleases, activeData.merch),
+            });
           }
         });
-        const getCertWeight = (certStr: string) => {
-          if (certStr.includes("Diamond")) {
-            const match = certStr.match(/(\d+)x/);
-            return 10000000 * (match ? parseInt(match[1], 10) : 1);
-          }
-          if (certStr.includes("Platinum")) {
-            const match = certStr.match(/(\d+)x/);
-            return 1000000 * (match ? parseInt(match[1], 10) : 1);
-          }
-          if (certStr.includes("Gold")) return 500000;
-          return 0;
-        };
         certifiedItems.sort((a, b) => {
           const weightDiff = getCertWeight(b.cert) - getCertWeight(a.cert);
           if (weightDiff !== 0) return weightDiff;
@@ -28557,7 +28656,12 @@ Let us know if you accept.`,
         return remapNpcArtistName(val);
       };
 
-      setRuntimeNpcOverrides(newState.npcNameOverrides, newState.npcImages);
+      setRuntimeNpcOverrides(
+        newState.npcNameOverrides,
+        newState.npcImages,
+        newState.npcGenreOverrides,
+        newState.npcRegionOverrides,
+      );
 
       if (newState.npcImages) {
         const cleanedNpcImages: Record<string, string> = {};
@@ -28568,7 +28672,12 @@ Let us know if you accept.`,
             : (v as string);
         });
         newState.npcImages = cleanedNpcImages;
-        setRuntimeNpcOverrides(newState.npcNameOverrides, newState.npcImages);
+        setRuntimeNpcOverrides(
+          newState.npcNameOverrides,
+          newState.npcImages,
+          newState.npcGenreOverrides,
+          newState.npcRegionOverrides,
+        );
       }
       if (newState.npcs) {
         newState.npcs = newState.npcs.map((npc: any) => {
@@ -28672,14 +28781,14 @@ Let us know if you accept.`,
         }
       }
 
-      // Patch NPC Song Titles and Covers
-            if (newState.npcs) {
+      // Patch NPC Song Titles and Covers (preserving custom/Spotify discography bank titles & covers)
+      if (newState.npcs) {
         const trackCounts: Record<string, number> = {};
         newState.npcs.forEach((npc) => {
           const baseArtist = npc.artist.split(',')[0].trim();
-          const realDisco = REAL_WORLD_DISCOGRAPHIES[baseArtist];
-          if (realDisco && realDisco.songs && realDisco.songs.length > 0) {
-            const artistSongsList = realDisco.songs;
+          const mergedDisco = getMergedNpcDiscography(baseArtist, newState.customNpcDiscographies);
+          if (mergedDisco.songs.length > 0) {
+            const artistSongsList = mergedDisco.songs.map((s) => s.title);
             const count = trackCounts[baseArtist] || 0;
             if (count < artistSongsList.length) {
               if (!artistSongsList.includes(npc.title)) {
@@ -28688,7 +28797,10 @@ Let us know if you accept.`,
             }
             trackCounts[baseArtist] = count + 1;
           }
-          if (getArtistImage(baseArtist)) {
+          const bankSongCover = findSongCoverFromBank(baseArtist, npc.title, newState.customNpcDiscographies);
+          if (bankSongCover) {
+            npc.coverArt = bankSongCover;
+          } else if (isBrokenOrGenericCover(npc.coverArt) && getArtistImage(baseArtist)) {
             npc.coverArt = getArtistImage(baseArtist);
           }
         });
@@ -28696,7 +28808,10 @@ Let us know if you accept.`,
       if (newState.npcAlbums) {
         newState.npcAlbums.forEach((album) => {
           const baseArtist = album.artist.split(/ feat\.? | featuring | & |, | x | X /i)[0].trim();
-          if (getArtistImage(baseArtist)) {
+          const bankAlbumCover = findAlbumCoverFromBank(baseArtist, album.title, newState.customNpcDiscographies);
+          if (bankAlbumCover) {
+            album.coverArt = bankAlbumCover;
+          } else if (isBrokenOrGenericCover(album.coverArt) && getArtistImage(baseArtist)) {
             album.coverArt = getArtistImage(baseArtist);
           }
         });
@@ -33065,8 +33180,11 @@ ${npcArtistName}`,
       const {
         nameOverrides = {},
         images = {},
+        genreOverrides: importedGenres,
+        regionOverrides: importedRegions,
+        discographies: importedDiscographies,
         replaceExisting = false,
-      } = action.payload;
+      } = action.payload as any;
 
       const prevOverrides = state.npcNameOverrides || {};
       const nextOverrides: Record<string, string> = replaceExisting ? {} : { ...prevOverrides };
@@ -33114,12 +33232,25 @@ ${npcArtistName}`,
         refreshedSet.add(display.toLowerCase());
       });
 
+      const nextGenres = replaceExisting
+        ? { ...(importedGenres || {}) }
+        : { ...(state.npcGenreOverrides || {}), ...(importedGenres || {}) };
+      const nextRegions = replaceExisting
+        ? { ...(importedRegions || {}) }
+        : { ...(state.npcRegionOverrides || {}), ...(importedRegions || {}) };
+      const nextDiscos = replaceExisting
+        ? { ...(importedDiscographies || {}) }
+        : { ...(state.customNpcDiscographies || {}), ...(importedDiscographies || {}) };
+
       return applyNpcOverridesToGameState(
         state,
         oldToNewMap,
         nextImages,
         nextOverrides,
         refreshedSet,
+        nextGenres,
+        nextRegions,
+        nextDiscos,
       );
     }
     case "RESET_ALL_NPC_OVERRIDES": {
@@ -33145,7 +33276,7 @@ ${npcArtistName}`,
     case "ADD_CUSTOM_NPC": {
       const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
       if (!canUsePlus(activeData)) return state;
-      const { name, genre, coverArt, debutSongTitle, basePopularity, featureCost } = action.payload;
+      const { name, genre, coverArt, debutSongTitle, basePopularity, featureCost, popularRegions } = action.payload;
       const trimmedName = name.trim();
       if (!trimmedName) return state;
 
@@ -33159,12 +33290,30 @@ ${npcArtistName}`,
         ? { ...(state.npcImages || {}), [trimmedName]: coverArt }
         : state.npcImages;
 
+      const nextGenreOverrides = genre
+        ? { ...(state.npcGenreOverrides || {}), [trimmedName]: genre }
+        : state.npcGenreOverrides;
+
+      const nextRegionOverrides =
+        Array.isArray(popularRegions) && popularRegions.length > 0
+          ? { ...(state.npcRegionOverrides || {}), [trimmedName]: popularRegions }
+          : state.npcRegionOverrides;
+
+      setRuntimeNpcOverrides(
+        state.npcNameOverrides,
+        nextNpcImages,
+        nextGenreOverrides,
+        nextRegionOverrides,
+      );
+
+      let nextDiscos = state.customNpcDiscographies || {};
       const nextNpcs = [...state.npcs];
       if (debutSongTitle && debutSongTitle.trim()) {
+        const cleanDebut = debutSongTitle.trim();
         const popVal = Math.max(10_000_000, Math.min(200_000_000, (basePopularity ?? 65) * 1_500_000));
         nextNpcs.unshift({
           uniqueId: `custom-npc-${crypto.randomUUID()}`,
-          title: debutSongTitle.trim(),
+          title: cleanDebut,
           artist: trimmedName,
           genre: genre || "Pop",
           basePopularity: popVal,
@@ -33172,12 +33321,26 @@ ${npcArtistName}`,
           isReleased: true,
           releaseDate: state.date,
         });
+        const existingBank = nextDiscos[trimmedName] || { songs: [], albums: [] };
+        nextDiscos = {
+          ...nextDiscos,
+          [trimmedName]: {
+            ...existingBank,
+            songs: [
+              { id: `discog-song-${crypto.randomUUID()}`, title: cleanDebut, coverArt: coverArt || undefined },
+              ...existingBank.songs,
+            ],
+          },
+        };
       }
 
       return {
         ...state,
         customFeatures: nextCustomFeatures,
         npcImages: nextNpcImages,
+        npcGenreOverrides: nextGenreOverrides,
+        npcRegionOverrides: nextRegionOverrides,
+        customNpcDiscographies: nextDiscos,
         npcs: nextNpcs,
       };
     }
@@ -33247,6 +33410,582 @@ ${npcArtistName}`,
               }
             : entry,
         ),
+      };
+    }
+    case "UPDATE_NPC_GENRE": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const rawArtist = (action.payload.artistName || "").trim();
+      const newGenre = (action.payload.genre || "").trim();
+      if (!rawArtist || !newGenre) return state;
+
+      const canonical = resolveCanonicalNpcName(rawArtist);
+      const display = getNpcDisplayName(canonical);
+      const matchSet = new Set([rawArtist.toLowerCase(), canonical.toLowerCase(), display.toLowerCase()]);
+      const matchesArtist = (artistStr?: string) => {
+        if (!artistStr) return false;
+        const primary = artistStr.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim().toLowerCase() || "";
+        return matchSet.has(artistStr.trim().toLowerCase()) || matchSet.has(primary);
+      };
+
+      const nextGenreOverrides = {
+        ...(state.npcGenreOverrides || {}),
+        [canonical]: newGenre,
+      };
+      setRuntimeNpcOverrides(
+        state.npcNameOverrides,
+        state.npcImages,
+        nextGenreOverrides,
+        state.npcRegionOverrides,
+      );
+
+      const updateChartGenre = (entries?: ChartEntry[]) =>
+        Array.isArray(entries)
+          ? entries.map((e) =>
+              !e.isPlayerSong && matchesArtist(e.artist) ? { ...e, genre: newGenre } : e,
+            )
+          : entries;
+
+      return {
+        ...state,
+        npcGenreOverrides: nextGenreOverrides,
+        npcs: state.npcs.map((n) => (matchesArtist(n.artist) ? { ...n, genre: newGenre } : n)),
+        npcAlbums: state.npcAlbums.map((a) => (matchesArtist(a.artist) ? { ...a, genre: newGenre } : a)),
+        billboardHot100: updateChartGenre(state.billboardHot100) || state.billboardHot100,
+        spotifyGlobal: updateChartGenre(state.spotifyGlobal) || state.spotifyGlobal,
+        hotPopSongs: updateChartGenre(state.hotPopSongs) || state.hotPopSongs,
+        hotRapRnb: updateChartGenre(state.hotRapRnb) || state.hotRapRnb,
+        electronicChart: updateChartGenre(state.electronicChart) || state.electronicChart,
+        countryChart: updateChartGenre(state.countryChart) || state.countryChart,
+        billboardTopAlbums: (state.billboardTopAlbums || []).map((a) =>
+          !a.isPlayerAlbum && matchesArtist(a.artist) ? { ...a, genre: newGenre } : a,
+        ),
+      };
+    }
+    case "UPDATE_NPC_REGIONS": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const rawArtist = (action.payload.artistName || "").trim();
+      if (!rawArtist) return state;
+
+      const canonical = resolveCanonicalNpcName(rawArtist);
+      const nextRegions = Array.from(new Set(action.payload.regions || [])) as NpcRegion[];
+      const nextRegionOverrides = { ...(state.npcRegionOverrides || {}) };
+      if (nextRegions.length === 0) {
+        delete nextRegionOverrides[canonical];
+      } else {
+        nextRegionOverrides[canonical] = nextRegions;
+      }
+
+      setRuntimeNpcOverrides(
+        state.npcNameOverrides,
+        state.npcImages,
+        state.npcGenreOverrides,
+        nextRegionOverrides,
+      );
+
+      return {
+        ...state,
+        npcRegionOverrides: nextRegionOverrides,
+      };
+    }
+    case "UPSERT_NPC_DISCOG_SONG": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const { artistName, song, originalTitle, pushToActive } = action.payload;
+      const cleanArtist = (artistName || "").trim();
+      const cleanTitle = (song?.title || "").trim();
+      if (!cleanArtist || !cleanTitle) return state;
+
+      const canonical = resolveCanonicalNpcName(cleanArtist);
+      const display = getNpcDisplayName(canonical);
+      const existingKey = findArtistBankKey(state.customNpcDiscographies, cleanArtist) || canonical;
+      const prevBank = state.customNpcDiscographies?.[existingKey] || { songs: [], albums: [] };
+
+      const targetMatchLower = (originalTitle || cleanTitle).trim().toLowerCase();
+      const nextSongs = [...prevBank.songs];
+      const existingIdx = nextSongs.findIndex(
+        (s) => (song.id && s.id === song.id) || s.title.trim().toLowerCase() === targetMatchLower,
+      );
+      const savedSongEntry = {
+        id: song.id && !song.id.startsWith("builtin-") ? song.id : `discog-song-${crypto.randomUUID()}`,
+        title: cleanTitle,
+        ...(song.coverArt ? { coverArt: song.coverArt } : {}),
+        ...(song.albumTitle ? { albumTitle: song.albumTitle } : {}),
+      };
+      if (existingIdx >= 0) {
+        nextSongs[existingIdx] = { ...nextSongs[existingIdx], ...savedSongEntry };
+      } else {
+        nextSongs.unshift(savedSongEntry);
+      }
+
+      const nextHiddenSongs = (prevBank.hiddenBuiltInSongs || []).filter(
+        (t) => t.trim().toLowerCase() !== cleanTitle.toLowerCase(),
+      );
+
+      const nextDiscos = {
+        ...(state.customNpcDiscographies || {}),
+        [existingKey]: {
+          ...prevBank,
+          songs: nextSongs,
+          hiddenBuiltInSongs: nextHiddenSongs,
+        },
+      };
+
+      const matchSet = new Set([cleanArtist.toLowerCase(), canonical.toLowerCase(), display.toLowerCase()]);
+      const isArtistMatch = (a?: string) => {
+        if (!a) return false;
+        const primary = a.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim().toLowerCase() || "";
+        return matchSet.has(a.trim().toLowerCase()) || matchSet.has(primary);
+      };
+
+      let foundActiveSong = false;
+      const nextNpcs = state.npcs.map((n) => {
+        if (isArtistMatch(n.artist) && n.title.trim().toLowerCase() === targetMatchLower) {
+          foundActiveSong = true;
+          return {
+            ...n,
+            title: cleanTitle,
+            ...(song.coverArt ? { coverArt: song.coverArt } : {}),
+          };
+        }
+        return n;
+      });
+
+      if (pushToActive && !foundActiveSong) {
+        nextNpcs.unshift({
+          uniqueId: `npc_${cleanTitle.replace(/[^a-zA-Z0-9]/g, "")}_${display.replace(/[^a-zA-Z0-9]/g, "")}_${Date.now().toString(36)}`,
+          title: cleanTitle,
+          artist: display,
+          genre: getNpcGenre(cleanArtist),
+          basePopularity: 55_000_000,
+          coverArt: song.coverArt || getArtistImage(display, state.npcImages?.[display] || state.npcImages?.[canonical]),
+          isReleased: true,
+          releaseDate: state.date,
+        });
+      }
+
+      const updateCharts = (entries?: ChartEntry[]) =>
+        Array.isArray(entries)
+          ? entries.map((e) =>
+              !e.isPlayerSong && isArtistMatch(e.artist) && e.title.trim().toLowerCase() === targetMatchLower
+                ? { ...e, title: cleanTitle, ...(song.coverArt ? { coverArt: song.coverArt } : {}) }
+                : e,
+            )
+          : entries;
+
+      return {
+        ...state,
+        customNpcDiscographies: nextDiscos,
+        npcs: nextNpcs,
+        billboardHot100: updateCharts(state.billboardHot100) || state.billboardHot100,
+        spotifyGlobal: updateCharts(state.spotifyGlobal) || state.spotifyGlobal,
+      };
+    }
+    case "DELETE_NPC_DISCOG_SONG": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const { artistName, id, title } = action.payload;
+      const cleanArtist = (artistName || "").trim();
+      const cleanTitle = (title || "").trim();
+      if (!cleanArtist || !cleanTitle) return state;
+
+      const canonical = resolveCanonicalNpcName(cleanArtist);
+      const existingKey = findArtistBankKey(state.customNpcDiscographies, cleanArtist) || canonical;
+      const prevBank = state.customNpcDiscographies?.[existingKey] || { songs: [], albums: [] };
+
+      const nextSongs = prevBank.songs.filter(
+        (s) => !(id && s.id === id) && s.title.trim().toLowerCase() !== cleanTitle.toLowerCase(),
+      );
+      const prevHidden = prevBank.hiddenBuiltInSongs || [];
+      const nextHiddenSongs = prevHidden.some((t) => t.trim().toLowerCase() === cleanTitle.toLowerCase())
+        ? prevHidden
+        : [...prevHidden, cleanTitle];
+
+      return {
+        ...state,
+        customNpcDiscographies: {
+          ...(state.customNpcDiscographies || {}),
+          [existingKey]: {
+            ...prevBank,
+            songs: nextSongs,
+            hiddenBuiltInSongs: nextHiddenSongs,
+          },
+        },
+      };
+    }
+    case "UPSERT_NPC_DISCOG_ALBUM": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const { artistName, album, originalTitle, addAlbumTracksAsSongs = true, pushToActive } = action.payload;
+      const cleanArtist = (artistName || "").trim();
+      const cleanTitle = (album?.title || "").trim();
+      if (!cleanArtist || !cleanTitle) return state;
+
+      const canonical = resolveCanonicalNpcName(cleanArtist);
+      const display = getNpcDisplayName(canonical);
+      const existingKey = findArtistBankKey(state.customNpcDiscographies, cleanArtist) || canonical;
+      const prevBank = state.customNpcDiscographies?.[existingKey] || { songs: [], albums: [] };
+
+      const targetMatchLower = (originalTitle || cleanTitle).trim().toLowerCase();
+      const songTitles = (album.songTitles || []).map((t) => t.trim()).filter(Boolean);
+      const savedAlbumEntry = {
+        id: album.id && !album.id.startsWith("builtin-") ? album.id : `discog-album-${crypto.randomUUID()}`,
+        title: cleanTitle,
+        ...(album.coverArt ? { coverArt: album.coverArt } : {}),
+        songTitles,
+      };
+
+      const nextAlbums = [...prevBank.albums];
+      const existingIdx = nextAlbums.findIndex(
+        (a) => (album.id && a.id === album.id) || a.title.trim().toLowerCase() === targetMatchLower,
+      );
+      if (existingIdx >= 0) {
+        nextAlbums[existingIdx] = { ...nextAlbums[existingIdx], ...savedAlbumEntry };
+      } else {
+        nextAlbums.unshift(savedAlbumEntry);
+      }
+
+      const nextSongs = [...prevBank.songs];
+      if (addAlbumTracksAsSongs && songTitles.length > 0) {
+        songTitles.forEach((trTitle) => {
+          const idx = nextSongs.findIndex((s) => s.title.trim().toLowerCase() === trTitle.toLowerCase());
+          if (idx >= 0) {
+            nextSongs[idx] = {
+              ...nextSongs[idx],
+              albumTitle: cleanTitle,
+              ...(album.coverArt && !nextSongs[idx].coverArt ? { coverArt: album.coverArt } : {}),
+            };
+          } else {
+            nextSongs.push({
+              id: `discog-song-${crypto.randomUUID()}`,
+              title: trTitle,
+              albumTitle: cleanTitle,
+              ...(album.coverArt ? { coverArt: album.coverArt } : {}),
+            });
+          }
+        });
+      }
+
+      const nextHiddenAlbums = (prevBank.hiddenBuiltInAlbums || []).filter(
+        (t) => t.trim().toLowerCase() !== cleanTitle.toLowerCase(),
+      );
+
+      const nextDiscos = {
+        ...(state.customNpcDiscographies || {}),
+        [existingKey]: {
+          ...prevBank,
+          songs: nextSongs,
+          albums: nextAlbums,
+          hiddenBuiltInAlbums: nextHiddenAlbums,
+        },
+      };
+
+      const matchSet = new Set([cleanArtist.toLowerCase(), canonical.toLowerCase(), display.toLowerCase()]);
+      const isArtistMatch = (a?: string) => {
+        if (!a) return false;
+        const primary = a.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim().toLowerCase() || "";
+        return matchSet.has(a.trim().toLowerCase()) || matchSet.has(primary);
+      };
+
+      let foundActiveAlbum = false;
+      const nextNpcAlbums = state.npcAlbums.map((a) => {
+        if (isArtistMatch(a.artist) && a.title.trim().toLowerCase() === targetMatchLower) {
+          foundActiveAlbum = true;
+          return {
+            ...a,
+            title: cleanTitle,
+            ...(album.coverArt ? { coverArt: album.coverArt } : {}),
+          };
+        }
+        return a;
+      });
+
+      const nextNpcs = [...state.npcs];
+      if (pushToActive && songTitles.length > 0) {
+        const existingTitlesLower = new Set(
+          nextNpcs.filter((n) => isArtistMatch(n.artist)).map((n) => n.title.trim().toLowerCase()),
+        );
+        songTitles.forEach((trTitle, idx) => {
+          if (!existingTitlesLower.has(trTitle.toLowerCase())) {
+            nextNpcs.unshift({
+              uniqueId: `npc_${trTitle.replace(/[^a-zA-Z0-9]/g, "")}_${display.replace(/[^a-zA-Z0-9]/g, "")}_${Date.now().toString(36)}_${idx}`,
+              title: trTitle,
+              artist: display,
+              genre: getNpcGenre(cleanArtist),
+              basePopularity: 48_000_000,
+              coverArt: album.coverArt || getArtistImage(display),
+              isReleased: true,
+              releaseDate: state.date,
+            });
+          }
+        });
+      }
+
+      if (pushToActive && !foundActiveAlbum) {
+        const matchingSongIds = nextNpcs
+          .filter((n) => isArtistMatch(n.artist) && songTitles.some((t) => t.toLowerCase() === n.title.trim().toLowerCase()))
+          .map((n) => n.uniqueId);
+        nextNpcAlbums.unshift({
+          uniqueId: `npcalbum_${cleanTitle.replace(/[^a-zA-Z0-9]/g, "")}_${display.replace(/[^a-zA-Z0-9]/g, "")}_${Date.now().toString(36)}`,
+          title: cleanTitle,
+          artist: display,
+          genre: getNpcGenre(cleanArtist),
+          label: "Republic",
+          coverArt: album.coverArt || getArtistImage(display),
+          songIds: matchingSongIds,
+          salesPotential: 140_000,
+          releaseDate: state.date,
+        });
+      }
+
+      const nextBillboardAlbums = (state.billboardTopAlbums || []).map((entry) =>
+        !entry.isPlayerAlbum && isArtistMatch(entry.artist) && entry.title.trim().toLowerCase() === targetMatchLower
+          ? { ...entry, title: cleanTitle, ...(album.coverArt ? { coverArt: album.coverArt } : {}) }
+          : entry,
+      );
+
+      return {
+        ...state,
+        customNpcDiscographies: nextDiscos,
+        npcs: nextNpcs,
+        npcAlbums: nextNpcAlbums,
+        billboardTopAlbums: nextBillboardAlbums,
+      };
+    }
+    case "DELETE_NPC_DISCOG_ALBUM": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const { artistName, id, title } = action.payload;
+      const cleanArtist = (artistName || "").trim();
+      const cleanTitle = (title || "").trim();
+      if (!cleanArtist || !cleanTitle) return state;
+
+      const canonical = resolveCanonicalNpcName(cleanArtist);
+      const existingKey = findArtistBankKey(state.customNpcDiscographies, cleanArtist) || canonical;
+      const prevBank = state.customNpcDiscographies?.[existingKey] || { songs: [], albums: [] };
+
+      const nextAlbums = prevBank.albums.filter(
+        (a) => !(id && a.id === id) && a.title.trim().toLowerCase() !== cleanTitle.toLowerCase(),
+      );
+      const prevHidden = prevBank.hiddenBuiltInAlbums || [];
+      const nextHiddenAlbums = prevHidden.some((t) => t.trim().toLowerCase() === cleanTitle.toLowerCase())
+        ? prevHidden
+        : [...prevHidden, cleanTitle];
+
+      return {
+        ...state,
+        customNpcDiscographies: {
+          ...(state.customNpcDiscographies || {}),
+          [existingKey]: {
+            ...prevBank,
+            albums: nextAlbums,
+            hiddenBuiltInAlbums: nextHiddenAlbums,
+          },
+        },
+      };
+    }
+    case "IMPORT_SPOTIFY_TO_NPC_DISCOG": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const {
+        artistName,
+        artistImage,
+        replaceProfileImage = false,
+        songs = [],
+        albums = [],
+        pushToActive = false,
+      } = action.payload;
+      const cleanArtist = (artistName || "").trim();
+      if (!cleanArtist) return state;
+
+      const canonical = resolveCanonicalNpcName(cleanArtist);
+      const display = getNpcDisplayName(canonical);
+      const existingKey = findArtistBankKey(state.customNpcDiscographies, cleanArtist) || canonical;
+      const prevBank = state.customNpcDiscographies?.[existingKey] || { songs: [], albums: [] };
+
+      const nextSongs = [...prevBank.songs];
+      const nextAlbums = [...prevBank.albums];
+
+      const upsertSongLocal = (item: { title: string; coverArt?: string; albumTitle?: string }) => {
+        const cleanTitle = (item.title || "").trim();
+        if (!cleanTitle) return;
+        const idx = nextSongs.findIndex((s) => s.title.trim().toLowerCase() === cleanTitle.toLowerCase());
+        if (idx >= 0) {
+          nextSongs[idx] = {
+            ...nextSongs[idx],
+            title: cleanTitle,
+            ...(item.coverArt ? { coverArt: item.coverArt } : {}),
+            ...(item.albumTitle ? { albumTitle: item.albumTitle } : {}),
+          };
+        } else {
+          nextSongs.unshift({
+            id: `discog-song-${crypto.randomUUID()}`,
+            title: cleanTitle,
+            ...(item.coverArt ? { coverArt: item.coverArt } : {}),
+            ...(item.albumTitle ? { albumTitle: item.albumTitle } : {}),
+          });
+        }
+      };
+
+      albums.forEach((alb) => {
+        const cleanAlbTitle = (alb.title || "").trim();
+        if (!cleanAlbTitle) return;
+        const cleanTrackTitles = (alb.songTitles || []).map((t) => t.trim()).filter(Boolean);
+        const idx = nextAlbums.findIndex((a) => a.title.trim().toLowerCase() === cleanAlbTitle.toLowerCase());
+        if (idx >= 0) {
+          const mergedTitles = Array.from(new Set([...(nextAlbums[idx].songTitles || []), ...cleanTrackTitles]));
+          nextAlbums[idx] = {
+            ...nextAlbums[idx],
+            title: cleanAlbTitle,
+            ...(alb.coverArt ? { coverArt: alb.coverArt } : {}),
+            songTitles: mergedTitles,
+          };
+        } else {
+          nextAlbums.unshift({
+            id: `discog-album-${crypto.randomUUID()}`,
+            title: cleanAlbTitle,
+            ...(alb.coverArt ? { coverArt: alb.coverArt } : {}),
+            songTitles: cleanTrackTitles,
+          });
+        }
+        cleanTrackTitles.forEach((trTitle) => {
+          upsertSongLocal({ title: trTitle, coverArt: alb.coverArt, albumTitle: cleanAlbTitle });
+        });
+      });
+
+      songs.forEach((s) => upsertSongLocal(s));
+
+      const nextDiscos = {
+        ...(state.customNpcDiscographies || {}),
+        [existingKey]: {
+          ...prevBank,
+          songs: nextSongs,
+          albums: nextAlbums,
+        },
+      };
+
+      let nextState: GameState = {
+        ...state,
+        customNpcDiscographies: nextDiscos,
+      };
+
+      if (replaceProfileImage && artistImage) {
+        const nextImages = {
+          ...(state.npcImages || {}),
+          [cleanArtist]: artistImage,
+          [canonical]: artistImage,
+          [display]: artistImage,
+        };
+        const refreshedSet = new Set([
+          cleanArtist.toLowerCase(),
+          canonical.toLowerCase(),
+          display.toLowerCase(),
+        ]);
+        nextState = applyNpcOverridesToGameState(
+          nextState,
+          new Map(),
+          nextImages,
+          nextState.npcNameOverrides || {},
+          refreshedSet,
+          nextState.npcGenreOverrides,
+          nextState.npcRegionOverrides,
+          nextDiscos,
+        );
+      }
+
+      const matchSet = new Set([cleanArtist.toLowerCase(), canonical.toLowerCase(), display.toLowerCase()]);
+      const isArtistMatch = (a?: string) => {
+        if (!a) return false;
+        const primary = a.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim().toLowerCase() || "";
+        return matchSet.has(a.trim().toLowerCase()) || matchSet.has(primary);
+      };
+
+      // Update covers of any matching active songs/albums + push new ones if requested
+      const songCoverByTitle = new Map(nextSongs.map((s) => [s.title.trim().toLowerCase(), s.coverArt]));
+      const albumCoverByTitle = new Map(nextAlbums.map((a) => [a.title.trim().toLowerCase(), a.coverArt]));
+
+      const updatedNpcs = nextState.npcs.map((n) => {
+        if (!isArtistMatch(n.artist)) return n;
+        const c = songCoverByTitle.get(n.title.trim().toLowerCase());
+        return c ? { ...n, coverArt: c } : n;
+      });
+
+      const updatedNpcAlbums = nextState.npcAlbums.map((a) => {
+        if (!isArtistMatch(a.artist)) return a;
+        const c = albumCoverByTitle.get(a.title.trim().toLowerCase());
+        return c ? { ...a, coverArt: c } : a;
+      });
+
+      if (pushToActive) {
+        const activeSongSet = new Set(
+          updatedNpcs.filter((n) => isArtistMatch(n.artist)).map((n) => n.title.trim().toLowerCase()),
+        );
+        const importedSongsPool: { title: string; coverArt?: string }[] = [
+          ...songs,
+          ...albums.flatMap((a) => (a.songTitles || []).map((t) => ({ title: t, coverArt: a.coverArt }))),
+        ];
+        importedSongsPool.forEach((item, idx) => {
+          const cleanT = (item.title || "").trim();
+          if (!cleanT || activeSongSet.has(cleanT.toLowerCase())) return;
+          activeSongSet.add(cleanT.toLowerCase());
+          updatedNpcs.unshift({
+            uniqueId: `npc_${cleanT.replace(/[^a-zA-Z0-9]/g, "")}_${display.replace(/[^a-zA-Z0-9]/g, "")}_${Date.now().toString(36)}_${idx}`,
+            title: cleanT,
+            artist: display,
+            genre: getNpcGenre(cleanArtist),
+            basePopularity: 50_000_000,
+            coverArt: item.coverArt || getArtistImage(display),
+            isReleased: true,
+            releaseDate: state.date,
+          });
+        });
+
+        const activeAlbumSet = new Set(
+          updatedNpcAlbums.filter((a) => isArtistMatch(a.artist)).map((a) => a.title.trim().toLowerCase()),
+        );
+        albums.forEach((alb, idx) => {
+          const cleanA = (alb.title || "").trim();
+          if (!cleanA || activeAlbumSet.has(cleanA.toLowerCase())) return;
+          activeAlbumSet.add(cleanA.toLowerCase());
+          const trackTitlesLower = new Set((alb.songTitles || []).map((t) => t.trim().toLowerCase()));
+          const songIds = updatedNpcs
+            .filter((n) => isArtistMatch(n.artist) && trackTitlesLower.has(n.title.trim().toLowerCase()))
+            .map((n) => n.uniqueId);
+          updatedNpcAlbums.unshift({
+            uniqueId: `npcalbum_${cleanA.replace(/[^a-zA-Z0-9]/g, "")}_${display.replace(/[^a-zA-Z0-9]/g, "")}_${Date.now().toString(36)}_${idx}`,
+            title: cleanA,
+            artist: display,
+            genre: getNpcGenre(cleanArtist),
+            label: "Republic",
+            coverArt: alb.coverArt || getArtistImage(display),
+            songIds,
+            salesPotential: 145_000,
+            releaseDate: state.date,
+          });
+        });
+      }
+
+      return {
+        ...nextState,
+        npcs: updatedNpcs,
+        npcAlbums: updatedNpcAlbums,
+      };
+    }
+    case "RESET_NPC_DISCOGRAPHY": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const cleanArtist = (action.payload.artistName || "").trim();
+      if (!cleanArtist) return state;
+      const nextDiscos = { ...(state.customNpcDiscographies || {}) };
+      const key = findArtistBankKey(nextDiscos, cleanArtist);
+      if (key) delete nextDiscos[key];
+      const canonical = resolveCanonicalNpcName(cleanArtist);
+      delete nextDiscos[canonical];
+      delete nextDiscos[cleanArtist];
+      return {
+        ...state,
+        customNpcDiscographies: nextDiscos,
       };
     }
     case "EDIT_X_PROFILE": {
@@ -38427,8 +39166,18 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({
   const { user, isLoading: isAuthLoading } = useFirebase();
 
   useEffect(() => {
-    setRuntimeNpcOverrides(gameState.npcNameOverrides, gameState.npcImages);
-  }, [gameState.npcNameOverrides, gameState.npcImages]);
+    setRuntimeNpcOverrides(
+      gameState.npcNameOverrides,
+      gameState.npcImages,
+      gameState.npcGenreOverrides,
+      gameState.npcRegionOverrides,
+    );
+  }, [
+    gameState.npcNameOverrides,
+    gameState.npcImages,
+    gameState.npcGenreOverrides,
+    gameState.npcRegionOverrides,
+  ]);
 
   // Effect for loading game state
   useEffect(() => {

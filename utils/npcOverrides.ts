@@ -5,7 +5,14 @@ import {
   setRuntimeNpcOverrides,
 } from "../constants";
 import { injectMediaIntoState, storeDataUrlInVault } from "../db/db";
-import type { AlbumChartEntry, ChartEntry, GameState } from "../types";
+import type {
+  AlbumChartEntry,
+  ChartEntry,
+  GameState,
+  NpcDiscographyBank,
+  NpcRegion,
+} from "../types";
+import { findAlbumCoverFromBank, findSongCoverFromBank } from "./npcDiscography";
 
 export interface RedMicNpcPack {
   format: "redmic-npc-pack";
@@ -13,6 +20,9 @@ export interface RedMicNpcPack {
   exportedAt: string;
   nameOverrides: Record<string, string>;
   images: Record<string, string>;
+  genreOverrides?: Record<string, string>;
+  regionOverrides?: Record<string, NpcRegion[]>;
+  discographies?: Record<string, NpcDiscographyBank>;
 }
 
 const COLLAB_SPLIT_REGEX =
@@ -73,8 +83,11 @@ export function applyNpcOverridesToGameState(
   nextImages: Record<string, string>,
   nextOverrides: Record<string, string>,
   updatedImageArtistsLower?: Set<string>,
+  nextGenreOverrides: Record<string, string> | undefined = state.npcGenreOverrides,
+  nextRegionOverrides: Record<string, NpcRegion[]> | undefined = state.npcRegionOverrides,
+  nextDiscographies: Record<string, NpcDiscographyBank> | undefined = state.customNpcDiscographies,
 ): GameState {
-  setRuntimeNpcOverrides(nextOverrides, nextImages);
+  setRuntimeNpcOverrides(nextOverrides, nextImages, nextGenreOverrides, nextRegionOverrides);
 
   const oldToNewLower = new Map<string, string>();
   oldToNewMap.forEach((newVal, oldVal) => {
@@ -151,7 +164,8 @@ export function applyNpcOverridesToGameState(
   const nextNpcs = (state.npcs || []).map((npc) => {
     const nextArtist = replaceArtistNameInString(npc.artist, oldToNewLower);
     const refreshImg = shouldRefreshArtistImage(nextArtist);
-    const nextCover = maybeUpdateImage(nextArtist, npc.coverArt, refreshImg);
+    const customSongCover = findSongCoverFromBank(nextArtist, npc.title, nextDiscographies);
+    const nextCover = customSongCover || maybeUpdateImage(nextArtist, npc.coverArt, refreshImg);
     if (nextArtist !== npc.artist || (nextCover && nextCover !== npc.coverArt)) {
       return { ...npc, artist: nextArtist, coverArt: nextCover || npc.coverArt };
     }
@@ -161,7 +175,8 @@ export function applyNpcOverridesToGameState(
   const nextNpcAlbums = (state.npcAlbums || []).map((album) => {
     const nextArtist = replaceArtistNameInString(album.artist, oldToNewLower);
     const refreshImg = shouldRefreshArtistImage(nextArtist);
-    const nextCover = maybeUpdateImage(nextArtist, album.coverArt, refreshImg);
+    const customAlbumCover = findAlbumCoverFromBank(nextArtist, album.title, nextDiscographies);
+    const nextCover = customAlbumCover || maybeUpdateImage(nextArtist, album.coverArt, refreshImg);
     if (nextArtist !== album.artist || (nextCover && nextCover !== album.coverArt)) {
       return { ...album, artist: nextArtist, coverArt: nextCover || album.coverArt };
     }
@@ -368,6 +383,9 @@ export function applyNpcOverridesToGameState(
     ...state,
     npcNameOverrides: nextOverrides,
     npcImages: nextImages,
+    npcGenreOverrides: nextGenreOverrides,
+    npcRegionOverrides: nextRegionOverrides,
+    customNpcDiscographies: nextDiscographies,
     npcs: nextNpcs,
     npcAlbums: nextNpcAlbums,
     customFeatures: nextCustomFeatures,
@@ -431,12 +449,16 @@ export async function exportNpcPack(state: GameState): Promise<RedMicNpcPack> {
     fullNameMap[canonical] = existingOverrides[canonical] || canonical;
   }
 
-  // Export all stored NPC profile images with IndexedDB media resolved into portable data URLs
-  const hydratedImagesWrapper = await injectMediaIntoState({
+  // Export all stored NPC profile images + custom discography covers with IndexedDB media resolved into portable data URLs
+  const hydratedMediaWrapper = await injectMediaIntoState({
     npcImages: state.npcImages || {},
+    customNpcDiscographies: state.customNpcDiscographies || {},
   });
   const exportedImages: Record<string, string> = {
-    ...((hydratedImagesWrapper as any)?.npcImages || {}),
+    ...((hydratedMediaWrapper as any)?.npcImages || {}),
+  };
+  const exportedDiscographies: Record<string, NpcDiscographyBank> = {
+    ...((hydratedMediaWrapper as any)?.customNpcDiscographies || {}),
   };
 
   return {
@@ -445,12 +467,24 @@ export async function exportNpcPack(state: GameState): Promise<RedMicNpcPack> {
     exportedAt: new Date().toISOString(),
     nameOverrides: fullNameMap,
     images: exportedImages,
+    ...(state.npcGenreOverrides && Object.keys(state.npcGenreOverrides).length > 0
+      ? { genreOverrides: state.npcGenreOverrides }
+      : {}),
+    ...(state.npcRegionOverrides && Object.keys(state.npcRegionOverrides).length > 0
+      ? { regionOverrides: state.npcRegionOverrides }
+      : {}),
+    ...(Object.keys(exportedDiscographies).length > 0
+      ? { discographies: exportedDiscographies }
+      : {}),
   };
 }
 
 export async function parseAndVaultNpcPack(rawData: any): Promise<{
   nameOverrides: Record<string, string>;
   images: Record<string, string>;
+  genreOverrides?: Record<string, string>;
+  regionOverrides?: Record<string, NpcRegion[]>;
+  discographies?: Record<string, NpcDiscographyBank>;
 }> {
   if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
     throw new Error("Invalid NPC pack file: expected a JSON object.");
@@ -499,5 +533,91 @@ export async function parseAndVaultNpcPack(rawData: any): Promise<{
     }
   }
 
-  return { nameOverrides, images };
+  let genreOverrides: Record<string, string> | undefined;
+  if (rawData.genreOverrides && typeof rawData.genreOverrides === "object") {
+    genreOverrides = {};
+    for (const [key, val] of Object.entries(rawData.genreOverrides)) {
+      if (typeof val === "string" && val.trim()) {
+        genreOverrides[resolveCanonicalNpcName(key)] = val.trim();
+      }
+    }
+  }
+
+  let regionOverrides: Record<string, NpcRegion[]> | undefined;
+  if (rawData.regionOverrides && typeof rawData.regionOverrides === "object") {
+    regionOverrides = {};
+    for (const [key, val] of Object.entries(rawData.regionOverrides)) {
+      if (Array.isArray(val)) {
+        regionOverrides[resolveCanonicalNpcName(key)] = val.filter(
+          (r): r is NpcRegion => typeof r === "string",
+        );
+      }
+    }
+  }
+
+  let discographies: Record<string, NpcDiscographyBank> | undefined;
+  if (rawData.discographies && typeof rawData.discographies === "object") {
+    discographies = {};
+    for (const [key, bankVal] of Object.entries(rawData.discographies)) {
+      if (!bankVal || typeof bankVal !== "object") continue;
+      const canonical = resolveCanonicalNpcName(key);
+      const rawBank = bankVal as any;
+      const songs = Array.isArray(rawBank.songs)
+        ? await Promise.all(
+            rawBank.songs
+              .filter((s: any) => s && typeof s.title === "string" && s.title.trim())
+              .map(async (s: any) => ({
+                id: String(s.id || `song_${Math.random().toString(36).slice(2, 10)}`),
+                title: s.title.trim(),
+                ...(s.albumTitle ? { albumTitle: String(s.albumTitle) } : {}),
+                ...(typeof s.coverArt === "string" && s.coverArt.trim()
+                  ? {
+                      coverArt: s.coverArt.trim().startsWith("data:")
+                        ? await storeDataUrlInVault(s.coverArt.trim())
+                        : s.coverArt.trim(),
+                    }
+                  : {}),
+              })),
+          )
+        : [];
+      const albums = Array.isArray(rawBank.albums)
+        ? await Promise.all(
+            rawBank.albums
+              .filter((a: any) => a && typeof a.title === "string" && a.title.trim())
+              .map(async (a: any) => ({
+                id: String(a.id || `album_${Math.random().toString(36).slice(2, 10)}`),
+                title: a.title.trim(),
+                songTitles: Array.isArray(a.songTitles)
+                  ? a.songTitles.map((t: any) => String(t)).filter(Boolean)
+                  : [],
+                ...(typeof a.coverArt === "string" && a.coverArt.trim()
+                  ? {
+                      coverArt: a.coverArt.trim().startsWith("data:")
+                        ? await storeDataUrlInVault(a.coverArt.trim())
+                        : a.coverArt.trim(),
+                    }
+                  : {}),
+              })),
+          )
+        : [];
+      discographies[canonical] = {
+        songs,
+        albums,
+        ...(Array.isArray(rawBank.hiddenBuiltInSongs)
+          ? { hiddenBuiltInSongs: rawBank.hiddenBuiltInSongs }
+          : {}),
+        ...(Array.isArray(rawBank.hiddenBuiltInAlbums)
+          ? { hiddenBuiltInAlbums: rawBank.hiddenBuiltInAlbums }
+          : {}),
+      };
+    }
+  }
+
+  return {
+    nameOverrides,
+    images,
+    genreOverrides,
+    regionOverrides,
+    discographies,
+  };
 }

@@ -4,9 +4,9 @@ import { Release, Song } from '../types';
 import {
   getSongCertInfo,
   getAlbumCertInfo,
-  calculateAlbumUnits,
-  CertTierInfo,
+  getSongMerchUnits,
 } from '../utils/certificationUtils';
+import { getEraConfiguration } from '../utils/eraUtils';
 
 export const CertificationsManagementSection: React.FC = () => {
   const { gameState, dispatch, activeArtistData } = useGame();
@@ -16,19 +16,30 @@ export const CertificationsManagementSection: React.FC = () => {
 
   const songs = activeArtistData?.songs ?? [];
   const releases = activeArtistData?.releases ?? [];
+  const merch = activeArtistData?.merch ?? [];
+  const eraConfig = getEraConfiguration(gameState.date.year);
 
   const releasedSongs = useMemo(() => {
     return (songs || []).filter((s) => s.isReleased);
   }, [songs]);
 
   const releasedAlbums = useMemo(() => {
-    return (releases || []).filter((r) => r.type !== 'Single');
+    return (releases || []).filter((r) => r.type !== 'Single' && !r.standardEditionId);
   }, [releases]);
 
   // Combine items with cert info
   const items = useMemo(() => {
+    const deluxeMap = new Map<string, Release>();
+    (releases || []).forEach((r) => {
+      if (r.standardEditionId) deluxeMap.set(r.standardEditionId, r);
+    });
+
     const songItems = releasedSongs.map((song) => {
-      const info = getSongCertInfo(song);
+      const songMerchUnits = getSongMerchUnits(song, releases, merch);
+      const info = getSongCertInfo(song, {
+        merchUnits: songMerchUnits,
+        isStreamingEra: eraConfig.streamingActive,
+      });
       return {
         id: song.id,
         isAlbum: false,
@@ -37,28 +48,32 @@ export const CertificationsManagementSection: React.FC = () => {
         typeLabel: song.isFeatureToNpc ? 'Feature Song' : 'Song',
         lastCert: song.lastCertification || null,
         info,
-        rawUnits: song.streams || 0,
-        unitLabel: 'Streams',
+        rawUnits: info.currentUnits,
+        unitLabel: info.unitLabel,
       };
     });
 
     const albumItems = releasedAlbums.map((album) => {
-      const info = getAlbumCertInfo(album, songs);
+      const deluxeVersion = deluxeMap.get(album.id);
+      const info = getAlbumCertInfo(album, songs, {
+        allReleases: releases,
+        merch,
+      });
       return {
         id: album.id,
         isAlbum: true,
-        title: album.title,
-        coverArt: album.coverArt,
+        title: deluxeVersion ? deluxeVersion.title : album.title,
+        coverArt: deluxeVersion ? deluxeVersion.coverArt : album.coverArt,
         typeLabel: album.type,
-        lastCert: album.lastCertification || null,
+        lastCert: album.lastCertification || deluxeVersion?.lastCertification || null,
         info,
         rawUnits: info.currentUnits,
-        unitLabel: 'Units',
+        unitLabel: info.unitLabel,
       };
     });
 
     return [...songItems, ...albumItems];
-  }, [releasedSongs, releasedAlbums, songs]);
+  }, [releasedSongs, releasedAlbums, releases, songs, merch, eraConfig.streamingActive]);
 
   const eligibleItems = useMemo(() => {
     return items.filter((item) => item.info.isEligibleForNewCert);
@@ -321,7 +336,7 @@ export const CertificationsManagementSection: React.FC = () => {
                         </span>
                       ) : (
                         <span className="text-[11px] text-zinc-500 italic">
-                          {item.lastCert ? `Certified ${item.lastCert}` : 'Awaiting stream milestone'}
+                          {item.lastCert ? `Certified ${item.lastCert}` : 'Awaiting milestone'}
                         </span>
                       )}
                     </div>

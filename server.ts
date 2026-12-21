@@ -48,159 +48,49 @@ async function startServer() {
     return res.status(ok ? 200 : 403).json({ ok });
   });
 
+  app.get('/api/spotify/artist', async (req, res) => {
+    try {
+      const url = req.query.url;
+      if (!url || typeof url !== 'string') return res.status(400).json({ error: 'URL is required' });
+      const { scrapeSpotifyArtist } = await import('./utils/spotifyServer');
+      const data = await scrapeSpotifyArtist(url);
+      return res.json(data);
+    } catch (e: any) {
+      const msg = e?.message || String(e);
+      const status = msg.toLowerCase().includes('invalid spotify') ? 400 : 500;
+      return res.status(status).json({ error: msg });
+    }
+  });
+
   app.get('/api/spotify/album', async (req, res) => {
     try {
-        const url = req.query.url;
-        if (!url || typeof url !== 'string') return res.status(400).json({ error: 'URL is required' });
-        
-        const response = await fetch(`https://embed.spotify.com/?uri=${encodeURIComponent(url)}`);
-        const text = await response.text();
-        const match = text.match(/<script id="__NEXT_DATA__" type="application\/json"[^>]*>([\s\S]*?)<\/script>/);
-        
-        if (!match) {
-             return res.status(500).json({ error: 'Could not extract data from Spotify' });
-        }
-        
-        const json = JSON.parse(match[1]);
-        const entity = json.props?.pageProps?.state?.data?.entity;
-        
-        if (!entity) {
-             return res.status(500).json({ error: 'Data shape not recognized from Spotify' });
-        }
-        
-        const images = entity.coverArt?.sources || entity.images || entity.visualIdentity?.image;
-        let image = '';
-        if (Array.isArray(images) && images.length > 0) {
-             image = images[0]?.url || '';
-        }
-
-        const tracks = entity.trackList ? entity.trackList.map((t: any) => ({ 
-            title: t.title, 
-            duration: t.duration,
-            explicit: Boolean(t.isExplicit || t.explicit)
-        })) : [{ 
-            title: entity.name, 
-            duration: entity.duration,
-            explicit: Boolean(entity.isExplicit || entity.explicit)
-        }];
-        
-        res.json({
-            title: entity.name,
-            artist: entity.subtitle,
-            image: image,
-            tracks: tracks
-        });
+      const url = req.query.url;
+      if (!url || typeof url !== 'string') return res.status(400).json({ error: 'URL is required' });
+      const { scrapeSpotifyAlbum } = await import('./utils/spotifyServer');
+      const data = await scrapeSpotifyAlbum(url);
+      return res.json(data);
     } catch (e: any) {
-        res.status(500).json({ error: e.message || String(e) });
+      const msg = e?.message || String(e);
+      const status = msg.toLowerCase().includes('invalid spotify') ? 400 : 500;
+      return res.status(status).json({ error: msg });
     }
   });
 
   app.get('/api/spotify/track', async (req, res) => {
     try {
-        const url = req.query.url;
-        if (!url || typeof url !== 'string') return res.status(400).json({ error: 'URL is required' });
-
-        const trackIdMatch = url.match(/track[/:]([a-zA-Z0-9]+)/) || url.match(/spotify:track:([a-zA-Z0-9]+)/);
-        const trackId = trackIdMatch ? trackIdMatch[1] : url.trim();
-
-        if (!trackId) {
-            return res.status(400).json({ error: 'Invalid Spotify track link or ID' });
-        }
-
-        let title = '';
-        let artist = '';
-        let image = '';
-        let previewUrl = '';
-        const spotifyUrl = `https://open.spotify.com/track/${trackId}`;
-
-        // Attempt 1: embed.spotify.com
-        try {
-            const response = await fetch(`https://embed.spotify.com/?uri=spotify:track:${encodeURIComponent(trackId)}`, {
-                headers: {
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                }
-            });
-            const text = await response.text();
-            const match = text.match(/<script id="__NEXT_DATA__" type="application\/json"[^>]*>([\s\S]*?)<\/script>/);
-
-            if (match) {
-                const json = JSON.parse(match[1]);
-                const entity = json.props?.pageProps?.state?.data?.entity;
-                if (entity) {
-                    title = entity.name || entity.title || '';
-                    artist = entity.artists?.[0]?.name || entity.subtitle || '';
-                    const images = entity.coverArt?.sources || entity.images || entity.visualIdentity?.image;
-                    if (Array.isArray(images) && images.length > 0) {
-                        image = images[0]?.url || '';
-                    }
-                    previewUrl = entity.audioPreview?.url || '';
-                }
-            }
-        } catch {
-            // fallback below
-        }
-
-        // Attempt 2: open.spotify.com/embed/track/
-        if (!title || !previewUrl) {
-            try {
-                const fallbackRes = await fetch(`https://open.spotify.com/embed/track/${encodeURIComponent(trackId)}`, {
-                    headers: {
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                    }
-                });
-                const fallbackText = await fallbackRes.text();
-                const fallbackMatch = fallbackText.match(/<script id="__NEXT_DATA__" type="application\/json"[^>]*>([\s\S]*?)<\/script>/);
-                if (fallbackMatch) {
-                    const json = JSON.parse(fallbackMatch[1]);
-                    const entity = json.props?.pageProps?.state?.data?.entity;
-                    if (entity) {
-                        title = title || entity.name || entity.title || '';
-                        artist = artist || entity.artists?.[0]?.name || entity.subtitle || '';
-                        previewUrl = previewUrl || entity.audioPreview?.url || '';
-                        const images = entity.coverArt?.sources || entity.images || entity.visualIdentity?.image;
-                        if (!image && Array.isArray(images) && images.length > 0) {
-                            image = images[0]?.url || '';
-                        }
-                    }
-                }
-            } catch {
-                // ignore
-            }
-        }
-
-        if (!previewUrl && title) {
-            try {
-                const searchTerm = `${title} ${artist}`.trim();
-                const itunesRes = await fetch(
-                    `https://itunes.apple.com/search?term=${encodeURIComponent(searchTerm)}&entity=song&limit=1`,
-                    { signal: AbortSignal.timeout(3500) }
-                );
-                if (itunesRes.ok) {
-                    const itunesData = await itunesRes.json();
-                    const firstTrack = itunesData?.results?.[0];
-                    if (firstTrack?.previewUrl) {
-                        previewUrl = firstTrack.previewUrl;
-                    }
-                }
-            } catch {
-                // ignore fallback error
-            }
-        }
-
-        if (!title && !previewUrl) {
-            return res.status(404).json({ error: 'Track not found on Spotify. Please verify the URL or Track ID.' });
-        }
-
-        res.json({
-            id: trackId,
-            title: title || 'Spotify Track',
-            artist: artist || '',
-            image: image,
-            previewUrl: previewUrl,
-            spotifyUrl: spotifyUrl
-        });
+      const url = req.query.url;
+      if (!url || typeof url !== 'string') return res.status(400).json({ error: 'URL is required' });
+      const { scrapeSpotifyTrack } = await import('./utils/spotifyServer');
+      const data = await scrapeSpotifyTrack(url);
+      return res.json(data);
     } catch (e: any) {
-        res.status(500).json({ error: e.message || String(e) });
+      const msg = e?.message || String(e);
+      const status = msg.toLowerCase().includes('invalid spotify')
+        ? 400
+        : msg.toLowerCase().includes('not found')
+          ? 404
+          : 500;
+      return res.status(status).json({ error: msg });
     }
   });
 

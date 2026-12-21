@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
-import { Song, XUser } from '../types';
-import { LABELS, NPC_ARTIST_NAMES, GENRES, getArtistImage, getNpcDisplayName, resolveCanonicalNpcName } from '../constants';
+import { Song, XUser, NpcRegion } from '../types';
+import { LABELS, NPC_ARTIST_NAMES, GENRES, NPC_POPULAR_REGIONS, getArtistImage, getNpcDisplayName, resolveCanonicalNpcName } from '../constants';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import StarIcon from './icons/StarIcon';
 import { CustomAwardShowBuilder } from './CustomAwardShowBuilder';
 import { ALL_DEFAULT_APPS, getAppCustomLogo, getAppDisplayName } from '../constants/apps';
 import { exportNpcPack, parseAndVaultNpcPack } from '../utils/npcOverrides';
+import { NpcStudioBankEditor } from './NpcStudioBankEditor';
 import {
     usePlus,
     canUseLite,
@@ -213,11 +214,18 @@ const CustomNpcBuilder: React.FC = () => {
     const { dispatch } = useGame();
     const [npcName, setNpcName] = useState('');
     const [genre, setGenre] = useState(GENRES[0] || 'Pop');
+    const [popularRegions, setPopularRegions] = useState<NpcRegion[]>([]);
     const [debutSongTitle, setDebutSongTitle] = useState('');
     const [popularity, setPopularity] = useState(65);
     const [featureCost, setFeatureCost] = useState(50000);
     const [coverArt, setCoverArt] = useState<string>('');
     const [savedMsg, setSavedMsg] = useState('');
+
+    const toggleRegion = (reg: NpcRegion) => {
+        setPopularRegions((prev) =>
+            prev.includes(reg) ? prev.filter((r) => r !== reg) : [...prev, reg],
+        );
+    };
 
     const handleCreate = () => {
         if (!npcName.trim()) return;
@@ -230,19 +238,21 @@ const CustomNpcBuilder: React.FC = () => {
                 debutSongTitle: debutSongTitle.trim() || undefined,
                 basePopularity: popularity,
                 featureCost,
+                popularRegions: popularRegions.length > 0 ? popularRegions : undefined,
             },
         });
         setSavedMsg(`Added custom NPC "${npcName.trim()}"!`);
         setNpcName('');
         setDebutSongTitle('');
         setCoverArt('');
+        setPopularRegions([]);
     };
 
     return (
         <div className="rm-bubble-card p-5 space-y-3.5">
             <div>
                 <h2 className="text-lg font-black text-white">Add Custom NPCs</h2>
-                <p className="text-sm font-semibold text-rose-100/70">Create custom NPC artists with optional debut songs, custom artwork, and feature pricing.</p>
+                <p className="text-sm font-semibold text-rose-100/70">Create custom NPC artists with genre, popular regions, optional debut songs, custom artwork, and feature pricing.</p>
             </div>
 
             {savedMsg && (
@@ -293,6 +303,29 @@ const CustomNpcBuilder: React.FC = () => {
                         placeholder="Fee ($)"
                         className="rm-bubble-input px-3 py-2.5 text-sm font-bold text-white"
                     />
+                </div>
+            </div>
+
+            <div className="space-y-1.5">
+                <p className="text-xs font-extrabold text-rose-200/80">Popular Regions (Optional)</p>
+                <div className="flex flex-wrap gap-1.5">
+                    {NPC_POPULAR_REGIONS.map((reg) => {
+                        const selected = popularRegions.includes(reg);
+                        return (
+                            <button
+                                key={reg}
+                                type="button"
+                                onClick={() => toggleRegion(reg)}
+                                className={`px-2.5 py-1 text-xs font-black min-h-[34px] ${
+                                    selected
+                                        ? 'rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white'
+                                        : 'rm-bubble-btn-soft bg-[#2e1627] text-rose-100/75'
+                                }`}
+                            >
+                                {selected ? `✓ ${reg}` : reg}
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
 
@@ -825,14 +858,23 @@ const NpcIdentityEditor: React.FC = () => {
         try {
             const text = await file.text();
             const parsed = JSON.parse(text);
-            const { nameOverrides: importedNames, images: importedImages } =
-                await parseAndVaultNpcPack(parsed);
+            const {
+                nameOverrides: importedNames,
+                images: importedImages,
+                genreOverrides: importedGenres,
+                regionOverrides: importedRegions,
+                discographies: importedDiscographies,
+            } = await parseAndVaultNpcPack(parsed);
 
             const nameCount = Object.keys(importedNames).length;
             const imgCount = Object.keys(importedImages).length;
-            if (nameCount === 0 && imgCount === 0) {
+            const extraCount =
+                Object.keys(importedGenres || {}).length +
+                Object.keys(importedRegions || {}).length +
+                Object.keys(importedDiscographies || {}).length;
+            if (nameCount === 0 && imgCount === 0 && extraCount === 0) {
                 setStatusMessage({
-                    text: 'No custom NPC names or profile pictures found in that pack.',
+                    text: 'No custom NPC data found in that pack.',
                     isError: true,
                 });
                 return;
@@ -843,8 +885,11 @@ const NpcIdentityEditor: React.FC = () => {
                 payload: {
                     nameOverrides: importedNames,
                     images: importedImages,
+                    genreOverrides: importedGenres,
+                    regionOverrides: importedRegions,
+                    discographies: importedDiscographies,
                     replaceExisting: false,
-                },
+                } as any,
             });
             setDraftNames({});
             setStatusMessage({
@@ -1740,6 +1785,16 @@ const RedMicProDashboardView: React.FC = () => {
                     onUpgrade={openPaywall}
                 >
                     <CustomNpcBuilder />
+                </PlusSectionGate>
+
+                {/* Edit NPC Genres, Popular Regions & Discography Bank (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="NPC Genre, Regions & Discography Bank"
+                    description="Assign NPC genres, pick popular regions, edit songs/albums & covers, or import directly from Spotify artist, album, and song links."
+                    onUpgrade={openPaywall}
+                >
+                    <NpcStudioBankEditor />
                 </PlusSectionGate>
 
                 {/* Edit NPCs and Their Releases (Plus) */}

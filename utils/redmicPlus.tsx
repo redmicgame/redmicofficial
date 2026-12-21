@@ -353,6 +353,8 @@ export const PLUS_ONLY_FEATURES = [
   "Fork n Pitch review editor",
   "Contact Shredder",
   "Edit NPCs and their releases",
+  "Edit NPC genres & popular regions",
+  "Edit NPC discography bank & import from Spotify links",
   "Add custom NPCs",
   "Custom award show builder",
 ] as const;

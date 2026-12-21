@@ -3263,6 +3263,9 @@ export interface GameState {
   npcAlbums: NpcAlbum[];
   npcImages?: Record<string, string>;
   npcNameOverrides?: Record<string, string>;
+  npcGenreOverrides?: Record<string, string>;
+  npcRegionOverrides?: Record<string, NpcRegion[]>;
+  customNpcDiscographies?: Record<string, NpcDiscographyBank>;
   soundtrackAlbums: SoundtrackAlbum[];
   billboardHot100: ChartEntry[];
   activeSuperstarHits?: Record<string, string[]>;
@@ -4630,6 +4633,7 @@ export type GameAction =
         debutSongTitle?: string;
         basePopularity?: number;
         featureCost?: number;
+        popularRegions?: NpcRegion[];
       };
     }
   | {
@@ -4649,7 +4653,106 @@ export type GameAction =
         salesPotential?: number;
         coverArt?: string;
       };
+    }
+  | {
+      type: "UPDATE_NPC_GENRE";
+      payload: {
+        artistName: string;
+        genre: string;
+      };
+    }
+  | {
+      type: "UPDATE_NPC_REGIONS";
+      payload: {
+        artistName: string;
+        regions: NpcRegion[];
+      };
+    }
+  | {
+      type: "UPSERT_NPC_DISCOG_SONG";
+      payload: {
+        artistName: string;
+        song: {
+          id?: string;
+          title: string;
+          coverArt?: string;
+          albumTitle?: string;
+        };
+        originalTitle?: string;
+        pushToActive?: boolean;
+      };
+    }
+  | {
+      type: "DELETE_NPC_DISCOG_SONG";
+      payload: {
+        artistName: string;
+        id?: string;
+        title: string;
+      };
+    }
+  | {
+      type: "UPSERT_NPC_DISCOG_ALBUM";
+      payload: {
+        artistName: string;
+        album: {
+          id?: string;
+          title: string;
+          coverArt?: string;
+          songTitles?: string[];
+        };
+        originalTitle?: string;
+        addAlbumTracksAsSongs?: boolean;
+        pushToActive?: boolean;
+      };
+    }
+  | {
+      type: "DELETE_NPC_DISCOG_ALBUM";
+      payload: {
+        artistName: string;
+        id?: string;
+        title: string;
+      };
+    }
+  | {
+      type: "IMPORT_SPOTIFY_TO_NPC_DISCOG";
+      payload: {
+        artistName: string;
+        artistImage?: string;
+        replaceProfileImage?: boolean;
+        songs?: { title: string; coverArt?: string; albumTitle?: string }[];
+        albums?: { title: string; coverArt?: string; songTitles?: string[] }[];
+        pushToActive?: boolean;
+      };
+    }
+  | {
+      type: "RESET_NPC_DISCOGRAPHY";
+      payload: {
+        artistName: string;
+      };
     };
+
+export type NpcRegion = "US" | "Canada" | "UK" | "Latin America" | "Asia" | "Africa";
+
+export interface NpcDiscographySongEntry {
+  id: string;
+  title: string;
+  coverArt?: string;
+  albumTitle?: string;
+}
+
+export interface NpcDiscographyAlbumEntry {
+  id: string;
+  title: string;
+  coverArt?: string;
+  songTitles: string[];
+}
+
+export interface NpcDiscographyBank {
+  songs: NpcDiscographySongEntry[];
+  albums: NpcDiscographyAlbumEntry[];
+  hiddenBuiltInSongs?: string[];
+  hiddenBuiltInAlbums?: string[];
+}
 export interface PodcastEpisode {
   id: string;
   title: string;
