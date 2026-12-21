@@ -9,6 +9,7 @@ import { CustomAwardShowBuilder } from './CustomAwardShowBuilder';
 import { ALL_DEFAULT_APPS, getAppCustomLogo, getAppDisplayName } from '../constants/apps';
 import { exportNpcPack, parseAndVaultNpcPack } from '../utils/npcOverrides';
 import { NpcStudioBankEditor } from './NpcStudioBankEditor';
+import { fetchRealArtistReleases } from '../utils/spotifyClient';
 import {
     usePlus,
     canUseLite,
@@ -219,6 +220,7 @@ const CustomNpcBuilder: React.FC = () => {
     const [popularity, setPopularity] = useState(65);
     const [featureCost, setFeatureCost] = useState(50000);
     const [coverArt, setCoverArt] = useState<string>('');
+    const [autoDetectReal, setAutoDetectReal] = useState(true);
     const [savedMsg, setSavedMsg] = useState('');
 
     const toggleRegion = (reg: NpcRegion) => {
@@ -228,11 +230,13 @@ const CustomNpcBuilder: React.FC = () => {
     };
 
     const handleCreate = () => {
-        if (!npcName.trim()) return;
+        const createdName = npcName.trim();
+        if (!createdName) return;
+        const hadManualCover = Boolean(coverArt);
         dispatch({
             type: 'ADD_CUSTOM_NPC',
             payload: {
-                name: npcName.trim(),
+                name: createdName,
                 genre,
                 coverArt: coverArt || undefined,
                 debutSongTitle: debutSongTitle.trim() || undefined,
@@ -241,11 +245,42 @@ const CustomNpcBuilder: React.FC = () => {
                 popularRegions: popularRegions.length > 0 ? popularRegions : undefined,
             },
         });
-        setSavedMsg(`Added custom NPC "${npcName.trim()}"!`);
+        setSavedMsg(
+            autoDetectReal
+                ? `Added custom NPC "${createdName}". Checking for real-life Spotify releases...`
+                : `Added custom NPC "${createdName}"!`,
+        );
         setNpcName('');
         setDebutSongTitle('');
         setCoverArt('');
         setPopularRegions([]);
+
+        if (autoDetectReal) {
+            fetchRealArtistReleases(createdName).then((result) => {
+                if (!result) {
+                    setSavedMsg(`Added custom NPC "${createdName}"!`);
+                    return;
+                }
+                dispatch({
+                    type: 'IMPORT_SPOTIFY_TO_NPC_DISCOG',
+                    payload: {
+                        artistName: createdName,
+                        artistImage: result.image || undefined,
+                        replaceProfileImage: !hadManualCover && Boolean(result.image),
+                        songs: result.tracks,
+                        albums: result.albums,
+                        pushToActive: true,
+                    },
+                });
+                const albumTracksCount = result.albums.reduce(
+                    (sum, alb) => sum + (alb.songTitles?.length || 0),
+                    0,
+                );
+                setSavedMsg(
+                    `Added custom NPC "${createdName}" & auto-detected real artist: imported ${result.albums.length} albums/EPs and ${result.tracks.length + albumTracksCount} songs with cover art!`,
+                );
+            });
+        }
     };
 
     return (
@@ -328,6 +363,16 @@ const CustomNpcBuilder: React.FC = () => {
                     })}
                 </div>
             </div>
+
+            <label className="flex items-center gap-2 text-xs font-bold text-emerald-200/90 cursor-pointer pt-0.5">
+                <input
+                    type="checkbox"
+                    checked={autoDetectReal}
+                    onChange={(e) => setAutoDetectReal(e.target.checked)}
+                    className="accent-emerald-400"
+                />
+                <span>Auto-detect real artist names &amp; import their real-life Spotify releases</span>
+            </label>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <label className="rm-bubble-btn-soft px-4 py-2.5 bg-[#2e1627] hover:bg-[#3a1c31] text-xs font-extrabold text-rose-100 cursor-pointer flex items-center gap-2 min-h-[44px]">
@@ -755,7 +800,7 @@ const AppBrandingEditor: React.FC = () => {
 };
 
 const NpcIdentityEditor: React.FC = () => {
-    const { gameState, dispatch } = useGame();
+    const { gameState, activeArtistData, dispatch } = useGame();
     const [searchQuery, setSearchQuery] = useState('');
     const [draftNames, setDraftNames] = useState<Record<string, string>>({});
     const [showAll, setShowAll] = useState(false);
@@ -810,6 +855,33 @@ const NpcIdentityEditor: React.FC = () => {
                 type: 'RENAME_NPC_ARTIST',
                 payload: { oldName: currentDisplay, newName: nextName },
             });
+
+            if (canUsePlus(activeArtistData) && nextName !== canonical) {
+                const hasCustomPhoto = Boolean(
+                    npcImages[currentDisplay] || npcImages[canonical] || npcImages[nextName],
+                );
+                fetchRealArtistReleases(nextName).then((result) => {
+                    if (!result) return;
+                    dispatch({
+                        type: 'IMPORT_SPOTIFY_TO_NPC_DISCOG',
+                        payload: {
+                            artistName: canonical,
+                            artistImage: result.image || undefined,
+                            replaceProfileImage: !hasCustomPhoto && Boolean(result.image),
+                            songs: result.tracks,
+                            albums: result.albums,
+                            pushToActive: true,
+                        },
+                    });
+                    const albumTracksCount = result.albums.reduce(
+                        (sum, alb) => sum + (alb.songTitles?.length || 0),
+                        0,
+                    );
+                    setStatusMessage({
+                        text: `Renamed to "${nextName}" and auto-detected real artist: added ${result.albums.length} real albums/EPs and ${result.tracks.length + albumTracksCount} songs to discography bank.`,
+                    });
+                });
+            }
         }
         setDraftNames((prev) => {
             const copy = { ...prev };

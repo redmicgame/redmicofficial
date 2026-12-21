@@ -1,6 +1,12 @@
 import express from 'express';
 import path from 'path';
 import crypto from 'crypto';
+import {
+  scrapeSpotifyArtist,
+  scrapeSpotifyAlbum,
+  scrapeSpotifyTrack,
+  searchRealArtistReleases,
+} from './utils/spotifyServer';
 
 const adminAttemptBuckets = new Map<string, { count: number; resetAt: number }>();
 
@@ -48,11 +54,23 @@ async function startServer() {
     return res.status(ok ? 200 : 403).json({ ok });
   });
 
+  app.get('/api/spotify/search-artist', async (req, res) => {
+    try {
+      const name = req.query.name;
+      if (!name || typeof name !== 'string' || !name.trim()) {
+        return res.status(400).json({ error: 'Artist name is required' });
+      }
+      const data = await searchRealArtistReleases(name);
+      return res.json(data);
+    } catch (e: any) {
+      return res.status(500).json({ error: e?.message || String(e) });
+    }
+  });
+
   app.get('/api/spotify/artist', async (req, res) => {
     try {
       const url = req.query.url;
       if (!url || typeof url !== 'string') return res.status(400).json({ error: 'URL is required' });
-      const { scrapeSpotifyArtist } = await import('./utils/spotifyServer');
       const data = await scrapeSpotifyArtist(url);
       return res.json(data);
     } catch (e: any) {
@@ -66,7 +84,6 @@ async function startServer() {
     try {
       const url = req.query.url;
       if (!url || typeof url !== 'string') return res.status(400).json({ error: 'URL is required' });
-      const { scrapeSpotifyAlbum } = await import('./utils/spotifyServer');
       const data = await scrapeSpotifyAlbum(url);
       return res.json(data);
     } catch (e: any) {
@@ -80,7 +97,6 @@ async function startServer() {
     try {
       const url = req.query.url;
       if (!url || typeof url !== 'string') return res.status(400).json({ error: 'URL is required' });
-      const { scrapeSpotifyTrack } = await import('./utils/spotifyServer');
       const data = await scrapeSpotifyTrack(url);
       return res.json(data);
     } catch (e: any) {

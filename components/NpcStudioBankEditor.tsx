@@ -12,18 +12,10 @@ import {
 } from '../constants';
 import { storeUploadedImageInVault } from '../db/db';
 import { getMergedNpcDiscography } from '../utils/npcDiscography';
+import { detectSpotifyLinkKind, fetchRealArtistReleases } from '../utils/spotifyClient';
 import type { NpcDiscographyAlbumEntry, NpcDiscographySongEntry, NpcRegion } from '../types';
 
 type SpotifyLinkKind = 'auto' | 'artist' | 'album' | 'track';
-
-function detectSpotifyKind(rawUrl: string): 'artist' | 'album' | 'track' | null {
-    const trimmed = rawUrl.trim();
-    const match = trimmed.match(/(?:open\.spotify\.com(?:\/intl-[a-z-]+)?\/|spotify:)(artist|album|track)[/:]/i);
-    if (match?.[1]) {
-        return match[1].toLowerCase() as 'artist' | 'album' | 'track';
-    }
-    return null;
-}
 
 const SongRowEditor: React.FC<{
     artistName: string;
@@ -273,13 +265,15 @@ export const NpcStudioBankEditor: React.FC = () => {
     const [selectedCanonical, setSelectedCanonical] = useState<string>('');
     const [bankTab, setBankTab] = useState<'songs' | 'albums'>('songs');
 
-    // Spotify Importer state
+    // Spotify Importer & Real Artist Auto-Detection state
     const [spotifyUrl, setSpotifyUrl] = useState('');
     const [spotifyKind, setSpotifyKind] = useState<SpotifyLinkKind>('auto');
     const [replaceProfilePic, setReplaceProfilePic] = useState(true);
     const [pushToActive, setPushToActive] = useState(true);
     const [importing, setImporting] = useState(false);
+    const [autoDetecting, setAutoDetecting] = useState(false);
     const [importStatus, setImportStatus] = useState<{ text: string; isError?: boolean } | null>(null);
+    const checkedAutoKeysRef = React.useRef<Set<string>>(new Set());
 
     // Manual Add Song state
     const [newSongTitle, setNewSongTitle] = useState('');
@@ -366,20 +360,123 @@ export const NpcStudioBankEditor: React.FC = () => {
         });
     };
 
+    const runRealArtistSync = async (
+        targetCanonical: string,
+        queryArtistName: string,
+        options?: { silentIfNotFound?: boolean; isAuto?: boolean },
+    ) => {
+        const cleanQuery = queryArtistName.trim();
+        if (!targetCanonical || cleanQuery.length < 2) return false;
+
+        if (options?.isAuto) {
+            setAutoDetecting(true);
+        } else {
+            setImporting(true);
+            setImportStatus(null);
+        }
+
+        try {
+            const result = await fetchRealArtistReleases(cleanQuery);
+            if (!result) {
+                if (!options?.silentIfNotFound) {
+                    setImportStatus({
+                        text: `No matching real artist catalog found for "${cleanQuery}". You can still paste a direct Spotify artist, album, or song link.`,
+                        isError: true,
+                    });
+                }
+                return false;
+            }
+
+            const hasExistingPhoto = Boolean(
+                gameState.npcImages?.[activeDisplay] || gameState.npcImages?.[targetCanonical],
+            );
+            const shouldUpdatePhoto =
+                replaceProfilePic &&
+                Boolean(result.image) &&
+                (!options?.isAuto || !hasExistingPhoto);
+
+            dispatch({
+                type: 'IMPORT_SPOTIFY_TO_NPC_DISCOG',
+                payload: {
+                    artistName: targetCanonical,
+                    artistImage: result.image || undefined,
+                    replaceProfileImage: shouldUpdatePhoto,
+                    songs: result.tracks,
+                    albums: result.albums,
+                    pushToActive,
+                },
+            });
+
+            const albumSongsTotal = result.albums.reduce(
+                (sum, a) => sum + (a.songTitles?.length || 0),
+                0,
+            );
+            const prefix = options?.isAuto ? 'Auto-detected real artist' : 'Synced real artist';
+            setImportStatus({
+                text: `${prefix} "${result.name}": imported ${result.albums.length} real albums/EPs and ${result.tracks.length + albumSongsTotal} songs & covers into discography bank.`,
+            });
+            return true;
+        } catch (err: any) {
+            if (!options?.silentIfNotFound) {
+                setImportStatus({
+                    text: err?.message || 'Real artist sync failed.',
+                    isError: true,
+                });
+            }
+            return false;
+        } finally {
+            if (options?.isAuto) {
+                setAutoDetecting(false);
+            } else {
+                setImporting(false);
+            }
+        }
+    };
+
+    React.useEffect(() => {
+        if (!selectedCanonical || !activeDisplay || hasCustomBankEdits) return;
+        const autoKey = `${selectedCanonical}::${activeDisplay.toLowerCase()}`;
+        if (checkedAutoKeysRef.current.has(autoKey)) return;
+        checkedAutoKeysRef.current.add(autoKey);
+
+        let cancelled = false;
+        (async () => {
+            if (cancelled) return;
+            await runRealArtistSync(selectedCanonical, activeDisplay, {
+                silentIfNotFound: true,
+                isAuto: true,
+            });
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedCanonical, activeDisplay, hasCustomBankEdits]);
+
     const handleSpotifyImport = async () => {
         if (!selectedCanonical) return;
         const trimmed = spotifyUrl.trim();
         if (!trimmed) {
-            setImportStatus({ text: 'Paste a Spotify artist, album, or song link first.', isError: true });
+            setImportStatus({ text: 'Paste a Spotify artist, album, or song link (or type a real artist name).', isError: true });
             return;
         }
 
-        let resolvedKind: 'artist' | 'album' | 'track' | null =
-            spotifyKind === 'auto' ? detectSpotifyKind(trimmed) : spotifyKind;
+        const resolvedKind: 'artist' | 'album' | 'track' | null =
+            spotifyKind === 'auto' ? detectSpotifyLinkKind(trimmed) : spotifyKind;
 
         if (!resolvedKind) {
+            // Auto mode treats non-URL text as a real artist name lookup
+            if (spotifyKind === 'auto' && !trimmed.includes('http://') && !trimmed.includes('https://')) {
+                const ok = await runRealArtistSync(selectedCanonical, trimmed, {
+                    silentIfNotFound: false,
+                    isAuto: false,
+                });
+                if (ok) setSpotifyUrl('');
+                return;
+            }
             setImportStatus({
-                text: 'Could not detect link type. Use a full open.spotify.com/artist, /album, or /track URL (or select Artist/Album/Song manually).',
+                text: 'Could not detect link type. Use a full open.spotify.com/artist, /album, or /track URL, or enter a real artist name.',
                 isError: true,
             });
             return;
@@ -438,7 +535,7 @@ export const NpcStudioBankEditor: React.FC = () => {
                     0,
                 );
                 setImportStatus({
-                    text: `Imported Spotify artist "${data.name || activeDisplay}": ${albums.length} albums and ${tracks.length + albumSongsTotal} songs with cover art added to discography bank.`,
+                    text: `Imported Spotify artist "${data.name || activeDisplay}": ${albums.length} albums/EPs and ${tracks.length + albumSongsTotal} songs with cover art added to discography bank.`,
                 });
             } else if (resolvedKind === 'album') {
                 const albumTitle = String(data.title || '').trim();
@@ -579,18 +676,28 @@ export const NpcStudioBankEditor: React.FC = () => {
             {selectedCanonical && (
                 <div className="space-y-4 pt-1">
                     {/* Selected Artist Summary */}
-                    <div className="rm-bubble-subcard p-3.5 flex items-center gap-3">
-                        <img
-                            src={activeAvatar}
-                            alt={activeDisplay}
-                            className="w-12 h-12 rounded-2xl object-cover border-2 border-white/15 shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                            <p className="font-black text-base text-white truncate">{activeDisplay}</p>
-                            <p className="text-xs font-bold text-rose-200/70 truncate">
-                                Genre: {activeGenre} · {mergedBank.songs.length} songs · {mergedBank.albums.length} albums
-                            </p>
+                    <div className="rm-bubble-subcard p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <img
+                                src={activeAvatar}
+                                alt={activeDisplay}
+                                className="w-12 h-12 rounded-2xl object-cover border-2 border-white/15 shrink-0"
+                            />
+                            <div className="min-w-0 flex-1">
+                                <p className="font-black text-base text-white truncate">{activeDisplay}</p>
+                                <p className="text-xs font-bold text-rose-200/70 truncate">
+                                    Genre: {activeGenre} · {mergedBank.songs.length} songs · {mergedBank.albums.length} albums
+                                </p>
+                            </div>
                         </div>
+                        <button
+                            type="button"
+                            disabled={importing || autoDetecting}
+                            onClick={() => runRealArtistSync(selectedCanonical, activeDisplay, { silentIfNotFound: false, isAuto: false })}
+                            className="rm-bubble-btn-soft bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-400/35 text-emerald-200 font-black px-3 py-1.5 text-xs shrink-0 min-h-[36px] disabled:opacity-50"
+                        >
+                            {autoDetecting || importing ? 'Syncing...' : 'Sync Real-Life Releases'}
+                        </button>
                     </div>
 
                     {/* Genre Assignment */}
@@ -668,10 +775,10 @@ export const NpcStudioBankEditor: React.FC = () => {
                     <div className="rm-bubble-subcard p-4 space-y-3 border border-emerald-400/25">
                         <div>
                             <h3 className="text-sm font-black text-emerald-300">
-                                Import from Spotify Link (Artist, Album, or Song)
+                                Import from Spotify Link or Real Artist Name
                             </h3>
                             <p className="text-xs font-semibold text-rose-100/70 mt-0.5">
-                                Paste a Spotify Artist, Album, or Song URL to fetch titles &amp; covers directly into {activeDisplay}&apos;s discography bank. Album links automatically add the album and all its tracks.
+                                Paste a Spotify Artist, Album, or Song URL — or enter a real artist name like &quot;Taylor Swift&quot; — to fetch their real-life albums, singles &amp; covers into {activeDisplay}&apos;s discography bank.
                             </p>
                         </div>
 
@@ -701,19 +808,19 @@ export const NpcStudioBankEditor: React.FC = () => {
 
                         <div className="flex flex-wrap sm:flex-nowrap gap-2">
                             <input
-                                type="url"
+                                type="text"
                                 value={spotifyUrl}
                                 onChange={(e) => setSpotifyUrl(e.target.value)}
-                                placeholder="https://open.spotify.com/artist/... or /album/... or /track/..."
+                                placeholder="https://open.spotify.com/... or type artist name (e.g. Taylor Swift)"
                                 className="rm-bubble-input flex-1 min-w-[180px] px-3.5 py-2 text-xs font-bold text-white placeholder-rose-200/35"
                             />
                             <button
                                 type="button"
-                                disabled={importing || !spotifyUrl.trim()}
+                                disabled={importing || autoDetecting || !spotifyUrl.trim()}
                                 onClick={handleSpotifyImport}
                                 className="rm-bubble-btn bg-gradient-to-r from-emerald-400 to-green-500 text-zinc-950 font-black px-4 py-2 text-xs shrink-0 min-h-[40px] disabled:opacity-50"
                             >
-                                {importing ? 'Importing...' : 'Import Link'}
+                                {importing ? 'Importing...' : 'Import'}
                             </button>
                         </div>
 
