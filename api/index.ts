@@ -181,11 +181,15 @@ async function fetchArtistCatalogReleases(artistName: string, strictExactMatch: 
 
             if (matchedArtist?.id) {
                 matchedName = String(matchedArtist.name || cleanName).trim();
-                artistImage =
+                const rawArtistImg =
                     matchedArtist.picture_xl ||
                     matchedArtist.picture_big ||
                     matchedArtist.picture_medium ||
                     '';
+                artistImage =
+                    rawArtistImg && !rawArtistImg.includes('/artist//') && !rawArtistImg.includes('/cover//')
+                        ? rawArtistImg
+                        : '';
 
                 const allReleaseItems: any[] = [];
                 let nextUrl: string | null = `https://api.deezer.com/artist/${matchedArtist.id}/albums?limit=100`;
@@ -230,7 +234,8 @@ async function fetchArtistCatalogReleases(artistName: string, strictExactMatch: 
                     const title = String(alb.title || '').trim();
                     const key = normText(title);
                     if (!title || !key || albumsMap.has(key)) return;
-                    const cover = alb.cover_xl || alb.cover_big || alb.cover_medium || '';
+                    const rawCover = alb.cover_xl || alb.cover_big || alb.cover_medium || '';
+                    const cover = rawCover && !rawCover.includes('/cover//') ? rawCover : '';
                     let songTitles: string[] = [];
                     try {
                         const trRes = await fetch(
@@ -258,13 +263,20 @@ async function fetchArtistCatalogReleases(artistName: string, strictExactMatch: 
                     const title = String(sng.title || '').trim();
                     const key = normText(title);
                     if (!title || !key || singlesMap.has(key)) continue;
-                    const cover = sng.cover_xl || sng.cover_big || sng.cover_medium || artistImage || '';
+                    const rawCover = sng.cover_xl || sng.cover_big || sng.cover_medium || '';
+                    const cover = (rawCover && !rawCover.includes('/cover//') ? rawCover : '') || artistImage || '';
                     singlesMap.set(key, {
                         title,
                         artist: matchedName,
                         image: cover,
                     });
                     if (singlesMap.size >= 80) break;
+                }
+
+                if (!artistImage) {
+                    const firstAlbCover = Array.from(albumsMap.values()).find((a) => a.image)?.image;
+                    const firstSngCover = Array.from(singlesMap.values()).find((s) => s.image)?.image;
+                    artistImage = firstAlbCover || firstSngCover || '';
                 }
             }
         }

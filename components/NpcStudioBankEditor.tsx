@@ -8,11 +8,13 @@ import {
     getNpcDisplayName,
     getNpcGenre,
     getNpcPopularRegions,
+    isBrokenOrGenericCover,
     resolveCanonicalNpcName,
 } from '../constants';
 import { storeUploadedImageInVault } from '../db/db';
 import { getMergedNpcDiscography } from '../utils/npcDiscography';
 import { detectSpotifyLinkKind, fetchRealArtistReleases } from '../utils/spotifyClient';
+import { ScanAllNpcsBar } from './ScanAllNpcsBar';
 import type { NpcDiscographyAlbumEntry, NpcDiscographySongEntry, NpcRegion } from '../types';
 
 type SpotifyLinkKind = 'auto' | 'artist' | 'album' | 'track';
@@ -63,6 +65,12 @@ const SongRowEditor: React.FC<{
                 <img
                     src={coverArt || fallbackCover}
                     alt={song.title}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                        if (fallbackCover && e.currentTarget.src !== fallbackCover) {
+                            e.currentTarget.src = fallbackCover;
+                        }
+                    }}
                     className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] font-black text-white">
@@ -177,6 +185,12 @@ const AlbumRowEditor: React.FC<{
                     <img
                         src={coverArt || fallbackCover}
                         alt={album.title}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                            if (fallbackCover && e.currentTarget.src !== fallbackCover) {
+                                e.currentTarget.src = fallbackCover;
+                            }
+                        }}
                         className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] font-black text-white">
@@ -269,7 +283,7 @@ export const NpcStudioBankEditor: React.FC = () => {
     const [spotifyUrl, setSpotifyUrl] = useState('');
     const [spotifyKind, setSpotifyKind] = useState<SpotifyLinkKind>('auto');
     const [replaceProfilePic, setReplaceProfilePic] = useState(true);
-    const [pushToActive, setPushToActive] = useState(true);
+    const [pushToActive, setPushToActive] = useState(false);
     const [importing, setImporting] = useState(false);
     const [autoDetecting, setAutoDetecting] = useState(false);
     const [importStatus, setImportStatus] = useState<{ text: string; isError?: boolean } | null>(null);
@@ -387,13 +401,16 @@ export const NpcStudioBankEditor: React.FC = () => {
                 return false;
             }
 
-            const hasExistingPhoto = Boolean(
-                gameState.npcImages?.[activeDisplay] || gameState.npcImages?.[targetCanonical],
+            const existingImgUrl =
+                gameState.npcImages?.[activeDisplay] || gameState.npcImages?.[targetCanonical];
+            const isVaultUpload = Boolean(existingImgUrl && existingImgUrl.startsWith('idb-media:'));
+            const hasValidCustomPhoto = Boolean(
+                existingImgUrl && !isBrokenOrGenericCover(existingImgUrl) && isVaultUpload,
             );
             const shouldUpdatePhoto =
                 replaceProfilePic &&
                 Boolean(result.image) &&
-                (!options?.isAuto || !hasExistingPhoto);
+                (!options?.isAuto || !hasValidCustomPhoto);
 
             dispatch({
                 type: 'IMPORT_SPOTIFY_TO_NPC_DISCOG',
@@ -647,6 +664,8 @@ export const NpcStudioBankEditor: React.FC = () => {
                 </p>
             </div>
 
+            <ScanAllNpcsBar npcs={allNpcOptions} replaceProfilePic={replaceProfilePic} />
+
             <div className="space-y-2">
                 <input
                     type="text"
@@ -681,6 +700,7 @@ export const NpcStudioBankEditor: React.FC = () => {
                             <img
                                 src={activeAvatar}
                                 alt={activeDisplay}
+                                referrerPolicy="no-referrer"
                                 className="w-12 h-12 rounded-2xl object-cover border-2 border-white/15 shrink-0"
                             />
                             <div className="min-w-0 flex-1">
@@ -832,7 +852,7 @@ export const NpcStudioBankEditor: React.FC = () => {
                                     onChange={(e) => setPushToActive(e.target.checked)}
                                     className="accent-emerald-400"
                                 />
-                                <span>Also add to active releases pool right away</span>
+                                <span>Release all imported songs immediately (leave off to debut over time)</span>
                             </label>
                             <label className="flex items-center gap-1.5 cursor-pointer">
                                 <input

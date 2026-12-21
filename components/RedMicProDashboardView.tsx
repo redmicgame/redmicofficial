@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useGame, formatNumber } from '../context/GameContext';
 import { storeUploadedImageInVault } from '../db/db';
 import { Song, XUser, NpcRegion } from '../types';
-import { LABELS, NPC_ARTIST_NAMES, GENRES, NPC_POPULAR_REGIONS, getArtistImage, getNpcDisplayName, resolveCanonicalNpcName } from '../constants';
+import { LABELS, NPC_ARTIST_NAMES, GENRES, NPC_POPULAR_REGIONS, getArtistImage, getNpcDisplayName, getNpcGenre, getNpcPopularRegions, isBrokenOrGenericCover, resolveCanonicalNpcName } from '../constants';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import StarIcon from './icons/StarIcon';
 import { CustomAwardShowBuilder } from './CustomAwardShowBuilder';
@@ -10,6 +10,7 @@ import { ALL_DEFAULT_APPS, getAppCustomLogo, getAppDisplayName } from '../consta
 import { exportNpcPack, parseAndVaultNpcPack } from '../utils/npcOverrides';
 import { NpcStudioBankEditor } from './NpcStudioBankEditor';
 import { fetchRealArtistReleases } from '../utils/spotifyClient';
+import { ScanAllNpcsBar } from './ScanAllNpcsBar';
 import {
     usePlus,
     canUseLite,
@@ -212,7 +213,7 @@ const CustomFeatureBuilder: React.FC = () => {
 };
 
 const CustomNpcBuilder: React.FC = () => {
-    const { dispatch } = useGame();
+    const { gameState, dispatch } = useGame();
     const [npcName, setNpcName] = useState('');
     const [genre, setGenre] = useState(GENRES[0] || 'Pop');
     const [popularRegions, setPopularRegions] = useState<NpcRegion[]>([]);
@@ -223,8 +224,76 @@ const CustomNpcBuilder: React.FC = () => {
     const [autoDetectReal, setAutoDetectReal] = useState(true);
     const [savedMsg, setSavedMsg] = useState('');
 
+    // Edit state for already-created custom NPCs
+    const [editingOriginalName, setEditingOriginalName] = useState<string | null>(null);
+    const [editName, setEditName] = useState('');
+    const [editGenre, setEditGenre] = useState('Pop');
+    const [editRegions, setEditRegions] = useState<NpcRegion[]>([]);
+    const [editPop, setEditPop] = useState(65);
+    const [editFee, setEditFee] = useState(50000);
+    const [editCoverArt, setEditCoverArt] = useState('');
+
+    const builtInSet = useMemo(
+        () => new Set(NPC_ARTIST_NAMES.map((n) => n.toLowerCase())),
+        [],
+    );
+
+    const createdCustomNpcs = useMemo(() => {
+        const map = new Map<
+            string,
+            { name: string; cost: number; genre: string; regions: NpcRegion[]; image: string; pop: number }
+        >();
+        const addCandidate = (rawName: string, cost?: number) => {
+            const clean = (rawName || '').trim();
+            if (!clean) return;
+            const canon = resolveCanonicalNpcName(clean);
+            if (builtInSet.has(canon.toLowerCase()) || builtInSet.has(clean.toLowerCase())) return;
+            const key = clean.toLowerCase();
+            const existing = map.get(key);
+            if (existing) {
+                if (cost !== undefined) existing.cost = cost;
+                return;
+            }
+            const existingSong = (gameState.npcs || []).find(
+                (n: any) => n.artist?.toLowerCase() === key,
+            );
+            const computedPop = existingSong?.basePopularity
+                ? Math.max(1, Math.min(100, Math.round(existingSong.basePopularity / 1_500_000)))
+                : 65;
+            map.set(key, {
+                name: clean,
+                cost: cost ?? 50000,
+                genre: getNpcGenre(clean, 'Pop'),
+                regions: (getNpcPopularRegions(clean) as NpcRegion[]) || [],
+                image: getArtistImage(clean, gameState.npcImages?.[clean], false),
+                pop: computedPop,
+            });
+        };
+
+        (gameState.customFeatures || []).forEach((f: any) => addCandidate(f?.name, f?.cost));
+        Object.keys(gameState.npcGenreOverrides || {}).forEach((k) => addCandidate(k));
+        Object.keys(gameState.npcRegionOverrides || {}).forEach((k) => addCandidate(k));
+        Object.keys(gameState.customNpcDiscographies || {}).forEach((k) => addCandidate(k));
+
+        return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+    }, [
+        gameState.customFeatures,
+        gameState.npcGenreOverrides,
+        gameState.npcRegionOverrides,
+        gameState.customNpcDiscographies,
+        gameState.npcImages,
+        gameState.npcs,
+        builtInSet,
+    ]);
+
     const toggleRegion = (reg: NpcRegion) => {
         setPopularRegions((prev) =>
+            prev.includes(reg) ? prev.filter((r) => r !== reg) : [...prev, reg],
+        );
+    };
+
+    const toggleEditRegion = (reg: NpcRegion) => {
+        setEditRegions((prev) =>
             prev.includes(reg) ? prev.filter((r) => r !== reg) : [...prev, reg],
         );
     };
@@ -269,7 +338,7 @@ const CustomNpcBuilder: React.FC = () => {
                         replaceProfileImage: !hadManualCover && Boolean(result.image),
                         songs: result.tracks,
                         albums: result.albums,
-                        pushToActive: true,
+                        pushToActive: false,
                     },
                 });
                 const albumTracksCount = result.albums.reduce(
@@ -277,7 +346,68 @@ const CustomNpcBuilder: React.FC = () => {
                     0,
                 );
                 setSavedMsg(
-                    `Added custom NPC "${createdName}" & auto-detected real artist: imported ${result.albums.length} albums/EPs and ${result.tracks.length + albumTracksCount} songs with cover art!`,
+                    `Added custom NPC "${createdName}" & auto-detected real artist: queued ${result.albums.length} albums/EPs and ${result.tracks.length + albumTracksCount} songs (with cover art) to debut over time!`,
+                );
+            });
+        }
+    };
+
+    const startEditingNpc = (item: {
+        name: string;
+        cost: number;
+        genre: string;
+        regions: NpcRegion[];
+        pop: number;
+    }) => {
+        setEditingOriginalName(item.name);
+        setEditName(item.name);
+        setEditGenre(item.genre || 'Pop');
+        setEditRegions(item.regions || []);
+        setEditPop(item.pop || 65);
+        setEditFee(item.cost ?? 50000);
+        setEditCoverArt(gameState.npcImages?.[item.name] || '');
+    };
+
+    const handleSaveEdit = () => {
+        if (!editingOriginalName) return;
+        const cleanNextName = editName.trim() || editingOriginalName;
+        const manualVaultCover = editCoverArt.trim() && editCoverArt.startsWith('idb-media:');
+        dispatch({
+            type: 'UPDATE_CUSTOM_NPC',
+            payload: {
+                originalName: editingOriginalName,
+                name: cleanNextName,
+                genre: editGenre,
+                coverArt: editCoverArt.trim() || undefined,
+                basePopularity: editPop,
+                featureCost: editFee,
+                popularRegions: editRegions,
+            },
+        });
+        setSavedMsg(`Updated custom NPC "${cleanNextName}"!`);
+        const prevOrig = editingOriginalName;
+        setEditingOriginalName(null);
+
+        if (autoDetectReal && cleanNextName.toLowerCase() !== prevOrig.toLowerCase()) {
+            fetchRealArtistReleases(cleanNextName).then((result) => {
+                if (!result) return;
+                dispatch({
+                    type: 'IMPORT_SPOTIFY_TO_NPC_DISCOG',
+                    payload: {
+                        artistName: cleanNextName,
+                        artistImage: result.image || undefined,
+                        replaceProfileImage: !manualVaultCover && Boolean(result.image),
+                        songs: result.tracks,
+                        albums: result.albums,
+                        pushToActive: false,
+                    },
+                });
+                const albumTracksCount = result.albums.reduce(
+                    (sum, alb) => sum + (alb.songTitles?.length || 0),
+                    0,
+                );
+                setSavedMsg(
+                    `Updated "${cleanNextName}" & imported ${result.albums.length} real albums/EPs and ${result.tracks.length + albumTracksCount} songs (rolling out over time)!`,
                 );
             });
         }
@@ -286,8 +416,8 @@ const CustomNpcBuilder: React.FC = () => {
     return (
         <div className="rm-bubble-card p-5 space-y-3.5">
             <div>
-                <h2 className="text-lg font-black text-white">Add Custom NPCs</h2>
-                <p className="text-sm font-semibold text-rose-100/70">Create custom NPC artists with genre, popular regions, optional debut songs, custom artwork, and feature pricing.</p>
+                <h2 className="text-lg font-black text-white">Add &amp; Edit Custom NPCs</h2>
+                <p className="text-sm font-semibold text-rose-100/70">Create custom NPC artists with genre, popular regions, optional debut songs, custom artwork, and feature pricing — or edit NPCs you already created.</p>
             </div>
 
             {savedMsg && (
@@ -371,7 +501,7 @@ const CustomNpcBuilder: React.FC = () => {
                     onChange={(e) => setAutoDetectReal(e.target.checked)}
                     className="accent-emerald-400"
                 />
-                <span>Auto-detect real artist names &amp; import their real-life Spotify releases</span>
+                <span>Auto-detect real artist names &amp; import their real-life Spotify releases (debuts over time)</span>
             </label>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -398,6 +528,139 @@ const CustomNpcBuilder: React.FC = () => {
                     Add Custom NPC
                 </button>
             </div>
+
+            {createdCustomNpcs.length > 0 && (
+                <div className="pt-3 border-t border-white/10 space-y-2.5">
+                    <p className="text-xs font-black uppercase tracking-wider text-rose-200/80">
+                        Already Created Custom NPCs ({createdCustomNpcs.length})
+                    </p>
+                    <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                        {createdCustomNpcs.map((item) => {
+                            const isEditing = editingOriginalName === item.name;
+                            return (
+                                <div key={item.name} className="rm-bubble-subcard p-3 space-y-2.5">
+                                    <div className="flex items-center justify-between gap-2.5">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <img
+                                                src={item.image}
+                                                alt={item.name}
+                                                referrerPolicy="no-referrer"
+                                                className="w-11 h-11 rounded-2xl object-cover border border-white/15 shrink-0"
+                                            />
+                                            <div className="min-w-0">
+                                                <p className="font-black text-sm text-white truncate">{item.name}</p>
+                                                <p className="text-[11px] font-bold text-rose-200/70 truncate">
+                                                    {item.genre} · Fee ${(item.cost || 0).toLocaleString()}
+                                                    {item.regions.length > 0 ? ` · ${item.regions.join(', ')}` : ' · Global'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => (isEditing ? setEditingOriginalName(null) : startEditingNpc(item))}
+                                            className="rm-bubble-btn-soft bg-[#33192c] hover:bg-[#422139] text-rose-100 font-black px-3.5 py-1.5 text-xs shrink-0 min-h-[36px]"
+                                        >
+                                            {isEditing ? 'Close' : 'Edit'}
+                                        </button>
+                                    </div>
+
+                                    {isEditing && (
+                                        <div className="pt-2 border-t border-white/10 space-y-2.5">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                <input
+                                                    type="text"
+                                                    value={editName}
+                                                    onChange={(e) => setEditName(e.target.value)}
+                                                    placeholder="Artist Name"
+                                                    className="rm-bubble-input px-3 py-2 text-xs font-bold text-white"
+                                                />
+                                                <select
+                                                    value={GENRES.includes(editGenre) ? editGenre : GENRES[0]}
+                                                    onChange={(e) => setEditGenre(e.target.value)}
+                                                    className="rm-bubble-input px-3 py-2 text-xs font-bold text-white"
+                                                >
+                                                    {GENRES.map((g) => (
+                                                        <option key={g} value={g}>{g}</option>
+                                                    ))}
+                                                </select>
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    max="100"
+                                                    value={editPop || ''}
+                                                    onChange={(e) => setEditPop(parseInt(e.target.value) || 0)}
+                                                    placeholder="Pop (1-100)"
+                                                    className="rm-bubble-input px-3 py-2 text-xs font-bold text-white"
+                                                />
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={editFee ?? ''}
+                                                    onChange={(e) => setEditFee(parseInt(e.target.value) || 0)}
+                                                    placeholder="Feature Fee ($)"
+                                                    className="rm-bubble-input px-3 py-2 text-xs font-bold text-white"
+                                                />
+                                            </div>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {NPC_POPULAR_REGIONS.map((reg) => {
+                                                    const sel = editRegions.includes(reg);
+                                                    return (
+                                                        <button
+                                                            key={reg}
+                                                            type="button"
+                                                            onClick={() => toggleEditRegion(reg)}
+                                                            className={`px-2.5 py-1 text-[11px] font-black min-h-[32px] ${
+                                                                sel
+                                                                    ? 'rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white'
+                                                                    : 'rm-bubble-btn-soft bg-[#2e1627] text-rose-100/75'
+                                                            }`}
+                                                        >
+                                                            {sel ? `✓ ${reg}` : reg}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <label className="rm-bubble-btn-soft px-3 py-1.5 bg-[#2e1627] hover:bg-[#3a1c31] text-xs font-extrabold text-rose-100 cursor-pointer min-h-[36px] flex items-center">
+                                                    <span>{editCoverArt ? 'Photo Set ✓' : 'Upload Profile Picture'}</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        className="hidden"
+                                                        onChange={async (e) => {
+                                                            if (e.target.files?.[0]) {
+                                                                const url = await storeUploadedImageInVault(e.target.files[0], { maxWidth: 512, maxHeight: 512 });
+                                                                setEditCoverArt(url);
+                                                            }
+                                                        }}
+                                                    />
+                                                </label>
+                                                <div className="flex items-center gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setEditingOriginalName(null)}
+                                                        className="rm-bubble-btn-soft bg-[#2e1627] text-rose-200 font-bold px-3.5 py-1.5 text-xs min-h-[36px]"
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={!editName.trim()}
+                                                        onClick={handleSaveEdit}
+                                                        className="rm-bubble-btn bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-4 py-1.5 text-xs min-h-[36px] disabled:opacity-50"
+                                                    >
+                                                        Save Changes
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
@@ -857,8 +1120,12 @@ const NpcIdentityEditor: React.FC = () => {
             });
 
             if (canUsePlus(activeArtistData) && nextName !== canonical) {
-                const hasCustomPhoto = Boolean(
-                    npcImages[currentDisplay] || npcImages[canonical] || npcImages[nextName],
+                const existingPhoto =
+                    npcImages[currentDisplay] || npcImages[canonical] || npcImages[nextName];
+                const hasCustomVaultPhoto = Boolean(
+                    existingPhoto &&
+                        !isBrokenOrGenericCover(existingPhoto) &&
+                        existingPhoto.startsWith('idb-media:'),
                 );
                 fetchRealArtistReleases(nextName).then((result) => {
                     if (!result) return;
@@ -867,10 +1134,10 @@ const NpcIdentityEditor: React.FC = () => {
                         payload: {
                             artistName: canonical,
                             artistImage: result.image || undefined,
-                            replaceProfileImage: !hasCustomPhoto && Boolean(result.image),
+                            replaceProfileImage: !hasCustomVaultPhoto && Boolean(result.image),
                             songs: result.tracks,
                             albums: result.albums,
-                            pushToActive: true,
+                            pushToActive: false,
                         },
                     });
                     const albumTracksCount = result.albums.reduce(
@@ -878,7 +1145,7 @@ const NpcIdentityEditor: React.FC = () => {
                         0,
                     );
                     setStatusMessage({
-                        text: `Renamed to "${nextName}" and auto-detected real artist: added ${result.albums.length} real albums/EPs and ${result.tracks.length + albumTracksCount} songs to discography bank.`,
+                        text: `Renamed to "${nextName}" and auto-detected real artist: added ${result.albums.length} real albums/EPs and ${result.tracks.length + albumTracksCount} songs to discography bank (rolling out over time).`,
                     });
                 });
             }
@@ -1041,6 +1308,10 @@ const NpcIdentityEditor: React.FC = () => {
                 </div>
             )}
 
+            {canUsePlus(activeArtistData) && (
+                <ScanAllNpcsBar npcs={allNpcEntries} replaceProfilePic compact />
+            )}
+
             <input
                 type="text"
                 value={searchQuery}
@@ -1071,6 +1342,7 @@ const NpcIdentityEditor: React.FC = () => {
                                 <img
                                     src={avatarSrc}
                                     alt={display}
+                                    referrerPolicy="no-referrer"
                                     className="w-12 h-12 rounded-2xl object-cover border-2 border-white/15"
                                 />
                                 <div className="absolute inset-0 bg-black/60 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">

@@ -33344,6 +33344,131 @@ ${npcArtistName}`,
         npcs: nextNpcs,
       };
     }
+    case "UPDATE_CUSTOM_NPC": {
+      const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
+      if (!canUsePlus(activeData)) return state;
+      const oldName = (action.payload.originalName || "").trim();
+      const nextName = (action.payload.name || "").trim() || oldName;
+      if (!oldName || !nextName) return state;
+
+      const { genre, coverArt, basePopularity, featureCost, popularRegions } = action.payload;
+
+      const existingFeatures = [...(state.customFeatures || [])];
+      const cfIdx = existingFeatures.findIndex(
+        (f: any) => f?.name?.toLowerCase() === oldName.toLowerCase(),
+      );
+      if (cfIdx >= 0) {
+        existingFeatures[cfIdx] = {
+          ...existingFeatures[cfIdx],
+          name: nextName,
+          cost: featureCost !== undefined ? featureCost : existingFeatures[cfIdx].cost ?? 50000,
+          ...(coverArt ? { image: coverArt } : {}),
+        };
+      } else {
+        existingFeatures.push({
+          name: nextName,
+          cost: featureCost ?? 50000,
+          ...(coverArt ? { image: coverArt } : {}),
+        });
+      }
+
+      const nextGenreOverrides = { ...(state.npcGenreOverrides || {}) };
+      const oldGenreKey = findArtistBankKey(nextGenreOverrides, oldName);
+      if (oldGenreKey && oldGenreKey.toLowerCase() !== nextName.toLowerCase()) {
+        delete nextGenreOverrides[oldGenreKey];
+      }
+      if (genre) {
+        nextGenreOverrides[nextName] = genre;
+      }
+
+      const nextRegionOverrides = { ...(state.npcRegionOverrides || {}) };
+      const oldRegionKey = findArtistBankKey(nextRegionOverrides, oldName);
+      if (oldRegionKey && oldRegionKey.toLowerCase() !== nextName.toLowerCase()) {
+        delete nextRegionOverrides[oldRegionKey];
+      }
+      if (Array.isArray(popularRegions) && popularRegions.length > 0) {
+        nextRegionOverrides[nextName] = popularRegions;
+      } else {
+        delete nextRegionOverrides[nextName];
+      }
+
+      const nextNpcImages = { ...(state.npcImages || {}) };
+      const resolvedOldImage =
+        coverArt ||
+        nextNpcImages[oldName] ||
+        nextNpcImages[nextName];
+      if (oldName.toLowerCase() !== nextName.toLowerCase()) {
+        delete nextNpcImages[oldName];
+      }
+      if (resolvedOldImage) {
+        nextNpcImages[nextName] = resolvedOldImage;
+      }
+
+      const nextDiscos = { ...(state.customNpcDiscographies || {}) };
+      const oldDiscoKey = findArtistBankKey(nextDiscos, oldName);
+      if (oldDiscoKey && oldDiscoKey.toLowerCase() !== nextName.toLowerCase()) {
+        const prevBank = nextDiscos[oldDiscoKey];
+        delete nextDiscos[oldDiscoKey];
+        if (prevBank) {
+          nextDiscos[nextName] = prevBank;
+        }
+      }
+
+      const oldToNewMap = new Map<string, string>();
+      if (oldName.toLowerCase() !== nextName.toLowerCase()) {
+        oldToNewMap.set(oldName, nextName);
+      }
+
+      const refreshedSet = new Set<string>();
+      if (coverArt) {
+        refreshedSet.add(oldName.toLowerCase());
+        refreshedSet.add(nextName.toLowerCase());
+      }
+
+      let updatedState = applyNpcOverridesToGameState(
+        {
+          ...state,
+          customFeatures: existingFeatures,
+        },
+        oldToNewMap,
+        nextNpcImages,
+        state.npcNameOverrides || {},
+        refreshedSet,
+        nextGenreOverrides,
+        nextRegionOverrides,
+        nextDiscos,
+      );
+
+      if (basePopularity !== undefined || genre) {
+        const popVal =
+          basePopularity !== undefined
+            ? Math.max(10_000_000, Math.min(200_000_000, basePopularity * 1_500_000))
+            : undefined;
+        const matchLower = nextName.toLowerCase();
+        updatedState = {
+          ...updatedState,
+          npcs: updatedState.npcs.map((n) => {
+            const primary = n.artist.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim().toLowerCase();
+            if (primary !== matchLower && n.artist.trim().toLowerCase() !== matchLower) return n;
+            return {
+              ...n,
+              ...(genre ? { genre } : {}),
+              ...(popVal !== undefined ? { basePopularity: popVal } : {}),
+            };
+          }),
+          npcAlbums: updatedState.npcAlbums.map((a) => {
+            const primary = a.artist.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i)[0]?.trim().toLowerCase();
+            if (primary !== matchLower && a.artist.trim().toLowerCase() !== matchLower) return a;
+            return {
+              ...a,
+              ...(genre ? { genre } : {}),
+            };
+          }),
+        };
+      }
+
+      return updatedState;
+    }
     case "UPDATE_NPC_SONG": {
       const activeData = state.activeArtistId ? state.artistsData[state.activeArtistId] : null;
       if (!canUsePlus(activeData)) return state;

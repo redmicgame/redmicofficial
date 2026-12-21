@@ -4637,6 +4637,18 @@ export type GameAction =
       };
     }
   | {
+      type: "UPDATE_CUSTOM_NPC";
+      payload: {
+        originalName: string;
+        name: string;
+        genre: string;
+        coverArt?: string;
+        basePopularity?: number;
+        featureCost?: number;
+        popularRegions?: NpcRegion[];
+      };
+    }
+  | {
       type: "UPDATE_NPC_SONG";
       payload: {
         uniqueId: string;

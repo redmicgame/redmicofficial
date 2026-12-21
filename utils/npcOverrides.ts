@@ -1,6 +1,8 @@
 import {
   NPC_ARTIST_NAMES,
   getArtistImage,
+  isBrokenOrGenericCover,
+  isBuiltInNpcDefaultImage,
   resolveCanonicalNpcName,
   setRuntimeNpcOverrides,
 } from "../constants";
@@ -102,6 +104,12 @@ export function applyNpcOverridesToGameState(
     forceRefreshIfCleared?: boolean,
   ): string | undefined => {
     const directImg = resolveImageFromNextImages(artistName, nextImages);
+    const hasCustomMediaCover = Boolean(
+      currentCover &&
+        !isBrokenOrGenericCover(currentCover) &&
+        !isBuiltInNpcDefaultImage(currentCover, artistName),
+    );
+    if (hasCustomMediaCover) return currentCover;
     if (directImg) return directImg;
     if (forceRefreshIfCleared) {
       return getArtistImage(artistName, undefined, false);
@@ -126,7 +134,8 @@ export function applyNpcOverridesToGameState(
       if (!entry || entry.isPlayerSong) return entry;
       const nextArtist = replaceArtistNameInString(entry.artist, oldToNewLower);
       const refreshImg = shouldRefreshArtistImage(nextArtist);
-      const nextCover = maybeUpdateImage(nextArtist, entry.coverArt, refreshImg);
+      const bankSongCover = findSongCoverFromBank(nextArtist, entry.title, nextDiscographies);
+      const nextCover = bankSongCover || maybeUpdateImage(nextArtist, entry.coverArt, refreshImg);
       if (nextArtist !== entry.artist || (nextCover && nextCover !== entry.coverArt)) {
         changed = true;
         return {
@@ -147,7 +156,8 @@ export function applyNpcOverridesToGameState(
       if (!entry || entry.isPlayerAlbum) return entry;
       const nextArtist = replaceArtistNameInString(entry.artist, oldToNewLower);
       const refreshImg = shouldRefreshArtistImage(nextArtist);
-      const nextCover = maybeUpdateImage(nextArtist, entry.coverArt, refreshImg);
+      const bankAlbumCover = findAlbumCoverFromBank(nextArtist, entry.title, nextDiscographies);
+      const nextCover = bankAlbumCover || maybeUpdateImage(nextArtist, entry.coverArt, refreshImg);
       if (nextArtist !== entry.artist || (nextCover && nextCover !== entry.coverArt)) {
         changed = true;
         return {

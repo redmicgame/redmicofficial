@@ -3494,7 +3494,8 @@ export function isBrokenOrGenericCover(url?: string): boolean {
   const trimmed = url.trim();
   if (!trimmed) return true;
   if (trimmed.includes("ui-avatars.com")) return true;
-  if (trimmed.includes("dzcdn.net")) return true;
+  if (trimmed.includes("e-cdns-images.dzcdn.net")) return true;
+  if (trimmed.includes("/artist//") || trimmed.includes("/cover//")) return true;
   if (trimmed.includes("pravatar.cc")) return true;
   if (MUSIC_COVER_FALLBACKS.includes(trimmed)) return true;
   for (const id of LEGACY_GENERIC_UNSPLASH_IDS) {
@@ -3734,24 +3735,53 @@ function resolveSingleArtistImage(name: string): string | undefined {
   return undefined;
 }
 
+export function isBuiltInNpcDefaultImage(url?: string, artistName?: string): boolean {
+  if (!url || typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("data:image/svg+xml")) return true;
+  if (!artistName) return false;
+  const canon = resolveCanonicalNpcName(artistName);
+  const disp = getNpcDisplayName(canon);
+  const keys = [artistName.trim(), canon, disp];
+  for (const k of keys) {
+    if (!k) continue;
+    if (NPC_ARTIST_IMAGES[k] === trimmed || NPC_ARTIST_IMAGES[k.toLowerCase()] === trimmed) return true;
+    if (NPC_ERAS[k]?.image === trimmed) return true;
+  }
+  return false;
+}
+
 export function getArtistImage(artistName?: string, coverArtFallback?: string, isPlayer?: boolean): string {
-  // 0. For NPC artists, if the user customized this NPC's profile picture in Red Mic+, prioritize it unless coverArtFallback already matches it
+  const hasValidFallback = Boolean(coverArtFallback && !isBrokenOrGenericCover(coverArtFallback));
+
+  let runtimeOverride: string | undefined;
   if (!isPlayer && artistName && artistName.trim()) {
     const rawName = artistName.trim();
-    const overrideDirect = resolveRuntimeImageOverride(rawName);
-    if (overrideDirect) return overrideDirect;
-    const parts = rawName.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i).map(p => p.trim()).filter(Boolean);
-    for (const part of parts) {
-      const partOverride = resolveRuntimeImageOverride(part);
-      if (partOverride) return partOverride;
+    runtimeOverride = resolveRuntimeImageOverride(rawName);
+    if (!runtimeOverride) {
+      const parts = rawName.split(/\s*(?:,\s*|\s+(?:feat\.?|ft\.?|featuring|with|and|&|x|\+|\/)\s+)\s*/i).map(p => p.trim()).filter(Boolean);
+      for (const part of parts) {
+        const partOverride = resolveRuntimeImageOverride(part);
+        if (partOverride) {
+          runtimeOverride = partOverride;
+          break;
+        }
+      }
     }
   }
 
-  const hasValidFallback = coverArtFallback && !isBrokenOrGenericCover(coverArtFallback);
-
-  // 1. If a valid custom cover art or profile picture was provided, ALWAYS prioritize it!
-  if (hasValidFallback) {
+  // 1. If a genuine custom/song/album cover was provided (not just an old default color avatar/portrait), use it!
+  if (hasValidFallback && coverArtFallback) {
+    if (runtimeOverride && isBuiltInNpcDefaultImage(coverArtFallback, artistName)) {
+      return runtimeOverride;
+    }
     return coverArtFallback;
+  }
+
+  // 2. Otherwise fall back to the NPC's Red Mic+ / imported artist profile picture
+  if (runtimeOverride) {
+    return runtimeOverride;
   }
 
   if (!artistName || !artistName.trim()) {
