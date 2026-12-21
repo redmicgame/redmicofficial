@@ -266,12 +266,6 @@ const AppleMusicReleaseDetailView: React.FC<{ releaseId: string; onBack: () => v
                                 <span>{releaseSongs[0]?.genre || 'Pop'}</span>
                                 <span>•</span>
                                 <span>{release.releaseDate.year}</span>
-                                {release.isWaterfall && (
-                                    <>
-                                        <span>•</span>
-                                        <span className="text-cyan-300 font-semibold">Double Single</span>
-                                    </>
-                                )}
                                 <span>•</span>
                                 <span className="flex items-center gap-1">
                                     <LosslessIcon className="w-5 h-5" /> Lossless

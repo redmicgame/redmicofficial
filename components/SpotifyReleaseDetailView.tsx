@@ -234,18 +234,11 @@ const SpotifyReleaseDetailView: React.FC<{ releaseId: string; onBack: () => void
                         <img src={release.coverArt} alt={release.title} className="w-48 h-48 md:w-56 md:h-56 shadow-2xl shadow-black/50" />
                         <div className="text-center">
                             <h1 className="text-2xl font-bold">{release.title}</h1>
-                            <div className="flex items-center gap-2 mt-1">
+                            <div className="flex items-center justify-center gap-2 mt-1">
                                 <img src={activeArtist.image} alt={activeArtist.name} className="w-6 h-6 rounded-full object-cover" />
                                 <span className="font-semibold">{activeArtist.name}</span>
                             </div>
-                            <p className="text-sm text-zinc-400 mt-1">{release.isWaterfall ? 'Double Single' : release.type.replace(" (Deluxe)", "")} • {release.releaseDate.year}</p>
-                            {release.isWaterfall && (
-                                <div className="mt-2">
-                                    <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                                        Waterfall Double Single
-                                    </span>
-                                </div>
-                            )}
+                            <p className="text-sm text-zinc-400 mt-1">{release.type.replace(" (Deluxe)", "")} • {release.releaseDate.year}</p>
                             {release.isExclusive && (release.exclusiveTo === 'Spotify' || release.exclusivePlatforms?.includes('Spotify')) && (
                                 <div className="mt-2">
                                     <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-500/20 text-green-400 border border-green-500/40">

@@ -417,8 +417,8 @@ const LabelReleasePlanView: React.FC = () => {
                                             <div className="bg-zinc-900/60 border border-zinc-700/60 rounded-lg p-2.5 space-y-2">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <div>
-                                                        <span className="text-xs font-bold text-white">Waterfall Release (Double Single)</span>
-                                                        <p className="text-[11px] text-zinc-400">Pair with an older single (+5% old single streams/wk for 8 weeks)</p>
+                                                        <span className="text-xs font-bold text-white">Waterfall Release</span>
+                                                        <p className="text-[11px] text-zinc-400">Pair with an already-released single</p>
                                                     </div>
                                                     <button
                                                         type="button"
@@ -545,8 +545,8 @@ const LabelReleasePlanView: React.FC = () => {
                             <div className="bg-zinc-800/80 border border-zinc-700/60 rounded-lg p-3 space-y-2">
                                 <div className="flex items-center justify-between gap-2">
                                     <div>
-                                        <span className="text-xs font-bold text-white">Waterfall Release (Double Single)</span>
-                                        <p className="text-[11px] text-zinc-400">Pair alongside an already-released single (+5% old single streams/wk for 8 weeks)</p>
+                                        <span className="text-xs font-bold text-white">Waterfall Release</span>
+                                        <p className="text-[11px] text-zinc-400">Pair alongside an already-released single</p>
                                     </div>
                                     <button
                                         type="button"

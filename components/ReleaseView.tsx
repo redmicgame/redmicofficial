@@ -443,7 +443,7 @@ const ReleaseView: React.FC = () => {
                                     </span>
                                 </div>
                                 <p className="text-xs text-zinc-400 mt-0.5">
-                                    Pair this single alongside an already-released single. 5% of the older single&apos;s streams are added to the new song each week for 8 weeks.
+                                    Pair this single alongside an already-released single as a waterfall release.
                                 </p>
                             </div>
                             <button
@@ -497,7 +497,7 @@ const ReleaseView: React.FC = () => {
                                             if (!oldSong) return null;
                                             return (
                                                 <div className="bg-zinc-900/70 rounded-lg p-3 border border-zinc-700/60 space-y-2">
-                                                    <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Double Single Tracklist Preview</p>
+                                                    <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Single Tracklist Preview</p>
                                                     <div className="space-y-1.5 text-sm">
                                                         <div className="flex items-center justify-between gap-2 bg-zinc-800/80 px-2.5 py-1.5 rounded">
                                                             <div className="flex items-center gap-2 min-w-0">
@@ -514,9 +514,6 @@ const ReleaseView: React.FC = () => {
                                                             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-700 text-zinc-300 shrink-0">OLDER SINGLE</span>
                                                         </div>
                                                     </div>
-                                                    <p className="text-[11px] text-zinc-400">
-                                                        +5% of <strong className="text-zinc-200">{oldSong.title}</strong>&apos;s weekly streams will be added to <strong className="text-zinc-200">{primaryNewSong?.title || 'the new track'}</strong> every week for 8 weeks.
-                                                    </p>
                                                 </div>
                                             );
                                         })()}
