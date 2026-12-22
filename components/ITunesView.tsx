@@ -60,7 +60,10 @@ const useItunesData = () => {
                 if (rel?.isExclusive && rel.exclusiveTo && rel.exclusiveTo !== 'iTunes' && !rel.exclusivePlatforms?.includes('iTunes')) return true;
                 return false;
             };
-            aData.songs.filter(s => s.isReleased && !isSongExclusiveToOther(s)).forEach(song => {
+            aData.songs.filter(s => {
+                const rel = s.releaseId ? aData.releases.find(r => r.id === s.releaseId) : undefined;
+                return s.isReleased && !s.isTakenDown && !rel?.isTakenDown && !isSongExclusiveToOther(s);
+            }).forEach(song => {
                 if (!billboardSongIds.has(song.id)) {
                     entries.push({
                         rank: 101,
@@ -154,7 +157,7 @@ const useItunesData = () => {
             const aData = artistsData[artistId];
             const artist = allPlayerArtists.find(a => a.id === artistId);
             const isAlbumExclusiveToOther = (r: Release) => r.isExclusive && r.exclusiveTo && r.exclusiveTo !== 'iTunes' && !r.exclusivePlatforms?.includes('iTunes');
-            aData.releases.filter(r => r.isReleased && !billboardAlbumIds.has(r.id) && !isAlbumExclusiveToOther(r)).forEach(release => {
+            aData.releases.filter(r => r.isReleased && !r.isTakenDown && !billboardAlbumIds.has(r.id) && !isAlbumExclusiveToOther(r)).forEach(release => {
                 let totalWeeklyActivity = 0;
                 release.songIds.forEach(songId => {
                     const song = aData.songs.find(s => s.id === songId);

@@ -4437,7 +4437,12 @@ The Red Mic Team`,
               effectivelyReleased = true;
             }
 
-            if (effectivelyReleased && !song.isTakenDown) {
+            const songParentRelDaily = song.releaseId
+              ? artistData.releases.find((r) => r.id === song.releaseId)
+              : undefined;
+            const isEffectivelyTakenDownDaily = Boolean(song.isTakenDown || songParentRelDaily?.isTakenDown);
+
+            if (effectivelyReleased && !isEffectivelyTakenDownDaily) {
               const quality = song.quality || 50;
               const pop = artistData.popularity || 10;
               const songRelDate =
@@ -4630,6 +4635,23 @@ The Red Mic Team`,
                 radioPlays: (song.radioPlays || 0) + dailyRadio,
                 revenue: (song.revenue || 0) + grossIncome,
                 netRevenue: (song.netRevenue || 0) + netIncome,
+              };
+            }
+
+            if (isEffectivelyTakenDownDaily) {
+              return {
+                ...song,
+                isTakenDown: true,
+                isAvailableOnStreaming: false,
+                lastDayStreams: 0,
+                lastDaySales: 0,
+                lastWeekStreams: 0,
+                actualLastWeekStreams: 0,
+                lastWeekSales: 0,
+                lastWeekAsiaDigitalSales: 0,
+                appleMusicLastWeekStreams: 0,
+                itunesSalesWeek: 0,
+                isReleased: effectivelyReleased,
               };
             }
 
@@ -7774,7 +7796,12 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
           if (!effectivelyReleased && song.releaseDate && ((newDate.year > song.releaseDate.year) || (newDate.year === song.releaseDate.year && newDate.week >= song.releaseDate.week))) {
             effectivelyReleased = true;
           }
-          if (effectivelyReleased && !song.isTakenDown) {
+          const songParentRelWeekly = song.releaseId
+            ? artistData.releases.find((r) => r.id === song.releaseId)
+            : undefined;
+          const isEffectivelyTakenDownWeekly = Boolean(song.isTakenDown || songParentRelWeekly?.isTakenDown);
+
+          if (effectivelyReleased && !isEffectivelyTakenDownWeekly) {
             const isNpcFeatureTrack = Boolean(song.isFeatureToNpc && song.npcArtistName);
             const songRelDate =
               song.releaseDate ||
@@ -8554,13 +8581,25 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
               isReleased: effectivelyReleased,
             };
           }
-          if (song.isTakenDown) {
+          if (isEffectivelyTakenDownWeekly) {
             return {
               ...song,
+              isTakenDown: true,
+              isAvailableOnStreaming: false,
               prevWeekStreams: song.lastWeekStreams || 0,
               lastWeekStreams: 0,
+              actualPrevWeekStreams: song.actualLastWeekStreams || 0,
+              actualLastWeekStreams: 0,
               appleMusicPrevWeekStreams: song.appleMusicLastWeekStreams || 0,
               appleMusicLastWeekStreams: 0,
+              lastDayStreams: 0,
+              lastDaySales: 0,
+              lastWeekSales: 0,
+              lastWeekAsiaDigitalSales: 0,
+              itunesSalesWeek: 0,
+              itunesVersions: song.itunesVersions
+                ? song.itunesVersions.map((iv) => ({ ...iv, weeklySales: 0 }))
+                : song.itunesVersions,
               lastWeekRegionalStreams: { "US": 0, "Canada": 0, "UK": 0, "Latin America": 0, "Asia": 0, "Africa": 0 },
               isReleased: effectivelyReleased,
             };
@@ -9214,11 +9253,18 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
             const hypeFactor = 1 + (artistData.hype || 0) / 20;
             let demand = (baseReach / 2000) * popularityMultiplier * hypeFactor * (Math.random() * 0.6 + 0.8);
 
-            // Check if item is tied to an album release
+            // Check if item is tied to a release (stop sales immediately if tied release/song is taken down)
             let isAlbumMerch = false;
             let albumAgeWeeks = -1;
             if (item.releaseId) {
               const rel = artistData.releases.find((r) => r.id === item.releaseId);
+              const linkedSong = artistData.songs.find((s) => s.id === item.releaseId);
+              if (rel?.isTakenDown || linkedSong?.isTakenDown) {
+                return {
+                  ...item,
+                  _actualWeeklySales: 0,
+                };
+              }
               if (rel && rel.releaseDate) {
                 isAlbumMerch = true;
                 albumAgeWeeks =
@@ -12797,8 +12843,15 @@ It is now available on your Greenify profile.
         (d) => d.releases,
       );
 
+      const allTakenDownReleaseIds = new Set(
+        allPlayerReleases.filter((r) => r.isTakenDown).map((r) => r.id),
+      );
       const basePlayerSongs = allPlayerSongsFlat.filter(
-        (song) => song.isReleased && !song.remixOfSongId,
+        (song) =>
+          song.isReleased &&
+          !song.isTakenDown &&
+          !(song.releaseId && allTakenDownReleaseIds.has(song.releaseId)) &&
+          !song.remixOfSongId,
       );
 
       const playerChartContenders = basePlayerSongs.map((baseSong) => {
@@ -12809,7 +12862,11 @@ It is now available on your Greenify profile.
         let totalWeeklyStreams = baseSong.lastWeekStreams || 0;
         let totalRegStreams = { ...(baseSong.lastWeekRegionalStreams || { "US": 0, "Canada": 0, "UK": 0, "Latin America": 0, "Asia": 0, "Africa": 0 }) };
         const remixes = allPlayerSongsFlat.filter(
-          (s) => s.isReleased && s.remixOfSongId === baseSong.id,
+          (s) =>
+            s.isReleased &&
+            !s.isTakenDown &&
+            !(s.releaseId && allTakenDownReleaseIds.has(s.releaseId)) &&
+            s.remixOfSongId === baseSong.id,
         );
         remixes.forEach((remix) => {
           totalWeeklyStreams += remix.lastWeekStreams || 0;
@@ -14490,10 +14547,11 @@ It is now available on your Greenify profile.
       allPlayerReleases
         .filter(
           (r) =>
-            r.type === "EP" ||
-            r.type === "Album" ||
-            
-            r.type === "Compilation" || r.type === "Live Album",
+            !r.isTakenDown &&
+            (r.type === "EP" ||
+              r.type === "Album" ||
+              
+              r.type === "Compilation" || r.type === "Live Album"),
 
         )
         .forEach((release) => {
@@ -14501,10 +14559,10 @@ It is now available on your Greenify profile.
           let rawStreams = 0;
           release.songIds.forEach((songId) => {
             const song = artistData.songs.find((s) => s.id === songId);
-            if (song) {
+            if (song && !song.isTakenDown) {
               rawStreams += (song.lastWeekStreams || 0) + ((song as any).lastWeekSales || 0) * 150;
               const remixes = artistData.songs.filter(
-                (s) => s.isReleased && s.remixOfSongId === song.id,
+                (s) => s.isReleased && !s.isTakenDown && s.remixOfSongId === song.id,
               );
               remixes.forEach((remix) => {
                 rawStreams += (remix.lastWeekStreams || 0) + ((remix as any).lastWeekSales || 0) * 150;
@@ -14516,7 +14574,7 @@ It is now available on your Greenify profile.
 
       const deluxeMap = new Map<string, Release>();
       allPlayerReleases.forEach((p) => {
-        if (p.standardEditionId) {
+        if (p.standardEditionId && !p.isTakenDown) {
           deluxeMap.set(p.standardEditionId, p);
         }
       });
@@ -14524,6 +14582,7 @@ It is now available on your Greenify profile.
       const playerAlbumContenders = allPlayerReleases
         .filter(
           (r) =>
+            !r.isTakenDown &&
             (r.type === "EP" ||
               r.type === "Album" ||
               
@@ -14552,19 +14611,18 @@ It is now available on your Greenify profile.
           let totalWeeklyTrackPureSales = 0;
           const totalWeeklyStreams = songsToCount.reduce((sum, songId) => {
             const song = artistData.songs.find((s) => s.id === songId);
-            let songStreams = song?.lastWeekStreams || 0;
+            if (!song || song.isTakenDown) return sum;
+            let songStreams = song.lastWeekStreams || 0;
             let songPureSales = (song as any)?.lastWeekSales || 0;
 
             // Add streams/sales from remixes of this song
-            if (song) {
-              const remixes = artistData.songs.filter(
-                (s) => s.isReleased && s.remixOfSongId === song.id,
-              );
-              remixes.forEach((remix) => {
-                songStreams += remix.lastWeekStreams || 0;
-                songPureSales += (remix as any).lastWeekSales || 0;
-              });
-            }
+            const remixes = artistData.songs.filter(
+              (s) => s.isReleased && !s.isTakenDown && s.remixOfSongId === song.id,
+            );
+            remixes.forEach((remix) => {
+              songStreams += remix.lastWeekStreams || 0;
+              songPureSales += (remix as any).lastWeekSales || 0;
+            });
 
             // Check if this song is on a "larger" release
             const otherReleases = allPlayerReleases.filter(
@@ -14662,7 +14720,7 @@ It is now available on your Greenify profile.
           if (isItunesLaunched || eraConfigTmp2.digitalSalesActive) {
             songsToCount.forEach((songId) => {
               const song = artistData.songs.find((s) => s.id === songId);
-              if (song) {
+              if (song && !song.isTakenDown) {
                 const sItunes = (song as any).itunesSalesWeek || (song as any).itunesSales || (song as any).lastWeekSales || Math.floor((song.lastWeekStreams || 0) / 750);
                 totalTrackItunesSales += (sItunes || 0);
               }
@@ -15031,6 +15089,7 @@ It is now available on your Greenify profile.
       const ukPlayerAlbumContenders = allPlayerReleases
         .filter(
           (r) =>
+            !r.isTakenDown &&
             (r.type === "Album" || r.type === "EP" || r.type === "Compilation") &&
             !r.soundtrackInfo &&
             !r.standardEditionId,
@@ -15055,16 +15114,15 @@ It is now available on your Greenify profile.
 
           const totalUkWeeklyStreams = songsToCount.reduce((sum, songId) => {
             const song = artistData?.songs?.find((s) => s.id === songId);
-            let regUk = song?.lastWeekRegionalStreams?.["UK"] || song?.regionalStreams?.["UK"] || 0;
+            if (!song || song.isTakenDown) return sum;
+            let regUk = song.lastWeekRegionalStreams?.["UK"] || song.regionalStreams?.["UK"] || 0;
 
-            if (song) {
-              const remixes = artistData?.songs?.filter(
-                (s) => s.isReleased && s.remixOfSongId === song.id,
-              ) || [];
-              remixes.forEach((remix) => {
-                regUk += remix.lastWeekRegionalStreams?.["UK"] || remix.regionalStreams?.["UK"] || 0;
-              });
-            }
+            const remixes = artistData?.songs?.filter(
+              (s) => s.isReleased && !s.isTakenDown && s.remixOfSongId === song.id,
+            ) || [];
+            remixes.forEach((remix) => {
+              regUk += remix.lastWeekRegionalStreams?.["UK"] || remix.regionalStreams?.["UK"] || 0;
+            });
 
             return sum + regUk;
           }, 0);
@@ -23488,6 +23546,13 @@ The Tonight Show Team`;
                     actualPrevWeekStreams: 0,
                     lastDayStreams: 0,
                     prevDayStreams: 0,
+                    lastWeekSales: 0,
+                    lastDaySales: 0,
+                    lastWeekAsiaDigitalSales: 0,
+                    itunesSalesWeek: 0,
+                    itunesVersions: s.itunesVersions
+                      ? s.itunesVersions.map((iv) => ({ ...iv, weeklySales: 0 }))
+                      : s.itunesVersions,
                   }
                 : s,
             ),
@@ -23816,11 +23881,16 @@ The Tonight Show Team`;
             ...activeData,
             releases: activeData.releases.map((r) =>
               r.id === action.payload.releaseId
-                ? { ...r, isTakenDown: true }
+                ? {
+                    ...r,
+                    isTakenDown: true,
+                    weeklyItunesSales: 0,
+                    weeklyDigitalSales: 0,
+                  } as Release
                 : r,
             ),
             songs: activeData.songs.map((s) =>
-              release.songIds.includes(s.id)
+              release.songIds.includes(s.id) || s.releaseId === release.id
                 ? {
                     ...s,
                     isTakenDown: true,
@@ -23831,8 +23901,20 @@ The Tonight Show Team`;
                     actualPrevWeekStreams: 0,
                     lastDayStreams: 0,
                     prevDayStreams: 0,
+                    lastWeekSales: 0,
+                    lastDaySales: 0,
+                    lastWeekAsiaDigitalSales: 0,
+                    itunesSalesWeek: 0,
+                    itunesVersions: s.itunesVersions
+                      ? s.itunesVersions.map((iv) => ({ ...iv, weeklySales: 0 }))
+                      : s.itunesVersions,
                   }
                 : s,
+            ),
+            merch: (activeData.merch || []).map((m) =>
+              m.releaseId === release.id || release.songIds.includes(m.releaseId || '')
+                ? { ...m, _actualWeeklySales: 0 }
+                : m,
             ),
           },
         },
@@ -24022,17 +24104,45 @@ The Tonight Show Team`;
           if (release.releasingLabel?.name === label.name) {
             takenDownReleaseIds.add(release.id);
             release.songIds.forEach((sid) => takenDownSongIds.add(sid));
-            return { ...release, isTakenDown: true };
+            return {
+              ...release,
+              isTakenDown: true,
+              weeklyItunesSales: 0,
+              weeklyDigitalSales: 0,
+            } as Release;
           }
           return release;
         });
 
         activeData.songs = activeData.songs.map((song) => {
           if ((song.releaseId && takenDownReleaseIds.has(song.releaseId)) || takenDownSongIds.has(song.id)) {
-            return { ...song, isTakenDown: true };
+            return {
+              ...song,
+              isTakenDown: true,
+              isAvailableOnStreaming: false,
+              lastWeekStreams: 0,
+              actualLastWeekStreams: 0,
+              prevWeekStreams: 0,
+              actualPrevWeekStreams: 0,
+              lastDayStreams: 0,
+              prevDayStreams: 0,
+              lastWeekSales: 0,
+              lastDaySales: 0,
+              lastWeekAsiaDigitalSales: 0,
+              itunesSalesWeek: 0,
+              itunesVersions: song.itunesVersions
+                ? song.itunesVersions.map((iv) => ({ ...iv, weeklySales: 0 }))
+                : song.itunesVersions,
+            };
           }
           return song;
         });
+
+        activeData.merch = (activeData.merch || []).map((m) =>
+          (m.releaseId && (takenDownReleaseIds.has(m.releaseId) || takenDownSongIds.has(m.releaseId)))
+            ? { ...m, _actualWeeklySales: 0 }
+            : m,
+        );
 
         const artistProfile = allPlayerArtistsAndGroups.find(
           (a) => a.id === state.activeArtistId,
@@ -27131,7 +27241,7 @@ Thank you for trusting Y.`,
       const addedSells = Math.floor(listeners * (Math.random() * 0.5 + 0.1));
 
       const updatedSongs = activeData.songs.map((song) =>
-        song.id === songId
+        song.id === songId && !song.isTakenDown
           ? {
               ...song,
               streams: (song.streams || 0) + addedStreams,
