@@ -11,6 +11,7 @@ import { usePlus, canUseLite, canUsePlus, hasAdminAccess } from '../utils/redmic
 import { MONTH_NAMES, getDaysInMonth, computeAgeOnGameDate } from '../utils/artistAgeUtils';
 import { compressJsonToGzipBlob } from '../utils/saveCompression';
 import { compactGameStateOnLoad, fastClone } from '../utils/saveCompaction';
+import EmailAuthForm from './EmailAuthForm';
 
 const MiscTab: React.FC = () => {
     const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
@@ -1053,13 +1054,10 @@ const MiscTab: React.FC = () => {
                             </button>
                         </>
                     ) : (
-                        <>
-                            <p className="text-sm text-zinc-400 mb-2">Sign in to automatically sync your save to the cloud across devices.</p>
-                            <button onClick={login} className="w-full mb-4 bg-blue-600 p-3 rounded-lg text-left text-white hover:bg-blue-700 transition-colors flex justify-between items-center">
-                                <span>Sign In with Google</span>
-                                <ChevronRightIcon className="w-6 h-6" />
-                            </button>
-                        </>
+                        <div className="mb-4 space-y-3">
+                            <p className="text-sm text-zinc-400">Sign in to sync your save across devices and join Challenge Mode rooms.</p>
+                            <EmailAuthForm compact />
+                        </div>
                     )}
                     <button onClick={() => setShowExportOptions(true)} className="w-full bg-zinc-700/50 p-3 rounded-lg text-left text-zinc-300 hover:bg-zinc-700 transition-colors flex justify-between items-center">
                         <span>Download Manual Save File</span>

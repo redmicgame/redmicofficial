@@ -132,7 +132,7 @@ service cloud.firestore {
       allow get: if isSignedIn() && isValidRoomCode(roomCode);
       allow list: if isSignedIn() && request.auth.uid in resource.data.memberIds;
 
-      allow create: if isVerifiedUser() &&
+      allow create: if isSignedIn() &&
         isValidRoomCode(roomCode) &&
         isValidChallengeRoom(incoming(), roomCode) &&
         incoming().hostId == request.auth.uid &&
@@ -142,7 +142,7 @@ service cloud.firestore {
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
 
-      allow update: if isVerifiedUser() &&
+      allow update: if isSignedIn() &&
         isValidRoomCode(roomCode) &&
         isValidChallengeRoom(incoming(), roomCode) &&
         existing().status != 'finished' &&
@@ -195,7 +195,7 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if isVerifiedUser() &&
+      allow delete: if isSignedIn() &&
         isValidRoomCode(roomCode) &&
         existing().hostId == request.auth.uid;
 
@@ -203,7 +203,7 @@ service cloud.firestore {
       match /entries/{userId} {
         allow get, list: if isSignedIn() && isValidRoomCode(roomCode) && isRoomMember(roomCode);
 
-        allow create: if isVerifiedUser() &&
+        allow create: if isSignedIn() &&
           isValidRoomCode(roomCode) &&
           isValidId(userId) &&
           request.auth.uid == userId &&
@@ -213,7 +213,7 @@ service cloud.firestore {
           isRoomMember(roomCode) &&
           entryMatchesRoom(roomCode, incoming());
 
-        allow update: if isVerifiedUser() &&
+        allow update: if isSignedIn() &&
           isValidRoomCode(roomCode) &&
           isValidId(userId) &&
           request.auth.uid == userId &&
@@ -235,7 +235,7 @@ service cloud.firestore {
           isRoomMember(roomCode) &&
           entryMatchesRoom(roomCode, incoming());
 
-        allow delete: if isVerifiedUser() &&
+        allow delete: if isSignedIn() &&
           isValidRoomCode(roomCode) &&
           (request.auth.uid == userId || isRoomHost(roomCode));
       }

@@ -1,6 +1,14 @@
 /// <reference types="vite/client" />
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
+import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    sendPasswordResetEmail,
+    signOut,
+} from 'firebase/auth';
 import { getFirestore, doc, setDoc, getDoc, getDocs, collection, deleteDoc, serverTimestamp, query, where, orderBy, limit } from 'firebase/firestore';
 import firebaseConfig from './firebase-applet-config.json';
 import type { GameState } from './types';
@@ -20,6 +28,32 @@ export const auth = getAuth(app);
 export const db = getFirestore(app, activeConfig.firestoreDatabaseId);
 export const googleProvider = new GoogleAuthProvider();
 
+export const getFriendlyAuthError = (error: unknown): string => {
+    const code = (error as { code?: string })?.code || '';
+    switch (code) {
+        case 'auth/invalid-email':
+            return 'Please enter a valid email address.';
+        case 'auth/missing-password':
+            return 'Please enter a password.';
+        case 'auth/weak-password':
+            return 'Password must be at least 6 characters.';
+        case 'auth/email-already-in-use':
+            return 'An account with this email already exists. Try signing in instead.';
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
+            return 'Incorrect email or password.';
+        case 'auth/too-many-requests':
+            return 'Too many attempts. Please wait a moment and try again.';
+        case 'auth/operation-not-allowed':
+            return 'Email/Password sign-in needs to be enabled in Firebase Console (Authentication → Sign-in method → Email/Password).';
+        case 'auth/popup-closed-by-user':
+            return 'Sign-in popup was closed before finishing.';
+        default:
+            return error instanceof Error ? error.message : 'Authentication failed. Please try again.';
+    }
+};
+
 export const loginWithGoogle = async () => {
     try {
         const result = await signInWithPopup(auth, googleProvider);
@@ -28,6 +62,20 @@ export const loginWithGoogle = async () => {
         console.error("Error signing in with Google:", error);
         throw error;
     }
+};
+
+export const loginWithEmailPassword = async (email: string, password: string) => {
+    const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+    return result.user;
+};
+
+export const signUpWithEmailPassword = async (email: string, password: string) => {
+    const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    return result.user;
+};
+
+export const sendPasswordReset = async (email: string) => {
+    await sendPasswordResetEmail(auth, email.trim());
 };
 
 export const logout = async () => {

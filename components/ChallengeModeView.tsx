@@ -20,6 +20,7 @@ import {
 import { useGame, formatNumber } from '../context/GameContext';
 import { useFirebase } from '../context/FirebaseContext';
 import { getArtistColorAvatar } from '../constants';
+import EmailAuthForm from './EmailAuthForm';
 import {
   CHALLENGE_CADENCES,
   CHALLENGE_CATEGORIES,
@@ -59,7 +60,7 @@ function formatStatValue(categoryKey: ChallengeCategoryKey, value: number): stri
 
 const ChallengeModeView: React.FC = () => {
   const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
-  const { user, isLoading: authLoading, login } = useFirebase();
+  const { user, isLoading: authLoading } = useFirebase();
 
   const [activeChallenges, setActiveChallenges] = useState<ChallengeRoom[]>([]);
   const [loadingChallenges, setLoadingChallenges] = useState(false);
@@ -384,14 +385,9 @@ const ChallengeModeView: React.FC = () => {
             </div>
             <h2 className="text-xl font-bold">Compete with up to 8 players</h2>
             <p className="text-sm text-zinc-400">
-              Sign in to create or join a 4-digit room, sync one save per room, and climb rankings across #1s, streams, sales, followers, YouView views, and more. Your email and private info are never shared.
+              Sign in with email &amp; password (or Google) to create or join a 4-digit room, sync one save per room, and climb the rankings. Your email and private info are never shared.
             </p>
-            <button
-              onClick={login}
-              className="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm transition-colors"
-            >
-              Sign In with Google
-            </button>
+            <EmailAuthForm />
           </div>
         </div>
       </div>
