@@ -339,6 +339,7 @@ export interface Release {
   quality?: number;
   isSoundtrack?: boolean;
   isLive?: boolean;
+  isMixtape?: boolean;
   countdownVideoUrl?: string; // For upcoming albums
   countdownImageUrl?: string;
   snapshotBanner?: string;
@@ -2955,6 +2956,11 @@ export interface ArtistData {
   appleMusicNameFont?: string;
   appleMusicNameStyle?: string;
   appleMusicProfileVideoUrl?: string;
+  appleMusicLogoUrl?: string;
+  appleMusicLogoRawUrl?: string;
+  appleMusicLogoMode?: 'auto' | 'white' | 'original';
+  appleMusicLogoCutout?: 'auto' | 'white_bg' | 'black_bg' | 'none';
+  appleMusicLogoTolerance?: number;
   appleMusicPlaylists?: AppleMusicPlaylist[];
   recurringExpenses?: { id: string; name: string; cost: number; type: "monthly" | "weekly" }[];
   merch: MerchProduct[];
@@ -3858,6 +3864,10 @@ export type GameAction =
       payload: { releaseId: string; enabled: boolean };
     }
   | {
+      type: "TOGGLE_RELEASE_MIXTAPE";
+      payload: { releaseId: string; isMixtape: boolean };
+    }
+  | {
       type: "SET_APPLE_MUSIC_ANIMATED_COVER";
       payload: { releaseId: string; animatedCoverUrl: string };
     }
@@ -3867,7 +3877,17 @@ export type GameAction =
     }
   | {
       type: "UPDATE_APPLE_MUSIC_ARTIST_SETTINGS";
-      payload: { bgColor?: string; nameFont?: string; nameStyle?: string; profileVideoUrl?: string };
+      payload: {
+        bgColor?: string;
+        nameFont?: string;
+        nameStyle?: string;
+        profileVideoUrl?: string;
+        logoUrl?: string;
+        logoRawUrl?: string;
+        logoMode?: 'auto' | 'white' | 'original';
+        logoCutout?: 'auto' | 'white_bg' | 'black_bg' | 'none';
+        logoTolerance?: number;
+      };
     }
   | {
       type: "CREATE_APPLE_MUSIC_PLAYLIST";

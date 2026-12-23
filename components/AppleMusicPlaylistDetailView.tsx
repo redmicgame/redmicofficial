@@ -13,35 +13,51 @@ export const AppleMusicPlaylistCover: React.FC<{
     bannerColor?: string;
     customCoverUrl?: string;
     className?: string;
-}> = ({ type = 'playlist', badgeText, artistImage, bannerColor = '#93c5fd', customCoverUrl, className = 'w-44 h-44' }) => {
-    const displayLabel = badgeText && badgeText.trim() ? badgeText.trim() : (type === 'setlist' ? 'Set List' : 'Playlist');
+}> = ({ type = 'playlist', badgeText, artistImage, bannerColor = '#c7c7cc', customCoverUrl, className = 'w-44 h-44' }) => {
+    const displayLabel = badgeText && badgeText.trim() ? badgeText.trim() : (type === 'setlist' ? 'Set List' : 'Essentials');
     const coverImage = customCoverUrl || artistImage;
+    const isVideoCard = displayLabel.toLowerCase().includes('video');
+    const resolvedBand = bannerColor && bannerColor !== '#93c5fd' ? bannerColor : '#b8bac0';
 
     return (
-        <div className={`relative overflow-hidden rounded-2xl shadow-2xl flex flex-col ${className} shrink-0 select-none`}>
-            {/* Top Apple Music Header Band */}
-            <div 
-                style={{ backgroundColor: bannerColor }} 
-                className="w-full px-3 py-2 flex items-center justify-between z-10 shrink-0 text-black shadow-sm"
-            >
-                <span className="font-black text-sm tracking-tight text-black font-sans leading-none">
+        <div
+            style={{ backgroundColor: resolvedBand }}
+            className={`relative overflow-hidden rounded-xl shadow-xl flex flex-col ${className} shrink-0 select-none`}
+        >
+            {/* Top Peache Music Band */}
+            <div className="w-full px-2.5 pt-2 pb-1.5 flex flex-col justify-between shrink-0 text-black">
+                <div className="flex items-center justify-end gap-1 leading-none">
+                    <svg className="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" fill="#111111" />
+                        <path d="M12 2c2.5 0 4 1.5 4 3.5-2 0-3.5-1.2-4-3.5z" fill="#111111" />
+                    </svg>
+                    <span className="font-bold text-[10px] tracking-tight text-black leading-none">peache music</span>
+                </div>
+                <span className="font-bold text-[15px] tracking-tight text-black leading-tight mt-0.5 truncate">
                     {displayLabel}
                 </span>
-                <div className="flex items-center gap-1 text-black">
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="10" fill="#fa243c" />
-                    </svg>
-                    <span className="font-bold text-xs tracking-tight text-black font-sans leading-none">Peache Music</span>
+            </div>
+
+            {/* Artist Photo / Framed Video Preview */}
+            {isVideoCard ? (
+                <div className="flex-1 w-full px-2.5 pb-2.5 flex items-center">
+                    <div className="w-full aspect-[16/10] rounded-md overflow-hidden bg-zinc-900 shadow-sm">
+                        <img
+                            src={coverImage}
+                            alt={displayLabel}
+                            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                        />
+                    </div>
                 </div>
-            </div>
-            {/* Artist Profile Photo Cover */}
-            <div className="flex-1 w-full relative overflow-hidden bg-zinc-900">
-                <img 
-                    src={coverImage} 
-                    alt={displayLabel} 
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300" 
-                />
-            </div>
+            ) : (
+                <div className="flex-1 w-full relative overflow-hidden bg-zinc-900">
+                    <img
+                        src={coverImage}
+                        alt={displayLabel}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                    />
+                </div>
+            )}
         </div>
     );
 };

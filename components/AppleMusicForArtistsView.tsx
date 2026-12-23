@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useGame, formatNumber, getFutureDate, getAppleMusicStreamRatio, DEFAULT_APPLE_MUSIC_EDITORIAL_PLAYLISTS } from '../context/GameContext';
-import { storeUploadedImageInVault } from '../db/db';
+import { storeUploadedImageInVault, storeUploadedVideoInVault, storeDataUrlInVault } from '../db/db';
+import { processArtistLogo, LogoTintMode, LogoCutoutMode } from '../utils/logoBackgroundRemoval';
 import { Song, Release, AppleMusicPlaylist } from '../types';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
 import PlusIcon from './icons/PlusIcon';
@@ -9,7 +10,7 @@ import AppleMusicPlaylistModal from './AppleMusicPlaylistModal';
 import { AppleMusicPlaylistCover } from './AppleMusicPlaylistDetailView';
 
 const FONT_OPTIONS = [
-    { label: 'Apple Sans / SF Pro (Default)', value: 'ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
+    { label: 'Peache Sans / SF Pro (Default)', value: 'ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
     { label: 'Editorial Serif / New York', value: '"Playfair Display", Georgia, "Times New Roman", serif' },
     { label: 'Classic Roman / Cinzel', value: '"Cinzel", "Baskerville", "Palatino Linotype", serif' },
     { label: 'Monospace Tech / Code', value: '"SF Mono", "Fira Code", Menlo, Monaco, monospace' },
@@ -30,7 +31,7 @@ const FONT_OPTIONS = [
 const TEXT_STYLE_OPTIONS = [
     { label: 'Standard Solid', value: 'normal', className: '' },
     { label: 'Subtle Ambient Glow', value: 'glow', className: 'drop-shadow-[0_0_12px_rgba(255,255,255,0.6)]' },
-    { label: 'Neon Apple Red Glow', value: 'neon_red', className: 'drop-shadow-[0_0_15px_rgba(250,36,60,0.8)] text-white' },
+    { label: 'Neon Peache Red Glow', value: 'neon_red', className: 'drop-shadow-[0_0_15px_rgba(250,36,60,0.8)] text-white' },
     { label: 'Cyber Cyan Glow', value: 'neon_cyan', className: 'drop-shadow-[0_0_15px_rgba(56,189,248,0.8)] text-cyan-100' },
     { label: 'Luxury Letterspaced', value: 'spaced', className: 'tracking-[0.25em] uppercase' },
     { label: 'Dramatic Shadow', value: 'shadow', className: 'drop-shadow-[0_8px_16px_rgba(0,0,0,0.9)]' },
@@ -75,6 +76,11 @@ const AppleMusicForArtistsView: React.FC = () => {
     const [customCoverInputMap, setCustomCoverInputMap] = useState<Record<string, string>>({});
 
     const [editorialCoverInputMap, setEditorialCoverInputMap] = useState<Record<string, string>>({});
+    const [isProcessingLogo, setIsProcessingLogo] = useState(false);
+    const [logoStatus, setLogoStatus] = useState<{ text: string; tone: 'ok' | 'warn' } | null>(null);
+    const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+    const [videoStatus, setVideoStatus] = useState<string | null>(null);
+    const [logoPreviewFailed, setLogoPreviewFailed] = useState(false);
 
     const activeArtistData = activeArtist ? gameState.artistsData[activeArtist.id] : null;
 
@@ -182,10 +188,22 @@ const AppleMusicForArtistsView: React.FC = () => {
         setShowPitchModal(null);
     };
 
-    // Robust video upload using FileReader to avoid ephemeral blob URLs that break upon reopening
-    const handleVideoFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Robust looping profile video upload stored in IndexedDB media vault
+    const handleVideoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
+        if (!file) return;
+        e.target.value = '';
+        setIsUploadingVideo(true);
+        setVideoStatus(null);
+        try {
+            const videoUrl = await storeUploadedVideoInVault(file);
+            dispatch({
+                type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS',
+                payload: { profileVideoUrl: videoUrl }
+            });
+            setVideoStatus('Looping profile video saved.');
+        } catch {
+            // Fallback to FileReader if vault fails
             const reader = new FileReader();
             reader.onloadend = () => {
                 const dataUrl = reader.result as string;
@@ -193,9 +211,153 @@ const AppleMusicForArtistsView: React.FC = () => {
                     type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS',
                     payload: { profileVideoUrl: dataUrl }
                 });
+                setVideoStatus('Looping profile video saved.');
             };
             reader.readAsDataURL(file);
+        } finally {
+            setIsUploadingVideo(false);
         }
+    };
+
+    // Static profile picture upload
+    const handleProfilePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file || !activeArtist) return;
+        e.target.value = '';
+        try {
+            const photoUrl = await storeUploadedImageInVault(file, { maxWidth: 1080, maxHeight: 1080 });
+            dispatch({
+                type: 'UPDATE_ARTIST_IMAGE',
+                payload: { artistId: activeArtist.id, newImage: photoUrl }
+            });
+            setVideoStatus('Profile picture updated.');
+        } catch {
+            setVideoStatus('Could not update profile picture.');
+        }
+    };
+
+    // Custom Artist Logo upload with safe automatic background removal
+    const handleLogoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        e.target.value = '';
+        setIsProcessingLogo(true);
+        setLogoStatus(null);
+        setLogoPreviewFailed(false);
+        try {
+            const mode: LogoTintMode = activeArtistData?.appleMusicLogoMode || 'auto';
+            const cutout: LogoCutoutMode = activeArtistData?.appleMusicLogoCutout || 'auto';
+            const tolerance = activeArtistData?.appleMusicLogoTolerance ?? 36;
+            const bgHex = activeArtistData?.appleMusicBgColor || '#121212';
+            const result = await processArtistLogo(file, {
+                tintMode: mode,
+                cutoutMode: cutout,
+                tolerance,
+                backgroundHex: bgHex,
+            });
+            const [storedUrl, storedRawUrl] = await Promise.all([
+                storeDataUrlInVault(result.processedDataUrl),
+                storeDataUrlInVault(result.rawDataUrl),
+            ]);
+            dispatch({
+                type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS',
+                payload: {
+                    logoUrl: storedUrl,
+                    logoRawUrl: storedRawUrl,
+                    logoMode: mode,
+                    logoCutout: cutout,
+                    logoTolerance: tolerance,
+                }
+            });
+            if (result.warning) {
+                setLogoStatus({ text: result.warning, tone: 'warn' });
+            } else {
+                setLogoStatus({
+                    text: result.backgroundRemoved
+                        ? 'Background removed and matched to your hero.'
+                        : 'Logo applied cleanly to your hero.',
+                    tone: 'ok',
+                });
+            }
+        } catch {
+            // Last-resort fallback: store raw uploaded file untouched so it never fails/vanishes
+            try {
+                const rawUrl = await storeUploadedImageInVault(file, { maxWidth: 720, maxHeight: 360 });
+                dispatch({
+                    type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS',
+                    payload: { logoUrl: rawUrl, logoRawUrl: rawUrl, logoCutout: 'none', logoMode: 'original' }
+                });
+                setLogoStatus({
+                    text: 'Uploaded original image without background cutout. Try White BG or Black BG if needed.',
+                    tone: 'warn',
+                });
+            } catch {
+                setLogoStatus({ text: 'Could not read that image. Try a PNG, JPG, or WebP.', tone: 'warn' });
+            }
+        } finally {
+            setIsProcessingLogo(false);
+        }
+    };
+
+    const reprocessLogo = async (overrides: {
+        tintMode?: LogoTintMode;
+        cutoutMode?: LogoCutoutMode;
+        tolerance?: number;
+        overrideBgColor?: string;
+    }) => {
+        if (!activeArtistData) return;
+        const nextMode = overrides.tintMode ?? activeArtistData.appleMusicLogoMode ?? 'auto';
+        const nextCutout = overrides.cutoutMode ?? activeArtistData.appleMusicLogoCutout ?? 'auto';
+        const nextTol = overrides.tolerance ?? activeArtistData.appleMusicLogoTolerance ?? 36;
+        const bgHex = overrides.overrideBgColor ?? activeArtistData.appleMusicBgColor ?? '#121212';
+        const source = activeArtistData.appleMusicLogoRawUrl || activeArtistData.appleMusicLogoUrl;
+
+        if (!source) {
+            dispatch({
+                type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS',
+                payload: { logoMode: nextMode, logoCutout: nextCutout, logoTolerance: nextTol }
+            });
+            return;
+        }
+
+        setIsProcessingLogo(true);
+        setLogoStatus(null);
+        setLogoPreviewFailed(false);
+        try {
+            const result = await processArtistLogo(source, {
+                tintMode: nextMode,
+                cutoutMode: nextCutout,
+                tolerance: nextTol,
+                backgroundHex: bgHex,
+            });
+            const storedUrl = await storeDataUrlInVault(result.processedDataUrl);
+            dispatch({
+                type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS',
+                payload: {
+                    logoUrl: storedUrl,
+                    logoMode: nextMode,
+                    logoCutout: nextCutout,
+                    logoTolerance: nextTol,
+                }
+            });
+            if (result.warning) {
+                setLogoStatus({ text: result.warning, tone: 'warn' });
+            } else {
+                setLogoStatus({ text: 'Logo updated.', tone: 'ok' });
+            }
+        } catch {
+            dispatch({
+                type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS',
+                payload: { logoMode: nextMode, logoCutout: nextCutout, logoTolerance: nextTol }
+            });
+            setLogoStatus({ text: 'Could not reprocess logo. Keeping current preview.', tone: 'warn' });
+        } finally {
+            setIsProcessingLogo(false);
+        }
+    };
+
+    const handleLogoModeChange = async (mode: LogoTintMode, overrideBgColor?: string) => {
+        await reprocessLogo({ tintMode: mode, overrideBgColor });
     };
 
     // Robust Animated Album Cover upload
@@ -271,8 +433,12 @@ const AppleMusicForArtistsView: React.FC = () => {
 
     const currentFont = activeArtistData.appleMusicNameFont || FONT_OPTIONS[0].value;
     const currentStyleKey = activeArtistData.appleMusicNameStyle || 'normal';
-    const currentBgColor = activeArtistData.appleMusicBgColor || '#000000';
+    const currentBgColor = activeArtistData.appleMusicBgColor || '#121212';
     const currentVideoUrl = activeArtistData.appleMusicProfileVideoUrl || '';
+    const currentLogoUrl = activeArtistData.appleMusicLogoUrl || '';
+    const currentLogoMode: LogoTintMode = activeArtistData.appleMusicLogoMode || 'auto';
+    const currentLogoCutout: LogoCutoutMode = activeArtistData.appleMusicLogoCutout || 'auto';
+    const currentLogoTolerance: number = activeArtistData.appleMusicLogoTolerance ?? 36;
 
     const selectedStyleObj = TEXT_STYLE_OPTIONS.find(s => s.value === currentStyleKey) || TEXT_STYLE_OPTIONS[0];
 
@@ -524,41 +690,325 @@ const AppleMusicForArtistsView: React.FC = () => {
                     </div>
                 </div>
 
-                {/* 3. PROFILE CUSTOMIZATION (FONTS, STYLES, BG & VIDEO) */}
+                {/* 3. PROFILE CUSTOMIZATION (HERO VIDEO, TRANSPARENT LOGO, FONTS & BG) */}
                 <div className="bg-zinc-900 text-white p-5 rounded-3xl shadow-lg space-y-6 border border-zinc-800">
                     <div className="border-b border-zinc-800 pb-3 flex justify-between items-center">
                         <div>
-                            <h2 className="text-xl font-bold">Profile Aesthetics & Video</h2>
-                            <p className="text-xs text-zinc-400">Customize your Peache Music profile banner video, typography, and background color</p>
+                            <h2 className="text-xl font-bold">Profile Hero, Custom Logo & Video</h2>
+                            <p className="text-xs text-zinc-400">Upload a looping hero video (or use your profile picture), add a custom transparent logo, and set your Peache Music theme.</p>
                         </div>
                     </div>
 
-                    {/* Live Preview Box */}
-                    <div 
-                        style={{ backgroundColor: currentBgColor }} 
-                        className="p-6 rounded-2xl border border-zinc-800 text-center relative overflow-hidden transition-colors"
+                    {/* Live Hero Preview Box */}
+                    <div
+                        style={{ backgroundColor: currentBgColor }}
+                        className="rounded-3xl border border-zinc-800 relative overflow-hidden h-72 sm:h-80 transition-colors shadow-2xl"
                     >
-                        <span className="text-[10px] text-zinc-400 uppercase tracking-widest block mb-2 font-bold">
-                            Live Peache Music Profile Name Preview
+                        {currentVideoUrl ? (
+                            <video
+                                src={currentVideoUrl}
+                                autoPlay
+                                loop
+                                muted
+                                playsInline
+                                className="absolute inset-0 w-full h-full object-cover object-top"
+                            />
+                        ) : activeArtist.image ? (
+                            <img
+                                src={activeArtist.image}
+                                alt={activeArtist.name}
+                                className="absolute inset-0 w-full h-full object-cover object-top"
+                            />
+                        ) : null}
+                        <div
+                            className="absolute inset-0"
+                            style={{
+                                backgroundImage: `linear-gradient(to top, ${currentBgColor} 0%, ${currentBgColor}cc 18%, rgba(0,0,0,0.22) 55%, rgba(0,0,0,0.35) 100%)`
+                            }}
+                        />
+                        <span className="absolute top-3 left-3 text-[10px] text-white/80 uppercase tracking-widest font-bold bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-full">
+                            Live Hero Preview
                         </span>
-                        <div className="py-4">
-                            <span 
-                                style={{ fontFamily: currentFont }} 
-                                className={`text-4xl sm:text-5xl font-black tracking-tight text-white inline-block transition-all ${selectedStyleObj.className}`}
-                            >
-                                {activeArtist.name}
-                            </span>
+                        <span className="absolute top-3 right-3 text-[10px] text-white/85 font-semibold bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-full">
+                            {currentVideoUrl ? 'Looping Video' : 'Profile Photo'}
+                        </span>
+
+                        <div className="absolute inset-x-0 bottom-5 flex flex-col items-center justify-end px-6 gap-3">
+                            {currentLogoUrl && !logoPreviewFailed ? (
+                                <img
+                                    src={currentLogoUrl}
+                                    alt={`${activeArtist.name} logo`}
+                                    onError={() => setLogoPreviewFailed(true)}
+                                    className="max-h-20 max-w-[75%] w-auto object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.7)]"
+                                />
+                            ) : (
+                                <span
+                                    style={{ fontFamily: currentFont }}
+                                    className={`text-4xl sm:text-5xl font-black tracking-tight text-white text-center inline-block transition-all ${selectedStyleObj.className}`}
+                                >
+                                    {activeArtist.name}
+                                </span>
+                            )}
+                            <div className="flex items-center gap-3.5">
+                                <div className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/15 flex items-center justify-center text-white text-sm font-serif font-semibold">i</div>
+                                <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-black shadow-lg">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 translate-x-0.5"><path d="M7 6v12l10-6z" /></svg>
+                                </div>
+                                <div className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/15 flex items-center justify-center text-white text-sm">☆</div>
+                            </div>
                         </div>
-                        <p className="text-xs text-zinc-400">
-                            Font: <span className="text-white font-semibold">{FONT_OPTIONS.find(f => f.value === currentFont)?.label}</span> • Style: <span className="text-white font-semibold">{selectedStyleObj.label}</span>
-                        </p>
                     </div>
 
-                    {/* 1. Artist Name Font & Design */}
-                    <div className="space-y-4">
+                    {/* 1. Custom Transparent Artist Logo Upload */}
+                    <div className="space-y-3 border-t border-zinc-800 pt-4">
+                        <div className="flex items-start justify-between gap-2">
+                            <div>
+                                <label className="font-semibold text-sm block">1. Custom Artist Logo (Auto-Transparent)</label>
+                                <p className="text-xs text-zinc-400">
+                                    Upload a wordmark or signature image. If a solid background is detected, it is safely removed without erasing your logo.
+                                </p>
+                            </div>
+                            {currentLogoUrl && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        dispatch({
+                                            type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS',
+                                            payload: { logoUrl: '', logoRawUrl: '' }
+                                        });
+                                        setLogoPreviewFailed(false);
+                                        setLogoStatus({ text: 'Custom logo removed. Using artist name text.', tone: 'ok' });
+                                    }}
+                                    className="text-xs bg-zinc-800 hover:bg-red-600/80 text-zinc-200 hover:text-white px-3 py-1.5 rounded-full font-semibold shrink-0 transition-colors"
+                                >
+                                    Remove Logo
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <label className="cursor-pointer bg-[#fa243c] hover:bg-[#d60017] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-transform active:scale-95 inline-flex items-center gap-1.5 shadow-md">
+                                <span>{isProcessingLogo ? 'Processing...' : (currentLogoUrl ? 'Replace Logo' : 'Upload Custom Logo')}</span>
+                                <input type="file" accept="image/*" onChange={handleLogoFileUpload} disabled={isProcessingLogo} className="hidden" />
+                            </label>
+
+                            <div className="flex items-center bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+                                {([
+                                    { key: 'auto', label: 'Auto Match' },
+                                    { key: 'white', label: 'Crisp White' },
+                                    { key: 'original', label: 'Original' },
+                                ] as Array<{ key: LogoTintMode; label: string }>).map(opt => (
+                                    <button
+                                        key={opt.key}
+                                        type="button"
+                                        disabled={isProcessingLogo}
+                                        onClick={() => handleLogoModeChange(opt.key)}
+                                        className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+                                            currentLogoMode === opt.key
+                                                ? 'bg-white text-black'
+                                                : 'text-zinc-400 hover:text-white'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Background Cutout Mode & Sensitivity */}
+                        <div className="space-y-2.5 bg-zinc-950/70 border border-zinc-800/80 rounded-2xl p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold text-zinc-300">Background Removal</span>
+                                <div className="flex flex-wrap gap-1">
+                                    {([
+                                        { key: 'auto', label: 'Auto' },
+                                        { key: 'white_bg', label: 'White BG' },
+                                        { key: 'black_bg', label: 'Black BG' },
+                                        { key: 'none', label: 'Keep Original' },
+                                    ] as Array<{ key: LogoCutoutMode; label: string }>).map(opt => (
+                                        <button
+                                            key={opt.key}
+                                            type="button"
+                                            disabled={isProcessingLogo}
+                                            onClick={() => reprocessLogo({ cutoutMode: opt.key })}
+                                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                                                currentLogoCutout === opt.key
+                                                    ? 'bg-[#fa243c] text-white'
+                                                    : 'bg-zinc-900 text-zinc-400 hover:text-white'
+                                            }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {currentLogoCutout !== 'none' && (
+                                <div className="flex items-center gap-3">
+                                    <span className="text-[11px] text-zinc-400 shrink-0">Cutout Sensitivity</span>
+                                    <input
+                                        type="range"
+                                        min={10}
+                                        max={90}
+                                        step={2}
+                                        value={currentLogoTolerance}
+                                        onChange={(e) => {
+                                            const val = Number(e.target.value);
+                                            dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { logoTolerance: val } });
+                                        }}
+                                        onMouseUp={(e) => reprocessLogo({ tolerance: Number((e.target as HTMLInputElement).value) })}
+                                        onTouchEnd={(e) => reprocessLogo({ tolerance: Number((e.target as HTMLInputElement).value) })}
+                                        onKeyUp={(e) => reprocessLogo({ tolerance: Number((e.target as HTMLInputElement).value) })}
+                                        className="flex-1 accent-[#fa243c] h-1.5"
+                                    />
+                                    <span className="text-[11px] font-mono text-zinc-300 w-7 text-right">{currentLogoTolerance}</span>
+                                </div>
+                            )}
+                        </div>
+
+                        {currentLogoUrl && (
+                            <div
+                                className="rounded-2xl border border-zinc-800 p-4 flex items-center justify-center min-h-[88px]"
+                                style={{
+                                    backgroundImage:
+                                        'linear-gradient(45deg, rgba(255,255,255,0.08) 25%, transparent 25%), linear-gradient(-45deg, rgba(255,255,255,0.08) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.08) 75%), linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.08) 75%)',
+                                    backgroundSize: '16px 16px',
+                                    backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px',
+                                    backgroundColor: '#18181b',
+                                }}
+                            >
+                                {!logoPreviewFailed ? (
+                                    <img
+                                        src={currentLogoUrl}
+                                        alt="Transparent logo preview"
+                                        onError={() => setLogoPreviewFailed(true)}
+                                        className="max-h-16 max-w-[80%] object-contain"
+                                    />
+                                ) : (
+                                    <span className="text-xs text-zinc-400">Preview unavailable — try re-uploading your logo.</span>
+                                )}
+                            </div>
+                        )}
+
+                        {logoStatus && (
+                            <p className={`text-xs font-medium ${logoStatus.tone === 'warn' ? 'text-amber-400' : 'text-emerald-400'}`}>
+                                {logoStatus.text}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* 2. Profile Video or Static Profile Picture */}
+                    <div className="space-y-3 border-t border-zinc-800 pt-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <label className="font-semibold text-sm block">2. Looping Profile Video or Profile Picture</label>
+                                <p className="text-xs text-zinc-400">
+                                    Upload a custom video that loops seamlessly at the top of your Peache Music page, or switch to your static profile picture.
+                                </p>
+                            </div>
+                            <div className="flex items-center bg-zinc-950 p-1 rounded-xl border border-zinc-800 text-[11px] font-bold">
+                                <span className={`px-2.5 py-1 rounded-lg ${currentVideoUrl ? 'bg-white text-black' : 'text-zinc-500'}`}>
+                                    Video
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (currentVideoUrl) {
+                                            dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { profileVideoUrl: '' } });
+                                            setVideoStatus('Switched to static profile picture.');
+                                        }
+                                    }}
+                                    className={`px-2.5 py-1 rounded-lg transition-colors ${!currentVideoUrl ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'}`}
+                                >
+                                    Photo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 items-center">
+                            <label className="cursor-pointer bg-[#fa243c] hover:bg-[#d60017] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-transform active:scale-95 inline-flex items-center gap-1.5 shadow-md">
+                                <span>{isUploadingVideo ? 'Saving Video...' : (currentVideoUrl ? 'Replace Looping Video' : 'Upload Looping Video')}</span>
+                                <input type="file" accept="video/*" onChange={handleVideoFileUpload} disabled={isUploadingVideo} className="hidden" />
+                            </label>
+                            <label className="cursor-pointer bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors inline-flex items-center gap-1.5">
+                                <span>Update Profile Photo</span>
+                                <input type="file" accept="image/*" onChange={handleProfilePhotoUpload} className="hidden" />
+                            </label>
+                            {currentVideoUrl && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { profileVideoUrl: '' } });
+                                        setVideoStatus('Looping video removed. Showing profile picture.');
+                                    }}
+                                    className="bg-zinc-800 hover:bg-red-600/80 text-zinc-200 hover:text-white text-xs px-3 py-2.5 rounded-xl font-semibold transition-colors"
+                                >
+                                    Use Photo Instead
+                                </button>
+                            )}
+                        </div>
+
+                        {currentVideoUrl && (
+                            <div className="relative rounded-2xl overflow-hidden bg-black aspect-video max-w-sm shadow-xl border border-zinc-800">
+                                <video src={currentVideoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
+                                <span className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                    Loops continuously
+                                </span>
+                            </div>
+                        )}
+
+                        <div className="space-y-2">
+                            <span className="text-[11px] text-zinc-400 block">Or choose a motion loop preset / paste video URL:</span>
+                            <div className="flex flex-wrap gap-2">
+                                {SAMPLE_PROFILE_VIDEOS.map((sv, idx) => (
+                                    <button
+                                        key={idx}
+                                        type="button"
+                                        onClick={() => {
+                                            dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { profileVideoUrl: sv.url } });
+                                            setVideoStatus(`Applied "${sv.name}" loop.`);
+                                        }}
+                                        className="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-3 py-1.5 rounded-lg border border-zinc-700 font-medium"
+                                    >
+                                        {sv.name}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="flex gap-2">
+                                <input
+                                    type="text"
+                                    placeholder="Paste video URL (e.g. .mp4)"
+                                    value={customVideoInput}
+                                    onChange={(e) => setCustomVideoInput(e.target.value)}
+                                    className="bg-zinc-800 border border-zinc-700 text-xs px-3 py-2 rounded-xl flex-1 text-white focus:outline-none focus:border-[#fa243c]"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (customVideoInput.trim()) {
+                                            dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { profileVideoUrl: customVideoInput.trim() } });
+                                            setCustomVideoInput('');
+                                            setVideoStatus('Looping profile video URL saved.');
+                                        }
+                                    }}
+                                    className="bg-zinc-800 hover:bg-zinc-700 text-white text-xs px-3 py-2 rounded-xl font-semibold"
+                                >
+                                    Set URL
+                                </button>
+                            </div>
+                        </div>
+
+                        {videoStatus && (
+                            <p className="text-xs text-emerald-400 font-medium">{videoStatus}</p>
+                        )}
+                    </div>
+
+                    {/* 3. Artist Name Font & Design (fallback when no custom logo) */}
+                    <div className="space-y-4 border-t border-zinc-800 pt-4">
                         <div>
-                            <label className="font-semibold text-sm block mb-1.5">1. Artist Name Typography ({FONT_OPTIONS.length} Fonts)</label>
-                            <select 
+                            <label className="font-semibold text-sm block mb-1">3. Fallback Name Typography ({FONT_OPTIONS.length} Fonts)</label>
+                            <p className="text-xs text-zinc-400 mb-2">Shown when no custom artist logo is uploaded.</p>
+                            <select
                                 value={currentFont}
                                 onChange={(e) => dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { nameFont: e.target.value } })}
                                 className="bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-3 py-2.5 w-full focus:outline-none focus:border-[#fa243c]"
@@ -570,7 +1020,7 @@ const AppleMusicForArtistsView: React.FC = () => {
                         </div>
 
                         <div>
-                            <label className="font-semibold text-sm block mb-1.5">2. Text Styling & Visual FX</label>
+                            <label className="font-semibold text-sm block mb-1.5">4. Text Styling & Visual FX</label>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 {TEXT_STYLE_OPTIONS.map(s => (
                                     <button
@@ -590,79 +1040,22 @@ const AppleMusicForArtistsView: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* 2. Profile Video Upload (FileReader fixed!) */}
+                    {/* 4. Background Color Selection */}
                     <div className="space-y-3 border-t border-zinc-800 pt-4">
-                        <label className="font-semibold text-sm block">3. Profile Video (Up to 10s Looping Video)</label>
-                        <p className="text-xs text-zinc-400">Replaces the static artist header image with a seamless motion profile video on Peache Music.</p>
-                        
-                        {currentVideoUrl ? (
-                            <div className="relative rounded-2xl overflow-hidden bg-black aspect-video max-w-sm shadow-xl border border-zinc-800">
-                                <video src={currentVideoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
-                                <button 
-                                    onClick={() => dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { profileVideoUrl: '' } })}
-                                    className="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1 rounded-full font-bold shadow-lg transition-transform active:scale-95"
-                                >
-                                    Remove Video
-                                </button>
-                            </div>
-                        ) : (
-                            <div className="space-y-3">
-                                <div className="flex flex-wrap gap-2 items-center">
-                                    <label className="cursor-pointer bg-[#fa243c] hover:bg-[#d60017] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-transform active:scale-95 inline-flex items-center gap-1.5 shadow-md">
-                                        <span>📹</span>
-                                        <span>Upload Video from Device</span>
-                                        <input type="file" accept="video/*" onChange={handleVideoFileUpload} className="hidden" />
-                                    </label>
-                                    <span className="text-xs text-zinc-400">or pick sample motion loop:</span>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                    {SAMPLE_PROFILE_VIDEOS.map((sv, idx) => (
-                                        <button
-                                            key={idx}
-                                            type="button"
-                                            onClick={() => dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { profileVideoUrl: sv.url } })}
-                                            className="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-3 py-1.5 rounded-lg border border-zinc-700 font-medium"
-                                        >
-                                            ✨ {sv.name}
-                                        </button>
-                                    ))}
-                                </div>
-                                <div className="flex gap-2">
-                                    <input 
-                                        type="text" 
-                                        placeholder="Or paste video URL (e.g. .mp4)" 
-                                        value={customVideoInput}
-                                        onChange={(e) => setCustomVideoInput(e.target.value)}
-                                        className="bg-zinc-800 border border-zinc-700 text-xs px-3 py-2 rounded-xl flex-1 text-white focus:outline-none focus:border-[#fa243c]"
-                                    />
-                                    <button 
-                                        type="button"
-                                        onClick={() => {
-                                            if (customVideoInput.trim()) {
-                                                dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { profileVideoUrl: customVideoInput.trim() } });
-                                                setCustomVideoInput('');
-                                            }
-                                        }}
-                                        className="bg-zinc-800 hover:bg-zinc-700 text-white text-xs px-3 py-2 rounded-xl font-semibold"
-                                    >
-                                        Set URL
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                        <label className="font-semibold text-sm block">5. Ambient Background Theme</label>
+                        <p className="text-xs text-zinc-400">Choose deep charcoal, black, or a tinted backdrop that blends smoothly under your hero.</p>
 
-                    {/* 3. Background Color Selection */}
-                    <div className="space-y-3 border-t border-zinc-800 pt-4">
-                        <label className="font-semibold text-sm block">4. Ambient Background Theme</label>
-                        <p className="text-xs text-zinc-400">Choose deep black or a luxury accent tint for your Peache Music pages.</p>
-                        
                         <div className="flex flex-wrap items-center gap-2">
                             {PRESET_COLORS.map(c => (
                                 <button
                                     key={c.hex}
                                     type="button"
-                                    onClick={() => dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { bgColor: c.hex } })}
+                                    onClick={() => {
+                                        dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { bgColor: c.hex } });
+                                        if (currentLogoUrl && currentLogoMode === 'auto') {
+                                            handleLogoModeChange('auto', c.hex);
+                                        }
+                                    }}
                                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all ${
                                         currentBgColor === c.hex ? 'border-white text-white bg-zinc-800 ring-2 ring-[#fa243c]' : 'border-zinc-700 text-zinc-300 bg-zinc-800/60 hover:bg-zinc-800'
                                     }`}
@@ -675,10 +1068,13 @@ const AppleMusicForArtistsView: React.FC = () => {
 
                         <div className="flex items-center gap-3 pt-1">
                             <label className="text-xs text-zinc-400 font-medium">Custom Color Picker / Hex:</label>
-                            <input 
-                                type="color" 
+                            <input
+                                type="color"
                                 value={currentBgColor}
-                                onChange={(e) => dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { bgColor: e.target.value } })}
+                                onChange={(e) => {
+                                    const hex = e.target.value;
+                                    dispatch({ type: 'UPDATE_APPLE_MUSIC_ARTIST_SETTINGS', payload: { bgColor: hex } });
+                                }}
                                 className="w-8 h-8 rounded-lg border-none cursor-pointer bg-transparent"
                             />
                             <span className="text-xs font-mono bg-zinc-800 px-2.5 py-1 rounded-lg text-zinc-300 border border-zinc-700">{currentBgColor}</span>

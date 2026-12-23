@@ -54,7 +54,7 @@ const ReviewDisplay: React.FC<{ release: Release; onBack: () => void }> = ({ rel
                 <div className="text-center mb-8">
                     <h1 className="text-4xl md:text-6xl font-serif font-bold tracking-tighter uppercase">{release.title}</h1>
                     <a href="#" className="text-xl md:text-2xl underline hover:no-underline mt-2 inline-block">{activeArtist.name}</a>
-                    <p className="text-gray-500 text-sm mt-4">{release.releaseDate.year}</p>
+                    <p className="text-gray-500 text-sm mt-4">{release.isMixtape ? 'Mixtape' : release.type.replace(' (Deluxe)', '')} &bull; {release.releaseDate.year}</p>
                 </div>
                 
                 <div className="grid md:grid-cols-3 gap-8 mb-8">
@@ -141,16 +141,17 @@ const PitchforkView: React.FC = () => {
             finalScore = Math.round(finalScore * 10) / 10;
             
             let reviewText = '';
+            const editorialType = release.isMixtape ? 'mixtape' : release.type.toLowerCase().replace(" (deluxe)", "");
             if (gameState.offlineMode || !canUsePlus(activeArtistData)) {
                 if (finalScore >= 8) {
-                    reviewText = `A stunning and bold effort from ${activeArtist.name}. The production is crisp and the artistic vision is fully realized, cementing this release as one of the standout moments of the year.`;
+                    reviewText = `A stunning and bold ${editorialType} from ${activeArtist.name}. The production is crisp and the artistic vision is fully realized, cementing this ${editorialType} as one of the standout moments of the year.`;
                 } else if (finalScore >= 5) {
-                    reviewText = `${activeArtist.name} delivers a competent but somewhat uneven project. While there are undeniable highlights, it occasionally struggles to maintain momentum from front to back.`;
+                    reviewText = `${activeArtist.name} delivers a competent but somewhat uneven ${editorialType}. While there are undeniable highlights, it occasionally struggles to maintain momentum from front to back.`;
                 } else {
-                    reviewText = `Unfortunately, this release feels entirely derivative. ${activeArtist.name} appears stuck in a creative rut, offering little more than uninspired rehashes of better ideas.`;
+                    reviewText = `Unfortunately, this ${editorialType} feels entirely derivative. ${activeArtist.name} appears stuck in a creative rut, offering little more than uninspired rehashes of better ideas.`;
                 }
             } else {
-                const prompt = `You are a music critic for Fork n’ Pitch. Write a short, one-paragraph review for a ${release.type.toLowerCase().replace(" (deluxe)", "")} titled "${release.title}" by ${activeArtist.name}. The genre is ${genres}. The ${release.type.toLowerCase().replace(" (deluxe)", "")} received a score of ${finalScore}/10. The review text must reflect this score. If the score is high (7.5+), be positive and praiseworthy. If it's mid (4-7.4), be mixed or lukewarm. If it's low (under 4), be critical or dismissive. Keep the review concise, opinionated, and in the high-brow, analytical style of a Fork n’ Pitch review. Do not mention the score in the text.`;
+                const prompt = `You are a music critic for Fork n’ Pitch. Write a short, one-paragraph review for a ${editorialType} titled "${release.title}" by ${activeArtist.name}. The genre is ${genres}. The ${editorialType} received a score of ${finalScore}/10. The review text must reflect this score. If the score is high (7.5+), be positive and praiseworthy. If it's mid (4-7.4), be mixed or lukewarm. If it's low (under 4), be critical or dismissive. Keep the review concise, opinionated, and in the high-brow, analytical style of a Fork n’ Pitch review. Do not mention the score in the text.`;
                 
                 const aiClient = getAI();
                 const response = await aiClient.models.generateContent({
@@ -198,7 +199,7 @@ const PitchforkView: React.FC = () => {
                                 <img src={release.coverArt} alt={release.title} className="w-16 h-16 rounded-md object-cover"/>
                                 <div className="flex-grow">
                                     <p className="font-bold">{release.title}</p>
-                                    <p className="text-sm text-zinc-400">{release.type.replace(" (Deluxe)", "")} &bull; {release.releaseDate.year}</p>
+                                    <p className="text-sm text-zinc-400">{release.isMixtape ? 'Mixtape' : release.type.replace(" (Deluxe)", "")} &bull; {release.releaseDate.year}</p>
                                 </div>
                                 {release.review ? (
                                     <div className="text-center">

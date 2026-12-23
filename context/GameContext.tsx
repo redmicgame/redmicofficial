@@ -23860,6 +23860,41 @@ The Tonight Show Team`;
         },
       };
     }
+    case "TOGGLE_RELEASE_MIXTAPE": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { releaseId, isMixtape } = action.payload;
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            releases: activeData.releases.map((r) => {
+              if (r.id !== releaseId) return r;
+              const nextCritic = r.albumCritic
+                ? {
+                    ...r.albumCritic,
+                    formatLabel: isMixtape
+                      ? "Mixtape"
+                      : r.type === "EP"
+                        ? "EP"
+                        : r.standardEditionId
+                          ? "Deluxe LP"
+                          : "LP",
+                  }
+                : r.albumCritic;
+              return { ...r, isMixtape, albumCritic: nextCritic };
+            }),
+            labelSubmissions: activeData.labelSubmissions.map((sub) =>
+              sub.release.id === releaseId
+                ? { ...sub, release: { ...sub.release, isMixtape } }
+                : sub,
+            ),
+          },
+        },
+      };
+    }
     case "SET_APPLE_MUSIC_ANIMATED_COVER": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
@@ -23916,6 +23951,11 @@ The Tonight Show Team`;
             appleMusicNameFont: action.payload.nameFont !== undefined ? action.payload.nameFont : activeData.appleMusicNameFont,
             appleMusicNameStyle: action.payload.nameStyle !== undefined ? action.payload.nameStyle : activeData.appleMusicNameStyle,
             appleMusicProfileVideoUrl: action.payload.profileVideoUrl !== undefined ? action.payload.profileVideoUrl : activeData.appleMusicProfileVideoUrl,
+            appleMusicLogoUrl: action.payload.logoUrl !== undefined ? action.payload.logoUrl : activeData.appleMusicLogoUrl,
+            appleMusicLogoRawUrl: action.payload.logoRawUrl !== undefined ? action.payload.logoRawUrl : activeData.appleMusicLogoRawUrl,
+            appleMusicLogoMode: action.payload.logoMode !== undefined ? action.payload.logoMode : activeData.appleMusicLogoMode,
+            appleMusicLogoCutout: action.payload.logoCutout !== undefined ? action.payload.logoCutout : activeData.appleMusicLogoCutout,
+            appleMusicLogoTolerance: action.payload.logoTolerance !== undefined ? action.payload.logoTolerance : activeData.appleMusicLogoTolerance,
           },
         },
       };

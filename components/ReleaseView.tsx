@@ -37,6 +37,7 @@ const ReleaseView: React.FC = () => {
     const [exclusivePlatform, setExclusivePlatform] = useState<'iTunes' | 'Apple Music' | 'Spotify' | 'YouTube Music'>('Spotify');
     const [isWaterfall, setIsWaterfall] = useState<boolean>(false);
     const [waterfallOldSongId, setWaterfallOldSongId] = useState<string>('');
+    const [isMixtape, setIsMixtape] = useState<boolean>(false);
 
     const [showComebackConfirm, setShowComebackConfirm] = useState(false);
 
@@ -250,6 +251,7 @@ const ReleaseView: React.FC = () => {
             exclusivePlatforms: isExclusive ? [exclusivePlatform] : undefined,
             isWaterfall: useWaterfall ? true : undefined,
             waterfallOldSongId: useWaterfall ? waterfallOldSongId : undefined,
+            isMixtape: (finalReleaseType === 'Album' && isMixtape) ? true : undefined,
         };
 
         if (contract) {
@@ -321,12 +323,45 @@ const ReleaseView: React.FC = () => {
                     <label className="block text-sm font-medium text-zinc-300">Release Type</label>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                         {(['Single', 'EP', 'Album', 'Album (Deluxe)', 'Compilation', 'Live Album'] as ReleaseType[]).map(type => (
-                            <button key={type} onClick={() => { setReleaseType(type); setSelectedSongIds(new Set()); setBaseAlbumForDeluxe(''); setTitle(''); setIsWaterfall(false); setWaterfallOldSongId(''); }} className={`py-2 px-4 rounded-md text-sm font-semibold transition-colors ${releaseType === type ? 'bg-red-600 text-white' : 'bg-zinc-700 hover:bg-zinc-600'}`}>
+                            <button key={type} onClick={() => { setReleaseType(type); setSelectedSongIds(new Set()); setBaseAlbumForDeluxe(''); setTitle(''); setIsWaterfall(false); setWaterfallOldSongId(''); if (type !== 'Album' && type !== 'Album (Deluxe)') setIsMixtape(false); }} className={`py-2 px-4 rounded-md text-sm font-semibold transition-colors ${releaseType === type ? 'bg-red-600 text-white' : 'bg-zinc-700 hover:bg-zinc-600'}`}>
                                 {type}
                             </button>
                         ))}
                     </div>
                 </div>
+
+                {(releaseType === 'Album' || releaseType === 'Album (Deluxe)') && (
+                    <div className="bg-zinc-800/80 p-4 rounded-xl border border-zinc-700/60 flex items-center justify-between gap-4">
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-bold text-white">Mark as Mixtape</span>
+                                {isMixtape && (
+                                    <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                        Mixtape
+                                    </span>
+                                )}
+                            </div>
+                            <p className="text-xs text-zinc-400 mt-0.5">
+                                Still counts as an album for charts, sales, and awards. Fork n’ Pitch, uTunes Review, and Wikipedia will treat it as a mixtape.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setIsMixtape(prev => !prev)}
+                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                                isMixtape ? 'bg-purple-500' : 'bg-zinc-700'
+                            }`}
+                            aria-pressed={isMixtape}
+                            aria-label="Mark as Mixtape"
+                        >
+                            <span
+                                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                    isMixtape ? 'translate-x-6' : 'translate-x-1'
+                                }`}
+                            />
+                        </button>
+                    </div>
+                )}
                 
                 {releaseType === 'Album (Deluxe)' ? (
                     <div className="space-y-4">

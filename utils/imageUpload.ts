@@ -155,8 +155,12 @@ export const compressRasterDataUrlIfOversized = async (
   quality: number = DEFAULT_QUALITY
 ): Promise<string> => {
   if (!dataUrl || !dataUrl.startsWith('data:image/')) return dataUrl;
-  // Never rasterize SVGs or already compact images
-  if (dataUrl.startsWith('data:image/svg+xml') || dataUrl.length < OVERSIZED_DATA_URL_BYTES) {
+  // Never rasterize SVGs, compact images, or transparent PNG logos
+  if (
+    dataUrl.startsWith('data:image/svg+xml') ||
+    dataUrl.length < OVERSIZED_DATA_URL_BYTES ||
+    (dataUrl.startsWith('data:image/png') && dataUrl.length < 450 * 1024)
+  ) {
     return dataUrl;
   }
 

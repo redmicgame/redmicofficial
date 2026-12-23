@@ -734,6 +734,11 @@ const CatalogView: React.FC = () => {
                                             <div className="flex-grow">
                                                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                                                     <p className="font-bold text-lg">{project.title} {(project as any).hasDeluxe ? '(Deluxe)' : ''}</p>
+                                                    {project.isMixtape && (
+                                                        <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                                            Mixtape
+                                                        </span>
+                                                    )}
                                                     {grammyWin && <GrammyAwardIcon className="w-5 h-5 text-yellow-400" title={`GRAMAY Winner: ${grammyWin}`} />}
                                                     <AlbumCertificationBadge streams={project.streams} sales={(project as any).sales} />
                                                 </div>
@@ -745,10 +750,25 @@ const CatalogView: React.FC = () => {
                                                     <StatPill label="Album Chart" value={albumChartInfo.current} />
                                                     <StatPill label="Peak" value={albumChartInfo.peak} />
                                                 </div>
-                                                <div className="mt-3 flex items-center gap-2">
+                                                <div className="mt-3 flex items-center flex-wrap gap-2">
                                                     <button onClick={() => document.getElementById(`cover-upload-album-${project.id}`)?.click()} className="bg-zinc-700 hover:bg-zinc-600 text-white px-3 py-1 rounded-md text-xs font-bold transition-colors">
                                                         Edit Cover
                                                     </button>
+                                                    {(project.type === 'Album' || project.type === 'Album (Deluxe)' || project.type === 'Studio Album' || project.type === 'Deluxe') && (
+                                                        <button
+                                                            onClick={() => dispatch({
+                                                                type: 'TOGGLE_RELEASE_MIXTAPE',
+                                                                payload: { releaseId: project.id, isMixtape: !project.isMixtape }
+                                                            })}
+                                                            className={`px-3 py-1 rounded-md text-xs font-bold transition-colors border ${
+                                                                project.isMixtape
+                                                                    ? 'bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border-purple-500/40'
+                                                                    : 'bg-zinc-700/70 hover:bg-zinc-600 text-zinc-200 border-zinc-600'
+                                                            }`}
+                                                        >
+                                                            {project.isMixtape ? 'Unmark Mixtape' : 'Mark as Mixtape'}
+                                                        </button>
+                                                    )}
                                                     {canTakeDown && !isTakenDown && (
                                                         <button onClick={() => setTakeDownTarget({ type: 'release', id: project.id, title: project.title })} className="bg-red-600/20 hover:bg-red-600/40 text-red-400 px-3 py-1 rounded-md text-xs font-bold transition-colors">
                                                             Take Down

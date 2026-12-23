@@ -110,7 +110,7 @@ const AlbumCriticView: React.FC = () => {
           release: rel,
           wDiff,
           criticData: null as AlbumCriticData | null,
-          formatLabel: rel.type === "EP" ? "EP" : rel.type === "Mixtape" ? "Mixtape" : "LP",
+          formatLabel: rel.type === "EP" ? "EP" : (rel.type === "Mixtape" || rel.isMixtape) ? "Mixtape" : "LP",
           labelDisplay: rel.releasingLabel?.name || `${activeArtist?.name || "Artist"} Music`,
         };
       }

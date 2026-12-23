@@ -193,12 +193,12 @@ export function extractReleaseContext(params: {
 
   // Format & Ordinal among major releases
   const isEP = release.type === "EP";
-  const isMixtape = release.type === "Mixtape";
+  const isMixtape = release.type === "Mixtape" || Boolean(release.isMixtape);
   const isDeluxe = release.type === "Album (Deluxe)" || release.type === "Deluxe" || Boolean(release.standardEditionId);
   const formatLabel =
     release.type === "EP"
       ? "EP"
-      : release.type === "Mixtape"
+      : isMixtape
         ? "Mixtape"
         : release.type === "Soundtrack" || release.isSoundtrack
           ? "Soundtrack"
@@ -220,7 +220,9 @@ export function extractReleaseContext(params: {
 
   const sameKindList = isEP
     ? priorMajorReleases.filter((r) => r.type === "EP")
-    : priorMajorReleases.filter((r) => r.type !== "EP" && r.type !== "Compilation" && r.type !== "Live Album");
+    : isMixtape
+      ? priorMajorReleases.filter((r) => r.type === "Mixtape" || Boolean(r.isMixtape))
+      : priorMajorReleases.filter((r) => r.type !== "EP" && r.type !== "Mixtape" && !r.isMixtape && r.type !== "Compilation" && r.type !== "Live Album");
 
   const idxInList = Math.max(
     0,
@@ -997,7 +999,9 @@ function buildUniqueUserReviewText(
     () =>
       ctx.isEP
         ? `Short, punchy, no filler—sometimes a tight EP like '${ctx.albumTitle}' hits way harder than a bloated 20-track LP.`
-        : `For a ${ctx.ordinalWord} studio album, ${ctx.artistName} sounds remarkably confident. Definitely a top ${ctx.releaseYear} ${ctx.genreLower} pick for me.`,
+        : ctx.isMixtape
+          ? `For a ${ctx.ordinalWord} mixtape, ${ctx.artistName} sounds remarkably confident. Loose, hungry, and definitely a top ${ctx.releaseYear} ${ctx.genreLower} pick for me.`
+          : `For a ${ctx.ordinalWord} studio album, ${ctx.artistName} sounds remarkably confident. Definitely a top ${ctx.releaseYear} ${ctx.genreLower} pick for me.`,
     () =>
       score >= 80
         ? `Wait '${ctx.albumTitle}' actually cleared my expectations??? "${ctx.standoutTrack}" -> "${ctx.secondTrack}" is an insane two-track run.`

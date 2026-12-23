@@ -88,7 +88,14 @@ export const WikipediaView: React.FC = () => {
   const studioAlbums = useMemo(() => {
     if (!release) return [];
     return releases
-      .filter(r => r.artistId === release.artistId && (r.type === 'Album' || r.type === 'Studio Album'))
+      .filter(r => r.artistId === release.artistId && (r.type === 'Album' || r.type === 'Studio Album') && !r.isMixtape)
+      .sort((a, b) => (a.releaseDate.year * 52 + a.releaseDate.week) - (b.releaseDate.year * 52 + b.releaseDate.week));
+  }, [releases, release]);
+
+  const mixtapesList = useMemo(() => {
+    if (!release) return [];
+    return releases
+      .filter(r => r.artistId === release.artistId && (r.type === 'Mixtape' || Boolean(r.isMixtape)))
       .sort((a, b) => (a.releaseDate.year * 52 + a.releaseDate.week) - (b.releaseDate.year * 52 + b.releaseDate.week));
   }, [releases, release]);
 
@@ -98,20 +105,29 @@ export const WikipediaView: React.FC = () => {
   }, [studioAlbums, release]);
 
   const studioAlbumOrdinal = useMemo(() => {
+    if (release?.isMixtape || release?.type === 'Mixtape') {
+      const mIdx = release ? mixtapesList.findIndex(r => r.id === release.id) : -1;
+      if (mIdx === 0) return 'debut mixtape';
+      if (mIdx > 0) {
+        const words = ['second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+        return `${words[mIdx - 1] || `${mIdx + 1}th`} mixtape`;
+      }
+      return 'mixtape';
+    }
     if (studioAlbumIndex === 0) return 'debut studio album';
     if (studioAlbumIndex > 0) {
       const words = ['second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
       return `${words[studioAlbumIndex - 1] || `${studioAlbumIndex + 1}th`} studio album`;
     }
     return `${release?.type.toLowerCase() || 'album'}`;
-  }, [studioAlbumIndex, release]);
+  }, [studioAlbumIndex, mixtapesList, release]);
 
   // Earlier non-studio projects (EPs, mixtapes) released before this album
   const earlierProjects = useMemo(() => {
     if (!release) return [];
     const currentAbsWeek = release.releaseDate.year * 52 + release.releaseDate.week;
     return releases
-      .filter(r => r.artistId === release.artistId && r.id !== release.id && (r.releaseDate.year * 52 + r.releaseDate.week) < currentAbsWeek && (r.type === 'EP' || r.type === 'Mixtape' || r.type === 'Compilation' || r.type === 'Soundtrack'))
+      .filter(r => r.artistId === release.artistId && r.id !== release.id && (r.releaseDate.year * 52 + r.releaseDate.week) < currentAbsWeek && (r.type === 'EP' || r.type === 'Mixtape' || Boolean(r.isMixtape) || r.type === 'Compilation' || r.type === 'Soundtrack'))
       .sort((a, b) => (a.releaseDate.year * 52 + a.releaseDate.week) - (b.releaseDate.year * 52 + b.releaseDate.week));
   }, [releases, release]);
 
@@ -255,17 +271,18 @@ export const WikipediaView: React.FC = () => {
           }
         }
 
-        leadText += `\n\n*${release.title}* incorporates several genres including R&B, alternative R&B, and pop. The album's production was characterized as atmospheric and synthetic with minimalist beats, drawing praise for its innovative composition. Most songs were co-written by ${artistName}, who also served as executive producer alongside ${derivedProducers.split(' · ')[0] || 'collaborators'}.\n\n`;
+        const wikiFormatNoun = (release.isMixtape || release.type === 'Mixtape') ? 'mixtape' : 'album';
+        leadText += `\n\n*${release.title}* incorporates several genres including R&B, alternative R&B, and pop. The ${wikiFormatNoun}'s production was characterized as atmospheric and synthetic with minimalist beats, drawing praise for its innovative composition. Most songs were co-written by ${artistName}, who also served as executive producer alongside ${derivedProducers.split(' · ')[0] || 'collaborators'}.\n\n`;
 
         // Stats & Commercial performance
         const totalStreams = releaseSongs.reduce((sum, s) => sum + s.streams, 0);
         const albumChart = gameState.albumChartHistory[release.id];
         let commsText = `Upon release, *${release.title}* received widespread acclaim from music critics who commended its production and cohesive themes. `;
         if (albumChart) {
-          commsText += `The album debuted at number ${albumChart.peak} on the US Heat 200, achieving over ${(totalStreams / 1e6).toFixed(1)} million streams in its first month. `;
+          commsText += `The ${wikiFormatNoun} debuted at number ${albumChart.peak} on the US Heat 200, achieving over ${(totalStreams / 1e6).toFixed(1)} million streams in its first month. `;
         }
         if (singlesList.length > 0) {
-          commsText += `The album was promoted with the release of singles including ${singlesList.map(s => `"${s.song.title}"`).join(', ')}.`;
+          commsText += `The ${wikiFormatNoun} was promoted with the release of singles including ${singlesList.map(s => `"${s.song.title}"`).join(', ')}.`;
         }
 
         leadText += commsText;
@@ -273,10 +290,10 @@ export const WikipediaView: React.FC = () => {
         // Structured Sections
         const autoSections: Record<string, string> = {
           background: `${artistName} began developing the material for *${release.title}* in ${derivedRecordedYears}. Following initial studio sessions, ${artistName} collaborated with producers across various studios including ${derivedStudios.join(', ')}. The recording process focused on creating a personal, cinematic audio canvas that showcased vocal versatility and atmospheric sound design.`,
-          composition: `The album blends elements of alternative R&B, contemporary pop, and electronic synth textures. Lyrically, *${release.title}* explores themes of self-discovery, passion, night-time introspection, and personal evolution. Critics highlighted the album's minimalist basslines, multi-layered harmonies, and smooth transitions between tracks.`,
-          release: `Promoting the album, ${artistName} embarked on an extensive promotional campaign. Lead single "${singlesList[0]?.song.title || releaseSongs[0]?.title || 'Lead Single'}" impacted rhythmic and urban contemporary radio stations, gaining immediate traction on streaming platforms. ${artistName} performed tracks from the album on major late-night television shows including *The Tonight Show Starring Jimmee Falon* and live festival stages. A dedicated Jeenius 'Verified' interview breaking down lyrics further heightened fan engagement ahead of release.`,
-          reception: `*${release.title}* received generally positive reviews from music publications and critics. Reviewers praised the polished production quality, praising ${artistName}'s confident artistic identity. Falling Rocks and Fork n’ Pitch noted the project as one of the standout R&B projects of the era.`,
-          commercial: `Commercial performance for *${release.title}* was strong across global digital and streaming platforms. The album accumulated over ${(totalStreams / 1e6).toFixed(1)} million streams worldwide. Single releases charted prominently on the Heat 100, earning official sales certifications.`,
+          composition: `The ${wikiFormatNoun} blends elements of alternative R&B, contemporary pop, and electronic synth textures. Lyrically, *${release.title}* explores themes of self-discovery, passion, night-time introspection, and personal evolution. Critics highlighted the ${wikiFormatNoun}'s minimalist basslines, multi-layered harmonies, and smooth transitions between tracks.`,
+          release: `Promoting the ${wikiFormatNoun}, ${artistName} embarked on an extensive promotional campaign. Lead single "${singlesList[0]?.song.title || releaseSongs[0]?.title || 'Lead Single'}" impacted rhythmic and urban contemporary radio stations, gaining immediate traction on streaming platforms. ${artistName} performed tracks from the ${wikiFormatNoun} on major late-night television shows including *The Tonight Show Starring Jimmee Falon* and live festival stages. A dedicated Jeenius 'Verified' interview breaking down lyrics further heightened fan engagement ahead of release.`,
+          reception: `*${release.title}* received generally positive reviews from music publications and critics. Reviewers praised the polished production quality, praising ${artistName}'s confident artistic identity. Falling Rocks and Fork n’ Pitch noted the ${wikiFormatNoun} as one of the standout projects of the era.`,
+          commercial: `Commercial performance for *${release.title}* was strong across global digital and streaming platforms. The ${wikiFormatNoun} accumulated over ${(totalStreams / 1e6).toFixed(1)} million streams worldwide. Single releases charted prominently on the Heat 100, earning official sales certifications.`,
         };
 
         let finalLead = leadText;
@@ -285,7 +302,7 @@ export const WikipediaView: React.FC = () => {
         // Optionally refine with Gemini if online and unlocked
         if (!gameState.offlineMode && canUsePlus(activeArtistData)) {
           try {
-            const prompt = `Write a clean Wikipedia lead section for the album "${release.title}" by "${artistName}".
+            const prompt = `Write a clean Wikipedia lead section for the ${wikiFormatNoun} "${release.title}" by "${artistName}".
 Information:
 - ${studioAlbumOrdinal} released on ${formatGameDate(release.releaseDate)} via ${derivedLabel}.
 - Earlier projects: ${earlierProjects.map(p => p.title).join(', ') || 'None'}.
