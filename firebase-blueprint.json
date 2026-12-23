@@ -10,12 +10,175 @@
         "updatedAt": { "type": "number" }
       },
       "required": ["userId", "gameState", "updatedAt"]
+    },
+    "ChallengeRoom": {
+      "title": "ChallengeRoom",
+      "description": "A multiplayer Red Mic Challenge Mode room holding up to 8 players with locked difficulty and cadence rules. Contains no emails or private PII.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "description": "Unique 4-digit numeric code used to join the room.",
+          "pattern": "^[0-9]{4}$",
+          "minLength": 4,
+          "maxLength": 4
+        },
+        "name": {
+          "type": "string",
+          "description": "Public display name for the challenge room.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "hostId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the room creator.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "hostArtistName": {
+          "type": "string",
+          "description": "Artist name of the host (never email or PII).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "maxPlayers": {
+          "type": "number",
+          "description": "Maximum number of players allowed in the room (2 to 8)."
+        },
+        "difficultyMode": {
+          "type": "string",
+          "enum": ["easy", "original", "normal", "hard", "extreme"]
+        },
+        "cadence": {
+          "type": "string",
+          "enum": ["weekly", "daily"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "active", "finished"]
+        },
+        "memberIds": {
+          "type": "array",
+          "description": "Bounded list of player UIDs in the room (max 8).",
+          "items": { "type": "string" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "finishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomCode",
+        "name",
+        "hostId",
+        "hostArtistName",
+        "maxPlayers",
+        "difficultyMode",
+        "cadence",
+        "status",
+        "memberIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChallengeTopSong": {
+      "title": "ChallengeTopSong",
+      "description": "Compact summary of one top song synced for rankings.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "artist": { "type": "string", "maxLength": 80 },
+        "streams": { "type": "number" },
+        "coverUrl": { "type": "string", "maxLength": 600 }
+      },
+      "required": ["title", "artist", "streams", "coverUrl"]
+    },
+    "ChallengeEntry": {
+      "title": "ChallengeEntry",
+      "description": "Single locked save snapshot per user per challenge room. Contains only public artist stats and no emails or private PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "roomCode": { "type": "string", "pattern": "^[0-9]{4}$", "maxLength": 4 },
+        "saveId": { "type": "string", "maxLength": 128 },
+        "artistName": { "type": "string", "maxLength": 80 },
+        "avatarUrl": { "type": "string", "maxLength": 600 },
+        "difficultyMode": {
+          "type": "string",
+          "enum": ["easy", "original", "normal", "hard", "extreme"]
+        },
+        "cadence": { "type": "string", "enum": ["weekly", "daily"] },
+        "saveYear": { "type": "number" },
+        "saveWeek": { "type": "number" },
+        "saveDay": { "type": "number" },
+        "num1s": { "type": "number" },
+        "mostStreamedSongStreams": { "type": "number" },
+        "mostStreamedSongTitle": { "type": "string", "maxLength": 120 },
+        "topSongs": {
+          "type": "array",
+          "items": { "$ref": "#/entities/ChallengeTopSong" }
+        },
+        "singleSales": { "type": "number" },
+        "albumSales": { "type": "number" },
+        "totalSales": { "type": "number" },
+        "totalStreams": { "type": "number" },
+        "yFollowers": { "type": "number" },
+        "igFollowers": { "type": "number" },
+        "topYouViewViews": { "type": "number" },
+        "topYouViewTitle": { "type": "string", "maxLength": 120 },
+        "heatEntries": { "type": "number" },
+        "monthlyListeners": { "type": "number" },
+        "money": { "type": "number" },
+        "certificationsCount": { "type": "number" },
+        "awardsCount": { "type": "number" },
+        "syncedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "roomCode",
+        "saveId",
+        "artistName",
+        "avatarUrl",
+        "difficultyMode",
+        "cadence",
+        "saveYear",
+        "saveWeek",
+        "saveDay",
+        "num1s",
+        "mostStreamedSongStreams",
+        "mostStreamedSongTitle",
+        "topSongs",
+        "singleSales",
+        "albumSales",
+        "totalSales",
+        "totalStreams",
+        "yFollowers",
+        "igFollowers",
+        "topYouViewViews",
+        "topYouViewTitle",
+        "heatEntries",
+        "monthlyListeners",
+        "money",
+        "certificationsCount",
+        "awardsCount",
+        "syncedAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/saves/{userId}": {
       "schema": { "$ref": "#/entities/GameStateSave" },
       "description": "Cloud save for user's game."
+    },
+    "/challengeRooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/ChallengeRoom" },
+      "description": "Red Mic Challenge Mode multiplayer rooms indexed by 4-digit room code."
+    },
+    "/challengeRooms/{roomCode}/entries/{userId}": {
+      "schema": { "$ref": "#/entities/ChallengeEntry" },
+      "description": "One locked save entry per player inside a challenge room."
     }
   }
 }

@@ -1,22 +1,244 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} { 
-      allow read, write: if false; 
+    // Master default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
     }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
     function isSignedIn() { return request.auth != null; }
-    
+    function isVerifiedUser() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function isValidRoomCode(code) { return code is string && code.size() == 4 && code.matches('^[0-9]{4}$'); }
+    function isNonNegNum(val) { return val is number && val >= 0; }
+    function isValidDifficulty(val) { return val in ['easy', 'original', 'normal', 'hard', 'extreme']; }
+    function isValidCadence(val) { return val in ['weekly', 'daily']; }
+    function isValidRoomStatus(val) { return val in ['waiting', 'active', 'finished']; }
+
+    function isValidChallengeRoom(data, roomCode) {
+      return data.keys().hasAll([
+        'roomCode', 'name', 'hostId', 'hostArtistName', 'maxPlayers',
+        'difficultyMode', 'cadence', 'status', 'memberIds', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'roomCode', 'name', 'hostId', 'hostArtistName', 'maxPlayers',
+        'difficultyMode', 'cadence', 'status', 'memberIds', 'createdAt', 'updatedAt',
+        'startedAt', 'finishedAt'
+      ]) &&
+      data.roomCode == roomCode &&
+      isValidRoomCode(data.roomCode) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+      data.hostId is string && isValidId(data.hostId) &&
+      data.hostArtistName is string && data.hostArtistName.size() >= 1 && data.hostArtistName.size() <= 80 &&
+      data.maxPlayers is int && data.maxPlayers >= 2 && data.maxPlayers <= 8 &&
+      isValidDifficulty(data.difficultyMode) &&
+      isValidCadence(data.cadence) &&
+      isValidRoomStatus(data.status) &&
+      data.memberIds is list && data.memberIds.size() >= 1 && data.memberIds.size() <= data.maxPlayers && data.memberIds.size() <= 8 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      (!('startedAt' in data) || data.startedAt is timestamp) &&
+      (!('finishedAt' in data) || data.finishedAt is timestamp);
+    }
+
+    function isValidChallengeEntry(data, roomCode, userId) {
+      return data.keys().hasAll([
+        'userId', 'roomCode', 'saveId', 'artistName', 'avatarUrl',
+        'difficultyMode', 'cadence', 'saveYear', 'saveWeek', 'saveDay',
+        'num1s', 'mostStreamedSongStreams', 'mostStreamedSongTitle', 'topSongs',
+        'singleSales', 'albumSales', 'totalSales', 'totalStreams',
+        'yFollowers', 'igFollowers', 'topYouViewViews', 'topYouViewTitle',
+        'heatEntries', 'monthlyListeners', 'money', 'certificationsCount',
+        'awardsCount', 'syncedAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'roomCode', 'saveId', 'artistName', 'avatarUrl',
+        'difficultyMode', 'cadence', 'saveYear', 'saveWeek', 'saveDay',
+        'num1s', 'mostStreamedSongStreams', 'mostStreamedSongTitle', 'topSongs',
+        'singleSales', 'albumSales', 'totalSales', 'totalStreams',
+        'yFollowers', 'igFollowers', 'topYouViewViews', 'topYouViewTitle',
+        'heatEntries', 'monthlyListeners', 'money', 'certificationsCount',
+        'awardsCount', 'syncedAt', 'updatedAt'
+      ]) &&
+      data.userId == userId &&
+      isValidId(data.userId) &&
+      data.roomCode == roomCode &&
+      isValidRoomCode(data.roomCode) &&
+      data.saveId is string && data.saveId.size() >= 1 && data.saveId.size() <= 128 &&
+      data.artistName is string && data.artistName.size() >= 1 && data.artistName.size() <= 80 &&
+      data.avatarUrl is string && data.avatarUrl.size() <= 600 &&
+      isValidDifficulty(data.difficultyMode) &&
+      isValidCadence(data.cadence) &&
+      isNonNegNum(data.saveYear) &&
+      isNonNegNum(data.saveWeek) &&
+      isNonNegNum(data.saveDay) &&
+      isNonNegNum(data.num1s) &&
+      isNonNegNum(data.mostStreamedSongStreams) &&
+      data.mostStreamedSongTitle is string && data.mostStreamedSongTitle.size() <= 120 &&
+      data.topSongs is list && data.topSongs.size() <= 5 &&
+      isNonNegNum(data.singleSales) &&
+      isNonNegNum(data.albumSales) &&
+      isNonNegNum(data.totalSales) &&
+      isNonNegNum(data.totalStreams) &&
+      isNonNegNum(data.yFollowers) &&
+      isNonNegNum(data.igFollowers) &&
+      isNonNegNum(data.topYouViewViews) &&
+      data.topYouViewTitle is string && data.topYouViewTitle.size() <= 120 &&
+      isNonNegNum(data.heatEntries) &&
+      isNonNegNum(data.monthlyListeners) &&
+      data.money is number &&
+      isNonNegNum(data.certificationsCount) &&
+      isNonNegNum(data.awardsCount) &&
+      data.syncedAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isRoomMember(roomCode) {
+      return exists(/databases/$(database)/documents/challengeRooms/$(roomCode)) &&
+        request.auth.uid in get(/databases/$(database)/documents/challengeRooms/$(roomCode)).data.memberIds;
+    }
+
+    function isRoomHost(roomCode) {
+      return exists(/databases/$(database)/documents/challengeRooms/$(roomCode)) &&
+        get(/databases/$(database)/documents/challengeRooms/$(roomCode)).data.hostId == request.auth.uid;
+    }
+
+    function entryMatchesRoom(roomCode, data) {
+      let room = get(/databases/$(database)/documents/challengeRooms/$(roomCode)).data;
+      return data.difficultyMode == room.difficultyMode &&
+        data.cadence == room.cadence &&
+        room.status != 'finished';
+    }
+
+    // Existing cloud save collections
     match /users/{userId}/saves/{saveId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
-    
+
     match /saves/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
-    
+
+    // Existing global leaderboards
     match /{leaderboardCollection}/{userId} {
       allow read: if leaderboardCollection.matches('^leaderboards_.*');
       allow write: if leaderboardCollection.matches('^leaderboards_.*') && isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Red Mic Challenge Mode rooms (strictly no emails or private PII stored)
+    match /challengeRooms/{roomCode} {
+      allow get: if isSignedIn() && isValidRoomCode(roomCode);
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberIds;
+
+      allow create: if isVerifiedUser() &&
+        isValidRoomCode(roomCode) &&
+        isValidChallengeRoom(incoming(), roomCode) &&
+        incoming().hostId == request.auth.uid &&
+        incoming().memberIds.size() == 1 &&
+        request.auth.uid in incoming().memberIds &&
+        incoming().status == 'waiting' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidRoomCode(roomCode) &&
+        isValidChallengeRoom(incoming(), roomCode) &&
+        existing().status != 'finished' &&
+        incoming().roomCode == existing().roomCode &&
+        incoming().hostId == existing().hostId &&
+        incoming().maxPlayers == existing().maxPlayers &&
+        incoming().difficultyMode == existing().difficultyMode &&
+        incoming().cadence == existing().cadence &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Action: Join room (add self if below maxPlayers)
+          (
+            !(request.auth.uid in existing().memberIds) &&
+            existing().memberIds.size() < existing().maxPlayers &&
+            incoming().memberIds.size() == existing().memberIds.size() + 1 &&
+            incoming().memberIds.hasAll(existing().memberIds) &&
+            request.auth.uid in incoming().memberIds &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'updatedAt'])
+          ) ||
+          // Action: Leave room (non-host removes self)
+          (
+            request.auth.uid != existing().hostId &&
+            request.auth.uid in existing().memberIds &&
+            !(request.auth.uid in incoming().memberIds) &&
+            incoming().memberIds.size() == existing().memberIds.size() - 1 &&
+            existing().memberIds.hasAll(incoming().memberIds) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'updatedAt'])
+          ) ||
+          // Action: Host starts challenge
+          (
+            request.auth.uid == existing().hostId &&
+            existing().status == 'waiting' &&
+            incoming().status == 'active' &&
+            incoming().startedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'startedAt', 'updatedAt'])
+          ) ||
+          // Action: Host finishes challenge
+          (
+            request.auth.uid == existing().hostId &&
+            existing().status == 'active' &&
+            incoming().status == 'finished' &&
+            incoming().finishedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'finishedAt', 'updatedAt'])
+          ) ||
+          // Action: Host renames room
+          (
+            request.auth.uid == existing().hostId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidRoomCode(roomCode) &&
+        existing().hostId == request.auth.uid;
+
+      // Single locked save snapshot per user inside a challenge room
+      match /entries/{userId} {
+        allow get, list: if isSignedIn() && isValidRoomCode(roomCode) && isRoomMember(roomCode);
+
+        allow create: if isVerifiedUser() &&
+          isValidRoomCode(roomCode) &&
+          isValidId(userId) &&
+          request.auth.uid == userId &&
+          isValidChallengeEntry(incoming(), roomCode, userId) &&
+          incoming().syncedAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isRoomMember(roomCode) &&
+          entryMatchesRoom(roomCode, incoming());
+
+        allow update: if isVerifiedUser() &&
+          isValidRoomCode(roomCode) &&
+          isValidId(userId) &&
+          request.auth.uid == userId &&
+          isValidChallengeEntry(incoming(), roomCode, userId) &&
+          incoming().userId == existing().userId &&
+          incoming().roomCode == existing().roomCode &&
+          incoming().saveId == existing().saveId &&
+          incoming().syncedAt == existing().syncedAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'artistName', 'avatarUrl', 'difficultyMode', 'cadence',
+            'saveYear', 'saveWeek', 'saveDay', 'num1s',
+            'mostStreamedSongStreams', 'mostStreamedSongTitle', 'topSongs',
+            'singleSales', 'albumSales', 'totalSales', 'totalStreams',
+            'yFollowers', 'igFollowers', 'topYouViewViews', 'topYouViewTitle',
+            'heatEntries', 'monthlyListeners', 'money', 'certificationsCount',
+            'awardsCount', 'updatedAt'
+          ]) &&
+          isRoomMember(roomCode) &&
+          entryMatchesRoom(roomCode, incoming());
+
+        allow delete: if isVerifiedUser() &&
+          isValidRoomCode(roomCode) &&
+          (request.auth.uid == userId || isRoomHost(roomCode));
+      }
     }
   }
 }

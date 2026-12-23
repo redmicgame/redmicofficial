@@ -1003,6 +1003,18 @@ const MiscTab: React.FC = () => {
                             Manage
                         </button>
                     </div>
+                    <div className="flex items-center justify-between mb-4">
+                        <div>
+                            <p className="font-bold">Challenge Mode</p>
+                            <p className="text-xs text-zinc-400">Challenge up to 8 players in a room with rankings.</p>
+                        </div>
+                        <button 
+                            onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'challengeMode' })}
+                            className="px-4 py-2 bg-red-600 hover:bg-red-500 rounded-lg text-sm font-bold transition-colors"
+                        >
+                            Open
+                        </button>
+                    </div>
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="font-bold flex items-center gap-2">

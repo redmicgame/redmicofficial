@@ -124,6 +124,7 @@ import OscarRedCarpetView from './components/OscarRedCarpetView';
 import MoviePremiereRedCarpetView from './components/MoviePremiereRedCarpetView';
 import SwitchSaveView from './components/SwitchSaveView';
 import LiveLeaderboardView from './components/LiveLeaderboardView';
+import ChallengeModeView from './components/ChallengeModeView';
 import RedCarpetHistoryView from './components/RedCarpetHistoryView';
 import DatingView from './components/DatingView';
 import GoogleView from './components/GoogleView';
@@ -430,6 +431,8 @@ const AppContent: React.FC = () => {
                 return <SwitchSaveView />;
             case 'leaderboard':
                 return <LiveLeaderboardView />;
+            case 'challengeMode':
+                return <ChallengeModeView />;
             case 'redCarpetHistory':
                 return <RedCarpetHistoryView />;
             case 'dating':

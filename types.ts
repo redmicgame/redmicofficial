@@ -2230,6 +2230,7 @@ export type GameView =
   | "createOscarPerformance"
   | "oscarRedCarpet"
   | "switchSave"
+  | "challengeMode"
   | "redCarpetHistory"
   | "amas"
   | "submitForAmas"
