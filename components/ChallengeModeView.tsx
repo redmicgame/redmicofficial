@@ -363,8 +363,8 @@ const ChallengeModeView: React.FC = () => {
   // Sign-in gate
   if (!authLoading && !user) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-white pb-24">
-        <div className="sticky top-0 z-10 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center gap-3">
+      <div className="h-full flex flex-col bg-zinc-950 text-white">
+        <div className="shrink-0 z-10 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center gap-3">
           <button
             onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}
             className="p-2 -ml-2 rounded-full hover:bg-zinc-800 transition-colors"
@@ -378,8 +378,8 @@ const ChallengeModeView: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-6 max-w-md mx-auto mt-10">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center space-y-4">
+        <div className="flex-1 overflow-y-auto p-6 pb-24">
+          <div className="max-w-md mx-auto mt-6 bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center space-y-4">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-red-600/20 border border-red-500/30 flex items-center justify-center">
               <Users className="w-7 h-7 text-red-400" />
             </div>
@@ -404,9 +404,9 @@ const ChallengeModeView: React.FC = () => {
     const emptySlots = Math.max(0, currentRoom.maxPlayers - entries.length);
 
     return (
-      <div className="min-h-screen bg-zinc-950 text-white pb-28">
+      <div className="h-full flex flex-col bg-zinc-950 text-white">
         {/* Sticky Header */}
-        <div className="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center justify-between gap-2">
+        <div className="shrink-0 z-20 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => {
@@ -450,7 +450,8 @@ const ChallengeModeView: React.FC = () => {
           </button>
         </div>
 
-        <div className="max-w-3xl mx-auto p-4 space-y-5">
+        <div className="flex-1 overflow-y-auto">
+          <div className="max-w-3xl mx-auto p-4 pb-28 space-y-5">
           {roomError && (
             <div className="flex items-center gap-2 bg-red-950/60 border border-red-800/60 text-red-200 rounded-xl p-3 text-sm">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -829,14 +830,15 @@ const ChallengeModeView: React.FC = () => {
           </div>
         </div>
       </div>
+    </div>
     );
   }
 
   // Lobby View
   return (
-    <div className="min-h-screen bg-zinc-950 text-white pb-28">
+    <div className="h-full flex flex-col bg-zinc-950 text-white">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+      <div className="shrink-0 z-20 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'game' })}
@@ -860,7 +862,8 @@ const ChallengeModeView: React.FC = () => {
         </button>
       </div>
 
-      <div className="max-w-2xl mx-auto p-4 space-y-5">
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-2xl mx-auto p-4 pb-28 space-y-5">
         {/* Top 4-Digit Room Code Entry */}
         <form
           onSubmit={handleJoinByCode}
@@ -984,6 +987,7 @@ const ChallengeModeView: React.FC = () => {
               ))}
             </div>
           )}
+        </div>
         </div>
       </div>
 
