@@ -7,7 +7,6 @@ import {
   scrapeSpotifyTrack,
   searchRealArtistReleases,
 } from './utils/spotifyServer';
-import { generateStanTwitterPosts, generateAiText } from './utils/geminiServer';
 
 const adminAttemptBuckets = new Map<string, { count: number; resetAt: number }>();
 
@@ -108,43 +107,6 @@ async function startServer() {
           ? 404
           : 500;
       return res.status(status).json({ error: msg });
-    }
-  });
-
-  app.post('/api/ai/stan-posts', express.json({ limit: '128kb' }), async (req, res) => {
-    try {
-      const body = req.body || {};
-      if (!body.artistName || typeof body.artistName !== 'string') {
-        return res.status(400).json({ error: 'artistName is required' });
-      }
-      const posts = await generateStanTwitterPosts(body);
-      return res.json({ posts });
-    } catch (e: any) {
-      const status = Number(e?.status) || 500;
-      const msg = e?.message || 'Failed to generate AI Stan Twitter posts.';
-      return res.status(status >= 400 && status < 600 ? status : 500).json({ error: msg });
-    }
-  });
-
-  app.post('/api/ai/text', express.json({ limit: '128kb' }), async (req, res) => {
-    try {
-      const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
-      if (!prompt) {
-        return res.status(400).json({ error: 'prompt is required' });
-      }
-      const text = await generateAiText({
-        prompt: prompt.slice(0, 8000),
-        systemInstruction:
-          typeof req.body?.systemInstruction === 'string'
-            ? req.body.systemInstruction.slice(0, 2000)
-            : undefined,
-        jsonMode: Boolean(req.body?.jsonMode),
-      });
-      return res.json({ text });
-    } catch (e: any) {
-      const status = Number(e?.status) || 500;
-      const msg = e?.message || 'Failed to generate AI text.';
-      return res.status(status >= 400 && status < 600 ? status : 500).json({ error: msg });
     }
   });
 

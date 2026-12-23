@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import { useGame } from '../context/GameContext';
-import { fetchAiText } from '../utils/aiStanTwitter';
+import { GoogleGenAI } from '@google/genai';
+
+const getAI = () => {
+    const key = import.meta.env.VITE_GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+    if (!key) throw new Error("API key not configured");
+    return new GoogleGenAI({ apiKey: key });
+};
 
 export const RollingStoneSiteView: React.FC<{ initialArticle?: any, onClose: () => void }> = ({ initialArticle, onClose }) => {
     const { activeArtistData } = useGame();
@@ -17,11 +23,17 @@ export const RollingStoneSiteView: React.FC<{ initialArticle?: any, onClose: () 
         
         const fetchArticles = async () => {
             try {
+                const ai = getAI();
                 const prompt = `Write 3 short music news article summaries for Falling Rocks magazine featuring the artist ${activeArtistData?.name}.
 Return a JSON array of objects with 'title', 'headline', 'content', 'date'. Content should be at least 3 paragraphs of text. Do NOT use markdown in content.`;
-                const raw = await fetchAiText({ prompt, jsonMode: true });
-                const data = JSON.parse(raw || '[]');
-                setArticles(Array.isArray(data) ? data : []);
+                const response = await ai.models.generateContent({
+                    model: 'gemini-2.5-flash',
+                    contents: prompt,
+                    config: { responseMimeType: "application/json" }
+                });
+                
+                const data = JSON.parse(response.text || '[]');
+                setArticles(data);
             } catch (err) {
                 console.error(err);
                 setArticles([

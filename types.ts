@@ -1837,7 +1837,6 @@ export interface XPost {
   videoDuration?: string;
   videoViews?: number;
   isSponsoredAd?: boolean;
-  isAiGenerated?: boolean;
   newsGraphic?: {
     outlet: "tmz" | "cvmnews";
     imageUrl: string;
@@ -3372,8 +3371,6 @@ export interface GameState {
   activeTmzPost?: XPost | null;
   cloudSaveId?: string;
   offlineMode?: boolean;
-  aiYPostsEnabled?: boolean;
-  aiYPostsLastRefreshKey?: string;
   difficultyMode?: "easy" | "original" | "normal" | "hard" | "extreme";
   careerMode: "solo" | "group" | null;
   soloArtist: Artist | null;
@@ -4227,11 +4224,6 @@ export type GameAction =
       };
     }
   | { type: "TOGGLE_OFFLINE_MODE" }
-  | { type: "TOGGLE_AI_Y_POSTS"; payload?: { enabled?: boolean } }
-  | {
-      type: "ADD_AI_X_POSTS";
-      payload: { posts: XPost[]; users: XUser[]; refreshKey?: string };
-    }
   | { type: "CHANGE_LOCATION"; payload: { location: "US" | "Canada" | "UK" | "Asia" | "Latin America" | "Africa" } }
   | { type: "PRO_SIGN_LABEL"; payload: { labelId: Label["id"] } }
   | { type: "GO_TO_GRAMMY_SUBMISSIONS"; payload: { emailId: string } }

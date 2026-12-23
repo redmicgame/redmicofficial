@@ -1,10 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useGame } from '../context/GameContext';
 import { LABELS } from '../constants';
+import { GoogleGenAI } from '@google/genai';
 import { Release, GameDate, Song, Video } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import { canUsePlus } from '../utils/redmicPlus';
-import { fetchAiText } from '../utils/aiStanTwitter';
+
+const getAI = () => {
+  const key = process.env.API_KEY;
+  if (!key) throw new Error("API key not configured");
+  return new GoogleGenAI({ apiKey: key });
+};
 
 const formatGameDate = (gameDate: GameDate) => {
   const date = new Date(gameDate.year, 0, (gameDate.week - 1) * 7 + 1);
@@ -277,8 +283,7 @@ export const WikipediaView: React.FC = () => {
         let finalSections = autoSections;
 
         // Optionally refine with Gemini if online and unlocked
-        const aiOn = Boolean(gameState.aiYPostsEnabled ?? !gameState.offlineMode);
-        if (aiOn && canUsePlus(activeArtistData)) {
+        if (!gameState.offlineMode && canUsePlus(activeArtistData)) {
           try {
             const prompt = `Write a clean Wikipedia lead section for the album "${release.title}" by "${artistName}".
 Information:
@@ -289,8 +294,9 @@ Information:
 - Total Streams: ${totalStreams.toLocaleString()}.
 
 Write 3 encyclopedic paragraphs with standard Wikipedia tone.`;
-            const generated = await fetchAiText({ prompt });
-            if (generated) finalLead = generated;
+            const aiClient = getAI();
+            const res = await aiClient.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
+            if (res.text) finalLead = res.text;
           } catch (e) {
             console.log("AI Wikipedia generation fallback used", e);
           }

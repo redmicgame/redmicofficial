@@ -33,8 +33,6 @@ import { getArtistImage, getArtistColorAvatar } from "../constants";
 import { getSmartCommentTemplates } from "../utils/smartXFanContent";
 import PopBaseAlbumCard from "./PopBaseAlbumCard";
 import { DionStatsCard } from "./DionStatsCard";
-import { fetchAiStanTwitterPosts, StanTwitterMode } from "../utils/aiStanTwitter";
-import { canUsePlus } from "../utils/redmicPlus";
 
 // Sub-component for the Year End Chart visualization
 const resolveUser = (id: string, xUsersList: XUser[] = [], gameState?: any, activeArtist?: any): XUser => {
@@ -1780,58 +1778,7 @@ const FeedView: React.FC<{
   onQuote?: (post: XPost) => void;
   onQuoteHold?: (post: XPost) => void;
 }> = ({ onQuote, onQuoteHold }) => {
-  const { gameState, activeArtistData, activeArtist, dispatch } = useGame();
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [aiMode, setAiMode] = useState<StanTwitterMode>("timeline");
-  const autoTriggeredRef = useRef<string | null>(null);
-
-  const hasPlusAccess = canUsePlus(activeArtistData);
-  const isAiYEnabled = hasPlusAccess && Boolean(gameState.aiYPostsEnabled ?? !gameState.offlineMode);
-
-  const handleGenerateAiStanPosts = async (selectedMode: StanTwitterMode = aiMode) => {
-    if (!activeArtist || !activeArtistData || aiLoading) return;
-    if (!hasPlusAccess) {
-      dispatch({ type: "CHANGE_VIEW", payload: "redMicProUnlock" });
-      return;
-    }
-    setAiLoading(true);
-    setAiError(null);
-    try {
-      const result = await fetchAiStanTwitterPosts({
-        artistName: activeArtist.name,
-        artistData: activeArtistData,
-        date: gameState.date,
-        npcs: gameState.npcs,
-        hot100: gameState.billboardHot100 || [],
-        mode: selectedMode,
-      });
-      dispatch({
-        type: "ADD_AI_X_POSTS",
-        payload: {
-          posts: result.posts,
-          users: result.users,
-          refreshKey: `${gameState.date.year}_W${gameState.date.week}`,
-        },
-      });
-    } catch (err: any) {
-      setAiError(err?.message || "Failed to generate AI Stan Y posts.");
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    const currentKey = `${gameState.date.year}_W${gameState.date.week}`;
-    if (
-      isAiYEnabled &&
-      gameState.aiYPostsLastRefreshKey !== currentKey &&
-      autoTriggeredRef.current !== currentKey
-    ) {
-      autoTriggeredRef.current = currentKey;
-      void handleGenerateAiStanPosts("timeline");
-    }
-  }, [isAiYEnabled, gameState.date.year, gameState.date.week, gameState.aiYPostsLastRefreshKey]);
+  const { gameState, activeArtistData, activeArtist } = useGame();
 
   // If playing as a member of a group, combine group and member posts
   let xPosts = [...(activeArtistData?.xPosts || [])];
@@ -1999,83 +1946,6 @@ const FeedView: React.FC<{
           </div>
         ))}
       </div>
-
-      {/* Red Mic+ AI Stan Twitter Bar */}
-      <div className="px-3 py-2.5 border-b border-zinc-800/90 bg-zinc-950/90">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[11px] font-bold text-white truncate">
-              AI Stan Y
-            </span>
-            <span
-              className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                isAiYEnabled
-                  ? "bg-sky-500/20 text-sky-300"
-                  : "bg-zinc-800 text-zinc-400"
-              }`}
-            >
-              {hasPlusAccess ? (isAiYEnabled ? "ON" : "OFF") : "RM+"}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            {hasPlusAccess && (
-              <button
-                type="button"
-                onClick={() =>
-                  dispatch({
-                    type: "TOGGLE_AI_Y_POSTS",
-                    payload: { enabled: !isAiYEnabled },
-                  })
-                }
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
-                  isAiYEnabled
-                    ? "border-zinc-700 text-zinc-300 hover:bg-zinc-800"
-                    : "border-sky-500/50 text-sky-300 bg-sky-500/10 hover:bg-sky-500/20"
-                }`}
-              >
-                {isAiYEnabled ? "Turn Off" : "Turn On"}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => handleGenerateAiStanPosts(aiMode)}
-              disabled={aiLoading}
-              className="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-500 hover:bg-sky-400 text-white disabled:opacity-60 transition-colors"
-            >
-              {aiLoading ? "Generating..." : hasPlusAccess ? "Generate Posts" : "Unlock RM+"}
-            </button>
-          </div>
-        </div>
-        {hasPlusAccess && (
-          <div className="flex items-center gap-1.5 mt-2">
-            {(
-              [
-                { id: "timeline", label: "Mix" },
-                { id: "drama", label: "Drama" },
-                { id: "release", label: "Release" },
-                { id: "chart", label: "Charts" },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setAiMode(opt.id)}
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold transition-colors ${
-                  aiMode === opt.id
-                    ? "bg-white text-black"
-                    : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {aiError && (
-          <p className="mt-2 text-[11px] text-rose-400 font-medium">{aiError}</p>
-        )}
-      </div>
-
       {displayedPosts.map((post) => (
         <Post
           key={post.id}

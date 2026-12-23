@@ -31296,48 +31296,9 @@ ${npcArtistName}`,
       };
     }
     case "TOGGLE_OFFLINE_MODE": {
-      const nextOffline = !state.offlineMode;
       return {
         ...state,
-        offlineMode: nextOffline,
-        aiYPostsEnabled: !nextOffline,
-      };
-    }
-    case "TOGGLE_AI_Y_POSTS": {
-      const currentlyOn = state.aiYPostsEnabled ?? !state.offlineMode;
-      const nextEnabled =
-        typeof action.payload?.enabled === "boolean"
-          ? action.payload.enabled
-          : !currentlyOn;
-      return {
-        ...state,
-        aiYPostsEnabled: nextEnabled,
-        offlineMode: nextEnabled ? false : state.offlineMode,
-      };
-    }
-    case "ADD_AI_X_POSTS": {
-      if (!state.activeArtistId) return state;
-      const activeData = state.artistsData[state.activeArtistId];
-      if (!activeData) return state;
-      const existingUserIds = new Set((activeData.xUsers || []).map((u) => u.id));
-      const mergedUsers = [
-        ...(activeData.xUsers || []),
-        ...(action.payload.users || []).filter((u) => u && u.id && !existingUserIds.has(u.id)),
-      ];
-      const existingPostIds = new Set((activeData.xPosts || []).map((p) => p.id));
-      const newPosts = (action.payload.posts || []).filter((p) => p && !existingPostIds.has(p.id));
-      const mergedPosts = [...newPosts, ...(activeData.xPosts || [])].slice(0, 500);
-      return {
-        ...state,
-        aiYPostsLastRefreshKey: action.payload.refreshKey ?? state.aiYPostsLastRefreshKey,
-        artistsData: {
-          ...state.artistsData,
-          [state.activeArtistId]: {
-            ...activeData,
-            xUsers: mergedUsers,
-            xPosts: mergedPosts,
-          },
-        },
+        offlineMode: !state.offlineMode,
       };
     }
     case "SELL_RIGHTS": {
