@@ -125,6 +125,10 @@ export function calculateYouTubeViews({
     case 'Interview':
       typeMultiplier = 0.15;
       break;
+    case 'Short':
+      // Shorts intentionally receive the lowest views of all video types
+      typeMultiplier = 0.06;
+      break;
     default:
       typeMultiplier = 1.0;
   }
@@ -577,4 +581,88 @@ export function computeYouViewGlobalVideoChart(params: {
   return { chart, history: newHistory };
 }
 
+/**
+ * Matches YouTubeMusicView stream calculation for deterministic YouView Music streams.
+ */
+export function getYouViewMusicStreams(spotifyStreams: number, songId: string): number {
+  let hash = 0;
+  for (let i = 0; i < songId.length; i++) {
+    hash = songId.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const ratio = (Math.abs(hash) % 53) / 100 + 0.37;
+  return Math.floor(Math.max(0, spotifyStreams || 0) * ratio);
+}
 
+/**
+ * Auto-generated audio videos on YouView receive 30% fewer streams/views than YouView Music.
+ */
+export function getYouViewAutoAudioViews(spotifyStreams: number, songId: string): number {
+  return Math.floor(getYouViewMusicStreams(spotifyStreams, songId) * 0.7);
+}
+
+/**
+ * Formats live performance / TV show / festival uploads as "{Artist Name} & {Event/Show}"
+ * (e.g. "Yung Miami & Coachella", "Yung Miami & Jimmy Fallon").
+ */
+export function formatYouViewPerformanceTitle(
+  rawTitle: string,
+  videoType: string | undefined,
+  artistName: string,
+): string {
+  const title = (rawTitle || '').trim();
+  const safeArtist = (artistName || '').trim();
+  if (!title || !safeArtist) return title;
+
+  const isPerformanceLike =
+    videoType === 'Live Performance' ||
+    /\b(coachella|fallon|tonight show|snl|saturday night live|jimmy kimmel|kimmel|tiny desk|vevo ctrl|rolling loud|glastonbury|lollapalooza|grammys|gramays|vmas|amas|brits|bet awards|billboard music awards|oscars|super bowl|late night|good morning america|today show|apple music sessions|on the radar|colors show)\b/i.test(
+      title,
+    );
+
+  if (!isPerformanceLike) return title;
+
+  // Already formatted as "Artist & Event"
+  if (title.toLowerCase().startsWith(`${safeArtist.toLowerCase()} & `)) {
+    return title;
+  }
+
+  // Known festival / show patterns
+  const showRules: Array<{ regex: RegExp; label: string }> = [
+    { regex: /coachella/i, label: 'Coachella' },
+    { regex: /tonight show|jimmy fallon|fallon/i, label: 'Jimmy Fallon' },
+    { regex: /jimmy kimmel|kimmel/i, label: 'Jimmy Kimmel' },
+    { regex: /saturday night live|\bsnl\b/i, label: 'SNL' },
+    { regex: /tiny desk/i, label: 'Tiny Desk' },
+    { regex: /glastonbury/i, label: 'Glastonbury' },
+    { regex: /lollapalooza/i, label: 'Lollapalooza' },
+    { regex: /rolling loud/i, label: 'Rolling Loud' },
+    { regex: /grammys|gramays/i, label: 'GRAMAYs' },
+    { regex: /\bvmas?\b/i, label: 'VMAs' },
+    { regex: /\bamas?\b/i, label: 'AMAs' },
+    { regex: /\bbrits?\b/i, label: 'BRITs' },
+    { regex: /oscars/i, label: 'Oscars' },
+    { regex: /super bowl/i, label: 'Super Bowl' },
+    { regex: /apple music sessions/i, label: 'Apple Music' },
+    { regex: /vevo ctrl/i, label: 'Vevo ctrl' },
+    { regex: /on the radar/i, label: 'On The Radar' },
+    { regex: /good morning america|\bgma\b/i, label: 'Good Morning America' },
+    { regex: /today show/i, label: 'TODAY' },
+    { regex: /late night|seth meyers/i, label: 'Late Night' },
+    { regex: /dada awards/i, label: 'DADA Awards' },
+  ];
+
+  for (const rule of showRules) {
+    if (rule.regex.test(title)) {
+      return `${safeArtist} & ${rule.label}`;
+    }
+  }
+
+  // Fallback for "Artist live @ Event" or "Artist - Song (Live at Event)"
+  const liveAtMatch = title.match(/\blive\s*(?:@|at|from)\s*([^()\-|]+)/i);
+  if (liveAtMatch && liveAtMatch[1]) {
+    const place = liveAtMatch[1].replace(/\b(20\d{2}|19\d{2})\b/g, '').trim();
+    if (place) return `${safeArtist} & ${place}`;
+  }
+
+  return title;
+}

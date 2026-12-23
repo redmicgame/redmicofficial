@@ -109,6 +109,24 @@ export const storeDataUrlInVault = async (dataUrl: string): Promise<string> => {
   return registerMediaInVault(id, compressed);
 };
 
+export const storeUploadedVideoInVault = async (file: File): Promise<string> => {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Failed to read video file'));
+      }
+    };
+    reader.onerror = () => reject(reader.error || new Error('Failed to read video file'));
+    reader.readAsDataURL(file);
+  });
+  const id = computeMediaId(dataUrl);
+  await db.media.put({ id, data: dataUrl });
+  return registerMediaInVault(id, dataUrl, file);
+};
+
 export const getMediaIdForUrl = (url: string): string | undefined => {
   return blobUrlToMediaId.get(url);
 };

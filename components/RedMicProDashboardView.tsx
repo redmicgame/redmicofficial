@@ -11,6 +11,7 @@ import { exportNpcPack, parseAndVaultNpcPack } from '../utils/npcOverrides';
 import { NpcStudioBankEditor } from './NpcStudioBankEditor';
 import { fetchRealArtistReleases } from '../utils/spotifyClient';
 import { ScanAllNpcsBar } from './ScanAllNpcsBar';
+import { AiStanTwitterControls } from './AiStanTwitterControls';
 import {
     usePlus,
     canUseLite,
@@ -1881,6 +1882,16 @@ const RedMicProDashboardView: React.FC = () => {
                             })}
                         </div>
                     </div>
+                </PlusSectionGate>
+
+                {/* AI Stan Twitter / Y Posts (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="AI Stan Twitter (Y)"
+                    description="Enable realistic AI-generated stan Twitter culture posts, shade, memes, and replies on Y."
+                    onUpgrade={openPaywall}
+                >
+                    <AiStanTwitterControls />
                 </PlusSectionGate>
 
                 {/* Edit Money (Plus) */}

@@ -1650,6 +1650,7 @@ const S4AProfile: React.FC = () => {
     type: "song" | "release";
   } | null>(null);
   const [pickMessage, setPickMessage] = useState("");
+  const [pickBackgroundImage, setPickBackgroundImage] = useState<string>("");
   const [showPitchModal, setShowPitchModal] = useState<Song | null>(null);
   const [showNameChangeModal, setShowNameChangeModal] = useState(false);
   const [newNameInput, setNewNameInput] = useState("");
@@ -1703,12 +1704,14 @@ const S4AProfile: React.FC = () => {
           itemId: selectedPickItem.id,
           itemType: selectedPickItem.type,
           message: pickMessage.trim(),
+          backgroundImage: pickBackgroundImage || undefined,
         },
       });
     }
     setShowArtistPickModal(false);
     setSelectedPickItem(null);
     setPickMessage("");
+    setPickBackgroundImage("");
   };
 
   const handleSelectPickItem = (
@@ -1741,8 +1744,9 @@ const S4AProfile: React.FC = () => {
         <button
           onClick={() => {
             setShowArtistPickModal(true);
-            setSelectedPickItem(null);
-            setPickMessage("");
+            setSelectedPickItem(artistPick ? { id: artistPick.itemId, type: artistPick.itemType } : null);
+            setPickMessage(artistPick?.message || "");
+            setPickBackgroundImage(artistPick?.backgroundImage || "");
           }}
           className="bg-black text-white text-sm font-semibold px-4 py-2 rounded-full"
         >
@@ -1822,6 +1826,28 @@ const S4AProfile: React.FC = () => {
                   payload: {
                     bio: e.target.value,
                     images: activeArtistData.aboutImages || [],
+                    link: activeArtistData.aboutLink || "",
+                  },
+                })
+              }
+            />
+          </div>
+          <div>
+            <label className="text-sm font-semibold block mb-1">
+              Website / Link (Optional)
+            </label>
+            <input
+              type="text"
+              className="w-full p-2 border border-zinc-300 rounded-lg text-sm bg-white"
+              placeholder="https://yourwebsite.com"
+              value={activeArtistData.aboutLink || ""}
+              onChange={(e) =>
+                dispatch({
+                  type: "UPDATE_ABOUT_PROFILE",
+                  payload: {
+                    bio: activeArtistData.aboutBio || "",
+                    images: activeArtistData.aboutImages || [],
+                    link: e.target.value,
                   },
                 })
               }
@@ -1991,16 +2017,52 @@ const S4AProfile: React.FC = () => {
             ) : (
               <>
                 <h2 className="text-xl font-bold mb-4">
-                  Add a Message (Optional)
+                  Customize Artist Pick
                 </h2>
+                <label className="text-xs font-semibold text-zinc-600 block mb-1">
+                  Message (Optional)
+                </label>
                 <input
                   type="text"
-                  maxLength={40}
+                  maxLength={45}
                   placeholder="e.g. My new album out now!"
                   value={pickMessage}
                   onChange={(e) => setPickMessage(e.target.value)}
-                  className="w-full p-2 border border-zinc-300 rounded mb-4"
+                  className="w-full p-2 border border-zinc-300 rounded mb-4 text-sm"
                 />
+                <label className="text-xs font-semibold text-zinc-600 block mb-1">
+                  Background Image (Optional)
+                </label>
+                <div className="mb-4">
+                  {pickBackgroundImage ? (
+                    <div className="relative rounded-lg overflow-hidden aspect-[4/3] bg-zinc-200">
+                      <img src={pickBackgroundImage} alt="Artist Pick Preview" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setPickBackgroundImage("")}
+                        className="absolute top-2 right-2 bg-black/70 text-white rounded-full px-2.5 py-1 text-xs font-semibold hover:bg-black"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="w-full h-28 rounded-lg border-2 border-dashed border-zinc-300 flex flex-col items-center justify-center text-zinc-500 hover:bg-zinc-50 cursor-pointer text-xs font-semibold gap-1">
+                      <span>+ Upload Artist Pick Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const url = await storeUploadedImageInVault(file, { maxWidth: 960, maxHeight: 960 });
+                            setPickBackgroundImage(url);
+                          }
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
                 <div className="flex gap-4">
                   <button
                     onClick={() => setSelectedPickItem(null)}

@@ -357,9 +357,15 @@ export const PLUS_ONLY_FEATURES = [
   "Edit NPC discography bank & import from Spotify links",
   "Add custom NPCs",
   "Custom award show builder",
+  "AI Stan Twitter (Y) posts & reactions",
 ] as const;
 
 export const FEATURES: Record<string, { label: string; description: string; earlyAccess: boolean }> = {
+  aiStanTwitter: {
+    label: "AI Stan Twitter (Y)",
+    description: "Generate realistic stan Twitter culture posts, shade, memes, and replies on Y.",
+    earlyAccess: true,
+  },
   tourMerchBundles: {
     label: "Tour Merch Bundles",
     description: "Priority access to upcoming tour merchandise bundle perks.",

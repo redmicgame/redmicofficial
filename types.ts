@@ -505,6 +505,7 @@ export interface Video {
     | "Live Performance"
     | "Interview"
     | "Live Stream"
+    | "Short"
     | "Custom";
   views: number;
   likes?: number;
@@ -513,6 +514,8 @@ export interface Video {
   releaseDate: GameDate;
   isScheduled?: boolean;
   isLive?: boolean;
+  isShort?: boolean;
+  durationSeconds?: number;
   artistId: string;
   channelId?: string; // The active youtube channel
   isFeatureVideo?: boolean;
@@ -537,6 +540,32 @@ export interface Video {
   premierePeakViewers?: number;
   waitingCount?: number;
   notificationOn?: boolean;
+}
+
+export interface YouViewPlaylist {
+  id: string;
+  title: string;
+  videoIds: string[];
+  createdAt: GameDate;
+}
+
+export interface YouViewPost {
+  id: string;
+  content: string;
+  link?: string;
+  imageUrl?: string;
+  createdAt: GameDate;
+  likes: number;
+  dislikes: number;
+  comments: number;
+  likedByUser?: boolean;
+  dislikedByUser?: boolean;
+}
+
+export interface YouViewLink {
+  id: string;
+  title: string;
+  url: string;
 }
 
 export interface MerchProduct {
@@ -1630,6 +1659,76 @@ export interface TikTokPromoteOrder {
   createdAtDate: GameDate;
 }
 
+export type InstagramAccountType = "public" | "spam" | "brand";
+
+export interface InstagramAccount {
+  id: string;
+  type: InstagramAccountType;
+  username: string;
+  displayName: string;
+  avatar: string;
+  bio: string;
+  link?: string;
+  isPrivate: boolean;
+  isDisabled?: boolean;
+  followers: number;
+  following: string[];
+  posts: InstagramPost[];
+  reels: InstagramReel[];
+  stories: InstagramStory[];
+  isVerified?: boolean;
+  // Spam-specific mechanics
+  suspicionLevel?: number; // 0-100; fans may figure it out based on actions & posting frequency
+  isExposed?: boolean;
+  postsThisWeek?: number;
+  // Brand-specific mechanics
+  businessId?: string;
+  businessName?: string;
+  hasSocialManager?: boolean;
+  socialManagerWeeklyCost?: number;
+  createdAt: GameDate;
+}
+
+export interface InstagramFeedPostItem {
+  id: string;
+  accountHandle: string;
+  accountName: string;
+  accountAvatar: string;
+  isVerified?: boolean;
+  isFanAccount?: boolean;
+  fanTargetArtist?: string;
+  collabWith?: string; // e.g. "thezeddywill" or "3 others"
+  songArtist?: string;
+  songTitle?: string;
+  songExplicit?: boolean;
+  caption: string;
+  imageUrl?: string;
+  imageUrls?: string[];
+  posterType?: "default" | "riaa" | "coachella" | "awards" | "product" | "popbase";
+  posterMeta?: {
+    title?: string;
+    subtitle?: string;
+    certLevel?: string;
+    artistName?: string;
+    items?: string[];
+    year?: number;
+    lineup?: string[];
+    accentColor?: string;
+    badgeText?: string;
+    price?: string;
+  };
+  likes: number;
+  comments: number;
+  reposts: number;
+  shares: number;
+  isLiked?: boolean;
+  isReposted?: boolean;
+  isSaved?: boolean;
+  date: GameDate;
+  source?: "weekly" | "xpost" | "user" | "popbase" | "brand";
+  relatedProductId?: string;
+}
+
 export interface InstagramPost {
   id: string;
   imageUrls: string[];
@@ -1637,6 +1736,12 @@ export interface InstagramPost {
   caption: string;
   likes: number;
   comments: number;
+  reposts?: number;
+  shares?: number;
+  songArtist?: string;
+  songTitle?: string;
+  songExplicit?: boolean;
+  isAutoPosted?: boolean;
   date: GameDate;
 }
 
@@ -1732,6 +1837,7 @@ export interface XPost {
   videoDuration?: string;
   videoViews?: number;
   isSponsoredAd?: boolean;
+  isAiGenerated?: boolean;
   newsGraphic?: {
     outlet: "tmz" | "cvmnews";
     imageUrl: string;
@@ -2715,6 +2821,15 @@ export interface MySpaceFeedPost {
   hasLiked?: boolean;
 }
 
+export interface SpotifyClip {
+  id: string;
+  mediaUrl: string;
+  mediaType: "image" | "video";
+  caption: string;
+  createdAt: GameDate;
+  duration?: number;
+}
+
 export interface ArtistData {
   followersHistory?: any;
   name?: string;
@@ -2736,7 +2851,9 @@ export interface ArtistData {
   allPlayerArtists?: any[];
   cryptoCoin?: CryptoCoin;
   aboutBio?: string;
+  aboutLink?: string;
   aboutImages?: string[];
+  spotifyClips?: SpotifyClip[];
   careerStage?: 'neutral' | 'flop' | 'smash';
   flopEraLock?: boolean;
   eraLock?: boolean;
@@ -2787,6 +2904,15 @@ export interface ArtistData {
   youtubeSubscribers: number;
   youtubeBanner?: string;
   youtubeChannel?: { id?: string; name?: string; handle?: string; subscribers?: number; banner?: string };
+  youviewHandle?: string;
+  youviewDescription?: string;
+  youviewFeaturedVideoId?: string | null;
+  youviewPlaylists?: YouViewPlaylist[];
+  youviewFeaturedPlaylistIds?: string[];
+  youviewPosts?: YouViewPost[];
+  youviewJoinedDate?: GameDate;
+  youviewCustomLinks?: YouViewLink[];
+  youviewSubscribed?: boolean;
   ukBannerImage?: string;
   chartHistoryImage?: string;
   billboardImage?: string;
@@ -2806,6 +2932,12 @@ export interface ArtistData {
   instagramFollowers?: number;
   instagramBio?: string;
   instagramLink?: string;
+  instagramPrivate?: boolean;
+  instagramAccounts?: InstagramAccount[];
+  activeInstagramAccountId?: string;
+  instagramFeedPosts?: InstagramFeedPostItem[];
+  instagramLastFeedRefreshKey?: string;
+  instagramFollowedFanPages?: string[];
   instagramCommunityName?: string;
   instagramCommunityMembers?: number;
   instagramChannelMessages?: InstagramChannelMessage[];
@@ -2921,6 +3053,7 @@ export interface ArtistData {
     itemId: string;
     itemType: "song" | "release";
     message: string;
+    backgroundImage?: string;
   } | null;
   listeningNow: number;
   streamsHistory: { date: GameDate; streams: number }[];
@@ -3239,6 +3372,8 @@ export interface GameState {
   activeTmzPost?: XPost | null;
   cloudSaveId?: string;
   offlineMode?: boolean;
+  aiYPostsEnabled?: boolean;
+  aiYPostsLastRefreshKey?: string;
   difficultyMode?: "easy" | "original" | "normal" | "hard" | "extreme";
   careerMode: "solo" | "group" | null;
   soloArtist: Artist | null;
@@ -3574,7 +3709,16 @@ export type GameAction =
   | { type: "DELAY_SCHEDULED_RELEASE"; payload: { submissionId: string; delayWeeks: number } }
   | { type: "UPDATE_ARTIST_FUNDS"; payload: number }
   | { type: "UPDATE_VIDEO"; payload: { id: string; updates: Partial<Video> } }
+  | { type: "DELETE_VIDEO"; payload: { id: string } }
   | { type: "TOGGLE_VIDEO_NOTIFICATION"; payload: { videoId: string; artistId?: string } }
+  | { type: "UPDATE_YOUVIEW_CHANNEL"; payload: { handle?: string; description?: string; featuredVideoId?: string | null; customLinks?: YouViewLink[]; banner?: string } }
+  | { type: "UPSERT_YOUVIEW_PLAYLIST"; payload: { playlist: YouViewPlaylist; featureOnHome?: boolean } }
+  | { type: "DELETE_YOUVIEW_PLAYLIST"; payload: { id: string } }
+  | { type: "TOGGLE_FEATURED_YOUVIEW_PLAYLIST"; payload: { id: string } }
+  | { type: "ADD_YOUVIEW_POST"; payload: { post: YouViewPost } }
+  | { type: "DELETE_YOUVIEW_POST"; payload: { id: string } }
+  | { type: "REACT_YOUVIEW_POST"; payload: { id: string; reaction: "like" | "dislike" } }
+  | { type: "TOGGLE_YOUVIEW_SUBSCRIBE" }
   | { type: "LAUNCH_CRYPTO_COIN"; payload: { name: string; ticker: string; logo: string; launchPrice: number; totalSupply: number; cost: number; playerPercent?: number } }
   | { type: "BUY_CRYPTO"; payload: { amount: number; cost: number } }
   | { type: "SELL_CRYPTO"; payload: { amount: number; revenue: number } }
@@ -3852,8 +3996,8 @@ export type GameAction =
   | { type: "CANCEL_FALLON_OFFER" }
   | { type: "ADD_ARTIST_IMAGE"; payload: string }
   | { type: "DELETE_ARTIST_IMAGE"; payload: string }
-  | { type: "DELETE_INSTAGRAM_POST"; payload: { postId: string } }
-  | { type: "DELETE_INSTAGRAM_REEL"; payload: { reelId: string } }
+  | { type: "DELETE_INSTAGRAM_POST"; payload: { postId: string; accountId?: string } }
+  | { type: "DELETE_INSTAGRAM_REEL"; payload: { reelId: string; accountId?: string } }
   | { type: "DELETE_TIKTOK_VIDEO"; payload: { videoId: string } }
   | { type: "SET_APP_ORDER"; payload: { appOrder: string[] } }
   | { type: "ADD_ARTIST_VIDEO"; payload: string }
@@ -3994,7 +4138,16 @@ export type GameAction =
         itemId: string;
         itemType: "song" | "release";
         message: string;
+        backgroundImage?: string;
       };
+    }
+  | {
+      type: "ADD_SPOTIFY_CLIP";
+      payload: { clip: SpotifyClip };
+    }
+  | {
+      type: "DELETE_SPOTIFY_CLIP";
+      payload: { clipId: string };
     }
   | { type: "PITCH_TO_PLAYLIST"; payload: { songId: string } }
   | { type: "PITCH_TO_APPLE_MUSIC_PLAYLIST"; payload: { songId: string } }
@@ -4074,6 +4227,11 @@ export type GameAction =
       };
     }
   | { type: "TOGGLE_OFFLINE_MODE" }
+  | { type: "TOGGLE_AI_Y_POSTS"; payload?: { enabled?: boolean } }
+  | {
+      type: "ADD_AI_X_POSTS";
+      payload: { posts: XPost[]; users: XUser[]; refreshKey?: string };
+    }
   | { type: "CHANGE_LOCATION"; payload: { location: "US" | "Canada" | "UK" | "Asia" | "Latin America" | "Africa" } }
   | { type: "PRO_SIGN_LABEL"; payload: { labelId: Label["id"] } }
   | { type: "GO_TO_GRAMMY_SUBMISSIONS"; payload: { emailId: string } }
@@ -4169,24 +4327,76 @@ export type GameAction =
       type: "UPDATE_ARTIST_DATA";
       payload: { artistId?: string; data: Partial<ArtistData> };
     }
-  | { type: "UPDATE_ABOUT_PROFILE"; payload: { bio: string; images: string[] } }
+  | { type: "UPDATE_ABOUT_PROFILE"; payload: { bio: string; images: string[]; link?: string } }
   | { type: "CREATE_ONLYFANS_PROFILE"; payload: { profile: OnlyFansProfile } }
   | { type: "UPDATE_ONLYFANS_SETTINGS"; payload: { price: number } }
   | {
       type: "CREATE_INSTAGRAM_POST";
-      payload: { imageUrls: string[]; caption: string };
+      payload: {
+        imageUrls: string[];
+        caption: string;
+        accountId?: string;
+        songArtist?: string;
+        songTitle?: string;
+        songExplicit?: boolean;
+      };
     }
   | {
       type: "CREATE_INSTAGRAM_STORY";
-      payload: { imageUrl: string };
+      payload: { imageUrl: string; accountId?: string };
     }
   | {
       type: "CREATE_INSTAGRAM_REEL";
-      payload: { videoUrl: string; caption: string };
+      payload: { videoUrl: string; caption: string; accountId?: string };
     }
   | {
       type: "EDIT_INSTAGRAM_PROFILE";
-      payload: { bio: string; link: string };
+      payload: { bio: string; link: string; accountId?: string; displayName?: string; username?: string; avatar?: string };
+    }
+  | {
+      type: "CREATE_INSTAGRAM_ACCOUNT";
+      payload: {
+        type: InstagramAccountType;
+        username: string;
+        displayName: string;
+        bio?: string;
+        avatar?: string;
+        isPrivate?: boolean;
+        businessId?: string;
+        businessName?: string;
+      };
+    }
+  | {
+      type: "SWITCH_INSTAGRAM_ACCOUNT";
+      payload: { accountId: string };
+    }
+  | {
+      type: "TOGGLE_INSTAGRAM_PRIVACY";
+      payload: { accountId?: string; isPrivate?: boolean };
+    }
+  | {
+      type: "TOGGLE_INSTAGRAM_ACCOUNT_DISABLED";
+      payload: { accountId: string };
+    }
+  | {
+      type: "DELETE_INSTAGRAM_ACCOUNT";
+      payload: { accountId: string };
+    }
+  | {
+      type: "TOGGLE_BRAND_SOCIAL_MANAGER";
+      payload: { accountId: string; enabled: boolean; weeklyCost?: number };
+    }
+  | {
+      type: "TOGGLE_IG_FEED_INTERACTION";
+      payload: { postId: string; action: "like" | "repost" | "save" };
+    }
+  | {
+      type: "TOGGLE_IG_FOLLOW_FAN_PAGE";
+      payload: { handle: string };
+    }
+  | {
+      type: "REFRESH_INSTAGRAM_FEED";
+      payload?: { force?: boolean };
     }
   | {
       type: "CREATE_INSTAGRAM_COMMUNITY";

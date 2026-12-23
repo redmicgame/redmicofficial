@@ -5,14 +5,8 @@ import { XChat, XUser, XMessage } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import PlusCircleIcon from './icons/PlusCircleIcon';
 import HeartIcon from './icons/HeartIcon';
-import { GoogleGenAI } from '@google/genai';
 import { canUsePlus } from '../utils/redmicPlus';
-
-const getAI = () => {
-    const key = process.env.API_KEY;
-    if (!key) throw new Error("API key not configured");
-    return new GoogleGenAI({ apiKey: key });
-};
+import { fetchAiText } from '../utils/aiStanTwitter';
 
 const MessageBubble: React.FC<{ message: XMessage, author: XUser | undefined, isPlayer: boolean, isGroup: boolean }> = ({ message, author, isPlayer, isGroup }) => {
     if (!author) return null;
@@ -99,17 +93,18 @@ const XChatView: React.FC = () => {
                 : `You are a die-hard fan of the music artist ${activeArtist?.name}. Your username is ${replier.name}. You are direct messaging them. Be respectful but very excited. Use casual, lowercase internet slang.`;
     
             let aiReplyText = '';
-            if (gameState.offlineMode || !canUsePlus(activeArtistData)) {
+            const aiOn = Boolean(gameState.aiYPostsEnabled ?? !gameState.offlineMode);
+            if (!aiOn || !canUsePlus(activeArtistData)) {
                 const genericReplies = [
-                    "Interesting...", 
-                    "Wow!", 
-                    "Gotcha.", 
-                    "That makes sense.", 
-                    "I see.",
-                    "If you say so!",
-                    "Noted.",
-                    "Cool cool.",
-                    "Hmm..."
+                    "no bc you're so real for that 😭",
+                    "OH WE ARE SO BACK",
+                    "wait tell us when the deluxe is dropping pls",
+                    "literally shaking rn thank you for replying!!",
+                    "drop the snippet i'm begging",
+                    "mother/father behavior tbh",
+                    "screenshotting this forever",
+                    "you just made my entire week fr",
+                    "ok period!!"
                 ];
                 aiReplyText = genericReplies[Math.floor(Math.random() * genericReplies.length)];
             } else {
@@ -121,20 +116,13 @@ CHAT HISTORY (most recent messages are last):
 ${chatHistory}
 ${playerUser.name}: ${currentMessageText}
 ---
-Based on your persona and the chat history, write a short, realistic reply as ${replier.name}. Your reply should be a single text message. Do not include your name in the reply itself.`;
-        
-                const aiClient = getAI();
-                const response = await aiClient.models.generateContent({
-                  model: 'gemini-2.5-flash',
-                  contents: prompt,
-                  config: {
-                      stopSequences: ['\n'],
-                      maxOutputTokens: 50,
-                      temperature: 0.9,
-                  }
+Based on your persona and the chat history, write a short, realistic reply as ${replier.name}. Your reply should be a single text message (under 140 chars). Do not include your name in the reply itself.`;
+
+                const rawReply = await fetchAiText({
+                    prompt,
+                    systemInstruction: "Reply like a real excited stan Twitter fan in a DM or group chat. Short, lowercase, natural, no hashtags.",
                 });
-        
-                aiReplyText = response.text.trim();
+                aiReplyText = rawReply.split('\n')[0].trim();
             }
     
             if (aiReplyText) {

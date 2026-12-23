@@ -1006,22 +1006,23 @@ const MiscTab: React.FC = () => {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="font-bold flex items-center gap-2">
-                                AI Features
+                                AI Features &amp; Stan Y Posts
                                 {!canUsePlus(activeArtistData) && <span className="text-[10px] bg-red-900 border border-red-700 text-red-100 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold">RM+</span>}
                             </p>
-                            <p className="text-xs text-zinc-400">Generate creative text using AI depending on your status.</p>
+                            <p className="text-xs text-zinc-400">Enable AI Stan Twitter posts on Y, DMs, reviews &amp; articles.</p>
                         </div>
                         <button 
                             onClick={() => {
                                 if (!canUsePlus(activeArtistData)) {
                                     dispatch({ type: 'CHANGE_VIEW', payload: 'redMicProUnlock' });
                                 } else {
-                                    dispatch({ type: 'TOGGLE_OFFLINE_MODE' });
+                                    const currentlyOn = gameState.aiYPostsEnabled ?? !gameState.offlineMode;
+                                    dispatch({ type: 'TOGGLE_AI_Y_POSTS', payload: { enabled: !currentlyOn } });
                                 }
                             }}
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${!gameState.offlineMode ? 'bg-red-500' : 'bg-zinc-600'} ${!canUsePlus(activeArtistData) ? 'opacity-50' : ''}`}
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${(gameState.aiYPostsEnabled ?? !gameState.offlineMode) ? 'bg-red-500' : 'bg-zinc-600'} ${!canUsePlus(activeArtistData) ? 'opacity-50' : ''}`}
                         >
-                            <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${!gameState.offlineMode ? 'translate-x-6' : 'translate-x-1'}`} />
+                            <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${(gameState.aiYPostsEnabled ?? !gameState.offlineMode) ? 'translate-x-6' : 'translate-x-1'}`} />
                         </button>
                     </div>
                 </div>

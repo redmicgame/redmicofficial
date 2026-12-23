@@ -58,6 +58,8 @@ import type {
   CustomLabel,
   PopBaseOffer,
   NpcAlbum,
+  InstagramAccount,
+  InstagramFeedPostItem,
   AlbumChartEntry,
   YearEndSongEntry,
   YearEndAlbumEntry,
@@ -242,6 +244,11 @@ import {
   buildPremiereLiveStatsTweets,
 } from "../utils/youtubePremierePosts";
 import { generateWeeklyMySpaceFeedPosts, getInitialMySpaceFeed } from "../utils/myspaceFeed";
+import {
+  generateWeeklyInstagramFeed,
+  buildPopBasePrivacyPosts,
+  buildSpamExposedPosts,
+} from "../utils/instagramFeed";
 import { theGrammyGuruUser, processGrammyGuruWeeklyTweets } from "../utils/grammyGuruUtils";
 import {
   grammysXUser,
@@ -11451,6 +11458,136 @@ Nominations will be revealed in Week 13.
                 return msg;
               });
             }
+          }
+
+          // Weekly Instagram Homepage feed refresh + Spam discovery + Brand Social Media Manager
+          const igRefreshKey = `${newDate.year}_W${newDate.week}`;
+          if (artistData.instagramLastFeedRefreshKey !== igRefreshKey) {
+            const igArtistName = artistProfile?.name || "Artist";
+            const igArtistImage = artistProfile?.image || artistData.avatar || "";
+
+            // Brand Social Media Manager auto-posting & Spam suspicion decay/exposure
+            let updatedIgAccounts = artistData.instagramAccounts ? [...artistData.instagramAccounts] : [];
+            const autoBrandFeedItems: InstagramFeedPostItem[] = [];
+            const extraPopBaseX: XPost[] = [];
+            const extraPopBaseIg: InstagramFeedPostItem[] = [];
+
+            if (updatedIgAccounts.length > 0) {
+              updatedIgAccounts = updatedIgAccounts.map((acc) => {
+                if (acc.isDisabled) return acc;
+
+                if (acc.type === "spam") {
+                  let suspicion = acc.suspicionLevel ?? 10;
+                  // Public spam accounts gain suspicion every week; private ones slowly rise if active
+                  if (!acc.isPrivate) {
+                    suspicion = Math.min(100, suspicion + 14 + (acc.postsThisWeek || 0) * 6);
+                  } else if ((acc.postsThisWeek || 0) >= 3) {
+                    suspicion = Math.min(100, suspicion + (acc.postsThisWeek || 0) * 5);
+                  } else {
+                    suspicion = Math.max(5, suspicion - 2);
+                  }
+                  const shouldExpose =
+                    !acc.isExposed &&
+                    (suspicion >= 100 || (suspicion >= 70 && Math.random() < (suspicion - 60) / 100));
+                  if (shouldExpose) {
+                    const exposed = buildSpamExposedPosts(igArtistName, acc.username, acc.avatar, newDate);
+                    extraPopBaseX.push(exposed.xPost);
+                    extraPopBaseIg.push(exposed.igPost);
+                  }
+                  return {
+                    ...acc,
+                    suspicionLevel: suspicion,
+                    isExposed: acc.isExposed || shouldExpose,
+                    postsThisWeek: 0,
+                  };
+                }
+
+                if (acc.type === "brand" && acc.hasSocialManager) {
+                  const weeklyCost = acc.socialManagerWeeklyCost || 2500;
+                  if (artistData.money >= weeklyCost) {
+                    artistData.money -= weeklyCost;
+                    const linkedBiz = (artistData.businesses || []).find((b) => b.id === acc.businessId);
+                    const bizProduct = linkedBiz?.products?.[0];
+                    const img = bizProduct?.imageUrl || acc.avatar || igArtistImage;
+                    const promoCaptions = bizProduct
+                      ? [
+                          `New drop alert ✨ ${bizProduct.name} is flying off shelves. Shop now — link in bio.`,
+                          `Obsessed is an understatement 💫 Get your ${bizProduct.name} before it sells out.`,
+                          `Restocked & ready. Discover ${bizProduct.name} from ${acc.displayName}.`,
+                        ]
+                      : [
+                          `Elevated essentials by ${acc.displayName} ✨ Link in bio to shop.`,
+                          `Community favorite week after week. Thank you for the love!`,
+                        ];
+                    const caption = promoCaptions[Math.floor(Math.random() * promoCaptions.length)];
+                    const postLikes = Math.max(120, Math.floor((acc.followers || 500) * (0.06 + Math.random() * 0.08) + 250));
+                    const newBrandPost: InstagramPost = {
+                      id: crypto.randomUUID(),
+                      imageUrls: [img],
+                      caption,
+                      likes: postLikes,
+                      comments: Math.floor(postLikes * 0.03),
+                      reposts: Math.floor(postLikes * 0.04),
+                      shares: Math.floor(postLikes * 0.05),
+                      isAutoPosted: true,
+                      date: newDate,
+                    };
+                    autoBrandFeedItems.push({
+                      id: `ig_mgr_${newBrandPost.id}`,
+                      accountHandle: acc.username,
+                      accountName: acc.displayName,
+                      accountAvatar: acc.avatar,
+                      isVerified: acc.isVerified,
+                      caption,
+                      imageUrl: img,
+                      imageUrls: [img],
+                      posterType: bizProduct ? "product" : "default",
+                      posterMeta: bizProduct
+                        ? {
+                            title: bizProduct.name,
+                            subtitle: acc.displayName,
+                            price: bizProduct.price ? `$${bizProduct.price}` : undefined,
+                            badgeText: "OFFICIAL",
+                          }
+                        : undefined,
+                      likes: postLikes,
+                      comments: newBrandPost.comments,
+                      reposts: newBrandPost.reposts || 0,
+                      shares: newBrandPost.shares || 0,
+                      date: newDate,
+                      source: "brand",
+                    });
+                    if (linkedBiz) {
+                      linkedBiz.brandHype = Math.min(100, (linkedBiz.brandHype || 20) + 2);
+                    }
+                    return {
+                      ...acc,
+                      followers: (acc.followers || 0) + Math.max(45, Math.floor(postLikes * 0.18)),
+                      posts: [newBrandPost, ...(acc.posts || [])].slice(0, 60),
+                    };
+                  }
+                }
+                return acc;
+              });
+              artistData.instagramAccounts = updatedIgAccounts;
+            }
+
+            if (extraPopBaseX.length > 0) {
+              artistData.xPosts = [...extraPopBaseX, ...(artistData.xPosts || [])];
+            }
+
+            const refreshedFeed = generateWeeklyInstagramFeed({
+              artistName: igArtistName,
+              artistImage: igArtistImage,
+              artistData,
+              date: newDate,
+              xPosts: artistData.xPosts || [],
+              xUsers: artistData.xUsers || [],
+              npcs: state.npcs || [],
+              npcImages: state.npcImages,
+            });
+            artistData.instagramFeedPosts = [...extraPopBaseIg, ...autoBrandFeedItems, ...refreshedFeed].slice(0, 36);
+            artistData.instagramLastFeedRefreshKey = igRefreshKey;
           }
 
           // Sync group members' Instagram follower gain with group account
@@ -24658,39 +24795,138 @@ We wish you the best in your future endeavors.
     case "CREATE_INSTAGRAM_POST": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
-
-      const followers = activeData.instagramFollowers || 0;
-      const popFactor = Math.pow(activeData.popularity || 0, 1.5) * 50;
-      const hypeFactor = ((activeData.hype || 0) / 100) * 0.2 + 1;
-
-      // Base engagement metrics based on followers and popularity
-      const baseLikes = (500 + followers * 0.1 + popFactor) * hypeFactor;
-      const viewVariance = baseLikes * 0.5 * (Math.random() - 0.5);
-      let likes = Math.floor(Math.max(10, baseLikes + viewVariance));
-      const comments = Math.floor(likes * (Math.random() * 0.05 + 0.01)); // 1% to 6% of likes
+      const targetAccId = action.payload.accountId || activeData.activeInstagramAccountId || "main";
+      const existingAccounts = activeData.instagramAccounts || [];
+      const targetAcc = existingAccounts.find((a) => a.id === targetAccId && a.type !== "public");
 
       const newPost: InstagramPost = {
         id: crypto.randomUUID(),
         imageUrls: action.payload.imageUrls,
         caption: action.payload.caption,
-        likes,
-        comments,
+        likes: 0,
+        comments: 0,
+        reposts: 0,
+        shares: 0,
+        songArtist: action.payload.songArtist,
+        songTitle: action.payload.songTitle,
+        songExplicit: action.payload.songExplicit,
         date: state.date,
       };
 
-      const hypeGained = Math.floor(likes / 200000);
-      
       let artistName = "";
+      let artistImage = activeData.avatar || action.payload.imageUrls?.[0] || "";
       if (state.soloArtist?.id === state.activeArtistId) {
         artistName = state.soloArtist.name;
+        artistImage = state.soloArtist.image || artistImage;
       } else if (state.group?.id === state.activeArtistId) {
         artistName = state.group.name;
+        artistImage = state.group.image || artistImage;
       } else if (state.group?.members.some(m => m.id === state.activeArtistId)) {
-        artistName = state.group.members.find(m => m.id === state.activeArtistId)?.name || "";
+        const mem = state.group.members.find(m => m.id === state.activeArtistId);
+        artistName = mem?.name || "";
+        artistImage = mem?.image || artistImage;
       } else if (state.extraPlayableArtists?.some(a => a.id === state.activeArtistId)) {
-        artistName = state.extraPlayableArtists.find(a => a.id === state.activeArtistId)?.name || "";
+        const ex = state.extraPlayableArtists.find(a => a.id === state.activeArtistId);
+        artistName = ex?.name || "";
+        artistImage = ex?.image || artistImage;
       }
 
+      // Secondary account flow (Spam or Brand)
+      if (targetAcc) {
+        const accFollowers = targetAcc.followers || (targetAcc.type === "spam" ? 45 : 800);
+        const likes = Math.floor(Math.max(4, accFollowers * (targetAcc.type === "spam" ? 0.32 : 0.09) * (0.75 + Math.random() * 0.5)));
+        newPost.likes = likes;
+        newPost.comments = Math.floor(likes * (Math.random() * 0.08 + 0.02));
+        newPost.reposts = Math.floor(likes * 0.04);
+        newPost.shares = Math.floor(likes * 0.05);
+
+        let newlyExposed = false;
+        let updatedSuspicion = targetAcc.suspicionLevel ?? 10;
+        const postsThisWeek = (targetAcc.postsThisWeek || 0) + 1;
+        if (targetAcc.type === "spam") {
+          const capLower = (action.payload.caption || "").toLowerCase();
+          const mentionedSelf = artistName && capLower.includes(artistName.toLowerCase());
+          const delta = (targetAcc.isPrivate ? 8 : 22) + (postsThisWeek >= 2 ? postsThisWeek * 6 : 0) + (mentionedSelf ? 28 : 0);
+          updatedSuspicion = Math.min(100, updatedSuspicion + delta);
+          if (!targetAcc.isExposed && (updatedSuspicion >= 100 || (updatedSuspicion >= 65 && Math.random() < (updatedSuspicion - 55) / 100))) {
+            newlyExposed = true;
+          }
+        }
+
+        const gainedBrandFollowers = targetAcc.type === "brand" ? Math.max(20, Math.floor(likes * 0.12)) : Math.floor(Math.random() * 8);
+        const updatedAccounts = existingAccounts.map((a) =>
+          a.id === targetAcc.id
+            ? {
+                ...a,
+                posts: [newPost, ...(a.posts || [])],
+                followers: a.followers + gainedBrandFollowers,
+                postsThisWeek,
+                suspicionLevel: updatedSuspicion,
+                isExposed: a.isExposed || newlyExposed,
+              }
+            : a
+        );
+
+        const nextFeed = [...(activeData.instagramFeedPosts || [])];
+        if (targetAcc.type === "brand" || !targetAcc.isPrivate) {
+          nextFeed.unshift({
+            id: `ig_user_${newPost.id}`,
+            accountHandle: targetAcc.username,
+            accountName: targetAcc.displayName,
+            accountAvatar: targetAcc.avatar,
+            isVerified: targetAcc.isVerified,
+            songArtist: newPost.songArtist,
+            songTitle: newPost.songTitle,
+            songExplicit: newPost.songExplicit,
+            caption: newPost.caption,
+            imageUrl: newPost.imageUrls[0],
+            imageUrls: newPost.imageUrls,
+            posterType: "default",
+            likes: newPost.likes,
+            comments: newPost.comments,
+            reposts: newPost.reposts || 0,
+            shares: newPost.shares || 0,
+            date: state.date,
+            source: targetAcc.type === "brand" ? "brand" : "user",
+          });
+        }
+
+        let extraX: XPost[] = [];
+        if (newlyExposed) {
+          const exposed = buildSpamExposedPosts(artistName, targetAcc.username, targetAcc.avatar || artistImage, state.date);
+          extraX = [exposed.xPost];
+          nextFeed.unshift(exposed.igPost);
+        }
+
+        return {
+          ...state,
+          xPosts: extraX.length > 0 ? [...extraX, ...(state.xPosts || [])] : state.xPosts,
+          artistsData: {
+            ...state.artistsData,
+            [state.activeArtistId]: {
+              ...activeData,
+              instagramAccounts: updatedAccounts,
+              instagramFeedPosts: nextFeed.slice(0, 40),
+              xPosts: extraX.length > 0 ? [...extraX, ...(activeData.xPosts || [])] : activeData.xPosts,
+            },
+          },
+        };
+      }
+
+      // Main Public account flow
+      const followers = activeData.instagramFollowers || 0;
+      const popFactor = Math.pow(activeData.popularity || 0, 1.5) * 50;
+      const hypeFactor = ((activeData.hype || 0) / 100) * 0.2 + 1;
+      const baseLikes = (500 + followers * 0.1 + popFactor) * hypeFactor;
+      const viewVariance = baseLikes * 0.5 * (Math.random() - 0.5);
+      const likes = Math.floor(Math.max(10, baseLikes + viewVariance));
+      const comments = Math.floor(likes * (Math.random() * 0.05 + 0.01));
+      newPost.likes = likes;
+      newPost.comments = comments;
+      newPost.reposts = Math.floor(likes * 0.03);
+      newPost.shares = Math.floor(likes * 0.05);
+
+      const hypeGained = Math.floor(likes / 200000);
       const actionWord = Math.random() > 0.5 ? 'stuns in' : 'shares';
       const popBaseXPost: any = {
          id: crypto.randomUUID(),
@@ -24703,12 +24939,12 @@ We wish you the best in your future endeavors.
          date: state.date,
       };
 
-      const gainedFollowers = Math.floor(likes * 0.05);
+      const gainedFollowers = activeData.instagramPrivate ? Math.floor(likes * 0.01) : Math.floor(likes * 0.05);
       const updatedArtistsData = { ...state.artistsData };
       updatedArtistsData[state.activeArtistId] = {
         ...activeData,
         instagramPosts: [newPost, ...(activeData.instagramPosts || [])],
-        xPosts: [popBaseXPost, ...(activeData.xPosts || [])],
+        xPosts: activeData.instagramPrivate ? (activeData.xPosts || []) : [popBaseXPost, ...(activeData.xPosts || [])],
         hype: Math.min(100, activeData.hype + hypeGained),
         instagramFollowers: followers + gainedFollowers,
       };
@@ -24735,7 +24971,7 @@ We wish you the best in your future endeavors.
 
       return {
         ...state,
-        xPosts: [popBaseXPost, ...(state.xPosts || [])],
+        xPosts: activeData.instagramPrivate ? (state.xPosts || []) : [popBaseXPost, ...(state.xPosts || [])],
         artistsData: updatedArtistsData,
       };
     }
@@ -24747,6 +24983,22 @@ We wish you the best in your future endeavors.
         imageUrl: action.payload.imageUrl,
         date: state.date,
       };
+      const targetAccId = action.payload.accountId || activeData.activeInstagramAccountId || "main";
+      const targetAcc = (activeData.instagramAccounts || []).find((a) => a.id === targetAccId && a.type !== "public");
+      if (targetAcc) {
+        return {
+          ...state,
+          artistsData: {
+            ...state.artistsData,
+            [state.activeArtistId]: {
+              ...activeData,
+              instagramAccounts: (activeData.instagramAccounts || []).map((a) =>
+                a.id === targetAcc.id ? { ...a, stories: [newStory, ...(a.stories || [])] } : a
+              ),
+            },
+          },
+        };
+      }
       return {
         ...state,
         artistsData: {
@@ -24761,15 +25013,16 @@ We wish you the best in your future endeavors.
     case "CREATE_INSTAGRAM_REEL": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
-      
-      const followers = activeData.instagramFollowers || 0;
-      const popFactor = Math.pow(activeData.popularity || 0, 1.5) * 100;
-      const hypeFactor = ((activeData.hype || 0) / 100) * 0.3 + 1;
+      const targetAccId = action.payload.accountId || activeData.activeInstagramAccountId || "main";
+      const targetAcc = (activeData.instagramAccounts || []).find((a) => a.id === targetAccId && a.type !== "public");
 
-      const baseViews = (1000 + followers * 0.5 + popFactor) * hypeFactor;
+      const baseFollowers = targetAcc ? targetAcc.followers || 50 : activeData.instagramFollowers || 0;
+      const popFactor = targetAcc ? 250 : Math.pow(activeData.popularity || 0, 1.5) * 100;
+      const hypeFactor = ((activeData.hype || 0) / 100) * 0.3 + 1;
+      const baseViews = (1000 + baseFollowers * 0.5 + popFactor) * hypeFactor;
       const viewVariance = baseViews * 0.8 * (Math.random() - 0.5);
-      let views = Math.floor(Math.max(100, baseViews + viewVariance));
-      const likes = Math.floor(views * (Math.random() * 0.1 + 0.05)); // 5% to 15% of views
+      const views = Math.floor(Math.max(100, baseViews + viewVariance));
+      const likes = Math.floor(views * (Math.random() * 0.1 + 0.05));
       const comments = Math.floor(likes * (Math.random() * 0.05 + 0.01));
 
       const newReel: InstagramReel = {
@@ -24781,7 +25034,25 @@ We wish you the best in your future endeavors.
         comments,
         date: state.date,
       };
-      
+
+      if (targetAcc) {
+        const gained = targetAcc.type === "brand" ? Math.floor(views * 0.02) : Math.floor(Math.random() * 12);
+        return {
+          ...state,
+          artistsData: {
+            ...state.artistsData,
+            [state.activeArtistId]: {
+              ...activeData,
+              instagramAccounts: (activeData.instagramAccounts || []).map((a) =>
+                a.id === targetAcc.id
+                  ? { ...a, reels: [newReel, ...(a.reels || [])], followers: a.followers + gained }
+                  : a
+              ),
+            },
+          },
+        };
+      }
+
       const hypeGained = Math.floor((views / 100000) * 1.2);
       const gainedFollowers = Math.floor(views * 0.02);
       const updatedArtistsData = { ...state.artistsData };
@@ -24789,7 +25060,7 @@ We wish you the best in your future endeavors.
         ...activeData,
         instagramReels: [newReel, ...(activeData.instagramReels || [])],
         hype: Math.min(100, activeData.hype + hypeGained),
-        instagramFollowers: followers + gainedFollowers,
+        instagramFollowers: (activeData.instagramFollowers || 0) + gainedFollowers,
       };
 
       if (
@@ -24819,14 +25090,327 @@ We wish you the best in your future endeavors.
     }
     case "EDIT_INSTAGRAM_PROFILE": {
       if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const targetAccId = action.payload.accountId || activeData.activeInstagramAccountId || "main";
+      const targetAcc = (activeData.instagramAccounts || []).find((a) => a.id === targetAccId && a.type !== "public");
+      if (targetAcc) {
+        return {
+          ...state,
+          artistsData: {
+            ...state.artistsData,
+            [state.activeArtistId]: {
+              ...activeData,
+              instagramAccounts: (activeData.instagramAccounts || []).map((a) =>
+                a.id === targetAcc.id
+                  ? {
+                      ...a,
+                      bio: action.payload.bio,
+                      link: action.payload.link,
+                      ...(action.payload.displayName ? { displayName: action.payload.displayName } : {}),
+                      ...(action.payload.username ? { username: action.payload.username.replace(/^@/, "").toLowerCase() } : {}),
+                      ...(action.payload.avatar ? { avatar: action.payload.avatar } : {}),
+                    }
+                  : a
+              ),
+            },
+          },
+        };
+      }
       return {
         ...state,
         artistsData: {
           ...state.artistsData,
           [state.activeArtistId]: {
-            ...state.artistsData[state.activeArtistId],
+            ...activeData,
             instagramBio: action.payload.bio,
             instagramLink: action.payload.link,
+          },
+        },
+      };
+    }
+    case "CREATE_INSTAGRAM_ACCOUNT": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const currentSecondary = activeData.instagramAccounts || [];
+      // Up to 5 accounts total (1 main public + up to 4 additional)
+      if (currentSecondary.length >= 4) return state;
+      const { type, username, displayName, bio, avatar, isPrivate, businessId, businessName } = action.payload;
+      const cleanUser = username.replace(/[^a-zA-Z0-9._]/g, "").toLowerCase() || `${type}_${Date.now().toString().slice(-4)}`;
+      const fallbackAvatar =
+        state.soloArtist?.id === state.activeArtistId
+          ? state.soloArtist.image
+          : state.group?.id === state.activeArtistId
+            ? state.group.image
+            : activeData.avatar || "";
+      const newAccount: InstagramAccount = {
+        id: `ig_acc_${crypto.randomUUID()}`,
+        type,
+        username: cleanUser,
+        displayName: displayName.trim() || cleanUser,
+        avatar: avatar || fallbackAvatar,
+        bio:
+          bio?.trim() ||
+          (type === "spam"
+            ? "finsta 🔒 only real ones know"
+            : type === "brand"
+              ? `Official account for ${businessName || displayName}`
+              : ""),
+        isPrivate: type === "spam" ? (isPrivate !== undefined ? isPrivate : true) : Boolean(isPrivate),
+        isDisabled: false,
+        followers: type === "spam" ? Math.floor(15 + Math.random() * 65) : type === "brand" ? Math.floor(500 + (activeData.instagramFollowers || 0) * 0.04) : 100,
+        following: [],
+        posts: [],
+        reels: [],
+        stories: [],
+        isVerified: type === "brand" && (activeData.instagramFollowers || 0) > 100000,
+        suspicionLevel: type === "spam" ? 8 : undefined,
+        isExposed: false,
+        postsThisWeek: 0,
+        businessId,
+        businessName,
+        hasSocialManager: false,
+        socialManagerWeeklyCost: 2500,
+        createdAt: state.date,
+      };
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            instagramAccounts: [...currentSecondary, newAccount],
+            activeInstagramAccountId: newAccount.id,
+          },
+        },
+      };
+    }
+    case "SWITCH_INSTAGRAM_ACCOUNT": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            activeInstagramAccountId: action.payload.accountId,
+          },
+        },
+      };
+    }
+    case "TOGGLE_INSTAGRAM_PRIVACY": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const targetAccId = action.payload.accountId || activeData.activeInstagramAccountId || "main";
+      const secondary = activeData.instagramAccounts || [];
+      const targetAcc = secondary.find((a) => a.id === targetAccId && a.type !== "public");
+
+      if (targetAcc) {
+        const nextPriv = action.payload.isPrivate !== undefined ? action.payload.isPrivate : !targetAcc.isPrivate;
+        return {
+          ...state,
+          artistsData: {
+            ...state.artistsData,
+            [state.activeArtistId]: {
+              ...activeData,
+              instagramAccounts: secondary.map((a) =>
+                a.id === targetAcc.id
+                  ? {
+                      ...a,
+                      isPrivate: nextPriv,
+                      suspicionLevel:
+                        a.type === "spam" && !nextPriv
+                          ? Math.min(100, (a.suspicionLevel || 10) + 25)
+                          : a.suspicionLevel,
+                    }
+                  : a
+              ),
+            },
+          },
+        };
+      }
+
+      // Main Public Account privacy toggle -> Pop Base posts if turning private!
+      const wasPrivate = Boolean(activeData.instagramPrivate);
+      const nextPrivate = action.payload.isPrivate !== undefined ? action.payload.isPrivate : !wasPrivate;
+      let extraX: XPost[] = [];
+      let extraIg: InstagramFeedPostItem[] = [];
+      if (nextPrivate && !wasPrivate) {
+        let artistName = "Artist";
+        let artistImage = activeData.avatar || "";
+        if (state.soloArtist?.id === state.activeArtistId) {
+          artistName = state.soloArtist.name;
+          artistImage = state.soloArtist.image || artistImage;
+        } else if (state.group?.id === state.activeArtistId) {
+          artistName = state.group.name;
+          artistImage = state.group.image || artistImage;
+        } else if (state.group?.members.some(m => m.id === state.activeArtistId)) {
+          const mem = state.group.members.find(m => m.id === state.activeArtistId);
+          artistName = mem?.name || artistName;
+          artistImage = mem?.image || artistImage;
+        } else if (state.extraPlayableArtists?.some(a => a.id === state.activeArtistId)) {
+          const ex = state.extraPlayableArtists.find(a => a.id === state.activeArtistId);
+          artistName = ex?.name || artistName;
+          artistImage = ex?.image || artistImage;
+        }
+        const pb = buildPopBasePrivacyPosts(artistName, artistImage, state.date);
+        extraX = [pb.xPost];
+        extraIg = [pb.igPost];
+      }
+
+      return {
+        ...state,
+        xPosts: extraX.length > 0 ? [...extraX, ...(state.xPosts || [])] : state.xPosts,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            instagramPrivate: nextPrivate,
+            xPosts: extraX.length > 0 ? [...extraX, ...(activeData.xPosts || [])] : activeData.xPosts,
+            instagramFeedPosts:
+              extraIg.length > 0
+                ? [...extraIg, ...(activeData.instagramFeedPosts || [])]
+                : activeData.instagramFeedPosts,
+          },
+        },
+      };
+    }
+    case "TOGGLE_INSTAGRAM_ACCOUNT_DISABLED": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            instagramAccounts: (activeData.instagramAccounts || []).map((a) =>
+              a.id === action.payload.accountId ? { ...a, isDisabled: !a.isDisabled } : a
+            ),
+          },
+        },
+      };
+    }
+    case "DELETE_INSTAGRAM_ACCOUNT": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const nextAccounts = (activeData.instagramAccounts || []).filter((a) => a.id !== action.payload.accountId);
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            instagramAccounts: nextAccounts,
+            activeInstagramAccountId:
+              activeData.activeInstagramAccountId === action.payload.accountId ? "main" : activeData.activeInstagramAccountId,
+          },
+        },
+      };
+    }
+    case "TOGGLE_BRAND_SOCIAL_MANAGER": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            instagramAccounts: (activeData.instagramAccounts || []).map((a) =>
+              a.id === action.payload.accountId
+                ? {
+                    ...a,
+                    hasSocialManager: action.payload.enabled,
+                    socialManagerWeeklyCost: action.payload.weeklyCost || a.socialManagerWeeklyCost || 2500,
+                  }
+                : a
+            ),
+          },
+        },
+      };
+    }
+    case "TOGGLE_IG_FEED_INTERACTION": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { postId, action: kind } = action.payload;
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            instagramFeedPosts: (activeData.instagramFeedPosts || []).map((p) => {
+              if (p.id !== postId) return p;
+              if (kind === "like") {
+                const next = !p.isLiked;
+                return { ...p, isLiked: next, likes: Math.max(0, p.likes + (next ? 1 : -1)) };
+              }
+              if (kind === "repost") {
+                const next = !p.isReposted;
+                return { ...p, isReposted: next, reposts: Math.max(0, p.reposts + (next ? 1 : -1)) };
+              }
+              return { ...p, isSaved: !p.isSaved };
+            }),
+          },
+        },
+      };
+    }
+    case "TOGGLE_IG_FOLLOW_FAN_PAGE": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const current = activeData.instagramFollowedFanPages || [];
+      const handle = action.payload.handle;
+      const next = current.includes(handle) ? current.filter((h) => h !== handle) : [...current, handle];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            instagramFollowedFanPages: next,
+          },
+        },
+      };
+    }
+    case "REFRESH_INSTAGRAM_FEED": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      let artistName = "Artist";
+      let artistImage = activeData.avatar || "";
+      if (state.soloArtist?.id === state.activeArtistId) {
+        artistName = state.soloArtist.name;
+        artistImage = state.soloArtist.image || artistImage;
+      } else if (state.group?.id === state.activeArtistId) {
+        artistName = state.group.name;
+        artistImage = state.group.image || artistImage;
+      } else if (state.group?.members.some(m => m.id === state.activeArtistId)) {
+        const mem = state.group.members.find(m => m.id === state.activeArtistId);
+        artistName = mem?.name || artistName;
+        artistImage = mem?.image || artistImage;
+      } else if (state.extraPlayableArtists?.some(a => a.id === state.activeArtistId)) {
+        const ex = state.extraPlayableArtists.find(a => a.id === state.activeArtistId);
+        artistName = ex?.name || artistName;
+        artistImage = ex?.image || artistImage;
+      }
+      const generated = generateWeeklyInstagramFeed({
+        artistName,
+        artistImage,
+        artistData: activeData,
+        date: state.date,
+        xPosts: activeData.xPosts || [],
+        xUsers: activeData.xUsers || [],
+        npcs: state.npcs || [],
+        npcImages: state.npcImages,
+      });
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            instagramFeedPosts: generated,
+            instagramLastFeedRefreshKey: `${state.date.year}_W${state.date.week}`,
           },
         },
       };
@@ -25831,6 +26415,22 @@ Watch: youtu.be/sIdlL8V83Cc`;
     case "DELETE_INSTAGRAM_POST": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
+      const activeAccId = activeData.activeInstagramAccountId || "main";
+      const targetAcc = (activeData.instagramAccounts || []).find((a) => a.id === activeAccId && a.type !== "public");
+      if (targetAcc) {
+        return {
+          ...state,
+          artistsData: {
+            ...state.artistsData,
+            [state.activeArtistId]: {
+              ...activeData,
+              instagramAccounts: (activeData.instagramAccounts || []).map((a) =>
+                a.id === targetAcc.id ? { ...a, posts: (a.posts || []).filter((p) => p.id !== action.payload.postId) } : a
+              ),
+            },
+          },
+        };
+      }
       return {
         ...state,
         artistsData: {
@@ -25845,6 +26445,22 @@ Watch: youtu.be/sIdlL8V83Cc`;
     case "DELETE_INSTAGRAM_REEL": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
+      const activeAccId = activeData.activeInstagramAccountId || "main";
+      const targetAcc = (activeData.instagramAccounts || []).find((a) => a.id === activeAccId && a.type !== "public");
+      if (targetAcc) {
+        return {
+          ...state,
+          artistsData: {
+            ...state.artistsData,
+            [state.activeArtistId]: {
+              ...activeData,
+              instagramAccounts: (activeData.instagramAccounts || []).map((a) =>
+                a.id === targetAcc.id ? { ...a, reels: (a.reels || []).filter((r) => r.id !== action.payload.reelId) } : a
+              ),
+            },
+          },
+        };
+      }
       return {
         ...state,
         artistsData: {
@@ -27542,6 +28158,36 @@ Thank you for trusting Y.`,
           [state.activeArtistId]: {
             ...activeData,
             artistPick: action.payload,
+          },
+        },
+      };
+    }
+    case "ADD_SPOTIFY_CLIP": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            spotifyClips: [action.payload.clip, ...(activeData.spotifyClips || [])],
+          },
+        },
+      };
+    }
+    case "DELETE_SPOTIFY_CLIP": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            spotifyClips: (activeData.spotifyClips || []).filter(
+              (c) => c.id !== action.payload.clipId,
+            ),
           },
         },
       };
@@ -30650,9 +31296,48 @@ ${npcArtistName}`,
       };
     }
     case "TOGGLE_OFFLINE_MODE": {
+      const nextOffline = !state.offlineMode;
       return {
         ...state,
-        offlineMode: !state.offlineMode,
+        offlineMode: nextOffline,
+        aiYPostsEnabled: !nextOffline,
+      };
+    }
+    case "TOGGLE_AI_Y_POSTS": {
+      const currentlyOn = state.aiYPostsEnabled ?? !state.offlineMode;
+      const nextEnabled =
+        typeof action.payload?.enabled === "boolean"
+          ? action.payload.enabled
+          : !currentlyOn;
+      return {
+        ...state,
+        aiYPostsEnabled: nextEnabled,
+        offlineMode: nextEnabled ? false : state.offlineMode,
+      };
+    }
+    case "ADD_AI_X_POSTS": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData) return state;
+      const existingUserIds = new Set((activeData.xUsers || []).map((u) => u.id));
+      const mergedUsers = [
+        ...(activeData.xUsers || []),
+        ...(action.payload.users || []).filter((u) => u && u.id && !existingUserIds.has(u.id)),
+      ];
+      const existingPostIds = new Set((activeData.xPosts || []).map((p) => p.id));
+      const newPosts = (action.payload.posts || []).filter((p) => p && !existingPostIds.has(p.id));
+      const mergedPosts = [...newPosts, ...(activeData.xPosts || [])].slice(0, 500);
+      return {
+        ...state,
+        aiYPostsLastRefreshKey: action.payload.refreshKey ?? state.aiYPostsLastRefreshKey,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            xUsers: mergedUsers,
+            xPosts: mergedPosts,
+          },
+        },
       };
     }
     case "SELL_RIGHTS": {
@@ -31119,10 +31804,12 @@ ${npcArtistName}`,
     }
     case "UPDATE_ABOUT_PROFILE": {
       if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
       const updatedData = {
-        ...state.artistsData[state.activeArtistId],
+        ...activeData,
         aboutBio: action.payload.bio,
         aboutImages: action.payload.images,
+        aboutLink: action.payload.link !== undefined ? action.payload.link : activeData.aboutLink,
       };
       return {
         ...state,
@@ -38507,6 +39194,192 @@ Statement Given: "${reason.toUpperCase()}"`,
             videos: updatedVideos,
           }
         }
+      };
+    }
+    case "DELETE_VIDEO": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const delId = action.payload.id;
+      const updatedVideos = activeData.videos.filter(v => v.id !== delId);
+      const updatedPlaylists = (activeData.youviewPlaylists || []).map(pl => ({
+        ...pl,
+        videoIds: pl.videoIds.filter(vid => vid !== delId),
+      }));
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            videos: updatedVideos,
+            youviewPlaylists: updatedPlaylists,
+            youviewFeaturedVideoId:
+              activeData.youviewFeaturedVideoId === delId ? null : activeData.youviewFeaturedVideoId,
+          }
+        }
+      };
+    }
+    case "UPDATE_YOUVIEW_CHANNEL": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { handle, description, featuredVideoId, customLinks, banner } = action.payload;
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            ...(handle !== undefined ? { youviewHandle: handle } : {}),
+            ...(description !== undefined ? { youviewDescription: description } : {}),
+            ...(featuredVideoId !== undefined ? { youviewFeaturedVideoId: featuredVideoId } : {}),
+            ...(customLinks !== undefined ? { youviewCustomLinks: customLinks } : {}),
+            ...(banner !== undefined ? { youtubeBanner: banner } : {}),
+            youviewJoinedDate: activeData.youviewJoinedDate || {
+              year: state.startYear || state.date.year,
+              week: 1,
+              day: 1,
+            },
+          },
+        },
+      };
+    }
+    case "UPSERT_YOUVIEW_PLAYLIST": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { playlist, featureOnHome } = action.payload;
+      const existing = activeData.youviewPlaylists || [];
+      const existsIdx = existing.findIndex(p => p.id === playlist.id);
+      const updatedPlaylists =
+        existsIdx >= 0
+          ? existing.map(p => (p.id === playlist.id ? playlist : p))
+          : [playlist, ...existing];
+      let updatedFeatured = activeData.youviewFeaturedPlaylistIds || [];
+      if (featureOnHome === true && !updatedFeatured.includes(playlist.id)) {
+        updatedFeatured = [...updatedFeatured, playlist.id];
+      } else if (featureOnHome === false) {
+        updatedFeatured = updatedFeatured.filter(id => id !== playlist.id);
+      }
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            youviewPlaylists: updatedPlaylists,
+            youviewFeaturedPlaylistIds: updatedFeatured,
+          },
+        },
+      };
+    }
+    case "DELETE_YOUVIEW_PLAYLIST": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            youviewPlaylists: (activeData.youviewPlaylists || []).filter(p => p.id !== action.payload.id),
+            youviewFeaturedPlaylistIds: (activeData.youviewFeaturedPlaylistIds || []).filter(id => id !== action.payload.id),
+          },
+        },
+      };
+    }
+    case "TOGGLE_FEATURED_YOUVIEW_PLAYLIST": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const current = activeData.youviewFeaturedPlaylistIds || [];
+      const next = current.includes(action.payload.id)
+        ? current.filter(id => id !== action.payload.id)
+        : [...current, action.payload.id];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            youviewFeaturedPlaylistIds: next,
+          },
+        },
+      };
+    }
+    case "ADD_YOUVIEW_POST": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            youviewPosts: [action.payload.post, ...(activeData.youviewPosts || [])],
+          },
+        },
+      };
+    }
+    case "DELETE_YOUVIEW_POST": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            youviewPosts: (activeData.youviewPosts || []).filter(p => p.id !== action.payload.id),
+          },
+        },
+      };
+    }
+    case "REACT_YOUVIEW_POST": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { id, reaction } = action.payload;
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            youviewPosts: (activeData.youviewPosts || []).map(post => {
+              if (post.id !== id) return post;
+              if (reaction === "like") {
+                const nowLiked = !post.likedByUser;
+                return {
+                  ...post,
+                  likedByUser: nowLiked,
+                  likes: Math.max(0, post.likes + (nowLiked ? 1 : -1)),
+                  dislikedByUser: nowLiked ? false : post.dislikedByUser,
+                  dislikes: nowLiked && post.dislikedByUser ? Math.max(0, post.dislikes - 1) : post.dislikes,
+                };
+              } else {
+                const nowDisliked = !post.dislikedByUser;
+                return {
+                  ...post,
+                  dislikedByUser: nowDisliked,
+                  dislikes: Math.max(0, post.dislikes + (nowDisliked ? 1 : -1)),
+                  likedByUser: nowDisliked ? false : post.likedByUser,
+                  likes: nowDisliked && post.likedByUser ? Math.max(0, post.likes - 1) : post.likes,
+                };
+              }
+            }),
+          },
+        },
+      };
+    }
+    case "TOGGLE_YOUVIEW_SUBSCRIBE": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            youviewSubscribed: !activeData.youviewSubscribed,
+          },
+        },
       };
     }
     case "TOGGLE_VIDEO_NOTIFICATION": {

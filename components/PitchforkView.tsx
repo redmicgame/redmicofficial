@@ -2,19 +2,13 @@
 
 import React, { useState, useMemo } from 'react';
 import { useGame } from '../context/GameContext';
-import { GoogleGenAI } from '@google/genai';
 import type { Release, Review, Song } from '../types';
 import { REVIEW_COST, REVIEWER_NAMES } from '../constants';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import MenuIcon from './icons/MenuIcon';
 import SearchIcon from './icons/SearchIcon';
 import { canUsePlus } from '../utils/redmicPlus';
-
-const getAI = () => {
-    const key = process.env.API_KEY;
-    if (!key) throw new Error("API key not configured");
-    return new GoogleGenAI({ apiKey: key });
-};
+import { fetchAiText } from '../utils/aiStanTwitter';
 
 const ReviewDisplay: React.FC<{ release: Release; onBack: () => void }> = ({ release, onBack }) => {
     const { activeArtist, activeArtistData } = useGame();
@@ -141,7 +135,8 @@ const PitchforkView: React.FC = () => {
             finalScore = Math.round(finalScore * 10) / 10;
             
             let reviewText = '';
-            if (gameState.offlineMode || !canUsePlus(activeArtistData)) {
+            const aiOn = Boolean(gameState.aiYPostsEnabled ?? !gameState.offlineMode);
+            if (!aiOn || !canUsePlus(activeArtistData)) {
                 if (finalScore >= 8) {
                     reviewText = `A stunning and bold effort from ${activeArtist.name}. The production is crisp and the artistic vision is fully realized, cementing this release as one of the standout moments of the year.`;
                 } else if (finalScore >= 5) {
@@ -151,13 +146,7 @@ const PitchforkView: React.FC = () => {
                 }
             } else {
                 const prompt = `You are a music critic for Fork n’ Pitch. Write a short, one-paragraph review for a ${release.type.toLowerCase().replace(" (deluxe)", "")} titled "${release.title}" by ${activeArtist.name}. The genre is ${genres}. The ${release.type.toLowerCase().replace(" (deluxe)", "")} received a score of ${finalScore}/10. The review text must reflect this score. If the score is high (7.5+), be positive and praiseworthy. If it's mid (4-7.4), be mixed or lukewarm. If it's low (under 4), be critical or dismissive. Keep the review concise, opinionated, and in the high-brow, analytical style of a Fork n’ Pitch review. Do not mention the score in the text.`;
-                
-                const aiClient = getAI();
-                const response = await aiClient.models.generateContent({
-                  model: 'gemini-2.5-flash',
-                  contents: prompt
-                });
-                reviewText = response.text;
+                reviewText = await fetchAiText({ prompt });
             }
             
             const newReview: Review = {
