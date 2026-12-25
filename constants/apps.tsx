@@ -21,6 +21,7 @@ import RedditIcon from '../components/icons/RedditIcon';
 import VogueIcon from '../components/icons/VogueIcon';
 import RollingStoneIcon from '../components/icons/RollingStoneIcon';
 import TikTokIcon from '../components/icons/TikTokIcon';
+import TicBoostIcon from '../components/icons/TicBoostIcon';
 import RiaaIcon from '../components/icons/RiaaIcon';
 import InstagramIcon from '../components/icons/InstagramIcon';
 import KiwiIcon from '../components/icons/KiwiIcon';
@@ -85,6 +86,7 @@ export const APP_CATEGORIES: AppCategory[] = [
             { name: 'STS (Song to Streaming)', description: 'Digital streaming distribution rights', icon: <span className="font-bold text-xl text-white italic">STS</span>, view: 'ascap', bgColor: '#183b5e' },
             { name: 'Piracy', description: 'Monitor illegal downloads', icon: <span className="font-bold text-xl text-white">LW</span>, view: 'limewire', bgColor: '#2B8B3B' },
             { name: 'Payola', description: 'Influence the industry', icon: <MegaphoneIcon className="w-8 h-8" />, view: 'promote', bgColor: '#ef4444' },
+            { name: 'TicBoost', description: 'Fund viral TocTic creator campaigns', icon: <TicBoostIcon className="w-8 h-8" />, view: 'ticBoost', bgColor: '#FFE600', iconColor: '#0A0A0A', textColor: '#0A0A0A' },
             { name: 'Gigs', description: 'Perform live shows', icon: <MicrophoneIcon className="w-8 h-8" />, view: 'gigs', bgColor: '#a855f7' },
             { name: 'Merch Store', description: 'Sell vinyls, CDs, and more', icon: <ShoppingBagIcon className="w-8 h-8" />, view: 'merchStore', bgColor: '#ec4899' },
             { name: 'Brand Store', description: 'Official consumer brand storefront & products', icon: <ShoppingBagIcon className="w-8 h-8 text-amber-300" />, view: 'businessStore', bgColor: '#d97706' },
@@ -143,6 +145,8 @@ export const LEGACY_APP_NAME_TO_VIEW: Record<string, GameView> = {
     'TV & Film': 'tvAndFilm',
     'TikTok': 'tiktok',
     'TocTic': 'tiktok',
+    'TicBoost': 'ticBoost',
+    'Track Bounty': 'ticBoost',
     'Instagram': 'instagram',
     'IG': 'instagram',
     'Google': 'google',

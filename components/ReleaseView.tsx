@@ -6,7 +6,8 @@ import { storeUploadedImageInVault } from '../db/db';
 import type { Release, ReleaseType, Song, LabelSubmission } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import { LABELS } from '../constants';
-import { canUsePlus, usePlus } from '../utils/redmicPlus';
+import { canUseLite, canUsePlus, usePlus } from '../utils/redmicPlus';
+import { showInterstitialAd } from '../utils/redmicAds';
 
 const QualityBadge: React.FC<{ quality: number; showNumber: boolean }> = ({ quality, showNumber }) => {
     const getQualityColor = () => {
@@ -301,6 +302,9 @@ const ReleaseView: React.FC = () => {
         }
 
         dispatch({ type: 'CHANGE_VIEW', payload: 'game' });
+        if (!canUseLite(activeArtistData)) {
+            void showInterstitialAd('after_release');
+        }
     };
 
 

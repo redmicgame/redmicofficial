@@ -307,49 +307,131 @@ const TikTokView: React.FC = () => {
         return map;
     }, [myVideos]);
 
+    const songByIdMap = useMemo(() => {
+        const map = new Map<string, any>();
+        (activeArtistData?.songs || []).forEach(s => map.set(s.id, s));
+        return map;
+    }, [activeArtistData?.songs]);
+
+    const activeBoostSongIds = useMemo(() => {
+        return new Set(
+            (activeArtistData?.ticBoostCampaigns || [])
+                .filter(c => c.status === 'active')
+                .map(c => c.songId)
+        );
+    }, [activeArtistData?.ticBoostCampaigns]);
+
     const top50 = useMemo(() => {
-        return (gameState.spotifyGlobal || []).slice(0, 50).map((entry, index) => ({
-            ...entry,
-            rank: index + 1,
-            tiktokVideos: videosBySongMap.get(entry.uniqueId) || [],
-            isNew: entry.lastWeek === null
-        }));
-    }, [gameState.spotifyGlobal, videosBySongMap]);
+        const base = (gameState.spotifyGlobal || []).map((entry) => {
+            const pSong = songByIdMap.get(entry.uniqueId);
+            const videos = videosBySongMap.get(entry.uniqueId) || [];
+            const isBoosted = activeBoostSongIds.has(entry.uniqueId);
+            const postCount = pSong
+                ? (pSong.tocticPosts || 0)
+                : Math.max(250, Math.floor((entry.weeklyStreams || 500000) * 0.0008));
+            const viralScore = pSong ? (pSong.tocticViralScore || 0) : 0;
+            const tocticScore = postCount * 10 + viralScore * 6500 + (isBoosted ? 180000 : 0) + videos.reduce((s, v) => s + v.likes, 0) * 0.5;
+            return {
+                ...entry,
+                rank: 0,
+                tiktokVideos: videos,
+                tocticPosts: postCount,
+                tocticViralScore: viralScore,
+                isTicBoosted: isBoosted,
+                tocticScore,
+                isNew: entry.lastWeek === null
+            };
+        });
+
+        // Include player songs with real TocTic posts or active TicBoost even if not yet on Global streaming chart
+        if (activeArtistData) {
+            activeArtistData.songs.forEach(song => {
+                const posts = song.tocticPosts || 0;
+                const viral = song.tocticViralScore || 0;
+                const isBoosted = activeBoostSongIds.has(song.id);
+                if (song.isReleased && (posts > 0 || viral > 0 || isBoosted || videosBySongMap.has(song.id))) {
+                    const hasEntry = base.find(e => e.uniqueId === song.id);
+                    if (!hasEntry) {
+                        const videos = videosBySongMap.get(song.id) || [];
+                        base.push({
+                            uniqueId: song.id,
+                            title: song.title,
+                            artist: activeArtist?.name || "",
+                            coverArt: song.coverArt || activeArtistData.releases.find(r => r.id === song.releaseId)?.coverArt || activeArtist?.image || "",
+                            rank: 0,
+                            isPlayerSong: true,
+                            tiktokVideos: videos,
+                            tocticPosts: posts,
+                            tocticViralScore: viral,
+                            isTicBoosted: isBoosted,
+                            tocticScore: posts * 10 + viral * 6500 + (isBoosted ? 180000 : 0) + videos.reduce((s, v) => s + v.likes, 0) * 0.5,
+                            isNew: true,
+                            lastWeek: null,
+                            weeksOnChart: 1,
+                            peak: 1,
+                            weeklyStreams: song.lastWeekStreams || 0
+                        });
+                    }
+                }
+            });
+        }
+
+        return base
+            .sort((a, b) => b.tocticScore - a.tocticScore)
+            .slice(0, 50)
+            .map((e, index) => ({ ...e, rank: index + 1 }));
+    }, [gameState.spotifyGlobal, songByIdMap, videosBySongMap, activeBoostSongIds, activeArtistData, activeArtist?.name, activeArtist?.image]);
 
     const viral50 = useMemo(() => {
         if (!gameState.spotifyGlobal) return [];
-        let entries = (gameState.spotifyGlobal || []).map(entry => {
+        let entries = (gameState.spotifyGlobal || []).map((entry, idx) => {
+            const pSong = songByIdMap.get(entry.uniqueId);
             const videos = videosBySongMap.get(entry.uniqueId) || [];
             const likes = videos.reduce((sum, v) => sum + v.likes, 0);
+            const isBoosted = activeBoostSongIds.has(entry.uniqueId);
+            const posts = pSong ? (pSong.tocticPosts || 0) : Math.max(150, Math.floor(12000 / Math.max(1, idx + 1)));
+            const viralScore = pSong ? (pSong.tocticViralScore || 0) : Math.max(5, Math.round(55 - idx * 0.9));
+            const score = pSong
+                ? viralScore * 12000 + posts * 18 + likes * 4 + (isBoosted ? 350000 : 0) + (pSong.tocticLastWeekPosts || 0) * 35
+                : (entry.lastWeek === null ? 240000 : Math.max(40000, 320000 - idx * 5200));
             return {
                 ...entry,
                 tiktokVideos: videos,
-                score: likes > 0 ? likes * 100 : (entry.lastWeek === null ? 50000 : Math.random() * 20000),
-                isNew: entry.lastWeek === null || likes > 0
+                tocticPosts: posts,
+                tocticViralScore: viralScore,
+                isTicBoosted: isBoosted,
+                score,
+                isNew: entry.lastWeek === null || viralScore >= 40 || isBoosted
             };
         });
         
         if (activeArtistData) {
             activeArtistData.songs.forEach(song => {
-                if (videosBySongMap.has(song.id)) {
+                const posts = song.tocticPosts || 0;
+                const viral = song.tocticViralScore || 0;
+                const isBoosted = activeBoostSongIds.has(song.id);
+                if (song.isReleased && (videosBySongMap.has(song.id) || posts > 0 || viral > 0 || isBoosted)) {
                     const hasEntry = entries.find(e => e.uniqueId === song.id);
                     if (!hasEntry) {
-                        const videos = videosBySongMap.get(song.id)!;
+                        const videos = videosBySongMap.get(song.id) || [];
                         const likes = videos.reduce((sum, v) => sum + v.likes, 0);
                         entries.push({
                             uniqueId: song.id,
                             title: song.title,
                             artist: activeArtist?.name || "",
-                            coverArt: song.coverArt || activeArtist?.image || "",
+                            coverArt: song.coverArt || activeArtistData.releases.find(r => r.id === song.releaseId)?.coverArt || activeArtist?.image || "",
                             rank: 0,
                             isPlayerSong: true,
                             tiktokVideos: videos,
-                            score: likes * 100,
+                            tocticPosts: posts,
+                            tocticViralScore: viral,
+                            isTicBoosted: isBoosted,
+                            score: viral * 12000 + posts * 18 + likes * 4 + (isBoosted ? 350000 : 0) + (song.tocticLastWeekPosts || 0) * 35,
                             isNew: true,
                             lastWeek: null,
                             weeksOnChart: 1,
                             peak: 1,
-                            weeklyStreams: 0
+                            weeklyStreams: song.lastWeekStreams || 0
                         });
                     }
                 }
@@ -357,7 +439,7 @@ const TikTokView: React.FC = () => {
         }
         
         return entries.sort((a,b) => b.score - a.score).slice(0, 50).map((e, index) => ({...e, rank: index + 1}));
-    }, [gameState.spotifyGlobal, activeArtistData, videosBySongMap, activeArtist?.name, activeArtist?.image]);
+    }, [gameState.spotifyGlobal, activeArtistData, songByIdMap, videosBySongMap, activeBoostSongIds, activeArtist?.name, activeArtist?.image]);
 
     // Format currency amount based on selected currency
     const formatPrice = (usdAmount: number) => {
@@ -1296,9 +1378,10 @@ const TikTokView: React.FC = () => {
                                  </div>
                              </div>
 
-                             <div className="mt-6 flex justify-center gap-2 px-8">
+                             <div className="mt-6 flex justify-center gap-2 px-6">
                                  <button className="flex-1 bg-zinc-800 py-2.5 rounded text-sm font-semibold hover:bg-zinc-700">Edit profile</button>
                                  <button onClick={() => { setCurrentTab('promote'); setPromoteSubTab('create'); }} className="bg-[#FE2C55] text-white px-3 py-2.5 rounded text-sm font-bold flex items-center justify-center gap-1 hover:bg-[#E0264B]">🔥 Promote</button>
+                                 <button onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'ticBoost' })} className="bg-[#FFE600] text-black px-3 py-2.5 rounded text-sm font-bold flex items-center justify-center gap-1 hover:bg-[#F2DA00]">TicBoost</button>
                                  <button className="bg-zinc-800 px-3 rounded flex items-center justify-center hover:bg-zinc-700"><ShareIcon className="w-5 h-5"/></button>
                              </div>
                         </div>
@@ -1349,8 +1432,18 @@ const TikTokView: React.FC = () => {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="font-bold text-sm truncate text-white">{song.title}</p>
-                                            <p className="text-xs text-zinc-400 mt-1">{formatNumber(Math.max(1, Math.floor((song.streams || 0) * 0.005)))} videos</p>
+                                            <p className="text-xs text-zinc-400 mt-1 tabular-nums">
+                                                {formatNumber(song.tocticPosts || 0)} videos
+                                                {(song.tocticViralScore || 0) >= 35 ? ` · Viral ${song.tocticViralScore}` : ''}
+                                                {(song.trait === 'TocTic Hit' || song.trait === 'TikTok Hit') ? ' · TocTic Hit' : ''}
+                                            </p>
                                         </div>
+                                        <button
+                                            onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: 'ticBoost' })}
+                                            className="bg-[#FFE600] text-black text-xs font-bold px-2.5 py-1.5 rounded-lg shrink-0 hover:bg-[#F2DA00]"
+                                        >
+                                            Boost
+                                        </button>
                                     </div>
                                 ))}
                                 {releasedSongs.length === 0 && (
@@ -1419,9 +1512,17 @@ const TikTokView: React.FC = () => {
                                         <img src={entry.coverArt} className="w-14 h-14 rounded-lg object-cover mr-3 bg-zinc-100 shadow-sm" />
                                         <div className="flex-1 min-w-0 pr-2 pb-1">
                                             <p className="font-bold truncate text-[17px] leading-tight text-black">{entry.title}</p>
-                                            <div className="flex items-center gap-2 text-sm mt-0.5">
+                                            <div className="flex items-center gap-2 text-sm mt-0.5 flex-wrap">
                                                 <span className="truncate text-zinc-500 font-medium">{entry.artist}</span>
-                                                {entry.isNew && <span className="text-[#FE2C55] font-bold text-[11px] tracking-wider uppercase ml-1">New</span>}
+                                                {(entry as any).tocticPosts > 0 && (
+                                                    <span className="text-[11px] text-zinc-500 tabular-nums">
+                                                        · {formatNumber((entry as any).tocticPosts)} videos
+                                                    </span>
+                                                )}
+                                                {(entry as any).isTicBoosted && (
+                                                    <span className="text-[10px] font-bold bg-[#FFE600] text-black px-1.5 py-0.5 rounded">TicBoost</span>
+                                                )}
+                                                {entry.isNew && <span className="text-[#FE2C55] font-bold text-[11px] tracking-wider uppercase">New</span>}
                                             </div>
                                         </div>
                                         <button className="bg-[#FE2C55] p-2.5 rounded-xl flex-shrink-0 ml-1 shadow-md shadow-red-500/20 hover:bg-[#E0264B] transition-colors relative">

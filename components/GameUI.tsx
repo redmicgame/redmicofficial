@@ -5,9 +5,11 @@ import AppsTab from './AppsTab';
 import MiscTab from './MiscTab';
 import BusinessTab from './BusinessTab';
 import BottomNav from './BottomNav';
+import { showInterstitialAd } from '../utils/redmicAds';
+import { canUseLite } from '../utils/redmicPlus';
 
 const GameUI: React.FC = () => {
-    const { gameState, dispatch } = useGame();
+    const { gameState, dispatch, activeArtistData } = useGame();
     const { activeTab } = gameState;
 
     const renderActiveTab = () => {
@@ -29,6 +31,9 @@ const GameUI: React.FC = () => {
 
     const handleProgressWeek = () => {
         dispatch({ type: 'PROGRESS_WEEK' });
+        if (!canUseLite(activeArtistData)) {
+            void showInterstitialAd('between_weeks');
+        }
     };
 
     return (

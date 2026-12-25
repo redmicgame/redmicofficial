@@ -40,9 +40,18 @@ declare global {
   interface Window {
     __redmicPlusNative?: boolean;
     __redmicPlusStatus?: Partial<RedMicPlusStatus>;
+    __redmicAdsNative?: boolean;
+    __redmicAdStatus?: {
+      rewardedReady?: boolean;
+      interstitialReady?: boolean;
+      adFree?: boolean;
+    };
     webkit?: {
       messageHandlers?: {
         redmicStore?: {
+          postMessage: (message: unknown) => void;
+        };
+        redmicAds?: {
           postMessage: (message: unknown) => void;
         };
       };
@@ -51,6 +60,21 @@ declare global {
     onRedMicPurchaseResult?: (result: PurchaseResult) => void;
     onRedMicRestoreResult?: (result: RestoreResult) => void;
     onRedMicProducts?: (list: ProductInfo[]) => void;
+    onRedMicAdStatus?: (status: {
+      rewardedReady?: boolean;
+      interstitialReady?: boolean;
+      adFree?: boolean;
+    }) => void;
+    onRedMicAdResult?: (result: {
+      placement?: string;
+      type?: "rewarded" | "interstitial";
+      rewarded?: boolean;
+      shown?: boolean;
+      skippedForSubscriber?: boolean;
+      skippedCooldown?: boolean;
+      adFree?: boolean;
+      error?: string;
+    }) => void;
   }
 }
 
@@ -332,6 +356,7 @@ export function PlusGate({
 /* ---------- Tier Feature Lists & Early Access ---------- */
 
 export const LITE_FEATURES = [
+  "Ad-free experience",
   "Exclusive Gold Theme",
   "Edit hype",
   "Edit public image",
@@ -344,6 +369,7 @@ export const LITE_FEATURES = [
 ] as const;
 
 export const PLUS_ONLY_FEATURES = [
+  "Ad-free experience",
   "Early access to new features",
   "Locked 1000 hype",
   "Career stage selector",

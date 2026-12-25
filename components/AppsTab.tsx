@@ -94,7 +94,7 @@ const AppsTab: React.FC = () => {
         if (appView === 'itunes') return eraConfig.digitalSalesActive;
         if (appView === 'x') return eraConfig.xAvailable;
         if (appView === 'instagram') return eraConfig.instagramAvailable;
-        if (appView === 'tiktok') return eraConfig.tiktokAvailable;
+        if (appView === 'tiktok' || appView === 'ticBoost') return eraConfig.tiktokAvailable;
         if (appView === 'myspace') return eraConfig.myspaceAvailable;
         if (appView === 'youtube' || appView === 'youtubeStudio') return eraConfig.youtubeAvailable;
         if (appView === 'youtubeMusic') return eraConfig.youtubeAvailable && gameState.date.year >= 2015;

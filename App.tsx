@@ -134,6 +134,7 @@ import { RollingStoneSiteView } from './components/RollingStoneSiteView';
 import BillboardSiteView from './components/BillboardSiteView';
 
 import TikTokView from './components/TikTokView';
+import TicBoostView from './components/TicBoostView';
 import InstagramView from './components/InstagramView';
 import TmzArticleView from './components/TmzArticleView';
 import RiaaView from './components/RiaaView';
@@ -204,6 +205,8 @@ const AppContent: React.FC = () => {
                 return <InstagramView />;
             case 'tiktok':
                 return <TikTokView />;
+            case 'ticBoost':
+                return <TicBoostView />;
             
             case 'vogue':
                 return <VogueSiteView onClose={() => dispatch({type: 'CHANGE_VIEW', payload: 'game'})} />;

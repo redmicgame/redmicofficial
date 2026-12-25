@@ -5,7 +5,8 @@ import { Artist, Group, LabelSubmission, Song } from "../types";
 import ChevronRightIcon from "./icons/ChevronRightIcon";
 import ConfirmationModal from "./ConfirmationModal";
 import { DelayReleaseModal } from "./DelayReleaseModal";
-import { canUsePlus, usePlus } from "../utils/redmicPlus";
+import { canUseLite, canUsePlus, usePlus } from "../utils/redmicPlus";
+import { getRewardedAdCashOffer, showRewardedAd, useRedMicAds } from "../utils/redmicAds";
 
 const QualityBadge: React.FC<{ quality: number; showNumber: boolean }> = ({
   quality,
@@ -254,6 +255,29 @@ const HomeTab: React.FC = () => {
   const [deleteSongId, setDeleteSongId] = useState<string | null>(null);
 
   const money = activeArtistData?.money ?? 0;
+  const adCashOffer = getRewardedAdCashOffer(money);
+  const { inApp: adsInApp, rewardedReady, adFree: nativeAdFree } = useRedMicAds();
+  const isAdSupported = adsInApp && !nativeAdFree && !canUseLite(activeArtistData);
+  const [adBusy, setAdBusy] = useState(false);
+  const [adMessage, setAdMessage] = useState<string | null>(null);
+
+  const handleWatchBonusCashAd = async () => {
+    if (adBusy || !isAdSupported) return;
+    const lockedOffer = getRewardedAdCashOffer(money);
+    setAdBusy(true);
+    setAdMessage(null);
+    const result = await showRewardedAd("bonus_cash");
+    setAdBusy(false);
+    // Strict compliance: ONLY grant reward when result.rewarded === true
+    if (result.rewarded === true) {
+      dispatch({ type: "GRANT_AD_REWARD", payload: { placement: "bonus_cash", cash: lockedOffer.amount } });
+      setAdMessage(`+${lockedOffer.label} bonus cash added!`);
+      window.setTimeout(() => setAdMessage(null), 3500);
+    } else if (result.error && result.error !== "not_in_app") {
+      setAdMessage("Ad wasn't completed. No reward granted.");
+      window.setTimeout(() => setAdMessage(null), 3000);
+    }
+  };
   const hype = activeArtistData?.hype ?? 0;
   const popularity = activeArtistData?.popularity ?? 0;
   const songs = activeArtistData?.songs ?? [];
@@ -511,6 +535,27 @@ const HomeTab: React.FC = () => {
           <p className="text-3xl font-bold text-green-400 mt-1">
             ${formatNumber(money)}
           </p>
+          {isAdSupported && (
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={handleWatchBonusCashAd}
+                disabled={adBusy || !rewardedReady}
+                className="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {adBusy
+                  ? "Playing ad..."
+                  : rewardedReady
+                    ? `Watch Ad for ${adCashOffer.label}`
+                    : "Loading Ad..."}
+              </button>
+              {adMessage && (
+                <span className="text-xs font-semibold text-emerald-300" role="status">
+                  {adMessage}
+                </span>
+              )}
+            </div>
+          )}
         </div>
         {allPlayerArtists.length > 1 && (
           <button

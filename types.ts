@@ -258,6 +258,19 @@ export interface Song {
   }[];
   isOnRadio?: boolean;
   radioPlays?: number;
+  tocticPosts?: number;
+  tocticLastWeekPosts?: number;
+  tocticViralScore?: number;
+  tocticWeeklyStreamBoost?: number;
+  tocticChartPeak?: number;
+  tocticViralPeak?: number;
+  tocticChartHistory?: {
+    week: number;
+    year: number;
+    topRank?: number;
+    viralRank?: number;
+    posts: number;
+  }[];
   radioImpressions?: number;
   lastWeekRadioPlays?: number;
   weeksOnRadio?: number;
@@ -1660,6 +1673,88 @@ export interface TikTokPromoteOrder {
   createdAtDate: GameDate;
 }
 
+export interface TicBoostCreator {
+  id: string;
+  handle: string;
+  displayName: string;
+  avatarColor: string;
+  tier: "Tier 1" | "Tier 2" | "Tier 3";
+  style: string;
+  views: number;
+  likes: number;
+  posts: number;
+  payout: number;
+  usedFeaturedVerse?: boolean;
+  soundVersionLabel: string;
+}
+
+export interface TicBoostSoundVersion {
+  id: string;
+  label: string;
+  durationSec: number;
+  description: string;
+  isFeaturedVerse?: boolean;
+}
+
+export interface TicBoostSoundInsights {
+  sampleVideos: number;
+  sampleViews: number;
+  avgViews: number;
+  topQuarterAvgViews: number;
+  competition: "Low" | "Medium" | "High";
+  trend: "Growing" | "Rising" | "Viral" | "Cooling";
+  editingSummary: string;
+  editingPatterns: { label: string; percent: number }[];
+  popularSubjects: string[];
+  topRegions: string[];
+  hashtags: string[];
+}
+
+export interface TicBoostCampaign {
+  id: string;
+  songId: string;
+  songTitle: string;
+  artistName: string;
+  featuredArtist?: string;
+  coverArt: string;
+  genre?: string;
+  status: "active" | "completed" | "cancelled";
+  fundingSource: "personal" | "label";
+  poolAmount: number;
+  spentAmount: number;
+  durationWeeks: number;
+  weeksRemaining: number;
+  startedAt: GameDate;
+  endsAt: GameDate;
+  encourageFeaturedVerse: boolean;
+  soundVersions: TicBoostSoundVersion[];
+  selectedVersionId: string;
+  totalPostsGained: number;
+  weeklyPostsGained: number;
+  totalViewsGained: number;
+  totalStreamBoost: number;
+  weeklyStreamBoost: number;
+  viralityScore: number; // 0..100
+  startTopRank?: number | null;
+  currentTopRank?: number | null;
+  peakTopRank?: number | null;
+  startViralRank?: number | null;
+  currentViralRank?: number | null;
+  peakViralRank?: number | null;
+  calloutCount: number;
+  lastCalloutWeekKey?: string;
+  topCreators: TicBoostCreator[];
+  insights: TicBoostSoundInsights;
+  weeklyHistory: {
+    week: number;
+    year: number;
+    posts: number;
+    views: number;
+    streamBoost: number;
+    viralRank?: number | null;
+  }[];
+}
+
 export type InstagramAccountType = "public" | "spam" | "brand";
 
 export interface InstagramAccount {
@@ -2252,6 +2347,7 @@ export type GameView =
   | "goldenGlobeRedCarpet"
   | "google"
   | "tiktok"
+  | "ticBoost"
   | "instagram"
   | "tmzArticle"
   | "riaa"
@@ -2930,6 +3026,7 @@ export interface ArtistData {
   comebackAnticipation?: number;
   tiktokVideos: TikTokVideo[];
   tiktokPromotes?: TikTokPromoteOrder[];
+  ticBoostCampaigns?: TicBoostCampaign[];
   instagramFollowers?: number;
   instagramBio?: string;
   instagramLink?: string;
@@ -4215,6 +4312,7 @@ export type GameAction =
       payload: { songId: string; newTrait: any };
     }
   | { type: "SET_MONEY"; payload: { newAmount: number } }
+  | { type: "GRANT_AD_REWARD"; payload: { placement: string; cash?: number; hype?: number } }
   | { type: "TOGGLE_GOLD_THEME"; payload: { enabled: boolean } }
   | { type: "SET_SALES_BOOST"; payload: { newBoost: number } }
   | {
@@ -4816,6 +4914,18 @@ export type GameAction =
   | { type: "START_MEMBER_HIATUS"; payload: { memberId: string; reason?: string } }
   | { type: "GO_TO_GOLDEN_GLOBE_SUBMISSIONS"; payload: { emailId: string } }
   | { type: "PURCHASE_TIKTOK_PROMOTE"; payload: any }
+  | {
+      type: "START_TICBOOST_CAMPAIGN";
+      payload: {
+        songId: string;
+        poolAmount: number;
+        fundingSource: "personal" | "label";
+        durationWeeks: number;
+        encourageFeaturedVerse?: boolean;
+        selectedVersionId?: string;
+      };
+    }
+  | { type: "CANCEL_TICBOOST_CAMPAIGN"; payload: { campaignId: string } }
   | { type: "RELEASE_POST_ALBUM_SINGLE"; payload: { projectId: string; songId: string; coverArt: string; releaseDate?: any } }
   | { type: "REQUEST_MAGAZINE_PROMO"; payload: { submissionId: string; songId: string; cost: number } }
   | { type: "REQUEST_TV_INTERVIEW_PROMO"; payload: { submissionId: string; songId: string; cost: number } }

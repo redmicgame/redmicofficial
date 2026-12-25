@@ -135,6 +135,7 @@ import type {
   TvShowId,
   FestivalEventId,
   FestivalParticipation,
+  TicBoostCampaign,
 } from "../types";
 import {
   TV_SHOW_DEFINITIONS,
@@ -249,6 +250,19 @@ import {
   buildPopBasePrivacyPosts,
   buildSpamExposedPosts,
 } from "../utils/instagramFeed";
+import {
+  TICBOOST_MIN_POOL,
+  TICBOOST_MAX_POOL,
+  TICBOOST_MIN_WEEKS,
+  TICBOOST_MAX_WEEKS,
+  addWeeksToDate,
+  getFeaturedArtistName,
+  buildSoundVersions,
+  buildCampaignInsights,
+  generateCreatorsWave,
+  computeTicBoostWeeklyImpact,
+  generateTicBoostFraudCallout,
+} from "../utils/ticBoost";
 import { theGrammyGuruUser, processGrammyGuruWeeklyTweets } from "../utils/grammyGuruUtils";
 import {
   grammysXUser,
@@ -8241,6 +8255,48 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
               amWeeklyStreams = Math.floor(amWeeklyStreams * adMult);
             }
 
+            // TocTic Sound Dynamic: posts are driven by viral dynamic, player posts/promotes & TicBoost (NOT song streams)
+            const isTocticViralTrait = song.trait === "TocTic Hit" || song.trait === "TikTok Hit";
+            const existingTocticPosts = song.tocticPosts || 0;
+            const existingViralScore = song.tocticViralScore || 0;
+            let organicTocticPostGain = 0;
+            let nextTocticViralScore = existingViralScore;
+
+            const tocticEraAvailable = getEraConfiguration(newDate.year).tiktokAvailable;
+
+            if (tocticEraAvailable) {
+              if (isTocticViralTrait) {
+                const ageFactor = releaseDate
+                  ? Math.max(0.25, 1.4 - Math.max(0, (newDate.year - releaseDate.year) * 52 + (newDate.week - releaseDate.week)) * 0.04)
+                  : 1.0;
+                organicTocticPostGain = Math.max(
+                  120,
+                  Math.floor((900 + Math.random() * 2600) * ageFactor),
+                );
+                nextTocticViralScore = Math.min(100, Math.max(nextTocticViralScore, Math.round(52 + Math.random() * 28 * ageFactor)));
+              } else if (existingViralScore > 18) {
+                organicTocticPostGain = Math.floor((existingViralScore * 14 + Math.random() * 180));
+                nextTocticViralScore = Math.max(0, existingViralScore - 5);
+              } else {
+                nextTocticViralScore = Math.max(0, existingViralScore - 3);
+              }
+            }
+
+            const newTocticPosts = existingTocticPosts + (isDailyMode ? Math.floor(organicTocticPostGain / 7) : organicTocticPostGain);
+            const effectiveTocticPostsForBoost = newTocticPosts;
+            // The more TocTic posts & viral score a sound has, the bigger its streaming lift
+            const tocticStreamBoostVal =
+              tocticEraAvailable && (effectiveTocticPostsForBoost > 0 || nextTocticViralScore >= 25)
+                ? Math.floor(
+                    effectiveTocticPostsForBoost * (18 + Math.min(95, nextTocticViralScore * 0.9)) +
+                      (isTocticViralTrait ? nextTocticViralScore * 2800 : 0),
+                  )
+                : 0;
+            if (tocticStreamBoostVal > 0) {
+              weeklyStreams += tocticStreamBoostVal;
+              amWeeklyStreams += Math.floor(tocticStreamBoostVal * amRatio);
+            }
+
             // Check for member hiatus 30+ weeks boycott streaming loss (-30%)
             let hasHiatusBoycott = false;
             if (state.group && state.group.members) {
@@ -8576,6 +8632,10 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
               purchasedPlaylists: newPurchasedPlaylists,
               promoBoostWeeks: newPromoBoostWeeks,
               dailyStreams: finalDailyStreams,
+              tocticPosts: newTocticPosts,
+              tocticLastWeekPosts: isDailyMode ? Math.floor(organicTocticPostGain / 7) : organicTocticPostGain,
+              tocticViralScore: nextTocticViralScore,
+              tocticWeeklyStreamBoost: tocticStreamBoostVal,
               revenue:
                 (song.revenue ||
                   Math.floor((song.streams || 0) / 150) *
@@ -11424,6 +11484,170 @@ Nominations will be revealed in Week 13.
                 }
               }
             });
+          }
+
+          // Process active TicBoost creator bounty campaigns
+          const isNewCampaignWeek = !isDailyMode || newDate.week !== state.date.week;
+          if (
+            isNewCampaignWeek &&
+            artistData.ticBoostCampaigns &&
+            artistData.ticBoostCampaigns.length > 0
+          ) {
+            const tbArtistName = artistProfile?.name || "Artist";
+            const tbArtistImage = artistProfile?.image || artistData.avatar || "";
+            const pendingFraudX: XPost[] = [];
+            const pendingFraudIg: InstagramFeedPostItem[] = [];
+
+            artistData.ticBoostCampaigns = artistData.ticBoostCampaigns.map((camp) => {
+              if (camp.status !== "active") return camp;
+              const songIdx = artistData.songs.findIndex((s) => s.id === camp.songId);
+              if (songIdx === -1) return { ...camp, status: "completed", weeksRemaining: 0 };
+
+              const targetSong = artistData.songs[songIdx];
+              const wave = computeTicBoostWeeklyImpact({
+                poolAmount: camp.poolAmount,
+                durationWeeks: camp.durationWeeks,
+                song: targetSong,
+                encourageFeaturedVerse: camp.encourageFeaturedVerse,
+                artistPopularity: artistData.popularity || 20,
+              });
+
+              const weekNumberCompleted = camp.durationWeeks - camp.weeksRemaining + 1;
+              const nextCreators = generateCreatorsWave({
+                song: targetSong,
+                poolAmount: camp.poolAmount,
+                wavePosts: wave.postsGained,
+                waveViews: wave.viewsGained,
+                weekIndex: weekNumberCompleted,
+                encourageFeaturedVerse: camp.encourageFeaturedVerse,
+                soundVersions: camp.soundVersions,
+                existing: camp.topCreators,
+              });
+
+              const nextPostsTotal = (targetSong.tocticPosts || 0) + wave.postsGained;
+              const nextViralScore = Math.min(100, (targetSong.tocticViralScore || 0) + wave.viralityDelta);
+              const nextCampPosts = camp.totalPostsGained + wave.postsGained;
+              const nextCampViews = camp.totalViewsGained + wave.viewsGained;
+              const nextCampStreamBoost = camp.totalStreamBoost + wave.streamBoost;
+              const nextWeeksRemaining = Math.max(0, camp.weeksRemaining - 1);
+              const nextSpent = Math.min(camp.poolAmount, camp.spentAmount + wave.spentThisWeek);
+
+              // Estimate live Viral 50 & Top 50 placement based on TocTic post/virality surge
+              const viralRankEst = Math.max(
+                1,
+                Math.min(
+                  50,
+                  Math.round(51 - (Math.min(100, nextViralScore) * 0.42 + Math.min(18, Math.log10(Math.max(10, nextPostsTotal)) * 4.1))),
+                ),
+              );
+              const topRankEst = Math.max(
+                1,
+                Math.min(
+                  50,
+                  Math.round(51 - (Math.min(100, nextViralScore) * 0.34 + Math.min(20, Math.log10(Math.max(10, nextPostsTotal)) * 3.8))),
+                ),
+              );
+
+              // Update song with campaign posts, virality, stream boost & chart history
+              const prevHist = targetSong.tocticChartHistory || [];
+              artistData.songs[songIdx] = {
+                ...targetSong,
+                streams: (targetSong.streams || 0) + wave.streamBoost,
+                lastWeekStreams: (targetSong.lastWeekStreams || 0) + wave.streamBoost,
+                tocticPosts: nextPostsTotal,
+                tocticLastWeekPosts: (targetSong.tocticLastWeekPosts || 0) + wave.postsGained,
+                tocticViralScore: nextViralScore,
+                tocticWeeklyStreamBoost: (targetSong.tocticWeeklyStreamBoost || 0) + wave.streamBoost,
+                tocticChartPeak: targetSong.tocticChartPeak
+                  ? Math.min(targetSong.tocticChartPeak, topRankEst)
+                  : topRankEst,
+                tocticViralPeak: targetSong.tocticViralPeak
+                  ? Math.min(targetSong.tocticViralPeak, viralRankEst)
+                  : viralRankEst,
+                tocticChartHistory: [
+                  ...prevHist.slice(-15),
+                  {
+                    week: newDate.week,
+                    year: newDate.year,
+                    topRank: topRankEst,
+                    viralRank: viralRankEst,
+                    posts: nextPostsTotal,
+                  },
+                ],
+              };
+
+              const updatedInsights = buildCampaignInsights({
+                song: artistData.songs[songIdx],
+                artistName: tbArtistName,
+                featuredArtist: camp.featuredArtist,
+                sampleVideos: nextCampPosts,
+                sampleViews: nextCampViews,
+                viralityScore: nextViralScore,
+                poolAmount: camp.poolAmount,
+              });
+
+              const updatedCamp: TicBoostCampaign = {
+                ...camp,
+                status: nextWeeksRemaining <= 0 ? "completed" : "active",
+                spentAmount: nextSpent,
+                weeksRemaining: nextWeeksRemaining,
+                totalPostsGained: nextCampPosts,
+                weeklyPostsGained: wave.postsGained,
+                totalViewsGained: nextCampViews,
+                totalStreamBoost: nextCampStreamBoost,
+                weeklyStreamBoost: wave.streamBoost,
+                viralityScore: nextViralScore,
+                currentTopRank: topRankEst,
+                peakTopRank: camp.peakTopRank ? Math.min(camp.peakTopRank, topRankEst) : topRankEst,
+                currentViralRank: viralRankEst,
+                peakViralRank: camp.peakViralRank ? Math.min(camp.peakViralRank, viralRankEst) : viralRankEst,
+                topCreators: nextCreators,
+                insights: updatedInsights,
+                weeklyHistory: [
+                  ...(camp.weeklyHistory || []).slice(-11),
+                  {
+                    week: newDate.week,
+                    year: newDate.year,
+                    posts: wave.postsGained,
+                    views: wave.viewsGained,
+                    streamBoost: wave.streamBoost,
+                    viralRank: viralRankEst,
+                  },
+                ],
+              };
+
+              // Chance for fans/haters to call out TicBoost as fraudulent on Y and IG
+              const calloutKey = `${newDate.year}_W${newDate.week}`;
+              const spendRatio = camp.poolAmount / Math.max(25_000, (artistData.popularity || 15) * 20_000);
+              const calloutChance = Math.min(
+                0.78,
+                0.18 +
+                  (camp.poolAmount >= 2_000_000 ? 0.3 : camp.poolAmount >= 500_000 ? 0.18 : 0.08) +
+                  (spendRatio >= 6 ? 0.2 : spendRatio >= 2.5 ? 0.1 : 0),
+              );
+              if (updatedCamp.lastCalloutWeekKey !== calloutKey && Math.random() < calloutChance) {
+                const callout = generateTicBoostFraudCallout({
+                  campaign: updatedCamp,
+                  artistName: tbArtistName,
+                  artistImage: tbArtistImage,
+                  artistData,
+                  date: newDate,
+                });
+                pendingFraudX.push(callout.xPost);
+                pendingFraudIg.push(callout.igPost);
+                updatedCamp.calloutCount = (updatedCamp.calloutCount || 0) + 1;
+                updatedCamp.lastCalloutWeekKey = calloutKey;
+              }
+
+              return updatedCamp;
+            });
+
+            if (pendingFraudX.length > 0) {
+              artistData.xPosts = [...pendingFraudX, ...(artistData.xPosts || [])];
+            }
+            if (pendingFraudIg.length > 0) {
+              artistData.instagramFeedPosts = [...pendingFraudIg, ...(artistData.instagramFeedPosts || [])].slice(0, 40);
+            }
           }
 
           // Grow Instagram followers passively
@@ -25846,13 +26070,33 @@ We wish you the best in your future endeavors.
       const hypeGained = Math.floor((views / 100000) * 1.5); // reduced hype gain
 
       let updatedSongs = activeData.songs;
-      if (action.payload.songId) {
-        const addedStreams = state.date.year >= 2008 ? Math.floor(views * 0.05) : 0; // 5% of views become streams
-        updatedSongs = updatedSongs.map((s) =>
-          s.id === action.payload.songId
-            ? { ...s, streams: (s.streams || 0) + addedStreams }
-            : s,
+      if (action.payload.songId && !isNpcSong) {
+        const hasActiveBoost = (activeData.ticBoostCampaigns || []).some(
+          (c) => c.songId === action.payload.songId && c.status === "active",
         );
+        updatedSongs = updatedSongs.map((s) => {
+          if (s.id !== action.payload.songId) return s;
+          const isViral = s.trait === "TocTic Hit" || s.trait === "TikTok Hit";
+          const gainedPosts = Math.max(
+            8,
+            Math.floor((views / 1200) * (isViral ? 2.4 : 1.0) * (hasActiveBoost ? 1.8 : 1.0)),
+          );
+          const nextPosts = (s.tocticPosts || 0) + gainedPosts;
+          const viralBump = Math.min(18, Math.max(3, Math.round(views / 150000) + (isViral ? 5 : 2)));
+          const nextViralScore = Math.min(100, (s.tocticViralScore || 0) + viralBump);
+          // More TocTic posts and higher virality = bigger streaming boost
+          const postMultiplier = 1 + Math.min(3.5, Math.log10(Math.max(10, nextPosts)) * 0.45);
+          const addedStreams =
+            state.date.year >= 2008 ? Math.floor(views * 0.045 * postMultiplier) : 0;
+          return {
+            ...s,
+            streams: (s.streams || 0) + addedStreams,
+            tocticPosts: nextPosts,
+            tocticLastWeekPosts: (s.tocticLastWeekPosts || 0) + gainedPosts,
+            tocticViralScore: nextViralScore,
+            tocticWeeklyStreamBoost: (s.tocticWeeklyStreamBoost || 0) + addedStreams,
+          };
+        });
       }
 
       let updatedXPosts = activeData.xPosts ? [...activeData.xPosts] : [];
@@ -25947,8 +26191,9 @@ We wish you the best in your future endeavors.
         createdAtDate: state.date,
       };
 
-      // Update target video if present
+      // Update target video & linked TocTic sound if present
       let updatedVideos = activeData.tiktokVideos || [];
+      let updatedSongsAfterPromote = activeData.songs;
       if (videoId) {
         updatedVideos = updatedVideos.map((v: any) => v.id === videoId ? {
           ...v,
@@ -25956,6 +26201,22 @@ We wish you the best in your future endeavors.
           likes: v.likes + immediateLikes,
           comments: v.comments + immediateComments
         } : v);
+        if (targetVideo?.songId && !String(targetVideo.songId).startsWith("npc_")) {
+          const gainedPosts = Math.max(12, Math.floor(immediateViews / 900));
+          const addedStreams = state.date.year >= 2008 ? Math.floor(immediateViews * 0.08) : 0;
+          updatedSongsAfterPromote = updatedSongsAfterPromote.map((s) =>
+            s.id === targetVideo.songId
+              ? {
+                  ...s,
+                  streams: (s.streams || 0) + addedStreams,
+                  tocticPosts: (s.tocticPosts || 0) + gainedPosts,
+                  tocticLastWeekPosts: (s.tocticLastWeekPosts || 0) + gainedPosts,
+                  tocticViralScore: Math.min(100, (s.tocticViralScore || 0) + Math.min(16, Math.max(3, Math.round(immediateViews / 80000)))),
+                  tocticWeeklyStreamBoost: (s.tocticWeeklyStreamBoost || 0) + addedStreams,
+                }
+              : s,
+          );
+        }
       }
 
       const updatedFollowers = (activeData.tiktokFollowers || 0) + immediateFollowers;
@@ -25966,10 +26227,242 @@ We wish you the best in your future endeavors.
           ...state.artistsData,
           [state.activeArtistId]: {
             ...activeData,
+            songs: updatedSongsAfterPromote,
             money: activeData.money - adCost,
             tiktokFollowers: updatedFollowers,
             tiktokVideos: updatedVideos,
             tiktokPromotes: [newOrder, ...(activeData.tiktokPromotes || [])],
+          },
+        },
+      };
+    }
+    case "START_TICBOOST_CAMPAIGN": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const {
+        songId,
+        poolAmount: rawPool,
+        fundingSource,
+        durationWeeks: rawDuration,
+        encourageFeaturedVerse = true,
+        selectedVersionId,
+      } = action.payload;
+
+      const song = activeData.songs.find((s) => s.id === songId && s.isReleased);
+      if (!song) return state;
+
+      const poolAmount = Math.max(TICBOOST_MIN_POOL, Math.min(TICBOOST_MAX_POOL, Math.round(rawPool)));
+      const durationWeeks = Math.max(TICBOOST_MIN_WEEKS, Math.min(TICBOOST_MAX_WEEKS, Math.round(rawDuration)));
+
+      let nextMoney = activeData.money;
+      let nextContract = activeData.contract ? { ...activeData.contract } : null;
+
+      if (fundingSource === "personal") {
+        if ((nextMoney || 0) < poolAmount) return state;
+        nextMoney -= poolAmount;
+      } else {
+        if (!nextContract || (nextContract.marketingBudget || 0) < poolAmount) return state;
+        nextContract.marketingBudget -= poolAmount;
+      }
+
+      const artistName = getActiveArtistName();
+      const artistImage = state.soloArtist?.image || state.group?.image || activeData.avatar || "";
+      const release = activeData.releases.find((r) => r.songIds.includes(song.id));
+      const coverArt = song.coverArt || release?.coverArt || artistImage;
+      const featuredArtist = getFeaturedArtistName(song);
+      const soundVersions = buildSoundVersions(song, Boolean(encourageFeaturedVerse && featuredArtist));
+      const initialVersionId =
+        selectedVersionId && soundVersions.some((v) => v.id === selectedVersionId)
+          ? selectedVersionId
+          : featuredArtist && encourageFeaturedVerse
+            ? soundVersions.find((v) => v.isFeaturedVerse)?.id || soundVersions[0].id
+            : soundVersions[0].id;
+
+      // Kick off an immediate launch creator wave (~35% of one week) so the campaign feels alive instantly
+      const fullWave = computeTicBoostWeeklyImpact({
+        poolAmount,
+        durationWeeks,
+        song,
+        encourageFeaturedVerse: Boolean(encourageFeaturedVerse && featuredArtist),
+        artistPopularity: activeData.popularity || 20,
+      });
+      const launchPosts = Math.max(20, Math.round(fullWave.postsGained * 0.45));
+      const launchViews = Math.max(25_000, Math.round(fullWave.viewsGained * 0.45));
+      const launchStreamBoost = Math.round(fullWave.streamBoost * 0.35);
+      const launchVirality = Math.min(100, (song.tocticViralScore || 0) + Math.max(8, Math.round(fullWave.viralityDelta * 0.65)));
+
+      const initialCreators = generateCreatorsWave({
+        song,
+        poolAmount,
+        wavePosts: launchPosts,
+        waveViews: launchViews,
+        weekIndex: 0,
+        encourageFeaturedVerse: Boolean(encourageFeaturedVerse && featuredArtist),
+        soundVersions,
+      });
+
+      const nextSongPosts = (song.tocticPosts || 0) + launchPosts;
+      const viralRankEst = Math.max(
+        1,
+        Math.min(
+          50,
+          Math.round(51 - (Math.min(100, launchVirality) * 0.42 + Math.min(18, Math.log10(Math.max(10, nextSongPosts)) * 4.1))),
+        ),
+      );
+      const topRankEst = Math.max(
+        1,
+        Math.min(
+          50,
+          Math.round(51 - (Math.min(100, launchVirality) * 0.34 + Math.min(20, Math.log10(Math.max(10, nextSongPosts)) * 3.8))),
+        ),
+      );
+
+      const startGlobalIdx = (state.spotifyGlobal || []).findIndex((e) => e.uniqueId === song.id);
+      const startTopRank = startGlobalIdx !== -1 ? startGlobalIdx + 1 : topRankEst;
+
+      const campaignId = `ticboost_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const endsAt = addWeeksToDate(state.date, durationWeeks);
+      const insights = buildCampaignInsights({
+        song,
+        artistName,
+        featuredArtist,
+        sampleVideos: launchPosts,
+        sampleViews: launchViews,
+        viralityScore: launchVirality,
+        poolAmount,
+      });
+
+      const newCampaign: TicBoostCampaign = {
+        id: campaignId,
+        songId: song.id,
+        songTitle: song.title,
+        artistName,
+        featuredArtist,
+        coverArt,
+        genre: song.genre,
+        status: "active",
+        fundingSource,
+        poolAmount,
+        spentAmount: Math.round((poolAmount / durationWeeks) * 0.25),
+        durationWeeks,
+        weeksRemaining: durationWeeks,
+        startedAt: state.date,
+        endsAt,
+        encourageFeaturedVerse: Boolean(encourageFeaturedVerse && featuredArtist),
+        soundVersions,
+        selectedVersionId: initialVersionId,
+        totalPostsGained: launchPosts,
+        weeklyPostsGained: launchPosts,
+        totalViewsGained: launchViews,
+        totalStreamBoost: launchStreamBoost,
+        weeklyStreamBoost: launchStreamBoost,
+        viralityScore: launchVirality,
+        startTopRank,
+        currentTopRank: topRankEst,
+        peakTopRank: topRankEst,
+        startViralRank: Math.min(50, viralRankEst + 12),
+        currentViralRank: viralRankEst,
+        peakViralRank: viralRankEst,
+        calloutCount: 0,
+        topCreators: initialCreators,
+        insights,
+        weeklyHistory: [
+          {
+            week: state.date.week,
+            year: state.date.year,
+            posts: launchPosts,
+            views: launchViews,
+            streamBoost: launchStreamBoost,
+            viralRank: viralRankEst,
+          },
+        ],
+      };
+
+      // Big budget campaigns ($1.5M+) may spark an immediate callout on Y & IG
+      let updatedXPosts = activeData.xPosts ? [...activeData.xPosts] : [];
+      let updatedIgFeed = activeData.instagramFeedPosts ? [...activeData.instagramFeedPosts] : [];
+      if (poolAmount >= 1_500_000 && Math.random() < 0.6) {
+        const callout = generateTicBoostFraudCallout({
+          campaign: newCampaign,
+          artistName,
+          artistImage,
+          artistData: activeData,
+          date: state.date,
+        });
+        updatedXPosts = [callout.xPost, ...updatedXPosts];
+        updatedIgFeed = [callout.igPost, ...updatedIgFeed].slice(0, 40);
+        newCampaign.calloutCount = 1;
+        newCampaign.lastCalloutWeekKey = `${state.date.year}_W${state.date.week}`;
+      }
+
+      const updatedSongs = activeData.songs.map((s) =>
+        s.id === song.id
+          ? {
+              ...s,
+              streams: (s.streams || 0) + launchStreamBoost,
+              tocticPosts: nextSongPosts,
+              tocticLastWeekPosts: (s.tocticLastWeekPosts || 0) + launchPosts,
+              tocticViralScore: launchVirality,
+              tocticWeeklyStreamBoost: (s.tocticWeeklyStreamBoost || 0) + launchStreamBoost,
+              tocticChartPeak: s.tocticChartPeak ? Math.min(s.tocticChartPeak, topRankEst) : topRankEst,
+              tocticViralPeak: s.tocticViralPeak ? Math.min(s.tocticViralPeak, viralRankEst) : viralRankEst,
+              tocticChartHistory: [
+                ...(s.tocticChartHistory || []).slice(-15),
+                {
+                  week: state.date.week,
+                  year: state.date.year,
+                  topRank: topRankEst,
+                  viralRank: viralRankEst,
+                  posts: nextSongPosts,
+                },
+              ],
+            }
+          : s,
+      );
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            money: nextMoney,
+            contract: nextContract,
+            songs: updatedSongs,
+            xPosts: updatedXPosts,
+            instagramFeedPosts: updatedIgFeed,
+            ticBoostCampaigns: [newCampaign, ...(activeData.ticBoostCampaigns || [])],
+          },
+        },
+      };
+    }
+    case "CANCEL_TICBOOST_CAMPAIGN": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { campaignId } = action.payload;
+      const target = (activeData.ticBoostCampaigns || []).find((c) => c.id === campaignId);
+      if (!target || target.status !== "active") return state;
+
+      const refund = Math.max(0, Math.round(target.poolAmount - target.spentAmount));
+      let nextMoney = activeData.money;
+      let nextContract = activeData.contract ? { ...activeData.contract } : null;
+      if (target.fundingSource === "personal") {
+        nextMoney += refund;
+      } else if (nextContract) {
+        nextContract.marketingBudget = (nextContract.marketingBudget || 0) + refund;
+      }
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            money: nextMoney,
+            contract: nextContract,
+            ticBoostCampaigns: (activeData.ticBoostCampaigns || []).map((c) =>
+              c.id === campaignId ? { ...c, status: "cancelled", weeksRemaining: 0 } : c,
+            ),
           },
         },
       };
@@ -29921,6 +30414,24 @@ Let us know if you accept.`,
         artistsData: {
           ...state.artistsData,
           [state.activeArtistId]: { ...activeData, money: newAmount },
+        },
+      };
+    }
+    case "GRANT_AD_REWARD": {
+      if (!state.activeArtistId) return state;
+      const { cash = 0, hype = 0 } = action.payload;
+      const activeData = state.artistsData[state.activeArtistId];
+      const safeCash = Math.max(0, Math.min(3_000_000, Math.floor(cash)));
+      const safeHype = Math.max(0, Math.min(25, Math.floor(hype)));
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            money: (activeData.money || 0) + safeCash,
+            hype: Math.min(1000, (activeData.hype || 0) + safeHype),
+          },
         },
       };
     }
