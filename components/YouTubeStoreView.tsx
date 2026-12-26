@@ -13,7 +13,17 @@ import PlusIcon from './icons/PlusIcon';
 import TrashIcon from './icons/TrashIcon';
 // FIX: Imported ArrowLeftIcon to resolve the "Cannot find name" error.
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
-import { Copy, Layers, Sparkles, Check } from 'lucide-react';
+import { Copy, Layers, Sparkles, Check, Store, Truck, TrendingUp, Package, X } from 'lucide-react';
+import {
+    MERCH_RETAILERS,
+    computeRetailerWeeklyDemand,
+    getDemandTier,
+    getMerchRetailerById,
+    getRetailerAllocation,
+    getTotalRetailerStock,
+    isShippableToRetailer,
+} from '../utils/merchRetailers';
+import { canUseLite } from '../utils/redmicPlus';
 
 const AddMerchModal: React.FC<{
     onClose: () => void;
@@ -1305,14 +1315,430 @@ const DeleteConfirmModal: React.FC<{
     );
 };
 
+const SendToRetailerModal: React.FC<{
+    item: MerchProduct;
+    initialRetailerId?: string;
+    onClose: () => void;
+}> = ({ item, initialRetailerId, onClose }) => {
+    const { dispatch, activeArtistData } = useGame();
+    const firstEligible = useMemo(() => {
+        if (initialRetailerId) {
+            const match = getMerchRetailerById(initialRetailerId);
+            if (match && isShippableToRetailer(item, match).eligible) return match.id;
+        }
+        return MERCH_RETAILERS.find(r => isShippableToRetailer(item, r).eligible)?.id || MERCH_RETAILERS[0].id;
+    }, [item, initialRetailerId]);
+
+    const [selectedRetailerId, setSelectedRetailerId] = useState<string>(firstEligible);
+    const [quantity, setQuantity] = useState<number>(Math.min(500, Math.max(0, item.stock)));
+    const [feedback, setFeedback] = useState<string>('');
+
+    if (!activeArtistData) return null;
+    const isLite = canUseLite(activeArtistData);
+    const latestItem = activeArtistData.merch.find(m => m.id === item.id) || item;
+    const selectedRetailer = getMerchRetailerById(selectedRetailerId) || MERCH_RETAILERS[0];
+    const selectedElig = isShippableToRetailer(latestItem, selectedRetailer);
+    const selectedAlloc = getRetailerAllocation(latestItem, selectedRetailer.id);
+    const selectedDemand = selectedAlloc.demand && selectedAlloc.demand > 0
+        ? selectedAlloc.demand
+        : computeRetailerWeeklyDemand(latestItem, selectedRetailer, activeArtistData, { isLiteBoostActive: isLite });
+
+    const maxShip = Math.max(0, latestItem.stock);
+    const safeQty = Math.min(Math.max(0, Math.floor(quantity || 0)), maxShip);
+
+    const handleShip = () => {
+        if (!selectedElig.eligible || safeQty <= 0) return;
+        dispatch({
+            type: 'SEND_MERCH_TO_RETAILER',
+            payload: { merchId: latestItem.id, retailerId: selectedRetailer.id, quantity: safeQty },
+        });
+        setFeedback(`Sent ${formatNumber(safeQty)} units to ${selectedRetailer.name}.`);
+        setQuantity(Math.min(500, Math.max(0, maxShip - safeQty)));
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" onClick={onClose}>
+            <div className="bg-white text-zinc-900 rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-zinc-200" onClick={e => e.stopPropagation()}>
+                <div className="p-4 border-b border-zinc-200 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <img src={latestItem.image} alt={latestItem.name} className="w-11 h-11 rounded-lg object-cover border border-zinc-200 shrink-0" />
+                        <div className="min-w-0">
+                            <h2 className="text-base font-extrabold leading-tight truncate">Send to Retailers</h2>
+                            <p className="text-xs text-zinc-500 truncate">{latestItem.name} · Warehouse: <strong className="text-zinc-900">{formatNumber(maxShip)}</strong> units</p>
+                        </div>
+                    </div>
+                    <button type="button" onClick={onClose} className="p-1.5 rounded-lg hover:bg-zinc-100 text-zinc-600 cursor-pointer">
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                <div className="p-4 overflow-y-auto space-y-3 flex-1">
+                    {feedback && (
+                        <div className="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1.5">
+                            <Check className="w-4 h-4 shrink-0" />
+                            <span>{feedback}</span>
+                        </div>
+                    )}
+
+                    <div className="space-y-2">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Select Retailer</p>
+                        {MERCH_RETAILERS.map(retailer => {
+                            const elig = isShippableToRetailer(latestItem, retailer);
+                            const alloc = getRetailerAllocation(latestItem, retailer.id);
+                            const demand = alloc.demand && alloc.demand > 0
+                                ? alloc.demand
+                                : computeRetailerWeeklyDemand(latestItem, retailer, activeArtistData, { isLiteBoostActive: isLite });
+                            const tier = getDemandTier(demand);
+                            const isSelected = selectedRetailerId === retailer.id;
+
+                            return (
+                                <button
+                                    key={retailer.id}
+                                    type="button"
+                                    disabled={!elig.eligible}
+                                    onClick={() => {
+                                        setSelectedRetailerId(retailer.id);
+                                        setFeedback('');
+                                    }}
+                                    className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                                        isSelected
+                                            ? 'border-black bg-zinc-50 ring-1 ring-black'
+                                            : 'border-zinc-200 hover:border-zinc-300 bg-white'
+                                    }`}
+                                >
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div
+                                                className="w-9 h-9 rounded-lg text-white font-black text-xs flex items-center justify-center shrink-0"
+                                                style={{ backgroundColor: retailer.accentColor }}
+                                            >
+                                                {retailer.badgeText}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="font-extrabold text-sm text-zinc-900 truncate">{retailer.name}</p>
+                                                <p className="text-[11px] text-zinc-500 font-medium">{retailer.territoryLabel}</p>
+                                            </div>
+                                        </div>
+                                        {elig.eligible ? (
+                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${tier.colorClass}`}>
+                                                {tier.label} Demand
+                                            </span>
+                                        ) : (
+                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded border border-zinc-200 bg-zinc-100 text-zinc-500 shrink-0">
+                                                {elig.reason}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {elig.eligible && (
+                                        <div className="mt-2.5 grid grid-cols-3 gap-2 text-[11px]">
+                                            <div className="bg-white border border-zinc-100 rounded-lg px-2 py-1">
+                                                <p className="text-zinc-400 font-medium">Stock</p>
+                                                <p className="font-extrabold text-zinc-900">{formatNumber(alloc.stock || 0)}</p>
+                                            </div>
+                                            <div className="bg-white border border-zinc-100 rounded-lg px-2 py-1">
+                                                <p className="text-zinc-400 font-medium">Demand/wk</p>
+                                                <p className="font-extrabold text-zinc-900">{formatNumber(demand)}</p>
+                                            </div>
+                                            <div className="bg-white border border-zinc-100 rounded-lg px-2 py-1">
+                                                <p className="text-zinc-400 font-medium">Sold/wk</p>
+                                                <p className="font-extrabold text-emerald-700">{formatNumber(alloc.weeklySales || 0)}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="pt-2 border-t border-zinc-200 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-zinc-700">Units to Send to {selectedRetailer.name}</span>
+                            <span className="text-zinc-500">Available: <strong className="text-zinc-900">{formatNumber(maxShip)}</strong></span>
+                        </div>
+                        <input
+                            type="number"
+                            min={0}
+                            max={maxShip}
+                            value={quantity}
+                            onChange={e => setQuantity(Math.max(0, Math.min(maxShip, parseInt(e.target.value, 10) || 0)))}
+                            className="w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm font-bold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-black"
+                        />
+                        <div className="flex flex-wrap gap-1.5">
+                            {[100, 500, 1000].map(preset => (
+                                <button
+                                    key={preset}
+                                    type="button"
+                                    disabled={maxShip <= 0}
+                                    onClick={() => setQuantity(Math.min(preset, maxShip))}
+                                    className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-800 disabled:opacity-40 cursor-pointer"
+                                >
+                                    {formatNumber(preset)}
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                disabled={maxShip <= 0}
+                                onClick={() => setQuantity(Math.min(selectedDemand, maxShip))}
+                                className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 disabled:opacity-40 cursor-pointer"
+                            >
+                                Match Demand ({formatNumber(Math.min(selectedDemand, maxShip))})
+                            </button>
+                            <button
+                                type="button"
+                                disabled={maxShip <= 0}
+                                onClick={() => setQuantity(maxShip)}
+                                className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-zinc-900 hover:bg-zinc-800 text-white disabled:opacity-40 cursor-pointer"
+                            >
+                                Max
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="p-4 border-t border-zinc-200 flex gap-2">
+                    <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold text-sm cursor-pointer">
+                        Done
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleShip}
+                        disabled={!selectedElig.eligible || safeQty <= 0}
+                        className="flex-1 px-4 py-2.5 rounded-lg bg-black hover:bg-zinc-800 text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                        <Truck className="w-4 h-4" />
+                        <span>Send {formatNumber(safeQty)} Units</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const RetailersPanel: React.FC<{
+    onOpenShipModal: (item: MerchProduct, retailerId: string) => void;
+    onOpenRestockModal: (item: MerchProduct) => void;
+}> = ({ onOpenShipModal, onOpenRestockModal }) => {
+    const { activeArtistData } = useGame();
+    if (!activeArtistData) return null;
+
+    const isLite = canUseLite(activeArtistData);
+    const physicalItems = (activeArtistData.merch || []).filter(m => m.type !== 'Ringtone');
+
+    const totalWarehouse = physicalItems.reduce((sum, m) => sum + Math.max(0, m.stock || 0), 0);
+    const totalAtRetailers = physicalItems.reduce((sum, m) => sum + getTotalRetailerStock(m), 0);
+    const totalWeeklyDemand = physicalItems.reduce((sum, item) => {
+        return sum + MERCH_RETAILERS.reduce((rSum, r) => {
+            if (!isShippableToRetailer(item, r).eligible) return rSum;
+            const alloc = getRetailerAllocation(item, r.id);
+            const demand = alloc.demand && alloc.demand > 0
+                ? alloc.demand
+                : computeRetailerWeeklyDemand(item, r, activeArtistData, { isLiteBoostActive: isLite });
+            return rSum + demand;
+        }, 0);
+    }, 0);
+
+    return (
+        <div className="p-4 md:p-8 space-y-6">
+            <div className="grid grid-cols-3 gap-3">
+                <div className="border border-zinc-200 bg-zinc-50 rounded-xl p-3.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                        <Package className="w-3.5 h-3.5" />
+                        <span>Warehouse</span>
+                    </div>
+                    <p className="text-lg md:text-2xl font-black text-zinc-900 mt-1">{formatNumber(totalWarehouse)}</p>
+                    <p className="text-[11px] text-zinc-500">Ready to ship</p>
+                </div>
+                <div className="border border-zinc-200 bg-zinc-50 rounded-xl p-3.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                        <Store className="w-3.5 h-3.5" />
+                        <span>At Retailers</span>
+                    </div>
+                    <p className="text-lg md:text-2xl font-black text-zinc-900 mt-1">{formatNumber(totalAtRetailers)}</p>
+                    <p className="text-[11px] text-zinc-500">Units on shelves</p>
+                </div>
+                <div className="border border-zinc-200 bg-zinc-50 rounded-xl p-3.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                        <TrendingUp className="w-3.5 h-3.5" />
+                        <span>Weekly Demand</span>
+                    </div>
+                    <p className="text-lg md:text-2xl font-black text-zinc-900 mt-1">{formatNumber(totalWeeklyDemand)}</p>
+                    <p className="text-[11px] text-zinc-500">Est. across 5 stores</p>
+                </div>
+            </div>
+
+            {physicalItems.length === 0 ? (
+                <div className="border border-dashed border-zinc-300 rounded-2xl p-8 text-center text-zinc-500">
+                    <Store className="w-10 h-10 mx-auto mb-2 text-zinc-400" />
+                    <p className="font-bold text-zinc-800">No physical merch products yet</p>
+                    <p className="text-xs mt-1">Add Vinyl, CD, Cassette, T-Shirt, Hoodie, or Tour Merch to start shipping to global retailers.</p>
+                </div>
+            ) : null}
+
+            <div className="space-y-4">
+                {MERCH_RETAILERS.map(retailer => {
+                    const eligibleItems = physicalItems.filter(item => isShippableToRetailer(item, retailer).eligible);
+                    const retailerTotalStock = eligibleItems.reduce((sum, item) => sum + (getRetailerAllocation(item, retailer.id).stock || 0), 0);
+                    const retailerTotalSold = eligibleItems.reduce((sum, item) => sum + (getRetailerAllocation(item, retailer.id).unitsSold || 0), 0);
+                    const retailerTotalDemand = eligibleItems.reduce((sum, item) => {
+                        const alloc = getRetailerAllocation(item, retailer.id);
+                        const demand = alloc.demand && alloc.demand > 0
+                            ? alloc.demand
+                            : computeRetailerWeeklyDemand(item, retailer, activeArtistData, { isLiteBoostActive: isLite });
+                        return sum + demand;
+                    }, 0);
+                    const overallTier = getDemandTier(retailerTotalDemand);
+
+                    return (
+                        <div key={retailer.id} className="border border-zinc-200 rounded-2xl bg-white overflow-hidden shadow-xs">
+                            <div className="p-4 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div
+                                        className="w-11 h-11 rounded-xl text-white font-black text-sm flex items-center justify-center shrink-0 shadow-xs"
+                                        style={{ backgroundColor: retailer.accentColor }}
+                                    >
+                                        {retailer.badgeText}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <h3 className="text-base font-black text-zinc-900">{retailer.name}</h3>
+                                            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200">
+                                                {retailer.territoryLabel}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-zinc-500 mt-0.5">{retailer.description}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-4 text-right">
+                                    <div>
+                                        <p className="text-[10px] font-bold uppercase text-zinc-400">Stock</p>
+                                        <p className="text-sm font-black text-zinc-900">{formatNumber(retailerTotalStock)}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-[10px] font-bold uppercase text-zinc-400">Demand/wk</p>
+                                        <p className="text-sm font-black text-zinc-900">{formatNumber(retailerTotalDemand)}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-[10px] font-bold uppercase text-zinc-400">Total Sold</p>
+                                        <p className="text-sm font-black text-emerald-700">{formatNumber(retailerTotalSold)}</p>
+                                    </div>
+                                    <span className={`text-[10px] font-bold px-2 py-1 rounded border ${overallTier.colorClass}`}>
+                                        {overallTier.label}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {eligibleItems.length > 0 ? (
+                                <div className="divide-y divide-zinc-100">
+                                    {eligibleItems.map(item => {
+                                        const alloc = getRetailerAllocation(item, retailer.id);
+                                        const demand = alloc.demand && alloc.demand > 0
+                                            ? alloc.demand
+                                            : computeRetailerWeeklyDemand(item, retailer, activeArtistData, { isLiteBoostActive: isLite });
+                                        const tier = getDemandTier(demand);
+                                        const stockRatio = demand > 0 ? Math.min(100, Math.round(((alloc.stock || 0) / demand) * 100)) : 0;
+
+                                        return (
+                                            <div key={`${retailer.id}_${item.id}`} className="p-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-zinc-50/70 transition-colors">
+                                                <div className="flex items-center gap-3 min-w-0 flex-1">
+                                                    <img src={item.image} alt={item.name} className="w-10 h-10 rounded-lg object-cover border border-zinc-200 shrink-0" />
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="font-bold text-sm text-zinc-900 truncate">{item.name}</p>
+                                                        <div className="flex items-center gap-2 text-[11px] text-zinc-500 flex-wrap">
+                                                            <span>{item.type}</span>
+                                                            <span>·</span>
+                                                            <span>Warehouse: <strong className="text-zinc-800">{formatNumber(item.stock)}</strong></span>
+                                                            {alloc.weeklySales ? (
+                                                                <>
+                                                                    <span>·</span>
+                                                                    <span className="text-emerald-700 font-semibold">+{formatNumber(alloc.weeklySales)} sold last wk</span>
+                                                                </>
+                                                            ) : null}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-28 hidden sm:block">
+                                                        <div className="flex justify-between text-[10px] font-bold mb-1">
+                                                            <span className="text-zinc-500">Shelf Coverage</span>
+                                                            <span className={(alloc.stock || 0) === 0 ? 'text-rose-600' : 'text-zinc-800'}>
+                                                                {stockRatio}%
+                                                            </span>
+                                                        </div>
+                                                        <div className="h-1.5 w-full bg-zinc-200 rounded-full overflow-hidden">
+                                                            <div
+                                                                className={`h-full rounded-full ${
+                                                                    (alloc.stock || 0) === 0
+                                                                        ? 'bg-rose-500'
+                                                                        : stockRatio < 50
+                                                                            ? 'bg-amber-500'
+                                                                            : 'bg-emerald-500'
+                                                                }`}
+                                                                style={{ width: `${Math.max(4, stockRatio)}%` }}
+                                                            />
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="text-right min-w-[60px]">
+                                                        <p className="text-[10px] font-bold uppercase text-zinc-400">Stock</p>
+                                                        <p className={`text-xs font-black ${(alloc.stock || 0) > 0 ? 'text-zinc-900' : 'text-rose-600'}`}>
+                                                            {formatNumber(alloc.stock || 0)}
+                                                        </p>
+                                                    </div>
+                                                    <div className="text-right min-w-[70px]">
+                                                        <p className="text-[10px] font-bold uppercase text-zinc-400">Demand</p>
+                                                        <p className="text-xs font-black text-zinc-900">{formatNumber(demand)}/wk</p>
+                                                        <p className={`text-[9px] font-bold ${tier.label === 'Very High' ? 'text-rose-600' : tier.label === 'High' ? 'text-amber-700' : tier.label === 'Moderate' ? 'text-emerald-700' : 'text-zinc-500'}`}>
+                                                            {tier.label}
+                                                        </p>
+                                                    </div>
+
+                                                    {item.stock > 0 ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => onOpenShipModal(item, retailer.id)}
+                                                            className="px-3 py-1.5 rounded-lg bg-black hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+                                                        >
+                                                            <Truck className="w-3.5 h-3.5" />
+                                                            <span>Send</span>
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => onOpenRestockModal(item)}
+                                                            className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer shrink-0"
+                                                        >
+                                                            Restock
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="p-4 text-xs text-zinc-500">
+                                    No eligible physical products for this region yet.
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
+
 const MerchStoreView: React.FC = () => {
     const { gameState, dispatch, activeArtist, activeArtistData } = useGame();
     const bannerInputRef = useRef<HTMLInputElement>(null);
+    const [activeStoreTab, setActiveStoreTab] = useState<'storefront' | 'retailers'>('storefront');
     const [showAddModal, setShowAddModal] = useState(false);
     const [restockItem, setRestockItem] = useState<MerchProduct | null>(null);
     const [priceItem, setPriceItem] = useState<MerchProduct | null>(null);
     const [duplicateItem, setDuplicateItem] = useState<MerchProduct | null>(null);
     const [deleteConfirmItem, setDeleteConfirmItem] = useState<MerchProduct | null>(null);
+    const [shipModalState, setShipModalState] = useState<{ item: MerchProduct; retailerId?: string } | null>(null);
 
     if (!activeArtistData || !activeArtist) return null;
     const { merch, merchStoreBanner, youtubeStoreUnlocked, releases } = activeArtistData;
@@ -1336,6 +1762,13 @@ const MerchStoreView: React.FC = () => {
                     item={deleteConfirmItem}
                     onClose={() => setDeleteConfirmItem(null)}
                     onConfirm={() => dispatch({ type: 'REMOVE_MERCH', payload: { id: deleteConfirmItem.id } })}
+                />
+            )}
+            {shipModalState && (
+                <SendToRetailerModal
+                    item={shipModalState.item}
+                    initialRetailerId={shipModalState.retailerId}
+                    onClose={() => setShipModalState(null)}
                 />
             )}
             <div className="bg-white text-black h-full overflow-y-auto pb-24">
@@ -1367,9 +1800,42 @@ const MerchStoreView: React.FC = () => {
                             <button type="button" className="p-1.5 rounded hover:bg-zinc-100"><ShoppingBagIcon className="w-5 h-5" /></button>
                         </div>
                     </div>
+                    <div className="px-4 flex items-center gap-6 border-t border-zinc-100">
+                        <button
+                            type="button"
+                            onClick={() => setActiveStoreTab('storefront')}
+                            className={`py-2.5 text-xs font-extrabold uppercase tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                                activeStoreTab === 'storefront'
+                                    ? 'border-black text-black'
+                                    : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                            }`}
+                        >
+                            <ShoppingBagIcon className="w-3.5 h-3.5" />
+                            <span>Storefront</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setActiveStoreTab('retailers')}
+                            className={`py-2.5 text-xs font-extrabold uppercase tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                                activeStoreTab === 'retailers'
+                                    ? 'border-black text-black'
+                                    : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                            }`}
+                        >
+                            <Store className="w-3.5 h-3.5" />
+                            <span>Retailers ({MERCH_RETAILERS.length})</span>
+                        </button>
+                    </div>
                 </header>
 
                 <main>
+                    {activeStoreTab === 'retailers' ? (
+                        <RetailersPanel
+                            onOpenShipModal={(item, retailerId) => setShipModalState({ item, retailerId })}
+                            onOpenRestockModal={(item) => setRestockItem(item)}
+                        />
+                    ) : (
+                    <>
                     <div className="relative group w-full h-[30vh] md:h-[40vh] bg-zinc-200 flex items-center justify-center">
                         <input type="file" ref={bannerInputRef} onChange={handleBannerUpload} className="hidden" accept="image/*" />
                         {merchStoreBanner ? (
@@ -1469,6 +1935,11 @@ const MerchStoreView: React.FC = () => {
                                             <span>Stock: <strong className={item.stock > 0 ? "text-zinc-800" : "text-red-600"}>{formatNumber(item.stock)}</strong></span>
                                             <span>Sold: <strong className="text-zinc-800">{formatNumber(item.unitsSold || 0)}</strong></span>
                                         </div>
+                                        {item.type !== 'Ringtone' && getTotalRetailerStock(item) > 0 && (
+                                            <p className="text-[11px] text-blue-700 font-semibold mt-0.5">
+                                                In Retailers: {formatNumber(getTotalRetailerStock(item))} units
+                                            </p>
+                                        )}
                                         {item.shipmentDate && (
                                             <div className="mt-1 text-[10px] text-zinc-600 bg-zinc-100 px-1.5 py-0.5 rounded border border-zinc-200 inline-block font-medium">
                                                 📦 Ships: {formatFullDateString(item.shipmentDate)} (W{item.shipmentDate.week})
@@ -1478,6 +1949,19 @@ const MerchStoreView: React.FC = () => {
 
                                     {/* Action Buttons: Always-visible dedicated action grid */}
                                     <div className="relative z-20 mt-2 px-2 pb-2.5 pt-1.5 border-t border-zinc-100 flex flex-col gap-1.5">
+                                        {item.type !== 'Ringtone' && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setShipModalState({ item });
+                                                }}
+                                                className="w-full py-1.5 px-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                                            >
+                                                <Truck className="w-3.5 h-3.5" />
+                                                <span>Send to Retailers</span>
+                                            </button>
+                                        )}
                                         <button
                                             type="button"
                                             onClick={(e) => {
@@ -1577,6 +2061,8 @@ const MerchStoreView: React.FC = () => {
                             ))}
                         </div>
                     </div>
+                    </>
+                    )}
                 </main>
                  <button onClick={() => dispatch({type: 'CHANGE_VIEW', payload: 'game'})} className="fixed bottom-4 left-4 bg-zinc-800 text-white p-3 rounded-full shadow-lg hover:bg-zinc-700 transition-colors z-30 cursor-pointer">
                      <ArrowLeftIcon className="w-6 h-6" />

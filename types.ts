@@ -582,6 +582,13 @@ export interface YouViewLink {
   url: string;
 }
 
+export interface RetailerAllocation {
+  stock: number;
+  demand?: number;
+  unitsSold?: number;
+  weeklySales?: number;
+}
+
 export interface MerchProduct {
   id: string;
   releaseId: string; // From an EP or Album or song
@@ -599,6 +606,7 @@ export interface MerchProduct {
   bonusSongIds?: string[];
   bonusSongTitles?: string[];
   shipmentDate?: GameDate;
+  retailers?: Record<string, RetailerAllocation>;
 }
 
 export interface GeniusOffer {
@@ -1953,6 +1961,17 @@ export interface XPost {
     targetAlbumId?: string;
     targetTitle?: string;
   };
+  communityNote?: XCommunityNote;
+}
+
+export interface XCommunityNote {
+  text: string;
+  sourceUrl?: string;
+  sourceLabel?: string;
+  rating?: "helpful" | "somewhat" | "not_helpful";
+  helpfulCount?: number;
+  notHelpfulCount?: number;
+  category?: "hater" | "shade" | "dionstats" | "rumor";
 }
 
 export interface XMessage {
@@ -2407,6 +2426,7 @@ export interface RedMicProState {
   hypeMode?: "locked" | "manual";
   appOrder?: string[];
   customApps?: Record<string, CustomAppOverride>;
+  customLabelNames?: Record<string, string>;
 }
 
 export interface OnlyFansPost {
@@ -2568,6 +2588,56 @@ export interface Manager {
   popularityBoost: number;
   autoGigsPerWeek: number;
   unlocksTier: number;
+}
+
+export interface AlbumEraActionLog {
+  id: string;
+  phase: "pre" | "release" | "post";
+  type:
+    | "blackout"
+    | "cryptic_tweet"
+    | "lead_single_tease"
+    | "lead_single_announce"
+    | "lead_single_release"
+    | "popup"
+    | "listening_party"
+    | "more_single"
+    | "final_single"
+    | "tour";
+  title: string;
+  detail?: string;
+  songId?: string;
+  songTitle?: string;
+  region?: string;
+  city?: string;
+  retailerId?: string;
+  retailerName?: string;
+  color?: string;
+  date: GameDate;
+}
+
+export interface AlbumEraPlan {
+  releaseId: string;
+  isManuallyStarted?: boolean;
+  blackoutActive?: boolean;
+  blackoutColor?: string;
+  leadSingleId?: string;
+  leadSingleTeased?: boolean;
+  leadSingleAnnounced?: boolean;
+  leadSingleReleased?: boolean;
+  releasedSingleIds?: string[];
+  finalSingleId?: string;
+  finalSingleReleased?: boolean;
+  tourLaunched?: boolean;
+  logs: AlbumEraActionLog[];
+}
+
+export interface SocialBlackoutBackup {
+  artistImage: string;
+  xAvatars: Record<string, string>;
+  igAvatars?: Record<string, string>;
+  color: string;
+  isActive: boolean;
 }
 
 export interface SecurityTeam {
@@ -3180,6 +3250,9 @@ export interface ArtistData {
     totalStreams: number;
     songStreams: Record<string, number>;
   }[];
+  // Album Era Management
+  albumEras?: Record<string, AlbumEraPlan>;
+  socialBlackoutBackup?: SocialBlackoutBackup | null;
   // Red Mic Pro
   redMicPro: RedMicProState;
   customContributorImages?: Record<string, string>;
@@ -3926,6 +3999,10 @@ export type GameAction =
       type: "RESTOCK_MERCH";
       payload: { id: string; amount: number; cost?: number };
     }
+  | {
+      type: "SEND_MERCH_TO_RETAILER";
+      payload: { merchId: string; retailerId: string; quantity: number };
+    }
   | { type: "UPDATE_MERCH_PRICE"; payload: { id: string; price: number } }
   | { type: "REMOVE_MERCH"; payload: { id: string } }
   | { type: "UPDATE_MERCH_BANNER"; payload: string }
@@ -4198,6 +4275,10 @@ export type GameAction =
   | { type: "UNPIN_X_POST"; payload: { postId: string } }
   | { type: "TOGGLE_HIGHLIGHT_X_POST"; payload: { postId: string } }
   | { type: "REPOST_X_POST"; payload: { postId: string } }
+  | {
+      type: "RATE_COMMUNITY_NOTE";
+      payload: { postId: string; rating: "helpful" | "somewhat" | "not_helpful" };
+    }
   | { type: "DELETE_X_POST"; payload: { postId: string } }
   | { type: "VIEW_X_PROFILE"; payload: string }
   | {
@@ -4345,6 +4426,56 @@ export type GameAction =
   | { type: "TOGGLE_OFFLINE_MODE" }
   | { type: "CHANGE_LOCATION"; payload: { location: "US" | "Canada" | "UK" | "Asia" | "Latin America" | "Africa" } }
   | { type: "PRO_SIGN_LABEL"; payload: { labelId: Label["id"] } }
+  | {
+      type: "PRO_CREATE_CUSTOM_LABEL";
+      payload: {
+        name: string;
+        logo?: string;
+        tier: "Indie" | "Mid" | "High";
+        promotionMultiplier?: number;
+        dealWithMajorId?: Label["id"];
+      };
+    }
+  | {
+      type: "PRO_RENAME_LABEL";
+      payload: { labelId: string; newName: string };
+    }
+  | {
+      type: "START_ALBUM_ERA";
+      payload: { releaseId: string };
+    }
+  | {
+      type: "ALBUM_ERA_BLACKOUT";
+      payload: { releaseId: string; color: string; postTweet?: boolean };
+    }
+  | {
+      type: "ALBUM_ERA_RESTORE_BLACKOUT";
+      payload: { releaseId?: string };
+    }
+  | {
+      type: "ALBUM_ERA_ACTION";
+      payload: {
+        releaseId: string;
+        phase: "pre" | "release" | "post";
+        actionType:
+          | "cryptic_tweet"
+          | "lead_single_tease"
+          | "lead_single_announce"
+          | "lead_single_release"
+          | "popup"
+          | "listening_party"
+          | "more_single"
+          | "final_single"
+          | "tour";
+        message?: string;
+        songId?: string;
+        popupKind?: "signing" | "meet_and_greet";
+        retailerId?: string;
+        region?: "US" | "Canada" | "UK" | "Latin America" | "Asia" | "Africa";
+        city?: string;
+        vibeLabel?: string;
+      };
+    }
   | { type: "GO_TO_GRAMMY_SUBMISSIONS"; payload: { emailId: string } }
   | {
       type: "SUBMIT_FOR_GRAMMYS";

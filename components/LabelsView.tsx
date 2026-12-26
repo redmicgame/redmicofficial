@@ -7,6 +7,7 @@ import type { Contract, Label, CustomLabel, LabelSubmission } from '../types';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ConfirmationModal from './ConfirmationModal';
 import { getEraConfiguration } from '../utils/eraUtils';
+import { getLabelDisplayName, withLabelDisplayName } from '../utils/labelUtils';
 
 import { ContractNegotiationModal } from './ContractNegotiationModal';
 import { DelayReleaseModal } from './DelayReleaseModal';
@@ -168,19 +169,28 @@ const SignedView: React.FC<{ contract: Contract }> = ({ contract }) => {
     if (contract.isCustom) {
         const customLabel = label as CustomLabel;
         const deal = LABELS.find(l => l.id === customLabel.dealWithMajorId);
+        const dealName = deal ? getLabelDisplayName(deal.id, deal.name, activeArtistData) : null;
         return (
             <div className="space-y-6">
                 <div className="bg-zinc-800 rounded-lg p-6 flex flex-col items-center">
-                    <img src={customLabel.logo} alt={customLabel.name} className="w-24 h-24 rounded-full object-cover mb-4" />
+                    {customLabel.logo ? (
+                        <img src={customLabel.logo} alt={customLabel.name} className="w-24 h-24 rounded-full object-cover mb-4" />
+                    ) : (
+                        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center mb-4 shadow-lg">
+                            <span className="text-white font-black text-2xl tracking-tight">
+                                {customLabel.name.split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'CL'}
+                            </span>
+                        </div>
+                    )}
                     <h3 className="text-2xl font-bold">{customLabel.name}</h3>
                     <p className="text-zinc-400 mt-1">You are signed to your own label.</p>
-                    {deal && (
-                        <p className="text-sm text-blue-300 mt-2">Distribution deal with {deal.name}</p>
+                    {dealName && (
+                        <p className="text-sm text-blue-300 mt-2">Distribution deal with {dealName}</p>
                     )}
                     <div className="w-full mt-6 text-center text-sm">
                         <p className="text-zinc-300">As the owner, you have full creative control. Submissions are auto-approved.</p>
-                        {deal ? (
-                             <p className="text-zinc-400 mt-2">Your releases must meet the quality standards of {deal.name}.</p>
+                        {dealName ? (
+                             <p className="text-zinc-400 mt-2">Your releases must meet the quality standards of {dealName}.</p>
                         ) : (
                             <p className="text-zinc-400 mt-2">You can seek a major label distribution deal to improve your promotional power.</p>
                         )}
@@ -196,7 +206,7 @@ const SignedView: React.FC<{ contract: Contract }> = ({ contract }) => {
         )
     }
 
-    const majorLabel = label as Label;
+    const majorLabel = withLabelDisplayName(label as Label, activeArtistData);
     const isPetty = majorLabel.contractType === 'petty';
 
     const weeksPassed = (date.year * 52 + date.week) - (contract.startDate.year * 52 + contract.startDate.week);
@@ -307,14 +317,18 @@ const SignedView: React.FC<{ contract: Contract }> = ({ contract }) => {
                                 year: pastContract.startDate.year + Math.floor((endWeekRaw - 1) / 52)
                             };
 
+                            const pastLabelDisplayName = pastContract.isCustom
+                                ? pastLabel.name
+                                : getLabelDisplayName(pastLabel.id, pastLabel.name, activeArtistData);
+
                             return (
                                 <div key={pastLabel.id} className="bg-zinc-800 p-3 rounded-lg">
                                     <div className="flex items-center gap-4">
                                         <div className="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 flex items-center justify-center shrink-0 shadow-sm max-w-[120px]">
-                                            <span className="text-zinc-900 font-black text-[11px] leading-tight text-center">{pastLabel.name}</span>
+                                            <span className="text-zinc-900 font-black text-[11px] leading-tight text-center">{pastLabelDisplayName}</span>
                                         </div>
                                         <div className="flex-grow">
-                                            <p className="font-bold">{pastLabel.name}</p>
+                                            <p className="font-bold">{pastLabelDisplayName}</p>
                                             <p className="text-sm text-zinc-400">Ended: W{endDate.week}, {endDate.year}</p>
                                         </div>
                                         {hasLabelChannel && (
@@ -358,18 +372,30 @@ const UnsignedView: React.FC = () => {
     const careerStreams = activeArtistData.songs.reduce((sum, song) => sum + song.streams, 0);
 
     const currentYear = gameState.date.year;
+    const allCustomLabels = Object.values(gameState.artistsData).flatMap(d => d.customLabels || []);
     const standardLabels = LABELS.filter(l => 
         l.contractType !== 'petty' && 
         !l.isDistributionOnly &&
         (!l.activeFromYear || currentYear >= l.activeFromYear) &&
         (!l.activeUntilYear || currentYear <= l.activeUntilYear)
-    );
+    ).map(l => withLabelDisplayName(l, activeArtistData));
     const pettyLabels = LABELS.filter(l => 
         l.contractType === 'petty' && 
         !l.isDistributionOnly &&
         (!l.activeFromYear || currentYear >= l.activeFromYear) &&
         (!l.activeUntilYear || currentYear <= l.activeUntilYear)
-    );
+    ).map(l => withLabelDisplayName(l, activeArtistData));
+
+    const handleSignCustomLabel = (customLabel: CustomLabel) => {
+        const newContract: Contract = {
+            labelId: customLabel.id,
+            isCustom: true,
+            artistId: activeArtist.id,
+            startDate: gameState.date,
+            albumsReleased: 0,
+        };
+        dispatch({ type: 'SIGN_CONTRACT', payload: { contract: newContract } });
+    };
 
     const handleSignWithCheck = (label: Label, isPetty: boolean = false) => {
         // 50% chance for small/petty labels to require a name change
@@ -540,6 +566,46 @@ const UnsignedView: React.FC = () => {
                         Create Your Own Label
                     </button>
                 </div>
+
+                {allCustomLabels.length > 0 && (
+                    <div>
+                        <h2 className="text-2xl font-bold mb-4">Your Custom Labels</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {allCustomLabels.map(cl => {
+                                const deal = LABELS.find(l => l.id === cl.dealWithMajorId);
+                                const dealName = deal ? getLabelDisplayName(deal.id, deal.name, activeArtistData) : null;
+                                return (
+                                    <div key={cl.id} className="bg-zinc-800 border border-rose-500/30 p-4 rounded-lg flex flex-col items-center text-center">
+                                        {cl.logo ? (
+                                            <img src={cl.logo} alt={cl.name} className="w-14 h-14 rounded-full object-cover mb-3 shadow-md" />
+                                        ) : (
+                                            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center mb-3 shadow-md">
+                                                <span className="text-white font-black text-base tracking-tight">
+                                                    {cl.name.split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'CL'}
+                                                </span>
+                                            </div>
+                                        )}
+                                        <h3 className="text-lg font-bold">{cl.name}</h3>
+                                        <p className="text-sm font-semibold text-rose-400">{cl.tier} Tier · Custom Label</p>
+                                        <div className="mt-3 text-xs text-zinc-400 space-y-1">
+                                            <p>Promotion: <span className="font-bold text-white">{cl.promotionMultiplier}x</span></p>
+                                            <p>Creative Control: <span className="font-bold text-emerald-400">100%</span></p>
+                                            {dealName && (
+                                                <p>Distribution: <span className="font-bold text-blue-300">{dealName}</span></p>
+                                            )}
+                                        </div>
+                                        <button
+                                            onClick={() => handleSignCustomLabel(cl)}
+                                            className="mt-4 w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-lg transition-colors text-sm"
+                                        >
+                                            Sign to Label
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
 
                 <div>
                     <h2 className="text-2xl font-bold mb-4">Boutique Labels</h2>

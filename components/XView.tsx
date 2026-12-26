@@ -34,6 +34,144 @@ import { getSmartCommentTemplates } from "../utils/smartXFanContent";
 import PopBaseAlbumCard from "./PopBaseAlbumCard";
 import { DionStatsCard } from "./DionStatsCard";
 
+const CommunityNoteCard: React.FC<{
+  postId: string;
+  note: NonNullable<XPost["communityNote"]>;
+  onRate: (rating: "helpful" | "somewhat" | "not_helpful") => void;
+}> = ({ note, onRate }) => {
+  const [isRatingOpen, setIsRatingOpen] = useState(false);
+  const [showLearnMore, setShowLearnMore] = useState(false);
+
+  const ratingLabel =
+    note.rating === "helpful"
+      ? "Helpful"
+      : note.rating === "somewhat"
+      ? "Somewhat"
+      : note.rating === "not_helpful"
+      ? "Not helpful"
+      : null;
+
+  return (
+    <div
+      className="mt-2.5"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="rounded-2xl border border-zinc-800 bg-[#070707] overflow-hidden shadow-sm">
+        {/* Header */}
+        <div className="flex items-start gap-2.5 px-3.5 py-2.5 bg-zinc-900/65 border-b border-zinc-800/80">
+          <UserGroupIcon className="w-4 h-4 text-[#f91880] shrink-0 mt-0.5" />
+          <p className="text-[13.5px] font-bold text-white leading-tight">
+            Readers added context they thought people might want to know
+          </p>
+        </div>
+
+        {/* Body */}
+        <div className="px-3.5 py-3 space-y-2">
+          <p className="text-[14px] text-zinc-100 leading-snug whitespace-pre-wrap">
+            {note.text}
+          </p>
+          {note.sourceUrl && (
+            <p className="text-[13.5px] text-[#f91880] font-medium truncate">
+              {note.sourceLabel || note.sourceUrl}
+            </p>
+          )}
+        </div>
+
+        {/* Rating Bar */}
+        <div className="px-3.5 py-2.5 border-t border-zinc-800/90 flex flex-wrap items-center justify-between gap-2">
+          {!isRatingOpen ? (
+            <>
+              <span className="text-[13px] text-zinc-400 font-medium">
+                {ratingLabel
+                  ? `You rated this note: ${ratingLabel}`
+                  : "Do you find this helpful?"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsRatingOpen(true)}
+                className="px-3.5 py-1 rounded-full border border-zinc-600 text-[12.5px] font-bold text-white hover:bg-zinc-900 transition-colors cursor-pointer"
+              >
+                {ratingLabel ? "Change" : "Rate it"}
+              </button>
+            </>
+          ) : (
+            <div className="w-full flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRate("helpful");
+                    setIsRatingOpen(false);
+                  }}
+                  className={`px-3 py-1 rounded-full text-[12px] font-bold border transition-colors cursor-pointer ${
+                    note.rating === "helpful"
+                      ? "bg-[#f91880] border-[#f91880] text-white"
+                      : "border-zinc-700 text-zinc-200 hover:bg-zinc-800"
+                  }`}
+                >
+                  Helpful
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRate("somewhat");
+                    setIsRatingOpen(false);
+                  }}
+                  className={`px-3 py-1 rounded-full text-[12px] font-bold border transition-colors cursor-pointer ${
+                    note.rating === "somewhat"
+                      ? "bg-zinc-200 border-zinc-200 text-black"
+                      : "border-zinc-700 text-zinc-200 hover:bg-zinc-800"
+                  }`}
+                >
+                  Somewhat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRate("not_helpful");
+                    setIsRatingOpen(false);
+                  }}
+                  className={`px-3 py-1 rounded-full text-[12px] font-bold border transition-colors cursor-pointer ${
+                    note.rating === "not_helpful"
+                      ? "bg-red-600 border-red-600 text-white"
+                      : "border-zinc-700 text-zinc-200 hover:bg-zinc-800"
+                  }`}
+                >
+                  Not helpful
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsRatingOpen(false)}
+                className="text-[12px] text-zinc-500 hover:text-zinc-300 font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Caption underneath card matching IMG_3342 */}
+      <p className="mt-1.5 px-0.5 text-[11.5px] leading-snug text-zinc-500">
+        Context is written by people who use Y, and appears when rated helpful by others.{" "}
+        <button
+          type="button"
+          onClick={() => setShowLearnMore((prev) => !prev)}
+          className="text-[#f91880] hover:underline font-medium cursor-pointer"
+        >
+          Find out more.
+        </button>
+      </p>
+      {showLearnMore && (
+        <p className="mt-1 px-0.5 text-[11px] leading-snug text-zinc-400">
+          Community Notes help fact-check misleading claims, shade, and chart errors using verified data.
+        </p>
+      )}
+    </div>
+  );
+};
+
 // Sub-component for the Year End Chart visualization
 const resolveUser = (id: string, xUsersList: XUser[] = [], gameState?: any, activeArtist?: any): XUser => {
   if (!id) {
@@ -1537,6 +1675,21 @@ export const Post: React.FC<{
             </div>
           );
         })()}
+        {(post.communityNote || post.originalPost?.communityNote) && (
+          <CommunityNoteCard
+            postId={post.communityNote ? post.id : post.originalPost!.id}
+            note={(post.communityNote || post.originalPost!.communityNote)!}
+            onRate={(rating) =>
+              dispatch({
+                type: "RATE_COMMUNITY_NOTE",
+                payload: {
+                  postId: post.communityNote ? post.id : post.originalPost!.id,
+                  rating,
+                },
+              })
+            }
+          />
+        )}
         <div className="flex justify-between items-center mt-3 text-zinc-500 max-w-sm">
           <div className="flex items-center gap-1 group">
             <button

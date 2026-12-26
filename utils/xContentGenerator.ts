@@ -15,6 +15,11 @@ import { formatNumber } from "../context/GameContext";
 import { LABELS, NPC_ARTIST_NAMES, NPC_ARTIST_IMAGES, getArtistImage, getArtistColorAvatar, NPC_ERAS, getNpcDisplayName } from "../constants";
 import { ARTIST_GIFS } from "../data/artistGifs";
 import { generateSmartFanPosts, getSmartCommentTemplates } from "./smartXFanContent";
+import {
+  buildHaterLiePost,
+  buildHaterReplyContextNote,
+  buildNpcShadeCommunityNote,
+} from "./communityNotesUtils";
 
 export function calculateKalshiOdds<T extends { name: string; artistName?: string; score: number }>(
   nominees: T[],
@@ -540,15 +545,23 @@ export const generateWeeklyXContent = (
     const totalRemoved = songs.reduce((sum, song) => sum + (song.removedStreams || 0), 0);
     
     if (totalRemoved > 10000000) {
+      const fraudContent = `${artistName} is now the most fraudulent artist in history with over 10 MILLION streams removed from their discography`;
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: "popbase",
-        content: `${artistName} is now the most fraudulent artist in history with over 10 MILLION streams removed from their discography`,
+        content: fraudContent,
         image: artistImages.length > 0 ? pickRandom(artistImages) : undefined,
         likes: Math.floor(Math.random() * 50000) + 20000,
         retweets: Math.floor(Math.random() * 10000) + 5000,
         views: Math.floor(Math.random() * 500000) + 100000,
         date,
+        communityNote: buildHaterReplyContextNote({
+          content: fraudContent,
+          artistName,
+          artistUsername: artistData.xUsers.find((u) => u.isPlayer)?.username,
+          topSong,
+          monthlyListeners: artistData.monthlyListeners,
+        }) || undefined,
       });
     } else {
       newPosts.push({
@@ -1225,6 +1238,18 @@ export const generateWeeklyXContent = (
         postImage = pickRandom(ARTIST_GIFS[randomArtist]);
       }
 
+      const npcCommunityNote =
+        isDiss && Math.random() < 0.45
+          ? buildNpcShadeCommunityNote({
+              npcName: randomArtist,
+              npcUsername,
+              artistName,
+              artistUsername: artistData.xUsers.find((u) => u.isPlayer)?.username,
+              topSong,
+              shadeContent: content,
+            })
+          : undefined;
+
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: npcUser.id,
@@ -1234,6 +1259,7 @@ export const generateWeeklyXContent = (
         retweets: Math.floor(Math.random() * 20000) + 5000,
         views: Math.floor(Math.random() * 2000000) + 500000,
         date,
+        communityNote: npcCommunityNote,
       });
     }
   }
@@ -1612,10 +1638,22 @@ export const generateWeeklyXContent = (
       const baseRetweets = Math.floor(Math.random() * 50);
       const baseViews = Math.floor(Math.random() * 8000);
 
+      const chosenHaterContent = pickRandom(haterTemplates);
+      const haterCommunityNote =
+        Math.random() < 0.4
+          ? buildHaterReplyContextNote({
+              content: chosenHaterContent,
+              artistName,
+              artistUsername: artistData.xUsers.find((u) => u.isPlayer)?.username,
+              topSong,
+              monthlyListeners: artistData.monthlyListeners,
+            }) || undefined
+          : undefined;
+
       newPosts.push({
         id: crypto.randomUUID(),
         authorId: haterUser.id,
-        content: pickRandom(haterTemplates),
+        content: chosenHaterContent,
         image,
         quoteOf: quoteTarget,
         likes:
@@ -1631,8 +1669,53 @@ export const generateWeeklyXContent = (
             ? Math.floor(Math.random() * 65000000) + 10000000
             : baseViews,
         date,
+        communityNote: haterCommunityNote,
       });
     }
+  }
+
+  // Occasional viral hater/rumor lie tweet that gets Community Noted on Y
+  if (topSong && Math.random() < 0.45) {
+    const lieUsername = generateHaterUsername();
+    const lieUserId = `hater_${lieUsername}_${crypto.randomUUID()}`;
+    const allNPCAvatars = gameState.npcs.map((n) => n.coverArt).filter(Boolean);
+    const lieAvatar =
+      allNPCAvatars.length > 0
+        ? pickRandom(allNPCAvatars)
+        : "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIgZmlsbD0iIzM3NDE1MSIvPjwvc3ZnPg==";
+
+    newUsers.push({
+      id: lieUserId,
+      name: lieUsername,
+      username: lieUsername,
+      avatar: lieAvatar,
+      isVerified: Math.random() < 0.25,
+      followersCount: Math.floor(Math.random() * 18000) + 400,
+      followingCount: Math.floor(Math.random() * 350) + 40,
+      bio: "music commentary & hot takes",
+    });
+
+    const totalStreams = songs.reduce((sum, s) => sum + (s.streams || 0), 0);
+    const playerUser = artistData.xUsers.find((u) => u.isPlayer);
+    const liePost = buildHaterLiePost({
+      artistName,
+      artistUsername: playerUser?.username,
+      topSong,
+      totalStreams,
+      monthlyListeners: artistData.monthlyListeners,
+      hasTour: Boolean(tours && tours.length > 0),
+    });
+
+    newPosts.push({
+      id: crypto.randomUUID(),
+      authorId: lieUserId,
+      content: liePost.content,
+      communityNote: liePost.communityNote,
+      likes: Math.floor(Math.random() * 24000) + 2500,
+      retweets: Math.floor(Math.random() * 6500) + 800,
+      views: Math.floor(Math.random() * 1400000) + 180000,
+      date,
+    });
   }
 
   const newComments: { postId: string; comment: XComment }[] = [];

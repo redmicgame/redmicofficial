@@ -7,6 +7,7 @@ import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import StarIcon from './icons/StarIcon';
 import { CustomAwardShowBuilder } from './CustomAwardShowBuilder';
 import { ALL_DEFAULT_APPS, getAppCustomLogo, getAppDisplayName } from '../constants/apps';
+import { getLabelDisplayName, hasCustomLabelName } from '../utils/labelUtils';
 import { exportNpcPack, parseAndVaultNpcPack } from '../utils/npcOverrides';
 import { NpcStudioBankEditor } from './NpcStudioBankEditor';
 import { fetchRealArtistReleases } from '../utils/spotifyClient';
@@ -19,6 +20,251 @@ import {
     FEATURES,
     featureEnabled,
 } from '../utils/redmicPlus';
+
+const ProLabelStudioCard: React.FC = () => {
+    const { gameState, dispatch, activeArtistData } = useGame();
+    const [newLabelName, setNewLabelName] = useState('');
+    const [newLabelTier, setNewLabelTier] = useState<'Indie' | 'Mid' | 'High'>('Mid');
+    const [newLabelPromo, setNewLabelPromo] = useState<string>('1.4');
+    const [newLabelDealId, setNewLabelDealId] = useState<string>('');
+    const [newLabelLogo, setNewLabelLogo] = useState<string>('');
+    const [createMsg, setCreateMsg] = useState<string>('');
+    const [renameDrafts, setRenameDrafts] = useState<Record<string, string>>({});
+    const [savedLabelId, setSavedLabelId] = useState<string | null>(null);
+    const [showRenameList, setShowRenameList] = useState(false);
+
+    if (!activeArtistData) return null;
+
+    const allCustomLabels = Object.values(gameState.artistsData).flatMap(d => d.customLabels || []);
+
+    const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const url = await storeUploadedImageInVault(file, { maxWidth: 512, maxHeight: 512 });
+        setNewLabelLogo(url);
+    };
+
+    const handleCreateLabel = () => {
+        const trimmed = newLabelName.trim();
+        if (!trimmed) return;
+        const parsedPromo = parseFloat(newLabelPromo);
+        dispatch({
+            type: 'PRO_CREATE_CUSTOM_LABEL',
+            payload: {
+                name: trimmed,
+                logo: newLabelLogo || undefined,
+                tier: newLabelTier,
+                promotionMultiplier: Number.isFinite(parsedPromo) ? parsedPromo : undefined,
+                dealWithMajorId: newLabelDealId || undefined,
+            },
+        });
+        setCreateMsg(`Created "${trimmed}". You can sign to it anytime in Labels or Sign With Any Label above.`);
+        setNewLabelName('');
+        setNewLabelLogo('');
+        setNewLabelDealId('');
+    };
+
+    const handleSaveRename = (labelId: string, fallbackName: string) => {
+        const draft = renameDrafts[labelId];
+        if (draft === undefined) return;
+        const trimmed = draft.trim();
+        dispatch({
+            type: 'PRO_RENAME_LABEL',
+            payload: { labelId, newName: trimmed === fallbackName ? '' : trimmed },
+        });
+        setSavedLabelId(labelId);
+        setTimeout(() => setSavedLabelId(prev => (prev === labelId ? null : prev)), 1800);
+    };
+
+    const handleResetRename = (labelId: string) => {
+        dispatch({
+            type: 'PRO_RENAME_LABEL',
+            payload: { labelId, newName: '' },
+        });
+        setRenameDrafts(prev => {
+            const next = { ...prev };
+            delete next[labelId];
+            return next;
+        });
+        setSavedLabelId(labelId);
+        setTimeout(() => setSavedLabelId(prev => (prev === labelId ? null : prev)), 1800);
+    };
+
+    return (
+        <div className="rm-bubble-card p-5 space-y-5">
+            <div>
+                <h2 className="text-lg font-black text-white">Create &amp; Rename Labels</h2>
+                <p className="text-xs sm:text-sm font-semibold text-rose-100/70 mt-0.5">
+                    Create your own label for free to sign to later, or rename any existing label.
+                </p>
+            </div>
+
+            {/* Create Custom Label */}
+            <div className="rm-bubble-subcard p-4 space-y-3">
+                <h3 className="text-sm font-black text-white">Create Custom Label</h3>
+                {createMsg && (
+                    <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-xs font-bold">
+                        {createMsg}
+                    </div>
+                )}
+                <div className="flex items-center gap-3">
+                    <label className="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center overflow-hidden cursor-pointer shrink-0 hover:bg-white/15 transition-colors">
+                        {newLabelLogo ? (
+                            <img src={newLabelLogo} alt="Label Logo" className="w-full h-full object-cover" />
+                        ) : (
+                            <span className="text-[10px] font-black text-rose-100/80 text-center px-1 leading-tight">Logo<br />(Opt.)</span>
+                        )}
+                        <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+                    </label>
+                    <input
+                        type="text"
+                        value={newLabelName}
+                        onChange={e => { setNewLabelName(e.target.value); setCreateMsg(''); }}
+                        placeholder="Label name (e.g. Velvet Sound Records)"
+                        maxLength={40}
+                        className="flex-1 px-3 py-2.5 rounded-xl bg-black/30 border border-white/15 text-white placeholder-rose-100/40 text-sm font-bold focus:outline-none focus:border-rose-400"
+                    />
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                    <div>
+                        <label className="text-[10px] font-bold uppercase text-rose-100/60 block mb-1">Tier</label>
+                        <select
+                            value={newLabelTier}
+                            onChange={e => {
+                                const t = e.target.value as 'Indie' | 'Mid' | 'High';
+                                setNewLabelTier(t);
+                                setNewLabelPromo(t === 'High' ? '1.8' : t === 'Mid' ? '1.4' : '1.1');
+                            }}
+                            className="w-full px-2.5 py-2 rounded-xl bg-black/30 border border-white/15 text-white text-xs font-bold focus:outline-none focus:border-rose-400"
+                        >
+                            <option value="Indie">Indie</option>
+                            <option value="Mid">Mid</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label className="text-[10px] font-bold uppercase text-rose-100/60 block mb-1">Promo Mult.</label>
+                        <input
+                            type="number"
+                            step="0.05"
+                            min="0.5"
+                            max="3"
+                            value={newLabelPromo}
+                            onChange={e => setNewLabelPromo(e.target.value)}
+                            className="w-full px-2.5 py-2 rounded-xl bg-black/30 border border-white/15 text-white text-xs font-bold focus:outline-none focus:border-rose-400"
+                        />
+                    </div>
+                    <div>
+                        <label className="text-[10px] font-bold uppercase text-rose-100/60 block mb-1">Major Deal</label>
+                        <select
+                            value={newLabelDealId}
+                            onChange={e => setNewLabelDealId(e.target.value)}
+                            className="w-full px-2.5 py-2 rounded-xl bg-black/30 border border-white/15 text-white text-xs font-bold focus:outline-none focus:border-rose-400"
+                        >
+                            <option value="">Independent</option>
+                            {LABELS.filter(l => l.tier === 'Top' || l.tier === 'Mid-high').map(l => (
+                                <option key={l.id} value={l.id}>
+                                    {getLabelDisplayName(l.id, l.name, activeArtistData)}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    onClick={handleCreateLabel}
+                    disabled={!newLabelName.trim()}
+                    className="rm-bubble-btn-primary w-full py-2.5 px-4 text-sm font-black text-white disabled:opacity-40 cursor-pointer"
+                >
+                    Create Label (Free — Sign Later)
+                </button>
+            </div>
+
+            {/* Rename Labels */}
+            <div className="space-y-2.5">
+                <button
+                    type="button"
+                    onClick={() => setShowRenameList(v => !v)}
+                    className="w-full rm-bubble-subcard px-4 py-3 flex items-center justify-between text-left hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                    <div>
+                        <p className="text-sm font-black text-white">Rename Existing Labels</p>
+                        <p className="text-[11px] font-semibold text-rose-100/65">
+                            {allCustomLabels.length + LABELS.length} labels available to rename
+                        </p>
+                    </div>
+                    <span className="text-xs font-black text-rose-200">{showRenameList ? 'Hide ▲' : 'Open ▼'}</span>
+                </button>
+
+                {showRenameList && (
+                    <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+                        {allCustomLabels.map(cl => {
+                            const draft = renameDrafts[cl.id] ?? cl.name;
+                            return (
+                                <div key={cl.id} className="rm-bubble-subcard p-2.5 flex items-center gap-2">
+                                    <span className="text-[10px] font-black uppercase text-amber-300 w-12 shrink-0">Custom</span>
+                                    <input
+                                        type="text"
+                                        value={draft}
+                                        maxLength={40}
+                                        onChange={e => setRenameDrafts(prev => ({ ...prev, [cl.id]: e.target.value }))}
+                                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-black/30 border border-white/15 text-white text-xs font-bold focus:outline-none focus:border-rose-400"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => handleSaveRename(cl.id, cl.name)}
+                                        className="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-black shrink-0 cursor-pointer"
+                                    >
+                                        {savedLabelId === cl.id ? 'Saved' : 'Save'}
+                                    </button>
+                                </div>
+                            );
+                        })}
+                        {LABELS.map(label => {
+                            const currentDisplay = getLabelDisplayName(label.id, label.name, activeArtistData);
+                            const isRenamed = hasCustomLabelName(label.id, activeArtistData);
+                            const draft = renameDrafts[label.id] ?? currentDisplay;
+                            return (
+                                <div key={label.id} className="rm-bubble-subcard p-2.5 flex items-center gap-2">
+                                    <div className="flex-1 min-w-0 flex flex-col gap-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-[10px] font-bold text-rose-100/55 truncate">
+                                                Default: {label.name}
+                                            </span>
+                                            {isRenamed && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleResetRename(label.id)}
+                                                    className="text-[10px] font-bold text-amber-300 hover:text-amber-200 shrink-0 cursor-pointer"
+                                                >
+                                                    Reset
+                                                </button>
+                                            )}
+                                        </div>
+                                        <input
+                                            type="text"
+                                            value={draft}
+                                            maxLength={40}
+                                            onChange={e => setRenameDrafts(prev => ({ ...prev, [label.id]: e.target.value }))}
+                                            className="w-full px-2.5 py-1.5 rounded-lg bg-black/30 border border-white/15 text-white text-xs font-bold focus:outline-none focus:border-rose-400"
+                                        />
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleSaveRename(label.id, label.name)}
+                                        className="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-black shrink-0 self-end cursor-pointer"
+                                    >
+                                        {savedLabelId === label.id ? 'Saved' : 'Save'}
+                                    </button>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
 
 const PlusSectionGate: React.FC<{
     allowed: boolean;
@@ -2084,28 +2330,55 @@ const RedMicProDashboardView: React.FC = () => {
                 <PlusSectionGate
                     allowed={hasPlusAccess}
                     title="Sign With Any Label"
-                    description="Instantly sign a 3-year, 3-album deal with any label, regardless of requirements."
+                    description="Instantly sign a 3-year, 3-album deal with any label — including your own custom labels — regardless of requirements."
                     onUpgrade={openPaywall}
                 >
                     <div className="rm-bubble-card p-5 space-y-3">
                         <h2 className="text-lg font-black text-white">Sign With Any Label</h2>
                         <p className="text-sm font-semibold text-rose-100/70">Instantly sign a 3-year, 3-album deal with any label, regardless of requirements.</p>
                         <div className="grid grid-cols-2 gap-3 pt-1">
-                            {LABELS.map(label => (
+                            {Object.values(gameState.artistsData).flatMap(d => d.customLabels || []).map(cl => (
                                 <button
-                                    key={label.id}
-                                    onClick={() => dispatch({ type: 'PRO_SIGN_LABEL', payload: { labelId: label.id } })}
-                                    className="rm-bubble-subcard p-3 hover:bg-white/10 disabled:opacity-50 flex flex-col items-center justify-center text-center transition-all active:scale-95 min-h-[44px]"
-                                    disabled={contract?.labelId === label.id && !contract.isCustom}
+                                    key={cl.id}
+                                    onClick={() => dispatch({ type: 'PRO_SIGN_LABEL', payload: { labelId: cl.id } })}
+                                    className="rm-bubble-subcard p-3 hover:bg-white/10 disabled:opacity-50 flex flex-col items-center justify-center text-center transition-all active:scale-95 min-h-[44px] border border-rose-400/35"
+                                    disabled={contract?.labelId === cl.id && !!contract.isCustom}
                                 >
-                                    <div className="w-full py-2 px-2.5 rounded-2xl bg-white flex items-center justify-center mb-1.5 shadow-sm">
-                                        <span className="text-zinc-900 font-black text-xs leading-tight text-center">{label.name}</span>
+                                    <div className="w-full py-2 px-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 flex items-center justify-center mb-1.5 shadow-sm">
+                                        <span className="text-white font-black text-xs leading-tight text-center">{cl.name}</span>
                                     </div>
-                                    <p className="font-extrabold text-xs text-rose-100">{label.name}</p>
+                                    <p className="font-extrabold text-xs text-rose-100">{cl.name}</p>
+                                    <span className="text-[10px] font-bold text-amber-300 mt-0.5">Custom Label</span>
                                 </button>
                             ))}
+                            {LABELS.map(label => {
+                                const displayName = getLabelDisplayName(label.id, label.name, activeArtistData);
+                                return (
+                                    <button
+                                        key={label.id}
+                                        onClick={() => dispatch({ type: 'PRO_SIGN_LABEL', payload: { labelId: label.id } })}
+                                        className="rm-bubble-subcard p-3 hover:bg-white/10 disabled:opacity-50 flex flex-col items-center justify-center text-center transition-all active:scale-95 min-h-[44px]"
+                                        disabled={contract?.labelId === label.id && !contract.isCustom}
+                                    >
+                                        <div className="w-full py-2 px-2.5 rounded-2xl bg-white flex items-center justify-center mb-1.5 shadow-sm">
+                                            <span className="text-zinc-900 font-black text-xs leading-tight text-center">{displayName}</span>
+                                        </div>
+                                        <p className="font-extrabold text-xs text-rose-100">{displayName}</p>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
+                </PlusSectionGate>
+
+                {/* Create Custom Label & Rename Labels (Plus) */}
+                <PlusSectionGate
+                    allowed={hasPlusAccess}
+                    title="Create & Rename Labels"
+                    description="Create your own free custom label that you can sign to anytime, and rename any built-in or custom record label."
+                    onUpgrade={openPaywall}
+                >
+                    <ProLabelStudioCard />
                 </PlusSectionGate>
 
                 {/* Choose Feature Requests (Plus) */}

@@ -14,6 +14,9 @@ import {
 } from "../db/db";
 import { useFirebase } from "./FirebaseContext";
 import { canUseLite, canUsePlus } from "../utils/redmicPlus";
+import { MERCH_RETAILERS, computeRetailerWeeklyDemand, getMerchRetailerById, isShippableToRetailer } from "../utils/merchRetailers";
+import { getLabelDisplayName } from "../utils/labelUtils";
+import { buildSolidColorAvatarDataUrl } from "../utils/albumEra";
 import { ageUpArtistForStep, ageUpGroupForStep, applyBirthdayPopBaseTweets, computeAgeOnGameDate, getMediaUrl, getMediaYear } from "../utils/artistAgeUtils";
 import {
   fastClone,
@@ -136,6 +139,9 @@ import type {
   FestivalEventId,
   FestivalParticipation,
   TicBoostCampaign,
+  AlbumEraActionLog,
+  AlbumEraPlan,
+  SocialBlackoutBackup,
 } from "../types";
 import {
   TV_SHOW_DEFINITIONS,
@@ -158,6 +164,7 @@ import {
   buildDionBeefAllTimePost,
   processDionStatsWeeklyPosts,
 } from "../utils/dionStatsUtils";
+import { maybeAttachDionStatsCommunityNote } from "../utils/communityNotesUtils";
 import { calculateEstimatedDemand, BUSINESS_CATEGORIES } from "../utils/businessSimulation";
 import {
   buildPopBaseAcquisitionPost,
@@ -8265,19 +8272,26 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
             const tocticEraAvailable = getEraConfiguration(newDate.year).tiktokAvailable;
 
             if (tocticEraAvailable) {
+              const songAgeWeeks = releaseDate
+                ? Math.max(0, (newDate.year - releaseDate.year) * 52 + (newDate.week - releaseDate.week))
+                : 12;
               if (isTocticViralTrait) {
-                const ageFactor = releaseDate
-                  ? Math.max(0.25, 1.4 - Math.max(0, (newDate.year - releaseDate.year) * 52 + (newDate.week - releaseDate.week)) * 0.04)
-                  : 1.0;
+                const ageFactor = Math.max(0.25, 1.4 - songAgeWeeks * 0.04);
                 organicTocticPostGain = Math.max(
-                  120,
-                  Math.floor((900 + Math.random() * 2600) * ageFactor),
+                  180,
+                  Math.floor((950 + Math.random() * 2650) * ageFactor),
                 );
                 nextTocticViralScore = Math.min(100, Math.max(nextTocticViralScore, Math.round(52 + Math.random() * 28 * ageFactor)));
               } else if (existingViralScore > 18) {
-                organicTocticPostGain = Math.floor((existingViralScore * 14 + Math.random() * 180));
+                organicTocticPostGain = Math.floor(existingViralScore * 14 + Math.random() * 180);
                 nextTocticViralScore = Math.max(0, existingViralScore - 5);
               } else {
+                // Regular songs still earn modest organic TocTic posts (much less than TocTic Hits or TicBoosted tracks)
+                const freshness = songAgeWeeks <= 6 ? 1.4 : songAgeWeeks <= 20 ? 1.0 : 0.45;
+                const popNorm = Math.max(0.25, (artistData.popularity || 15) / 60);
+                const qualityNorm = Math.max(0.4, (song.quality || 55) / 80);
+                const baseRegularGain = (12 + Math.random() * 48) * freshness * popNorm * qualityNorm;
+                organicTocticPostGain = Math.max(3, Math.min(220, Math.floor(baseRegularGain)));
                 nextTocticViralScore = Math.max(0, existingViralScore - 3);
               }
             }
@@ -9404,22 +9418,60 @@ The big day is here! You're ready to welcome your new baby into the world. It's 
             // Cap sales only to available stock (no artificial number limits)
             const actualSales = Math.min(Math.max(0, weeklySales), item.stock);
 
+            // Simulate weekly demand and sell-through at each physical retailer
+            let retailerSalesTotal = 0;
+            const nextRetailers: Record<string, { stock: number; demand?: number; unitsSold?: number; weeklySales?: number }> = {
+              ...(item.retailers || {}),
+            };
+            if (item.type !== "Ringtone") {
+              const isLiteBoostActive = canUseLite(artistData);
+              for (const retailer of MERCH_RETAILERS) {
+                const prevAlloc = nextRetailers[retailer.id] || { stock: 0, demand: 0, unitsSold: 0, weeklySales: 0 };
+                const elig = isShippableToRetailer(item, retailer);
+                if (!elig.eligible) {
+                  nextRetailers[retailer.id] = {
+                    ...prevAlloc,
+                    demand: 0,
+                    weeklySales: 0,
+                  };
+                  continue;
+                }
+                const estDemand = computeRetailerWeeklyDemand(item, retailer, artistData, {
+                  albumAgeWeeks,
+                  isLiteBoostActive,
+                });
+                const noisyDemand = Math.max(0, Math.floor(estDemand * (0.85 + Math.random() * 0.3)));
+                const retStock = Math.max(0, prevAlloc.stock || 0);
+                const retSold = Math.min(retStock, noisyDemand);
+                retailerSalesTotal += retSold;
+                nextRetailers[retailer.id] = {
+                  stock: retStock - retSold,
+                  demand: estDemand,
+                  unitsSold: (prevAlloc.unitsSold || 0) + retSold,
+                  weeklySales: retSold,
+                };
+              }
+            }
+
+            const combinedSales = actualSales + retailerSalesTotal;
+
             if (item.isPreorder) {
               const sub = artistData.labelSubmissions.find(
                 (s) => s.release.id === item.releaseId,
               );
               if (sub) {
-                sub.preorderSales = (sub.preorderSales || 0) + actualSales;
+                sub.preorderSales = (sub.preorderSales || 0) + combinedSales;
               }
             }
 
-            merchIncome += actualSales * item.price;
+            merchIncome += combinedSales * item.price;
 
             return {
               ...item,
               stock: item.stock - actualSales,
-              unitsSold: (item.unitsSold || 0) + actualSales,
-              _actualWeeklySales: actualSales,
+              unitsSold: (item.unitsSold || 0) + combinedSales,
+              _actualWeeklySales: combinedSales,
+              retailers: item.type !== "Ringtone" ? nextRetailers : item.retailers,
             };
           });
         }
@@ -17666,8 +17718,13 @@ It is now available on your Greenify profile.
           newSpotifyUsNo1Genre,
         });
         if (dionPosts.length > 0) {
+          const notedDionPosts = maybeAttachDionStatsCommunityNote({
+            posts: dionPosts,
+            artistName: aProfile.name,
+            artistData: aData,
+          });
           aData.xUsers = ensureDionStatsUser(aData.xUsers || []);
-          aData.xPosts.unshift(...dionPosts);
+          aData.xPosts.unshift(...notedDionPosts);
         }
       }
 
@@ -23737,6 +23794,53 @@ The Tonight Show Team`;
         },
       };
     }
+    case "SEND_MERCH_TO_RETAILER": {
+      if (!state.activeArtistId) return state;
+      const { merchId, retailerId, quantity } = action.payload;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData || !Number.isFinite(quantity) || quantity <= 0) return state;
+      const retailer = getMerchRetailerById(retailerId);
+      if (!retailer) return state;
+
+      const updatedMerch = activeData.merch.map((m) => {
+        if (m.id !== merchId) return m;
+        const elig = isShippableToRetailer(m, retailer);
+        if (!elig.eligible) return m;
+        const shipQty = Math.min(Math.floor(quantity), Math.max(0, m.stock));
+        if (shipQty <= 0) return m;
+        const prevRetailers = m.retailers || {};
+        const prevAlloc = prevRetailers[retailerId] || {
+          stock: 0,
+          demand: computeRetailerWeeklyDemand(m, retailer, activeData, {
+            isLiteBoostActive: canUseLite(activeData),
+          }),
+          unitsSold: 0,
+          weeklySales: 0,
+        };
+        return {
+          ...m,
+          stock: m.stock - shipQty,
+          retailers: {
+            ...prevRetailers,
+            [retailerId]: {
+              ...prevAlloc,
+              stock: (prevAlloc.stock || 0) + shipQty,
+            },
+          },
+        };
+      });
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            merch: updatedMerch,
+          },
+        },
+      };
+    }
     case "UPDATE_MERCH_PRICE": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
@@ -28119,6 +28223,58 @@ We saw your recent endorsement and would love for you to perform at our upcoming
         },
       };
     }
+    case "RATE_COMMUNITY_NOTE": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      const { postId, rating } = action.payload;
+
+      const updateNote = (note?: XPost["communityNote"]) => {
+        if (!note) return note;
+        const prev = note.rating;
+        let helpfulCount = note.helpfulCount ?? 250;
+        let notHelpfulCount = note.notHelpfulCount ?? 24;
+
+        if (prev === "helpful") helpfulCount = Math.max(0, helpfulCount - 1);
+        if (prev === "not_helpful") notHelpfulCount = Math.max(0, notHelpfulCount - 1);
+
+        if (rating === "helpful") helpfulCount += 1;
+        if (rating === "not_helpful") notHelpfulCount += 1;
+
+        return {
+          ...note,
+          rating,
+          helpfulCount,
+          notHelpfulCount,
+        };
+      };
+
+      const updatedPosts = (activeData.xPosts || []).map((p) => {
+        if (p.id === postId && p.communityNote) {
+          return { ...p, communityNote: updateNote(p.communityNote) };
+        }
+        if (p.originalPost && p.originalPost.id === postId && p.originalPost.communityNote) {
+          return {
+            ...p,
+            originalPost: {
+              ...p.originalPost,
+              communityNote: updateNote(p.originalPost.communityNote),
+            },
+          };
+        }
+        return p;
+      });
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            xPosts: updatedPosts,
+          },
+        },
+      };
+    }
     case "DELETE_X_POST": {
       if (!state.activeArtistId) return state;
       const activeData = state.artistsData[state.activeArtistId];
@@ -30585,6 +30741,14 @@ ${npcArtistName}`,
         (a) => a.id === state.activeArtistId,
       );
       const label = LABELS.find((l) => l.id === labelId);
+      const allCustomLabels = Object.values(state.artistsData).flatMap(
+        (d) => d.customLabels || [],
+      );
+      const customLabel = !label
+        ? allCustomLabels.find((l) => l.id === labelId)
+        : undefined;
+      if (!label && !customLabel) return state;
+
       let newPosts: XPost[] = [];
       let advance = 0;
 
@@ -30606,33 +30770,47 @@ ${npcArtistName}`,
         }
       }
 
-      const newContract: Contract = createDefaultContract({
-        labelId,
-        artistId: state.activeArtistId,
-        startDate: state.date,
-        durationWeeks: 156, // 3 years
-        albumQuota: 3,
-        albumsReleased: 0,
-        advance
-      });
-
-        const playerUser = activeData.selectedPlayerXUserId
-          ? activeData.xUsers.find(
-              (u) => u.id === activeData.selectedPlayerXUserId,
-            )
-          : activeData.xUsers.find((u) => u.isPlayer);
-        if (playerUser) {
-          newPosts.push({
-            id: crypto.randomUUID(),
-            authorId: "tmz",
-            content: `${artist.name} has inked a major deal with ${label.name}. Big things coming.`,
-            image: playerUser.avatar,
-            likes: Math.floor(Math.random() * 5000) + 1000,
-            retweets: Math.floor(Math.random() * 1000) + 200,
-            views: Math.floor(Math.random() * 400000) + 150000,
-            date: state.date,
+      const newContract: Contract = customLabel
+        ? {
+            labelId: customLabel.id,
+            isCustom: true,
+            artistId: state.activeArtistId,
+            startDate: state.date,
+            albumsReleased: 0,
+          }
+        : createDefaultContract({
+            labelId,
+            artistId: state.activeArtistId,
+            startDate: state.date,
+            durationWeeks: 156, // 3 years
+            albumQuota: 3,
+            albumsReleased: 0,
+            advance,
           });
-        }
+
+      const resolvedName = label
+        ? getLabelDisplayName(label.id, label.name, activeData)
+        : customLabel!.name;
+
+      const playerUser = activeData.selectedPlayerXUserId
+        ? activeData.xUsers.find(
+            (u) => u.id === activeData.selectedPlayerXUserId,
+          )
+        : activeData.xUsers.find((u) => u.isPlayer);
+      if (playerUser && artist) {
+        newPosts.push({
+          id: crypto.randomUUID(),
+          authorId: "tmz",
+          content: customLabel
+            ? `${artist.name} has officially signed to ${resolvedName}. Major moves ahead.`
+            : `${artist.name} has inked a major deal with ${resolvedName}. Big things coming.`,
+          image: playerUser.avatar,
+          likes: Math.floor(Math.random() * 5000) + 1000,
+          retweets: Math.floor(Math.random() * 1000) + 200,
+          views: Math.floor(Math.random() * 400000) + 150000,
+          date: state.date,
+        });
+      }
 
       return {
         ...state,
@@ -30643,6 +30821,102 @@ ${npcArtistName}`,
             money: activeData.money + advance,
             contract: newContract,
             xPosts: [...newPosts, ...activeData.xPosts],
+          },
+        },
+      };
+    }
+    case "PRO_CREATE_CUSTOM_LABEL": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!canUsePlus(activeData)) return state;
+      const trimmedName = (action.payload.name || "").trim();
+      if (!trimmedName) return state;
+
+      const tier = action.payload.tier || "Indie";
+      const defaultPromo = tier === "High" ? 1.8 : tier === "Mid" ? 1.35 : 1.05;
+      const promoMult =
+        typeof action.payload.promotionMultiplier === "number" &&
+        Number.isFinite(action.payload.promotionMultiplier)
+          ? Math.max(0.5, Math.min(3.0, action.payload.promotionMultiplier))
+          : defaultPromo;
+
+      const newLabel: CustomLabel = {
+        id: `custom_label_${crypto.randomUUID()}`,
+        name: trimmedName,
+        logo: action.payload.logo || "",
+        artistOwnerId: state.activeArtistId,
+        tier,
+        promotionMultiplier: promoMult,
+        ...(action.payload.dealWithMajorId
+          ? { dealWithMajorId: action.payload.dealWithMajorId }
+          : {}),
+        signedNpcs: [],
+      };
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            customLabels: [...(activeData.customLabels || []), newLabel],
+          },
+        },
+      };
+    }
+    case "PRO_RENAME_LABEL": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!canUsePlus(activeData)) return state;
+      const { labelId, newName } = action.payload;
+      const trimmed = (newName || "").trim();
+
+      const updatedArtistsData = { ...state.artistsData };
+      let foundCustom = false;
+      for (const [aid, adata] of Object.entries(state.artistsData)) {
+        if ((adata.customLabels || []).some((l) => l.id === labelId)) {
+          foundCustom = true;
+          if (trimmed) {
+            updatedArtistsData[aid] = {
+              ...adata,
+              customLabels: adata.customLabels.map((l) =>
+                l.id === labelId ? { ...l, name: trimmed } : l,
+              ),
+            };
+          }
+        }
+      }
+
+      if (foundCustom) {
+        return {
+          ...state,
+          artistsData: updatedArtistsData,
+        };
+      }
+
+      const currentPro: RedMicProState = activeData.redMicPro || {
+        unlocked: false,
+        subscriptionType: null,
+      };
+      const nextCustomLabelNames: Record<string, string> = {
+        ...(currentPro.customLabelNames || {}),
+      };
+      if (trimmed) {
+        nextCustomLabelNames[labelId] = trimmed;
+      } else {
+        delete nextCustomLabelNames[labelId];
+      }
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            redMicPro: {
+              ...currentPro,
+              customLabelNames: nextCustomLabelNames,
+            },
           },
         },
       };
@@ -32387,6 +32661,557 @@ ${npcArtistName}`,
       }
 
       return newState;
+    }
+    case "START_ALBUM_ERA": {
+      if (!state.activeArtistId) return state;
+      const activeData = state.artistsData[state.activeArtistId];
+      if (!activeData || !activeData.manager) return state;
+      const { releaseId } = action.payload;
+      const existingEras = activeData.albumEras || {};
+      const currentPlan: AlbumEraPlan = existingEras[releaseId] || {
+        releaseId,
+        logs: [],
+      };
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [state.activeArtistId]: {
+            ...activeData,
+            albumEras: {
+              ...existingEras,
+              [releaseId]: {
+                ...currentPlan,
+                isManuallyStarted: true,
+              },
+            },
+          },
+        },
+      };
+    }
+    case "ALBUM_ERA_BLACKOUT": {
+      if (!state.activeArtistId) return state;
+      const artistId = state.activeArtistId;
+      const activeData = state.artistsData[artistId];
+      if (!activeData || !activeData.manager) return state;
+      const { releaseId, color, postTweet } = action.payload;
+      const targetRel = (activeData.releases || []).find((r) => r.id === releaseId);
+      if (targetRel) {
+        const curAbs = state.date.year * 52 + state.date.week;
+        const relAbs = targetRel.releaseDate
+          ? targetRel.releaseDate.year * 52 + targetRel.releaseDate.week
+          : curAbs;
+        const isAlreadyReleased =
+          targetRel.isReleased !== false && !targetRel.isScheduled && relAbs <= curAbs;
+        if (isAlreadyReleased) return state;
+      }
+      const safeColor = /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#000000";
+      const solidAvatar = buildSolidColorAvatarDataUrl(safeColor);
+
+      const newState = { ...state };
+      const currentArtist =
+        newState.soloArtist?.id === artistId
+          ? newState.soloArtist
+          : newState.group?.id === artistId
+            ? newState.group
+            : newState.group?.members.find((m) => m.id === artistId) ||
+              newState.extraPlayableArtists?.find((k) => k.id === artistId);
+
+      // Save originals only once while blackout isn't already active
+      const prevBackup = activeData.socialBlackoutBackup;
+      const xAvatarsBackup: Record<string, string> = prevBackup?.isActive
+        ? { ...prevBackup.xAvatars }
+        : {};
+      if (!prevBackup?.isActive) {
+        (activeData.xUsers || []).forEach((u) => {
+          if (u.isPlayer || u.id === activeData.selectedPlayerXUserId || u.id === artistId) {
+            xAvatarsBackup[u.id] = u.avatar;
+          }
+        });
+      }
+      const igAvatarsBackup: Record<string, string> = prevBackup?.isActive
+        ? { ...(prevBackup.igAvatars || {}) }
+        : {};
+      if (!prevBackup?.isActive) {
+        (activeData.instagramAccounts || []).forEach((acc) => {
+          if (acc.type !== "public") {
+            igAvatarsBackup[acc.id] = acc.avatar;
+          }
+        });
+      }
+
+      const nextBackup: SocialBlackoutBackup = {
+        artistImage: prevBackup?.isActive
+          ? prevBackup.artistImage
+          : currentArtist?.image || activeData.image || "",
+        xAvatars: xAvatarsBackup,
+        igAvatars: igAvatarsBackup,
+        color: safeColor,
+        isActive: true,
+      };
+
+      // Apply solid color avatar to main artist profile
+      if (newState.soloArtist?.id === artistId) {
+        newState.soloArtist = { ...newState.soloArtist, image: solidAvatar };
+      }
+      if (newState.group) {
+        if (newState.group.id === artistId) {
+          newState.group = { ...newState.group, image: solidAvatar };
+        } else {
+          const idx = newState.group.members.findIndex((m) => m.id === artistId);
+          if (idx > -1) {
+            const members = [...newState.group.members];
+            members[idx] = { ...members[idx], image: solidAvatar };
+            newState.group = { ...newState.group, members };
+          }
+        }
+      }
+      if (newState.extraPlayableArtists) {
+        const kIdx = newState.extraPlayableArtists.findIndex((k) => k.id === artistId);
+        if (kIdx > -1) {
+          const kids = [...newState.extraPlayableArtists];
+          kids[kIdx] = { ...kids[kIdx], image: solidAvatar };
+          newState.extraPlayableArtists = kids;
+        }
+      }
+
+      const updatedXUsers = (activeData.xUsers || []).map((u) =>
+        u.isPlayer || u.id === activeData.selectedPlayerXUserId || u.id === artistId
+          ? { ...u, avatar: solidAvatar }
+          : u,
+      );
+      const updatedIgAccounts = (activeData.instagramAccounts || []).map((acc) =>
+        acc.type !== "public" ? { ...acc, avatar: solidAvatar } : acc,
+      );
+
+      const newPosts: XPost[] = [];
+      const artistName = currentArtist?.name || activeData.name || "Artist";
+      if (postTweet) {
+        newPosts.push({
+          id: crypto.randomUUID(),
+          authorId: "popbase",
+          content:
+            safeColor.toLowerCase() === "#000000"
+              ? `${artistName} has blacked out all of their social media profile pictures. A new era is officially loading.`
+              : `${artistName} just changed every social media profile picture to a solid ${safeColor.toUpperCase()} color. Fans think the new era is imminent.`,
+          likes: Math.floor(Math.random() * 18000) + 6000,
+          retweets: Math.floor(Math.random() * 5000) + 1200,
+          views: Math.floor(Math.random() * 900000) + 250000,
+          date: state.date,
+        });
+      }
+
+      const existingEras = activeData.albumEras || {};
+      const currentPlan: AlbumEraPlan = existingEras[releaseId] || {
+        releaseId,
+        logs: [],
+      };
+      const logEntry: AlbumEraActionLog = {
+        id: crypto.randomUUID(),
+        phase: "pre",
+        type: "blackout",
+        title: safeColor.toLowerCase() === "#000000" ? "Social Media Blackout" : `Profile Color Shift (${safeColor.toUpperCase()})`,
+        detail: "Updated all social media profile pictures to build anticipation for the upcoming era.",
+        color: safeColor,
+        date: state.date,
+      };
+
+      newState.artistsData = {
+        ...newState.artistsData,
+        [artistId]: {
+          ...activeData,
+          xUsers: updatedXUsers,
+          instagramAccounts: updatedIgAccounts,
+          xPosts: [...newPosts, ...(activeData.xPosts || [])],
+          hype: Math.min(100, (activeData.hype || 0) + 4),
+          socialBlackoutBackup: nextBackup,
+          albumEras: {
+            ...existingEras,
+            [releaseId]: {
+              ...currentPlan,
+              blackoutActive: true,
+              blackoutColor: safeColor,
+              logs: [logEntry, ...(currentPlan.logs || [])],
+            },
+          },
+        },
+      };
+
+      return newState;
+    }
+    case "ALBUM_ERA_RESTORE_BLACKOUT": {
+      if (!state.activeArtistId) return state;
+      const artistId = state.activeArtistId;
+      const activeData = state.artistsData[artistId];
+      if (!activeData || !activeData.socialBlackoutBackup) return state;
+
+      const backup = activeData.socialBlackoutBackup;
+      const newState = { ...state };
+      const origImg = backup.artistImage;
+
+      if (origImg) {
+        if (newState.soloArtist?.id === artistId) {
+          newState.soloArtist = { ...newState.soloArtist, image: origImg };
+        }
+        if (newState.group) {
+          if (newState.group.id === artistId) {
+            newState.group = { ...newState.group, image: origImg };
+          } else {
+            const idx = newState.group.members.findIndex((m) => m.id === artistId);
+            if (idx > -1) {
+              const members = [...newState.group.members];
+              members[idx] = { ...members[idx], image: origImg };
+              newState.group = { ...newState.group, members };
+            }
+          }
+        }
+        if (newState.extraPlayableArtists) {
+          const kIdx = newState.extraPlayableArtists.findIndex((k) => k.id === artistId);
+          if (kIdx > -1) {
+            const kids = [...newState.extraPlayableArtists];
+            kids[kIdx] = { ...kids[kIdx], image: origImg };
+            newState.extraPlayableArtists = kids;
+          }
+        }
+      }
+
+      const restoredXUsers = (activeData.xUsers || []).map((u) =>
+        backup.xAvatars[u.id] ? { ...u, avatar: backup.xAvatars[u.id] } : u,
+      );
+      const restoredIgAccounts = (activeData.instagramAccounts || []).map((acc) =>
+        backup.igAvatars?.[acc.id] ? { ...acc, avatar: backup.igAvatars[acc.id] } : acc,
+      );
+
+      const nextEras: Record<string, AlbumEraPlan> = { ...(activeData.albumEras || {}) };
+      Object.keys(nextEras).forEach((rid) => {
+        if (nextEras[rid].blackoutActive) {
+          nextEras[rid] = { ...nextEras[rid], blackoutActive: false };
+        }
+      });
+
+      newState.artistsData = {
+        ...newState.artistsData,
+        [artistId]: {
+          ...activeData,
+          xUsers: restoredXUsers,
+          instagramAccounts: restoredIgAccounts,
+          socialBlackoutBackup: null,
+          albumEras: nextEras,
+        },
+      };
+
+      return newState;
+    }
+    case "ALBUM_ERA_ACTION": {
+      if (!state.activeArtistId) return state;
+      const artistId = state.activeArtistId;
+      const activeData = state.artistsData[artistId];
+      if (!activeData || !activeData.manager) return state;
+
+      const {
+        releaseId,
+        phase,
+        actionType,
+        message,
+        songId,
+        popupKind,
+        retailerId,
+        region,
+        city,
+        vibeLabel,
+      } = action.payload;
+
+      const artistProfile =
+        state.soloArtist?.id === artistId
+          ? state.soloArtist
+          : state.group?.id === artistId
+            ? state.group
+            : state.group?.members.find((m) => m.id === artistId);
+      const artistName = artistProfile?.name || activeData.name || "Artist";
+      const playerXUser = activeData.selectedPlayerXUserId
+        ? activeData.xUsers.find((u) => u.id === activeData.selectedPlayerXUserId)
+        : activeData.xUsers.find((u) => u.isPlayer);
+      const playerAuthorId = playerXUser?.id || artistId;
+
+      const targetRelease =
+        (activeData.releases || []).find((r) => r.id === releaseId) ||
+        (activeData.labelSubmissions || []).find((s) => s.release.id === releaseId)?.release;
+      if (targetRelease && targetRelease.releaseDate) {
+        const curAbs = state.date.year * 52 + state.date.week;
+        const relAbs = targetRelease.releaseDate.year * 52 + targetRelease.releaseDate.week;
+        const weeksSince = curAbs - relAbs;
+        const isRelReleased =
+          (activeData.releases || []).some((r) => r.id === releaseId) &&
+          targetRelease.isReleased !== false &&
+          !targetRelease.isScheduled &&
+          weeksSince >= 0;
+        if (isRelReleased && weeksSince >= 30) return state;
+        if (phase === "pre" && isRelReleased) return state;
+        if (phase === "release" && isRelReleased && weeksSince >= 8) return state;
+      }
+      const releaseTitle = targetRelease?.title || "Upcoming Project";
+      const targetSong = songId ? (activeData.songs || []).find((s) => s.id === songId) : undefined;
+      const retailer = retailerId ? getMerchRetailerById(retailerId) : undefined;
+
+      const existingEras = activeData.albumEras || {};
+      const currentPlan: AlbumEraPlan = existingEras[releaseId] || {
+        releaseId,
+        logs: [],
+      };
+      let nextPlan: AlbumEraPlan = {
+        ...currentPlan,
+        logs: [...(currentPlan.logs || [])],
+      };
+
+      let nextSongs = activeData.songs;
+      let nextHype = activeData.hype || 0;
+      let nextPublicImage = activeData.publicImage || 50;
+      let nextMonthlyListeners = activeData.monthlyListeners || 0;
+      let nextRegionalPop = activeData.regionalPopularity
+        ? { ...activeData.regionalPopularity }
+        : { US: 10, Canada: 10, UK: 10, "Latin America": 10, Asia: 10, Africa: 10 };
+      const newPosts: XPost[] = [];
+      let logEntry: AlbumEraActionLog | null = null;
+
+      const makeTweet = (authorId: string, content: string, boostMult = 1): XPost => ({
+        id: crypto.randomUUID(),
+        authorId,
+        content,
+        likes: Math.floor((Math.random() * 14000 + 3500) * boostMult),
+        retweets: Math.floor((Math.random() * 3500 + 800) * boostMult),
+        views: Math.floor((Math.random() * 500000 + 140000) * boostMult),
+        date: state.date,
+      });
+
+      if (actionType === "cryptic_tweet") {
+        const text = (message || "").trim() || "...";
+        newPosts.push(makeTweet(playerAuthorId, text, 1.1));
+        nextHype = Math.min(100, nextHype + 3);
+        logEntry = {
+          id: crypto.randomUUID(),
+          phase,
+          type: "cryptic_tweet",
+          title: "Cryptic Tease Tweet",
+          detail: text,
+          date: state.date,
+        };
+      } else if (actionType === "lead_single_tease") {
+        const sTitle = targetSong?.title || "new music";
+        const text = (message || "").trim() || `soon... "${sTitle}"`;
+        newPosts.push(makeTweet(playerAuthorId, text, 1.25));
+        nextHype = Math.min(100, nextHype + 4);
+        nextPlan.leadSingleId = songId || nextPlan.leadSingleId;
+        nextPlan.leadSingleTeased = true;
+        logEntry = {
+          id: crypto.randomUUID(),
+          phase,
+          type: "lead_single_tease",
+          title: `Lead Single Tease: ${sTitle}`,
+          detail: text,
+          songId,
+          songTitle: targetSong?.title,
+          date: state.date,
+        };
+      } else if (actionType === "lead_single_announce") {
+        const sTitle = targetSong?.title || "Lead Single";
+        const text =
+          (message || "").trim() ||
+          `"${sTitle}" — the lead single from ${releaseTitle}. Out soon.`;
+        newPosts.push(makeTweet(playerAuthorId, text, 1.5));
+        newPosts.push(
+          makeTweet(
+            "popbase",
+            `${artistName} announces "${sTitle}", the official lead single from their upcoming project '${releaseTitle}'.`,
+            1.4,
+          ),
+        );
+        nextHype = Math.min(100, nextHype + 6);
+        nextPlan.leadSingleId = songId || nextPlan.leadSingleId;
+        nextPlan.leadSingleAnnounced = true;
+        logEntry = {
+          id: crypto.randomUUID(),
+          phase,
+          type: "lead_single_announce",
+          title: `Lead Single Announced: ${sTitle}`,
+          detail: text,
+          songId,
+          songTitle: targetSong?.title,
+          date: state.date,
+        };
+      } else if (
+        actionType === "lead_single_release" ||
+        actionType === "more_single" ||
+        actionType === "final_single"
+      ) {
+        if (targetSong) {
+          const isAlreadyOut = !!targetSong.isReleased;
+          if (!isAlreadyOut) {
+            const debutBoost = Math.max(
+              50000,
+              Math.floor(((activeData.popularity || 15) * 42000 + (activeData.hype || 10) * 18000) * (0.85 + Math.random() * 0.3)),
+            );
+            nextSongs = (activeData.songs || []).map((s) =>
+              s.id === targetSong.id
+                ? {
+                    ...s,
+                    isReleased: true,
+                    releaseDate: state.date,
+                    isPreReleaseSingle: actionType === "lead_single_release" ? true : s.isPreReleaseSingle,
+                    streams: (s.streams || 0) + debutBoost,
+                    lastWeekStreams: (s.lastWeekStreams || 0) + debutBoost,
+                  }
+                : s,
+            );
+            nextMonthlyListeners += Math.floor(debutBoost * 0.18);
+          } else {
+            // Official single push for an already-released album track
+            const pushBoost = Math.max(
+              35000,
+              Math.floor(((activeData.popularity || 15) * 24000) * (0.85 + Math.random() * 0.3)),
+            );
+            nextSongs = (activeData.songs || []).map((s) =>
+              s.id === targetSong.id
+                ? {
+                    ...s,
+                    streams: (s.streams || 0) + pushBoost,
+                    lastWeekStreams: (s.lastWeekStreams || 0) + pushBoost,
+                  }
+                : s,
+            );
+          }
+
+          const roleLabel =
+            actionType === "lead_single_release"
+              ? "Lead Single"
+              : actionType === "final_single"
+                ? "Final Single"
+                : "New Single";
+          const tweetText =
+            (message || "").trim() ||
+            (actionType === "final_single"
+              ? `Thank you for this era. "${targetSong.title}" — the final single from ${releaseTitle} — is out everywhere now.`
+              : `"${targetSong.title}" (${roleLabel} from ${releaseTitle}) is out everywhere now.`);
+
+          newPosts.push(makeTweet(playerAuthorId, tweetText, 1.8));
+          nextHype = Math.min(100, nextHype + (actionType === "lead_single_release" ? 8 : 5));
+          const prevReleasedSingles = nextPlan.releasedSingleIds || [];
+          if (!prevReleasedSingles.includes(targetSong.id)) {
+            nextPlan.releasedSingleIds = [...prevReleasedSingles, targetSong.id];
+          }
+          if (actionType === "lead_single_release") {
+            nextPlan.leadSingleId = targetSong.id;
+            nextPlan.leadSingleReleased = true;
+          } else if (actionType === "final_single") {
+            nextPlan.finalSingleId = targetSong.id;
+            nextPlan.finalSingleReleased = true;
+          }
+
+          logEntry = {
+            id: crypto.randomUUID(),
+            phase,
+            type: actionType,
+            title: `${roleLabel}: ${targetSong.title}`,
+            detail: tweetText,
+            songId: targetSong.id,
+            songTitle: targetSong.title,
+            date: state.date,
+          };
+        }
+      } else if (actionType === "popup") {
+        const reg = region || "US";
+        const cty = city || "Los Angeles";
+        const isSigning = popupKind === "signing";
+        const venueText = isSigning && retailer ? `at ${retailer.name}` : "for a fan meet & greet";
+        newPosts.push(
+          makeTweet(
+            playerAuthorId,
+            `${cty}! Pulling up ${venueText} for a ${releaseTitle} pop-up. See you soon.`,
+            1.35,
+          ),
+        );
+        nextRegionalPop[reg] = Math.min(100, (nextRegionalPop[reg] || 10) + (isSigning ? 5 : 4));
+        nextHype = Math.min(100, nextHype + 5);
+        nextPublicImage = Math.min(100, nextPublicImage + 2);
+        logEntry = {
+          id: crypto.randomUUID(),
+          phase,
+          type: "popup",
+          title: isSigning && retailer ? `Pop-Up Signing · ${retailer.name}` : "Pop-Up Meet & Greet",
+          detail: `${cty}, ${reg}${isSigning ? " · Signing Vinyls & CDs" : " · Fan Meet & Greet"}`,
+          region: reg,
+          city: cty,
+          retailerId: retailer?.id,
+          retailerName: retailer?.name,
+          date: state.date,
+        };
+      } else if (actionType === "listening_party") {
+        const reg = region || "US";
+        const cty = city || "New York City";
+        const vibe = vibeLabel || "Intimate Studio Session";
+        newPosts.push(
+          makeTweet(
+            playerAuthorId,
+            `Just hosted the ${releaseTitle} listening party (${vibe}) in ${cty}. Unforgettable night.`,
+            1.45,
+          ),
+        );
+        nextRegionalPop[reg] = Math.min(100, (nextRegionalPop[reg] || 10) + 4);
+        nextHype = Math.min(100, nextHype + 6);
+        nextPublicImage = Math.min(100, nextPublicImage + 3);
+        logEntry = {
+          id: crypto.randomUUID(),
+          phase,
+          type: "listening_party",
+          title: `Listening Party · ${cty}`,
+          detail: `${vibe} (${reg})`,
+          region: reg,
+          city: cty,
+          date: state.date,
+        };
+      } else if (actionType === "tour") {
+        nextPlan.tourLaunched = true;
+        newPosts.push(
+          makeTweet(
+            playerAuthorId,
+            `Taking ${releaseTitle} on the road. Tour announcements coming very soon.`,
+            1.7,
+          ),
+        );
+        nextHype = Math.min(100, nextHype + 6);
+        logEntry = {
+          id: crypto.randomUUID(),
+          phase,
+          type: "tour",
+          title: "Era Tour Initiated",
+          detail: `Planning tour run for ${releaseTitle}`,
+          date: state.date,
+        };
+      }
+
+      if (logEntry) {
+        nextPlan.logs = [logEntry, ...nextPlan.logs];
+      }
+
+      return {
+        ...state,
+        artistsData: {
+          ...state.artistsData,
+          [artistId]: {
+            ...activeData,
+            songs: nextSongs,
+            hype: nextHype,
+            publicImage: nextPublicImage,
+            monthlyListeners: nextMonthlyListeners,
+            regionalPopularity: nextRegionalPop,
+            xPosts: [...newPosts, ...(activeData.xPosts || [])],
+            albumEras: {
+              ...existingEras,
+              [releaseId]: nextPlan,
+            },
+          },
+        },
+        ...(actionType === "tour" ? { currentView: "createTour" as const } : {}),
+      };
     }
     case "UPDATE_CHART_HISTORY_IMAGE": {
       const targetId = action.payload.artistId || state.activeArtistId;

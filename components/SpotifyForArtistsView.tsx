@@ -11,6 +11,7 @@ import ChevronRightIcon from "./icons/ChevronRightIcon";
 import ArrowLeftIcon from "./icons/ArrowLeftIcon";
 import DotsHorizontalIcon from "./icons/DotsHorizontalIcon";
 import BanknotesIcon from "./icons/BanknotesIcon";
+import { SpotifyPlaylistCover } from "./SpotifyPlaylistCover";
 
 type S4ATab = "Home" | "Music" | "Audience" | "Profile" | "Monetization";
 
@@ -1257,17 +1258,23 @@ const S4AMusic: React.FC<{
     let playlistCover = p.coverArt || fallbackCover;
     if (p.tracks && p.tracks.length > 0) {
       const topTrack = p.tracks[0];
-      if (topTrack.artistId !== "unknown") {
-        const topPlayerArtist = allPlayerArtists.find(
-          (a) => a.id === topTrack.artistId,
-        );
-        if (topPlayerArtist && topPlayerArtist.image)
-          playlistCover = topPlayerArtist.image;
+      const isPlayerTop =
+        Boolean(activeArtist) &&
+        (topTrack.artistId === activeArtist?.id || topTrack.artistName === activeArtist?.name);
+      if (isPlayerTop && activeArtist?.image) {
+        playlistCover = activeArtist.image;
       } else {
-        playlistCover = getArtistImage(
-          topTrack.artistName,
-          topTrack.coverArt || p.coverArt || fallbackCover
+        const topPlayerArtist = allPlayerArtists.find(
+          (a) => a.id === topTrack.artistId || a.name === topTrack.artistName,
         );
+        if (topPlayerArtist && topPlayerArtist.image) {
+          playlistCover = topPlayerArtist.image;
+        } else {
+          playlistCover = getArtistImage(
+            topTrack.artistName,
+            topTrack.coverArt || p.coverArt || fallbackCover
+          );
+        }
       }
     }
     return playlistCover;
@@ -1407,13 +1414,17 @@ const S4AMusic: React.FC<{
                 return (
                   <div className="animate-in fade-in slide-in-from-right-4 duration-300">
                     <div className="flex items-center gap-4 mb-6 relative">
-                      <img
-                        src={getPlaylistCover(
-                          playlist.playlistId,
-                          playlist.coverArt,
-                        )}
-                        className="w-20 h-20 shadow-md rounded-md object-cover"
-                      />
+                      <div className="w-20 h-20 shadow-md rounded-md overflow-hidden shrink-0">
+                        <SpotifyPlaylistCover
+                          name={playlist.playlistName}
+                          playlistId={playlist.playlistId}
+                          imageUrl={getPlaylistCover(
+                            playlist.playlistId,
+                            playlist.coverArt,
+                          )}
+                          size="small"
+                        />
+                      </div>
                       <div>
                         <h2 className="text-2xl font-bold">
                           {playlist.playlistName}
@@ -1466,13 +1477,17 @@ const S4AMusic: React.FC<{
                         }
                         className="w-full flex items-center gap-3 text-left hover:bg-zinc-100 p-2 -m-2 rounded-lg"
                       >
-                        <img
-                          src={getPlaylistCover(
-                            playlist.playlistId,
-                            playlist.coverArt,
-                          )}
-                          className="w-14 h-14 object-cover rounded-md"
-                        />
+                        <div className="w-14 h-14 rounded-md overflow-hidden shrink-0 shadow-sm">
+                          <SpotifyPlaylistCover
+                            name={playlist.playlistName}
+                            playlistId={playlist.playlistId}
+                            imageUrl={getPlaylistCover(
+                              playlist.playlistId,
+                              playlist.coverArt,
+                            )}
+                            size="small"
+                          />
+                        </div>
                         <div className="flex-grow min-w-0">
                           <p className="font-bold text-black truncate">
                             {playlist.playlistName}

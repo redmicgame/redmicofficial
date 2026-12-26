@@ -9,6 +9,7 @@ import FestivalSetlistModal from './FestivalSetlistModal';
 import ArrowLeftIcon from './icons/ArrowLeftIcon';
 import ConfirmationModal from './ConfirmationModal';
 import { CertificationsManagementSection } from './CertificationsManagementSection';
+import AlbumEraManagementTab from './AlbumEraManagementTab';
 
 const ManagementView: React.FC = () => {
     const { gameState, dispatch, activeArtistData } = useGame();
@@ -17,6 +18,7 @@ const ManagementView: React.FC = () => {
     const [confirmAgencySign, setConfirmAgencySign] = useState<string | null>(null);
     const [confirmAgencyLeave, setConfirmAgencyLeave] = useState(false);
     const [selectedYears, setSelectedYears] = useState<Record<string, number>>({});
+    const [managerTab, setManagerTab] = useState<'overview' | 'era'>('overview');
     
     // Playlist Buying State
     const [isBuyingPlaylist, setIsBuyingPlaylist] = useState(false);
@@ -281,13 +283,45 @@ const ManagementView: React.FC = () => {
                 </div>
             )}
             <div className="h-full w-full bg-zinc-900 overflow-y-auto">
-                <header className="p-4 flex items-center gap-4 sticky top-0 bg-zinc-900/80 backdrop-blur-sm z-10 border-b border-zinc-700/50">
-                    <button onClick={() => dispatch({type: 'CHANGE_VIEW', payload: 'game'})} className="p-2 rounded-full hover:bg-white/10">
-                        <ArrowLeftIcon className="w-6 h-6" />
-                    </button>
-                    <h1 className="text-2xl font-bold">Management</h1>
+                <header className="sticky top-0 bg-zinc-900/90 backdrop-blur-sm z-10 border-b border-zinc-700/50">
+                    <div className="p-4 flex items-center gap-4">
+                        <button onClick={() => dispatch({type: 'CHANGE_VIEW', payload: 'game'})} className="p-2 rounded-full hover:bg-white/10">
+                            <ArrowLeftIcon className="w-6 h-6" />
+                        </button>
+                        <h1 className="text-2xl font-bold">Management</h1>
+                    </div>
+                    {currentManager && (
+                        <div className="px-4 flex items-center gap-6 border-t border-zinc-800/80">
+                            <button
+                                type="button"
+                                onClick={() => setManagerTab('overview')}
+                                className={`py-2.5 text-xs font-extrabold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+                                    managerTab === 'overview'
+                                        ? 'border-white text-white'
+                                        : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                                }`}
+                            >
+                                Overview
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setManagerTab('era')}
+                                className={`py-2.5 text-xs font-extrabold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+                                    managerTab === 'era'
+                                        ? 'border-white text-white'
+                                        : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                                }`}
+                            >
+                                Album Era Management
+                            </button>
+                        </div>
+                    )}
                 </header>
                 <main className="p-4 space-y-6">
+                    {currentManager && managerTab === 'era' ? (
+                        <AlbumEraManagementTab />
+                    ) : (
+                    <>
                     {/* MANUAL CERTIFICATIONS SECTION */}
                     {activeArtistData.autoCertifications === false && (
                         <CertificationsManagementSection />
@@ -630,8 +664,10 @@ const ManagementView: React.FC = () => {
                         </div>
                     )}
 
+                    </>
+                    )}
                     
-                        {gameState.careerMode === 'group' && gameState.activeArtistId === gameState.group?.id && (
+                        {managerTab === 'overview' && gameState.careerMode === 'group' && gameState.activeArtistId === gameState.group?.id && (
                             <div className="mt-8 pt-6 border-t border-zinc-800">
                                 <h2 className="text-xl font-bold mb-3">Group Members</h2>
                                 <div className="space-y-3">

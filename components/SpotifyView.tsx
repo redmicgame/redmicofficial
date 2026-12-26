@@ -1083,14 +1083,15 @@ const SpotifyView: React.FC = () => {
     const appearsOnPlaylists = useMemo(() => {
         const playlists = gameState.spotifyPlaylists || [];
         const name = activeArtist?.name;
-        if (!name) return [];
+        const id = activeArtist?.id;
+        if (!name && !id) return [];
         return playlists.filter(p =>
-            p.tracks.some(t => t.artistName === name)
+            p.tracks.some(t => (id && t.artistId === id) || (name && t.artistName === name))
         ).map(p => {
-            const track = p.tracks.find(t => t.artistName === name);
+            const track = p.tracks.find(t => (id && t.artistId === id) || (name && t.artistName === name));
             return { ...p, artistPosition: track?.position };
         });
-    }, [gameState.spotifyPlaylists, activeArtist?.name]);
+    }, [gameState.spotifyPlaylists, activeArtist?.name, activeArtist?.id]);
 
     const isVerified = monthlyListeners >= 1000000 || appearsOnPlaylists.length > 0 || Boolean(activeArtistData?.isSpotifyVerified);
     const sinceYear = useMemo(() => releases.length > 0 ? Math.min(...releases.map(r => r.releaseDate.year)) : date.year, [releases, date.year]);
@@ -1740,13 +1741,26 @@ const SpotifyView: React.FC = () => {
                                 {/* Editorial playlists this artist appears on */}
                                 {appearsOnPlaylists.map(playlist => {
                                     let playlistCover = playlist.coverArt;
+                                    let featuredArtistName = 'Various Artists';
                                     if (playlist.tracks && playlist.tracks.length > 0) {
                                         const topTrack = playlist.tracks[0];
-                                        if (topTrack.artistId !== 'unknown') {
-                                            const topPlayerArtist = allPlayerArtists.find(a => a.id === topTrack.artistId);
-                                            if (topPlayerArtist) playlistCover = topPlayerArtist.image;
+                                        const isActivePlayerTop =
+                                            Boolean(activeArtist) &&
+                                            (topTrack.artistId === activeArtist?.id || topTrack.artistName === activeArtist?.name);
+                                        if (isActivePlayerTop && activeArtist) {
+                                            playlistCover = activeArtist.image || topTrack.coverArt || playlist.coverArt;
+                                            featuredArtistName = activeArtist.name;
                                         } else {
-                                            playlistCover = getArtistImage(topTrack.artistName, topTrack.coverArt || playlist.coverArt);
+                                            const topPlayerArtist = allPlayerArtists.find(
+                                                a => a.id === topTrack.artistId || a.name === topTrack.artistName
+                                            );
+                                            if (topPlayerArtist) {
+                                                playlistCover = topPlayerArtist.image || topTrack.coverArt || playlist.coverArt;
+                                                featuredArtistName = topPlayerArtist.name;
+                                            } else {
+                                                playlistCover = getArtistImage(topTrack.artistName, topTrack.coverArt || playlist.coverArt);
+                                                featuredArtistName = topTrack.artistName;
+                                            }
                                         }
                                     }
                                     const featuredArtists = Array.from(new Set(playlist.tracks.map(t => t.artistName).filter(Boolean))).slice(0, 4).join(', ');
@@ -1760,6 +1774,7 @@ const SpotifyView: React.FC = () => {
                                                 <SpotifyPlaylistCover
                                                     name={playlist.name}
                                                     imageUrl={playlistCover}
+                                                    artistName={featuredArtistName}
                                                     playlistId={playlist.id}
                                                     size="small"
                                                 />
@@ -1831,13 +1846,26 @@ const SpotifyView: React.FC = () => {
 
                                 {(gameState.spotifyPlaylists || []).slice(0, 6).map(playlist => {
                                     let playlistCover = playlist.coverArt;
+                                    let featuredArtistName = 'Various Artists';
                                     if (playlist.tracks && playlist.tracks.length > 0) {
                                         const topTrack = playlist.tracks[0];
-                                        if (topTrack.artistId !== 'unknown') {
-                                            const topPlayerArtist = allPlayerArtists.find(a => a.id === topTrack.artistId);
-                                            if (topPlayerArtist) playlistCover = topPlayerArtist.image;
+                                        const isActivePlayerTop =
+                                            Boolean(activeArtist) &&
+                                            (topTrack.artistId === activeArtist?.id || topTrack.artistName === activeArtist?.name);
+                                        if (isActivePlayerTop && activeArtist) {
+                                            playlistCover = activeArtist.image || topTrack.coverArt || playlist.coverArt;
+                                            featuredArtistName = activeArtist.name;
                                         } else {
-                                            playlistCover = getArtistImage(topTrack.artistName, topTrack.coverArt || playlist.coverArt);
+                                            const topPlayerArtist = allPlayerArtists.find(
+                                                a => a.id === topTrack.artistId || a.name === topTrack.artistName
+                                            );
+                                            if (topPlayerArtist) {
+                                                playlistCover = topPlayerArtist.image || topTrack.coverArt || playlist.coverArt;
+                                                featuredArtistName = topPlayerArtist.name;
+                                            } else {
+                                                playlistCover = getArtistImage(topTrack.artistName, topTrack.coverArt || playlist.coverArt);
+                                                featuredArtistName = topTrack.artistName;
+                                            }
                                         }
                                     }
                                     return (
@@ -1850,6 +1878,7 @@ const SpotifyView: React.FC = () => {
                                                 <SpotifyPlaylistCover
                                                     name={playlist.name}
                                                     imageUrl={playlistCover}
+                                                    artistName={featuredArtistName}
                                                     playlistId={playlist.id}
                                                     size="small"
                                                 />
